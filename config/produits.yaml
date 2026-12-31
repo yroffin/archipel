@@ -1,0 +1,13 @@
+# Tout ce que les maisons savent produire et vendre. Les montants sont en écus.
+# Un id ne change jamais : les parties enregistrées s'en servent.
+produits:
+  - id: ble
+    nom: Blé
+    travail: 2          # coût de production d'une unité, hors ingrédients
+  - id: pain
+    nom: Pain
+    travail: 1
+    recette:
+      - { produit: ble, quantite: 2 }
+    prix_reference: 8   # ce que les clients trouvent normal
+    besoin: 1400        # unités voulues chaque jour à Port-Sauge

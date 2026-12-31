@@ -1,0 +1,101 @@
+// Package api expose les cas d'usage à la page. Aucune règle du jeu ne vit ici.
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net/http"
+	"time"
+
+	"github.com/yroffin/archipel/internal/application"
+	"github.com/yroffin/archipel/internal/domaine"
+)
+
+const (
+	tailleMax = 4 << 10
+	// ecrireEn coupe une page qui ne lit plus rien.
+	ecrireEn = 20 * time.Second
+)
+
+// DemandePrix change le prix d'une boutique.
+type DemandePrix struct {
+	Batiment string           `json:"batiment"`
+	Prix     domaine.Centimes `json:"prix"`
+}
+
+// DemandeTravaux agrandit un bâtiment.
+type DemandeTravaux struct {
+	Batiment string `json:"batiment"`
+}
+
+// DemandeVitesse règle le temps, 0 pour la pause.
+type DemandeVitesse struct {
+	Vitesse int `json:"vitesse"`
+}
+
+// Routes donne l'API et les pages.
+func Routes(monde *application.MondeVivant, pages fs.FS) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/direct", func(w http.ResponseWriter, r *http.Request) { direct(w, r, monde) })
+	mux.HandleFunc("POST /api/prix", recevoir(func(d DemandePrix) error { return monde.FixerPrix(d.Batiment, d.Prix) }))
+	mux.HandleFunc("POST /api/travaux", recevoir(func(d DemandeTravaux) error { return monde.Agrandir(d.Batiment) }))
+	mux.HandleFunc("POST /api/vitesse", recevoir(func(d DemandeVitesse) error { return monde.ChangerVitesse(d.Vitesse) }))
+	mux.HandleFunc("POST /api/recommencer", recevoir(func(struct{}) error { return monde.Recommencer() }))
+	mux.Handle("GET /", http.FileServerFS(pages))
+	// Un autre site ouvert dans le même navigateur ne peut pas donner d'ordre.
+	return http.NewCrossOriginProtection().Handler(mux)
+}
+
+// direct envoie l'état, puis chaque changement, en « server-sent events ».
+func direct(w http.ResponseWriter, r *http.Request, monde *application.MondeVivant) {
+	etats, arreter := monde.Suivre()
+	defer arreter()
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-store")
+	controle := http.NewResponseController(w)
+	for {
+		select {
+		case <-r.Context().Done():
+			return
+		case etat := <-etats:
+			texte, err := json.Marshal(etat)
+			if err != nil {
+				return
+			}
+			if err := controle.SetWriteDeadline(time.Now().Add(ecrireEn)); err != nil && !errors.Is(err, http.ErrNotSupported) {
+				return
+			}
+			if _, err := fmt.Fprintf(w, "data: %s\n\n", texte); err != nil {
+				return
+			}
+			if controle.Flush() != nil {
+				return
+			}
+		}
+	}
+}
+
+func recevoir[T any](ordonner func(T) error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var demande T
+		lecteur := json.NewDecoder(http.MaxBytesReader(w, r.Body, tailleMax))
+		lecteur.DisallowUnknownFields()
+		if lecteur.Decode(&demande) != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		if err := ordonner(demande); err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.WriteHeader(http.StatusNoContent) // l'effet arrive par le direct
+	}
+}
+
+func refuser(w http.ResponseWriter, code int, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(map[string]string{"message": message})
+}

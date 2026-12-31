@@ -1,0 +1,103 @@
+package api
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/application"
+	"github.com/yroffin/archipel/internal/domaine"
+	"github.com/yroffin/archipel/internal/infrastructure/catalogue"
+)
+
+type oubli struct{}
+
+func (oubli) Charger(context.Context) (m domaine.Monde, trouve bool, err error) { return }
+func (oubli) Sauver(context.Context, domaine.Monde) error                       { return nil }
+
+func serveur(t *testing.T) *httptest.Server {
+	t.Helper()
+	c, err := catalogue.Lire(config.Produits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	monde, err := application.Reveiller(t.Context(), oubli{}, c, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := httptest.NewServer(Routes(monde, fstest.MapFS{"index.html": {Data: []byte("le jeu")}}))
+	t.Cleanup(s.Close)
+	return s
+}
+
+func envoyer(t *testing.T, s *httptest.Server, chemin, corps, origine string) int {
+	t.Helper()
+	r, _ := http.NewRequest("POST", s.URL+chemin, strings.NewReader(corps))
+	if origine != "" {
+		r.Header.Set("Origin", origine)
+	}
+	reponse, err := s.Client().Do(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reponse.Body.Close()
+	return reponse.StatusCode
+}
+
+func TestUnOrdreArriveParLeDirect(t *testing.T) {
+	s := serveur(t)
+	r, _ := http.NewRequestWithContext(t.Context(), "GET", s.URL+"/api/direct", nil)
+	reponse, err := s.Client().Do(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reponse.Body.Close()
+	lignes := bufio.NewScanner(reponse.Body)
+	lignes.Buffer(nil, 1<<20)
+	prix := func() domaine.Centimes {
+		for lignes.Scan() {
+			if texte, oui := strings.CutPrefix(lignes.Text(), "data: "); oui {
+				var e application.Etat
+				if err := json.Unmarshal([]byte(texte), &e); err != nil {
+					t.Fatal(err)
+				}
+				return e.Maisons[0].Batiments[2].Etal.Prix
+			}
+		}
+		t.Fatal("le direct s'est arrêté")
+		return 0
+	}
+	if p := prix(); p != 800 {
+		t.Errorf("prix de départ : %v", p)
+	}
+	if code := envoyer(t, s, "/api/prix", `{"batiment":"joueur-boutique","prix":750}`, ""); code != http.StatusNoContent {
+		t.Fatalf("code %d", code)
+	}
+	if p := prix(); p != 750 {
+		t.Errorf("prix reçu : %v", p)
+	}
+}
+
+func TestDemandesRefusees(t *testing.T) {
+	s := serveur(t)
+	for _, cas := range []struct {
+		chemin, corps, origine string
+		code                   int
+	}{
+		{"/api/prix", `{"batiment":"joueur-boutique","prix":-1}`, "", http.StatusConflict},
+		{"/api/prix", `du bruit`, "", http.StatusBadRequest},
+		{"/api/vitesse", `{"vitesse":3}`, "", http.StatusConflict},
+		{"/api/travaux", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
+		{"/api/recommencer", `{}`, "https://ailleurs.example", http.StatusForbidden},
+	} {
+		if code := envoyer(t, s, cas.chemin, cas.corps, cas.origine); code != cas.code {
+			t.Errorf("%s %s : %d", cas.chemin, cas.corps, code)
+		}
+	}
+}

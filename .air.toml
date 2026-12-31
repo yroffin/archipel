@@ -1,0 +1,16 @@
+# Reconstruit et relance le serveur Go à chaque modification : utilisé par `make dev`.
+root = "."
+tmp_dir = "bin"
+
+[build]
+cmd = "go build -o bin/archipel ."
+entrypoint = ["bin/archipel", "-partie", "donnees/dev.db"]
+include_dir = ["config", "internal"]
+include_file = ["main.go"]
+include_ext = ["go", "yaml", "sql"]
+exclude_regex = ["_test\\.go$"]
+delay = 200
+stop_on_error = true
+# L'interruption laisse au serveur le temps d'enregistrer la partie.
+send_interrupt = true
+kill_delay = "3s"

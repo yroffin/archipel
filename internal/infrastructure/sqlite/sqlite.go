@@ -1,0 +1,112 @@
+// Package sqlite garde la partie dans un seul fichier SQLite, sans serveur ni bibliothèque C.
+package sqlite
+
+import (
+	"context"
+	"database/sql"
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net/url"
+	"path/filepath"
+
+	_ "modernc.org/sqlite"
+
+	"github.com/yroffin/archipel/internal/domaine"
+)
+
+// format est la forme du monde enregistré. L'augmenter, et convertir l'ancien, quand elle change.
+const format = 1
+
+// Un fichier par changement de schéma, joué une fois, dans l'ordre. Un fichier publié ne change plus.
+//
+//go:embed *.sql
+var migrations embed.FS
+
+// Depot est la partie enregistrée.
+type Depot struct{ base *sql.DB }
+
+// Ouvrir ouvre ou crée le fichier, et le garde pour lui : un second serveur sur la même partie est refusé.
+func Ouvrir(ctx context.Context, fichier string) (*Depot, error) {
+	chemin, err := filepath.Abs(fichier)
+	if err != nil {
+		return nil, err
+	}
+	adresse := url.URL{Scheme: "file", OmitHost: true, Path: filepath.ToSlash(chemin),
+		RawQuery: "_pragma=busy_timeout(500)&_pragma=locking_mode(EXCLUSIVE)&_pragma=synchronous(FULL)&_txlock=exclusive"}
+	base, err := sql.Open("sqlite", adresse.String())
+	if err != nil {
+		return nil, err
+	}
+	base.SetMaxOpenConns(1) // le verrou exclusif est celui d'une connexion
+	d := &Depot{base: base}
+	if err := d.migrer(ctx); err != nil {
+		return nil, errors.Join(fmt.Errorf("ouvrir %s (un autre serveur l'utilise peut-être) : %w", chemin, err), base.Close())
+	}
+	return d, nil
+}
+
+// Fermer rend le fichier.
+func (d *Depot) Fermer() error { return d.base.Close() }
+
+func (d *Depot) migrer(ctx context.Context) error {
+	fichiers, err := fs.Glob(migrations, "*.sql") // rendus dans l'ordre des noms
+	if err != nil {
+		return err
+	}
+	tx, err := d.base.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() // sans effet après Commit
+	var faites int
+	if err := tx.QueryRowContext(ctx, "PRAGMA user_version").Scan(&faites); err != nil {
+		return err
+	}
+	if faites > len(fichiers) {
+		return errors.New("la base vient d'une version plus récente du jeu")
+	}
+	for _, nom := range fichiers[faites:] {
+		schema, err := migrations.ReadFile(nom)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, string(schema)); err != nil {
+			return fmt.Errorf("%s : %w", nom, err)
+		}
+	}
+	if _, err := tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", len(fichiers))); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// Charger rend la partie enregistrée, s'il y en a une.
+func (d *Depot) Charger(ctx context.Context) (m domaine.Monde, trouve bool, err error) {
+	var forme int
+	var texte string
+	err = d.base.QueryRowContext(ctx, "SELECT format, monde FROM partie WHERE id = 1").Scan(&forme, &texte)
+	if errors.Is(err, sql.ErrNoRows) {
+		return m, false, nil
+	}
+	if err != nil {
+		return m, false, err
+	}
+	if forme != format {
+		return m, false, fmt.Errorf("la partie est au format %d, ce jeu lit le format %d", forme, format)
+	}
+	return m, true, json.Unmarshal([]byte(texte), &m)
+}
+
+// Sauver remplace la partie enregistrée.
+func (d *Depot) Sauver(ctx context.Context, m domaine.Monde) error {
+	texte, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	_, err = d.base.ExecContext(ctx, `INSERT INTO partie (id, format, monde) VALUES (1, ?, ?)
+		ON CONFLICT (id) DO UPDATE SET format = excluded.format, monde = excluded.monde, enregistree_le = datetime('now')`, format, string(texte))
+	return err
+}

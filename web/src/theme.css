@@ -1,0 +1,47 @@
+/* L'allure du jeu : sa police et toutes ses couleurs. La vue 3D les lit aussi. Aucune couleur n'est écrite ailleurs. */
+@import '@fontsource-variable/geist';
+
+:root {
+  --police: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* L'interface */
+  --c-panneau: rgb(255 250 240 / 95%);
+  --c-releve: #f3e8d2;
+  --c-bord: #d8c7a6;
+  --c-texte: #2b2a33;
+  --c-discret: #655f5a;
+  --c-accent: #1f6f78;
+  --c-sur-accent: #ffffff;
+  --c-alerte: #a8381f;
+  --c-ombre: rgb(30 40 50 / 22%);
+
+  /* L'île */
+  --c-ciel: #bfe3ea;
+  --c-mer: #3c9aa8;
+  --c-ecume: #e8f7f5;
+  --c-sable: #ecd9a8;
+  --c-herbe: #8fb86a;
+  --c-chemin: #d9c092;
+  --c-roche: #9a938a;
+  --c-tronc: #7a5638;
+  --c-feuillage: #4f8a55;
+  --c-epi: #e6bd4a;
+  --c-soleil: #fff0d2;
+  --c-ambiance: #cfe4f0;
+
+  /* Les bâtiments */
+  --c-mur: #fbf1dc;
+  --c-bois: #9a6b43;
+  --c-porte: #5a3d28;
+  --c-vitre: #7fc4cf;
+  --c-toit-village: #b9806a;
+  --c-fumee: #f5f3ee;
+  --c-joueur: #1f8a94; /* les toits de votre maison */
+  --c-rival: #b8433a; /* ceux de la Régie Brumeval */
+  --c-choisi: #ffffff;
+  /* Le repère au-dessus d'un bâtiment, selon son état */
+  --c-marche: #4f9a55;
+  --c-manque: #d1442c;
+  --c-plein: #e09a2b;
+  --c-sature: #7a4fb0;
+}
