@@ -3,6 +3,7 @@ import type { VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contra
 import { euros, explication, genres, nombre, pourcent, regards } from '../textes'
 import { Confirmer } from './Confirmer'
 import { Devis } from './Devis'
+import { ListeDeProduits } from './Familles'
 import { Gisement } from './Gisement'
 
 interface Props {
@@ -13,12 +14,13 @@ interface Props {
   onRayon: (produit: string, ouvert: boolean) => void
   onProduit: (produit: string) => void
   onLien: (de: string, a: string, ouvert: boolean) => void
+  onPriorite: (atelier: string) => void
   onVendre: () => void
   onFermer: () => void
 }
 
 /** Tout ce que l'on sait d'un bâtiment, et ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit, onLien, onVendre, onFermer }: Props) {
+export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onVendre, onFermer }: Props) {
   const { details, rayons, genre } = batiment
   return (
     <aside className="panneau fiche" aria-label="Bâtiment choisi">
@@ -45,6 +47,7 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit
       {details && <>
         {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
         {details.liens.length > 0 && <Liens liens={details.liens} onLien={onLien} />}
+        {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
         {details.produits.length > 0 && (genre === 'boutique'
           ? <NouveauRayon produits={details.produits} onAjouter={(produit) => onRayon(produit, true)} />
           : <AutreProduit details={details} onProduit={onProduit} />)}
@@ -92,12 +95,18 @@ function Liens({ liens, onLien }: { liens: VueDetails['liens']; onLien: Props['o
   )
 }
 
-/** Un produit à choisir dans une liste. Celui choisi peut en sortir, s'il vient d'être pris. */
-function ListeDeProduits({ nom, produits, choisi, onChoisir }: { nom: string; produits: VueDetails['produits']; choisi: string | undefined; onChoisir: (id: string) => void }) {
+/** Quand plusieurs ateliers se partagent ce que fait ce bâtiment, le joueur choisit lequel passe d'abord. */
+function Priorite({ priorites, onPriorite }: { priorites: VueDetails['priorites']; onPriorite: Props['onPriorite'] }) {
+  const premier = priorites.find((p) => p.premier)
   return (
-    <select aria-label={nom} value={choisi} onChange={(e) => onChoisir(e.target.value)}>
-      {produits.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
-    </select>
+    <section>
+      <h3>Livrer d’abord</h3>
+      <select aria-label="Atelier livré d’abord" value={premier?.atelier ?? ''} onChange={(e) => onPriorite(e.target.value)}>
+        <option value="">Tous à égalité</option>
+        {priorites.map((p) => <option key={p.atelier} value={p.atelier}>{p.produit} : {p.nom}</option>)}
+      </select>
+      <p className="discret">{premier ? 'Les autres ateliers se partagent ce qui reste.' : 'Chaque atelier reçoit la même part.'}</p>
+    </section>
   )
 }
 

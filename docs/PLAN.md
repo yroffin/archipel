@@ -31,7 +31,7 @@ Ce qui tranche en cas de doute :
 | 0003 | Choisir ce que l'on construit, changer de produit, revendre | moyenne | 0002 | fait |
 | 0004 | Extraire sable, argile et gaz, et en faire de la vaisselle et des carafes | moyenne | 0002, 0003 | fait |
 | 0016 | Voir les produits et leurs chaînes en 3D, et ce qu'il manque pour en vendre | moyenne | 0004 | fait |
-| 0005 | Croiser les chaînes : 32 produits dont 14 vendus, des matières partagées | grande | 0004, 0016 | à faire |
+| 0005 | Croiser les chaînes : 32 produits dont 14 vendus, des matières partagées | grande | 0004, 0016 | fait |
 | **2. L'argent compte** | | | | |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0002, 0003, 0006 | à faire |
@@ -91,7 +91,7 @@ avec des erreurs claires.
 - La conduite de chaque véhicule, et le multijoueur.
 
 ## À surveiller partout
-- Un jour de jeu doit rester sous 10 ms. Il en prend 2 depuis l'étape 0002, même avec 22 produits vendus au catalogue.
+- Un jour de jeu doit rester sous 10 ms. Il en prend 3 depuis l'étape 0005, même avec 22 produits vendus au catalogue.
 - Presque toutes les étapes changent `Monde` : nouveau `format`, conversion, puis `make temoin`.
 - Les montants des demandes sont des propositions de départ, à régler en jouant.
 

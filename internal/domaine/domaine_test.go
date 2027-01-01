@@ -12,7 +12,7 @@ import (
 // Les chiffres de ces tests sont les leurs : régler le jeu ne les change pas.
 var essai = Catalogue{Produits: []Produit{
 	{Id: "ble", Nom: "Blé", Travail: Euros(2)},
-	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
+	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
 }, Batiments: []Fiche{
 	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), Travaux: Euros(12_000), NiveauMax: 5, Terrain: Euros(4_000)},
 	{Genre: Extraction, Capacite: 1000, Frais: Euros(300), Travaux: Euros(20_000), NiveauMax: 5, Terrain: Euros(8_000)},
@@ -236,7 +236,7 @@ func TestCatalogueRefuse(t *testing.T) {
 	if err := essai.Verifier(); err != nil {
 		t.Fatal(err)
 	}
-	vendu := Produit{Id: "a", Nom: "A", Travail: 1, PrixReference: 5, Besoin: 1, Regard: RegardPrix}
+	vendu := Produit{Id: "a", Nom: "A", Travail: 1, PrixReference: 5, Besoin: 1, Regard: RegardPrix, Famille: Alimentation}
 	avec := func(changer func(*Produit)) []Produit { p := vendu; changer(&p); return []Produit{p} }
 	if err := (Catalogue{[]Produit{vendu}, essai.Batiments}).Verifier(); err != nil {
 		t.Fatal(err)
@@ -249,6 +249,9 @@ func TestCatalogueRefuse(t *testing.T) {
 		"sans regard":        avec(func(p *Produit) { p.Regard = "" }),
 		"regard inconnu":     avec(func(p *Produit) { p.Regard = "odeur" }),
 		"regard inutile":     avec(func(p *Produit) { p.Besoin, p.PrixReference = 0, 0 }),
+		"sans famille":       avec(func(p *Produit) { p.Famille = "" }),
+		"famille inconnue":   avec(func(p *Produit) { p.Famille = "garage" }),
+		"famille inutile":    avec(func(p *Produit) { p.Besoin, p.PrixReference, p.Regard = 0, 0, "" }),
 		"site et recette":    {essai.Produits[0], {Id: "b", Nom: "B", Travail: 1, Site: "Puits", Recette: []Ingredient{{"ble", 1}}}},
 	} {
 		c := Catalogue{produits, essai.Batiments}
@@ -339,7 +342,7 @@ func TestUneSortieSePartageEntreSesLiens(t *testing.T) {
 	batiment(&m, "joueur-atelier").Sortie.Quantite = 1001
 	batiment(&m, "joueur-boutique").Rayons[0].Quantite = 1700 // il reste 100 places
 	batiment(&m, "terrain").Rayons[0].Quantite = 0
-	m.Maisons[0].livrer(essai, carte.Liens)
+	m.Maisons[0].livrer(essai, carte.Liens, nil)
 	if a, b := batiment(&m, "joueur-boutique").Rayons[0].Quantite, batiment(&m, "terrain").Rayons[0].Quantite; a != 1800 || b != 901 {
 		t.Errorf("%d et %d", a, b)
 	}

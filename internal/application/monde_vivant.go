@@ -208,6 +208,11 @@ func (v *MondeVivant) Relier(de, a string, ouvert bool) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Relier(m, de, a, ouvert) })
 }
 
+// Prioriser choisit l'atelier qu'un bâtiment du joueur livre d'abord, ou aucun.
+func (v *MondeVivant) Prioriser(de, a string) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Prioriser(m, de, a) })
+}
+
 // ChangerProduit transforme une ferme ou un atelier du joueur.
 func (v *MondeVivant) ChangerProduit(batiment, produit string) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {

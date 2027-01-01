@@ -1,10 +1,14 @@
-import type { VueBesoin, VueOffre, VueVille } from '../api/contrat'
+import type { Famille, VueBesoin, VueOffre, VueVille } from '../api/contrat'
 import { euros, nombre, pourcent } from '../textes'
+import { Familles } from './Familles'
 
-/** Un centre-ville : ce qu'il veut, et où vont ses clients, produit par produit. */
-export function FicheVille({ ville, onFermer }: { ville: VueVille; onFermer: () => void }) {
-  const vendus = ville.besoins.filter((b) => ville.offres.some((o) => o.produit === b.produit))
-  const absents = ville.besoins.filter((b) => !vendus.includes(b))
+interface Props { ville: VueVille; famille: Famille | null; onFamille: (famille: Famille | null) => void; onFermer: () => void }
+
+/** Un centre-ville : ce qu'il veut, et où vont ses clients, produit par produit. Une famille choisie cache les autres. */
+export function FicheVille({ ville, famille, onFamille, onFermer }: Props) {
+  const besoins = ville.besoins.filter((b) => !famille || b.famille === famille)
+  const vendus = besoins.filter((b) => ville.offres.some((o) => o.produit === b.produit))
+  const absents = besoins.filter((b) => !vendus.includes(b))
   return (
     <aside className="panneau fiche" aria-label="Centre-ville choisi">
       <header>
@@ -14,6 +18,7 @@ export function FicheVille({ ville, onFermer }: { ville: VueVille; onFermer: () 
         </div>
         <button type="button" onClick={onFermer}>Fermer</button>
       </header>
+      <Familles presentes={ville.besoins.map((b) => b.famille)} choisie={famille} onChoisir={onFamille} />
       {vendus.map((b) => <Concurrence key={b.produit} besoin={b} offres={ville.offres.filter((o) => o.produit === b.produit)} />)}
       {absents.length > 0 && <p>Personne ne vend ici : {absents.map((b) => `${b.produit.toLocaleLowerCase('fr')} (${nombre(b.quantite)} par jour)`).join(', ')}.</p>}
       <p className="discret">Plus une boutique est loin, moins elle attire : un prix plus bas ou une meilleure qualité peuvent compenser.</p>

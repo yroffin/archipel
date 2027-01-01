@@ -14,7 +14,7 @@ import (
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
 var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, api.DemandeAchat{}, api.DemandeConstruction{}, api.DemandeLien{},
-	api.DemandePartie{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandeRayon{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
+	api.DemandePartie{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandeRayon{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.
 var valeurs = map[reflect.Type]string{
@@ -22,6 +22,7 @@ var valeurs = map[reflect.Type]string{
 	reflect.TypeFor[application.Teinte](): mots(application.Teintes),
 	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
 	reflect.TypeFor[domaine.Regard]():     mots(domaine.Regards),
+	reflect.TypeFor[domaine.Famille]():    mots(domaine.Familles),
 }
 
 // noms évite que deux types Go de même nom se confondent.

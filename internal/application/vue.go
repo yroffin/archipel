@@ -88,6 +88,7 @@ type VueUsage struct {
 	Genre    domaine.Genre    `json:"genre"`
 	Produit  string           `json:"produit"` // son id
 	Nom      string           `json:"nom"`     // celui du produit
+	Famille  *domaine.Famille `json:"famille"` // celle du produit, nulle s'il ne se vend pas
 	Capacite int              `json:"capacite"`
 	Frais    domaine.Centimes `json:"frais"`
 	Devis    VueDevis         `json:"devis"`
@@ -102,8 +103,17 @@ type VueDevis struct {
 
 // VueProduit est un produit que l'on peut choisir.
 type VueProduit struct {
-	Id  string `json:"id"`
-	Nom string `json:"nom"`
+	Id      string           `json:"id"`
+	Nom     string           `json:"nom"`
+	Famille *domaine.Famille `json:"famille"` // nulle pour ce que les clients n'achètent pas
+}
+
+// VuePriorite est un des ateliers qui se partagent ce que fait un bâtiment.
+type VuePriorite struct {
+	Atelier string `json:"atelier"` // son id
+	Nom     string `json:"nom"`
+	Produit string `json:"produit"` // ce qu'il fabrique
+	Premier bool   `json:"premier"` // il est livré avant les autres
 }
 
 // VueLiaison est un lien possible avec un autre bâtiment du joueur, ouvert ou coupé.
@@ -126,8 +136,9 @@ type VueCarte struct {
 
 // VueBesoin est ce qu'une ville veut chaque jour.
 type VueBesoin struct {
-	Produit  string `json:"produit"`
-	Quantite int    `json:"quantite"`
+	Produit  string          `json:"produit"`
+	Famille  domaine.Famille `json:"famille"`
+	Quantite int             `json:"quantite"`
 }
 
 // VueVille est un centre-ville.
@@ -269,8 +280,9 @@ type VueDetails struct {
 	Revente      domaine.Centimes  `json:"revente"`  // ce que rend sa vente
 	Produits     []VueProduit      `json:"produits"` // ce qu'il peut faire d'autre, ou mettre en rayon de plus
 	Liens        []VueLiaison      `json:"liens"`
-	Manques      []string          `json:"manques"`  // les matières qui ont arrêté un atelier
-	Gisement     *VueGisement      `json:"gisement"` // nul ailleurs que dans une extraction
+	Priorites    []VuePriorite     `json:"priorites"` // vide s'il ne se partage pas entre plusieurs ateliers
+	Manques      []string          `json:"manques"`   // les matières qui ont arrêté un atelier
+	Gisement     *VueGisement      `json:"gisement"`  // nul ailleurs que dans une extraction
 }
 
 // VueStock est une ligne de stock.
@@ -286,6 +298,7 @@ type VueRayon struct {
 	Id            string           `json:"id"` // celui du produit
 	Produit       string           `json:"produit"`
 	Regard        domaine.Regard   `json:"regard"`
+	Famille       domaine.Famille  `json:"famille"`
 	Prix          domaine.Centimes `json:"prix"`
 	PrixReference domaine.Centimes `json:"prixReference"`
 	PrixMaximal   domaine.Centimes `json:"prixMaximal"`
@@ -404,7 +417,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 			for _, r := range b.Rayons {
 				p, _ := v.catalogue.Produit(r.Produit)
 				produits = append(produits, p.Id)
-				vb.Rayons = append(vb.Rayons, VueRayon{Id: p.Id, Produit: p.Nom, Regard: p.Regard, Prix: r.Prix, PrixReference: p.PrixReference,
+				vb.Rayons = append(vb.Rayons, VueRayon{Id: p.Id, Produit: p.Nom, Regard: p.Regard, Famille: p.Famille, Prix: r.Prix, PrixReference: p.PrixReference,
 					PrixMaximal: domaine.PrixMaximal * p.PrixReference, Pas: p.PasDePrix(), Cout: v.catalogue.Cout(p.Id), Demande: r.Demande, Part: r.Part})
 			}
 			vb.Produit = v.nommer(produits...)
@@ -426,7 +439,7 @@ func (v *MondeVivant) nommer(produits ...string) string {
 
 func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison) *VueDetails {
 	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue), Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
-		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{},
+		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}, Priorites: []VuePriorite{},
 		Manques: append([]string{}, b.Manques(v.catalogue)...)}
 	if b.Genre == domaine.Extraction {
 		d.Gisement = v.voirGisement(v.monde.Carte.Noeud(b.Id), b.Fait)
@@ -441,7 +454,7 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 	if b.Genre != domaine.Extraction && len(b.Rayons) < domaine.RayonsMax {
 		for _, p := range v.catalogue.Produits {
 			if p.Id != b.Produit && !slices.ContainsFunc(b.Rayons, func(r domaine.Rayon) bool { return r.Produit == p.Id }) && v.catalogue.PeutFaire(b.Genre, p.Id) {
-				d.Produits = append(d.Produits, VueProduit{Id: p.Id, Nom: p.Nom})
+				d.Produits = append(d.Produits, VueProduit{Id: p.Id, Nom: p.Nom, Famille: famille(p)})
 			}
 		}
 	}
@@ -457,6 +470,11 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 		vue.Autre = batiment(m, autre).Nom
 		d.Liens = append(d.Liens, vue)
 	}
+	ateliers, premier := v.monde.Choix(b.Id, liaisons)
+	for _, id := range ateliers {
+		a := batiment(m, id)
+		d.Priorites = append(d.Priorites, VuePriorite{Atelier: id, Nom: a.Nom, Produit: v.nommer(a.Produit), Premier: id == premier})
+	}
 	stock := func(s domaine.Stock, place int) {
 		p, _ := v.catalogue.Produit(s.Produit)
 		d.Stocks = append(d.Stocks, VueStock{Produit: p.Nom, Quantite: s.Quantite, Place: place, Qualite: s.Qualite})
@@ -471,6 +489,14 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 		stock(b.Sortie, b.PlaceSortie(v.catalogue))
 	}
 	return d
+}
+
+// famille donne celle d'un produit, ou rien s'il ne se vend pas.
+func famille(p domaine.Produit) *domaine.Famille {
+	if p.Famille == "" {
+		return nil
+	}
+	return &p.Famille
 }
 
 // voirGisement mesure un gisement à ce rythme.
@@ -589,7 +615,7 @@ func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]compto
 		if besoin == 0 {
 			continue
 		}
-		vue.Besoins = append(vue.Besoins, VueBesoin{Produit: p.Nom, Quantite: besoin})
+		vue.Besoins = append(vue.Besoins, VueBesoin{Produit: p.Nom, Famille: p.Famille, Quantite: besoin})
 		for _, r := range ville.Routes {
 			c, existe := comptoirs[r.Boutique]
 			if r.Produit != p.Id || !existe || c.maison.Faillite {
@@ -705,7 +731,8 @@ func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 		vue := VueTerrain{Id: n.Id, Nom: n.Titre(v.catalogue), Genre: n.Genre, X: ou.X, Z: ou.Z, Prix: n.AVendre, PeutPayer: joueur.Tresorerie >= n.AVendre, RayonsMax: domaine.RayonsMax}
 		for _, choix := range v.usages(n) {
 			futur := domaine.NouveauBatiment(v.catalogue, choix, false)
-			vue.Usages = append(vue.Usages, VueUsage{Genre: choix.Genre, Produit: choix.Produit, Nom: v.nommer(choix.EnRayon()...),
+			p, _ := v.catalogue.Produit(choix.EnRayon()[0])
+			vue.Usages = append(vue.Usages, VueUsage{Genre: choix.Genre, Produit: choix.Produit, Nom: v.nommer(choix.EnRayon()...), Famille: famille(p),
 				Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue),
 				Devis: v.deviserTerrain(choix)})
 			if n.Genre == domaine.Extraction {

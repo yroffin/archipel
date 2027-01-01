@@ -32,6 +32,7 @@ noeuds:
   - { id: ma-carriere, ville: port, genre: extraction, maison: moi, produit: argile, gisement: 30000 }
   - { id: puits, ville: port, genre: extraction, produit: gaz, a_vendre: 3200, gisement: 40000 }
   - { id: quai, ville: port, genre: libre, nom: Terrain du Quai, a_vendre: 2400 }
+  - { id: bassin, ville: port, genre: libre, nom: Terrain du Bassin, a_vendre: 2400 }
   - { id: sa-ferme, ville: port, genre: ferme, maison: rival, produit: ble, niveau: 2 }
   - { id: son-atelier, ville: port, genre: atelier, maison: rival, produit: pain, niveau: 2 }
   - { id: sa-boutique, ville: port, genre: boutique, maison: rival, produits: [pain, fromage] }
@@ -44,6 +45,7 @@ liens:
   - { de: mon-atelier, a: ma-boutique }
   - { de: ma-boutique, a: port, distance: 1 }
   - { de: quai, a: port, distance: 1 }
+  - { de: bassin, a: port, distance: 1 }
   - { de: sa-ferme, a: son-atelier }
   - { de: son-atelier, a: sa-boutique }
   - { de: son-lait, a: sa-fromagerie }
@@ -101,6 +103,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Carte   domaine.Carte
 				// Ce qui est sorti du sol, sous un bâtiment ou sous un terrain revendu.
 				Gisements []domaine.Gisement
+				// L'atelier livré d'abord.
+				Priorites []domaine.Lien
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -173,6 +177,16 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					t.Errorf("%s : il reste %d, attendu %d", g.Noeud, lu, attendu)
 				}
 			}
+			for _, l := range avant.Priorites {
+				if !slices.ContainsFunc(e.Maisons[0].Batiments, func(b application.VueBatiment) bool {
+					return b.Id == l.De && slices.ContainsFunc(b.Details.Priorites, func(p application.VuePriorite) bool { return p.Atelier == l.A && p.Premier })
+				}) {
+					t.Errorf("la priorité %v est perdue", l)
+				}
+			}
+			if forme >= 10 && len(avant.Priorites) == 0 {
+				t.Error("le témoin n'a pas de priorité")
+			}
 			if forme >= 9 && len(avant.Gisements) < 2 {
 				t.Error("le témoin n'a pas de gisement entamé")
 			}
@@ -218,6 +232,10 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Revendre(c, m, "puits")
 		case 25:
 			m, err = domaine.Relier(m, "ma-ferme", "quai", false)
+		case 26:
+			m, err = domaine.Construire(c, m, "bassin", domaine.Atelier, []string{"pain"})
+		case 27:
+			m, err = domaine.Prioriser(m, "ma-ferme", "bassin")
 		case 30:
 			m, err = domaine.Revendre(c, m, "mon-etable")
 		case 35:

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Famille } from '../api/contrat'
 import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
@@ -18,6 +19,7 @@ export function Jeu() {
   const [menu, setMenu] = useState<'cartes' | 'comptes' | null>(null)
   const [produits, setProduits] = useState(false) // la page des produits remplace la vue du commerce
   const [produit, setProduit] = useState<string | null>(null)
+  const [famille, setFamille] = useState<Famille | null>(null) // la même sur tous les écrans, et d'une ville à l'autre
   const boutonProduits = useRef<HTMLButtonElement>(null)
   const [refus, setRefus] = useState('')
   const surLaCarte = etat?.niveaux === 2 && etat.ville === ''
@@ -67,10 +69,10 @@ export function Jeu() {
       <canvas ref={toile} className="vue" hidden={produits} aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
         <Bandeau etat={etat} maison={joueur} produits={produits} boutonProduits={boutonProduits} onProduits={() => setProduits(!produits)} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onComptes={() => setMenu('comptes')} onCartes={() => setMenu('cartes')} />
-        {produits ? <Produits etat={etat} choisi={produit} onChoisir={setProduit} /> : <>
+        {produits ? <Produits etat={etat} choisi={produit} famille={famille} onChoisir={setProduit} onFamille={setFamille} /> : <>
           {surLaCarte
             ? <Pays villes={etat.villes} onEntrer={aller} />
-            : <Marche maisons={etat.maisons} villes={etat.villes} terrains={etat.terrains} choisi={choisi} onChoisir={setChoisi} onRetour={etat.ville ? () => aller('') : undefined} />}
+            : <Marche maisons={etat.maisons} villes={etat.villes} terrains={etat.terrains} famille={famille} onFamille={setFamille} choisi={choisi} onChoisir={setChoisi} onRetour={etat.ville ? () => aller('') : undefined} />}
           {maison && batiment && (
             <Fiche key={batiment.id} maison={maison} batiment={batiment} onFermer={() => setChoisi(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
@@ -78,13 +80,14 @@ export function Jeu() {
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
               onProduit={(produit) => donner(ordres.produit({ batiment: batiment.id, produit }))}
               onLien={(de, a, ouvert) => donner(ordres.lien({ de, a, ouvert }))}
+              onPriorite={(a) => donner(ordres.priorite({ de: batiment.id, a }))}
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
           )}
           {terrain && (
             <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => setChoisi(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
           )}
-          {ville && <FicheVille ville={ville} onFermer={() => setChoisi(null)} />}
+          {ville && <FicheVille ville={ville} famille={famille} onFamille={setFamille} onFermer={() => setChoisi(null)} />}
           <section className="panneau journal">
             <h2>Journal</h2>
             <ul>{etat.journal.map((e, i) => <li key={etat.journal.length - i}><span className="discret">Jour {e.jour}</span> {e.texte}</li>)}</ul>

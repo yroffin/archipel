@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Etat, VueFicheProduit } from '../api/contrat'
+import type { Etat, Famille, VueFicheProduit } from '../api/contrat'
 import { lireProduits } from '../api/direct'
 import { chaine, GRADINS, type Places, ranger } from '../rendu/rangement'
 import { cleLien, Vitrine } from '../rendu/vitrine'
 import { euros, nombre } from '../textes'
+import { Familles } from './Familles'
 import { FicheProduit } from './FicheProduit'
 
-interface Props { etat: Etat; choisi: string | null; onChoisir: (id: string | null) => void }
+interface Props { etat: Etat; choisi: string | null; famille: Famille | null; onChoisir: (id: string | null) => void; onFamille: (famille: Famille | null) => void }
 
 /** La page des produits : elle demande le catalogue au serveur, une fois, puis le montre. */
 export function Produits(props: Props) {
@@ -21,7 +22,15 @@ export function Produits(props: Props) {
   return produits && <Gradins {...props} produits={produits} />
 }
 
-function Gradins({ etat, choisi, onChoisir, produits }: Props & { produits: readonly VueFicheProduit[] }) {
+/** Les produits vendus d'une famille, et tout ce qu'il faut pour les faire. */
+export function deLaFamille(produits: readonly VueFicheProduit[], famille: Famille | null): readonly VueFicheProduit[] {
+  if (!famille) return produits
+  const gardes = new Set(produits.filter((p) => p.vente?.famille === famille).flatMap((p) => [...chaine(produits, p.id)]))
+  return produits.filter((p) => gardes.has(p.id))
+}
+
+function Gradins({ etat, choisi, famille, onChoisir, onFamille, produits: tous }: Props & { produits: readonly VueFicheProduit[] }) {
+  const produits = useMemo(() => deLaFamille(tous, famille), [tous, famille])
   const places = useMemo(() => ranger(produits), [produits])
   const scene = useRef<HTMLDivElement>(null), etiquettes = useRef<HTMLDivElement>(null), libre = useRef<HTMLDivElement>(null)
   const vitrine = useRef<Vitrine | null>(null)
@@ -38,6 +47,7 @@ function Gradins({ etat, choisi, onChoisir, produits }: Props & { produits: read
         <div ref={scene} className="scene" />
         <div ref={etiquettes}><Noms produits={produits} places={places} choisi={choisi} onChoisir={onChoisir} /></div>
       </div>
+      <div className="filtre"><Familles presentes={tous.flatMap((p) => p.vente?.famille ?? [])} choisie={famille} onChoisir={onFamille} /></div>
       <div ref={libre} className="libre" />
       {produit
         ? <FicheProduit produit={produit} produits={produits} etat={etat} onChoisir={onChoisir} />

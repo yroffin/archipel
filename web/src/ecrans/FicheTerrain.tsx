@@ -3,6 +3,7 @@ import type { Genre, VueDevis, VueTerrain, VueUsage } from '../api/contrat'
 import { lireDevis } from '../api/direct'
 import { euros, genres, nombre } from '../textes'
 import { Devis } from './Devis'
+import { ListeDeProduits, parFamille } from './Familles'
 import { Gisement } from './Gisement'
 
 interface Props { terrain: VueTerrain; onConstruire: (genre: Genre, produits: readonly string[]) => void; onFermer: () => void }
@@ -32,11 +33,7 @@ export function FicheTerrain({ terrain: t, onConstruire, onFermer }: Props) {
         </div>
         {usage.genre === 'boutique'
           ? <ChoixDesRayons usages={duGenre} choisis={choix.produits} max={t.rayonsMax} onChoisir={(produits) => setChoix({ ...choix, produits })} />
-          : (
-            <select aria-label="Produit" value={usage.produit} onChange={(e) => setChoix({ ...choix, produits: [e.target.value] })}>
-              {duGenre.map((u) => <option key={u.produit} value={u.produit}>{u.nom}</option>)}
-            </select>
-          )}
+          : <ListeDeProduits nom="Produit" produits={duGenre.map((u) => ({ id: u.produit, nom: u.nom, famille: u.famille }))} choisi={usage.produit} onChoisir={(produit) => setChoix({ ...choix, produits: [produit] })} />}
       </>}
       <dl>
         {t.gisement && <Gisement gisement={t.gisement} rythme="à pleine capacité" />}
@@ -69,25 +66,30 @@ function useDevis(terrain: VueTerrain, genre: Genre | undefined, produits: reado
 
 interface ChoixProps { usages: readonly VueUsage[]; choisis: readonly string[]; max: number; onChoisir: (produits: string[]) => void }
 
-/** Une case par produit : il en reste toujours une cochée, et jamais plus que le maximum. */
+/** Une case par produit, famille par famille : il en reste toujours une cochée, et jamais plus que le maximum. */
 export function ChoixDesRayons({ usages, choisis, max, onChoisir }: ChoixProps) {
   const basculer = (produit: string) => onChoisir(usages.map((u) => u.produit).filter((p) => (p === produit) !== choisis.includes(p)))
   return (
     <div role="group" aria-label="Rayons">
       <h3>Rayons <span className="discret">{choisis.length} sur {max} au plus</span></h3>
-      <ul className="liens">
-        {usages.map(({ produit, nom }) => {
-          const coche = choisis.includes(produit)
-          return (
-            <li key={produit}>
-              <label>
-                <input type="checkbox" checked={coche} disabled={coche ? choisis.length === 1 : choisis.length >= max} onChange={() => basculer(produit)} />
-                <span>{nom}</span>
-              </label>
-            </li>
-          )
-        })}
-      </ul>
+      {parFamille(usages).map((groupe) => (
+        <div key={groupe.nom} className="groupe" role="group" aria-label={groupe.nom}>
+          <span className="discret">{groupe.nom}</span>
+          <ul className="liens">
+            {groupe.produits.map(({ produit, nom }) => {
+              const coche = choisis.includes(produit)
+              return (
+                <li key={produit}>
+                  <label>
+                    <input type="checkbox" checked={coche} disabled={coche ? choisis.length === 1 : choisis.length >= max} onChange={() => basculer(produit)} />
+                    <span>{nom}</span>
+                  </label>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   )
 }

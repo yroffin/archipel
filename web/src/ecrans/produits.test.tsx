@@ -4,15 +4,15 @@ import type { VueFicheProduit } from '../api/contrat'
 import { lireCatalogue } from '../rendu/catalogue.essai'
 import { ranger } from '../rendu/rangement'
 import { FicheProduit } from './FicheProduit'
-import { Noms } from './Produits'
+import { deLaFamille, Noms } from './Produits'
 
 const matiere = (id: string, nom: string, batiment: string, cout: number): VueFicheProduit => ({ id, nom, batiment, recette: [], travail: cout, cout, vente: null })
 /** Ce que le serveur envoie pour ces produits du jeu. */
 const produits: VueFicheProduit[] = [
   matiere('ble', 'Blé', 'Ferme', 40), matiere('sable', 'Sable', 'Carrière', 50), matiere('gaz', 'Gaz', 'Puits', 90),
   { id: 'verre', nom: 'Verre', batiment: 'Atelier', travail: 120, cout: 310, vente: null, recette: [{ produit: 'sable', nom: 'Sable', quantite: 2, cout: 100 }, { produit: 'gaz', nom: 'Gaz', quantite: 1, cout: 90 }] },
-  { id: 'pain', nom: 'Pain', batiment: 'Atelier', travail: 20, cout: 100, vente: { prix: 160, marge: 60, besoin: 35, regard: 'prix' }, recette: [{ produit: 'ble', nom: 'Blé', quantite: 2, cout: 80 }] },
-  { id: 'carafe', nom: 'Carafe', batiment: 'Atelier', travail: 300, cout: 610, vente: { prix: 1250, marge: 640, besoin: 2, regard: 'qualite' }, recette: [{ produit: 'verre', nom: 'Verre', quantite: 1, cout: 310 }] },
+  { id: 'pain', nom: 'Pain', batiment: 'Atelier', travail: 20, cout: 100, vente: { prix: 160, marge: 60, besoin: 35, regard: 'prix', famille: 'alimentation' }, recette: [{ produit: 'ble', nom: 'Blé', quantite: 2, cout: 80 }] },
+  { id: 'carafe', nom: 'Carafe', batiment: 'Atelier', travail: 300, cout: 610, vente: { prix: 1250, marge: 640, besoin: 2, regard: 'qualite', famille: 'maison' }, recette: [{ produit: 'verre', nom: 'Verre', quantite: 1, cout: 310 }] },
 ]
 const fiche = (id: string, fabriques: string[] = [], enRayon: string[] = []) => renderToStaticMarkup(
   <FicheProduit produit={produits.find((p) => p.id === id)!} produits={produits} etat={{ fabriques, enRayon }} onChoisir={() => {}} />).replace(/[  ]/g, ' ')
@@ -56,4 +56,11 @@ it('pose un vrai bouton par produit du catalogue, et n’éclaire que la chaîne
   expect([...html.matchAll(/data-lien="([^"]+)">/g)].map(([, lien]) => lien).sort()).toEqual(['gaz verre', 'sable verre', 'verre carafe'])
   expect(page('tarte')).toMatch(/data-lien="ble tarte">× 3</)
   expect(page(null)).not.toContain('eclaire')
+})
+
+it('garde d’une famille ses produits vendus, et toute leur chaîne', () => {
+  const ids = (famille: Parameters<typeof deLaFamille>[1]) => deLaFamille(lireCatalogue(), famille).map((p) => p.id).sort()
+  expect(ids('loisirs')).toEqual(['bois', 'livre', 'papier'])
+  expect(ids('habillement')).toEqual(['chaussures', 'cuir', 'drap', 'laine', 'manteau', 'peau'])
+  expect(ids(null)).toHaveLength(32)
 })

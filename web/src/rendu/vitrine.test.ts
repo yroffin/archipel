@@ -2,7 +2,7 @@ import { type BufferGeometry, Color, Mesh, MeshLambertMaterial, type Object3D, t
 import { beforeEach, expect, it, vi } from 'vitest'
 import { lireCatalogue } from './catalogue.essai'
 import { maquette, MODELES } from './maquettes'
-import { ranger } from './rangement'
+import { chaine, ranger } from './rangement'
 import { cleLien, Vitrine } from './vitrine'
 import { Vue } from './vue'
 
@@ -43,21 +43,27 @@ class Element extends EventTarget {
   readonly style: Record<string, string> = {}
   readonly dataset: Record<string, string> = {}
   readonly enfants = new Set<Element>()
-  readonly clientWidth = 1280
-  readonly clientHeight = 720
+  readonly clientWidth: number
+  readonly clientHeight: number
+  offsetWidth = 0
+  offsetHeight = 0
+  hidden = false
   width = 0
   height = 0
   parent: Element | null = null
+  constructor(large = 1280, haut = 720) { super(); this.clientWidth = large; this.clientHeight = haut }
   get ownerDocument() { return globalThis.document }
   getRootNode() { return globalThis.document }
   append(e: Element) { this.enfants.add(e); e.parent = this }
   remove() { this.parent?.enfants.delete(this) }
-  getBoundingClientRect() { return { left: 0, top: 0, right: 1280, bottom: 720, width: 1280, height: 720 } }
+  getBoundingClientRect() { return { left: 0, top: 0, right: this.clientWidth, bottom: this.clientHeight, width: this.clientWidth, height: this.clientHeight } }
   getContext() { return { measureText: () => ({ width: 100 }), fillText() {}, strokeText() {}, clearRect() {} } }
   querySelectorAll(question: string) { return [...this.enfants].filter((e) => question.slice(6, -1) in e.dataset) }
 }
 
 const produits = lireCatalogue('\n  - id: tarte\n    nom: Tarte\n    travail: 1\n    recette:\n      - { produit: ble, quantite: 1 }\n    prix_reference: 4\n    besoin: 2\n    clients: prix\n')
+
+const places = ranger(produits)
 
 beforeEach(() => {
   carte.gardes.clear()
@@ -67,13 +73,20 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
 })
 
-function ouvrir() {
-  const scene = new Element(), etiquettes = new Element(), libre = new Element()
+/** Un écran, la partie que les panneaux laissent, et la taille des textes mesurée dans un navigateur : par lettre, puis le bord. */
+interface Ecran { taille: [number, number]; libre: [number, number]; lettre: number; bord: number; haut: number; pastille: [number, number] }
+const BUREAU: Ecran = { taille: [1280, 720], libre: [904, 556], lettre: 8, bord: 22, haut: 41, pastille: [30, 20] }
+const TELEPHONE: Ecran = { taille: [390, 844], libre: [382, 200], lettre: 5, bord: 8, haut: 16, pastille: [20, 14] }
+
+function ouvrir(ecran = BUREAU) {
+  const scene = new Element(...ecran.taille), etiquettes = new Element(), libre = new Element(...ecran.libre)
   const noter = (sorte: string, cle: string) => { const e = new Element(); e.dataset[sorte] = cle; etiquettes.append(e); return e }
   const noms = new Map(produits.map((p) => [p.id, noter('ancre', p.id)]))
   const quantites = new Map(produits.flatMap((p) => p.recette.map((i) => [cleLien(i.produit, p.id), noter('lien', cleLien(i.produit, p.id))] as const)))
+  for (const p of produits) Object.assign(noms.get(p.id)!, { offsetWidth: Math.max(p.nom.length, ecran === BUREAU ? 7 : 0) * ecran.lettre + ecran.bord, offsetHeight: ecran.haut })
+  for (const q of quantites.values()) Object.assign(q, { offsetWidth: ecran.pastille[0], offsetHeight: ecran.pastille[1] })
   const cadre = { scene, etiquettes, libre } as unknown as ConstructorParameters<typeof Vitrine>[0]
-  return { scene, noms, quantites, vitrine: new Vitrine(cadre, produits, ranger(produits), () => {}) }
+  return { scene, noms, quantites, vitrine: new Vitrine(cadre, produits, places, () => {}) }
 }
 const dessiner = () => { for (const boucle of carte.boucles.values()) boucle(16) }
 
@@ -103,7 +116,7 @@ it('ouvre et ferme vingt fois : une seule scène active, et rien ne reste', () =
   expect(carte.gardes).toEqual(avant)
   vue.liberer()
   expect(carte.actives.size).toBe(0)
-})
+}, 30_000) // vingt fois toutes les maquettes : plusieurs secondes sur une machine chargée
 
 it('pose chaque nom et chaque quantité dans l’écran, un produit ajouté au catalogue compris', () => {
   const { noms, quantites, vitrine } = ouvrir()
@@ -118,6 +131,41 @@ it('pose chaque nom et chaque quantité dans l’écran, un produit ajouté au c
   }
   expect(noms.get('tarte')!.style.transform).toBeTruthy()
   expect(quantites.get(cleLien('ble', 'tarte'))!.style.transform).toBeTruthy()
+  vitrine.liberer()
+})
+
+it.each([['un bureau', BUREAU], ['un téléphone', TELEPHONE], ['un téléphone court', { ...TELEPHONE, taille: [390, 568], libre: [382, 100] } as Ecran]])('ne laisse aucun nom ni aucune quantité en couvrir un autre, sur %s', (_, ecran) => {
+  const { noms, quantites, vitrine } = ouvrir(ecran)
+  const place = (e: Element) => {
+    const [x, y] = e.style.transform!.match(/-?[\d.]+/g)!.map(Number)
+    return { x: x!, y: y!, l: e.offsetWidth, h: e.offsetHeight }
+  }
+  const couvre = (a: Element, b: Element) => {
+    const p = place(a), q = place(b)
+    return Math.abs(p.x - q.x) < (p.l + q.l) / 2 && Math.abs(p.y - q.y) < (p.h + q.h) / 2
+  }
+  let montrees = 0
+  for (const { id } of produits) {
+    const eclaires = chaine(produits, id)
+    for (const [cle, q] of quantites) q.hidden = !eclaires.has(cle.split(' ')[1]!)
+    vitrine.montrer([], id)
+    dessiner()
+    const textes = [...noms, ...[...quantites].filter(([, q]) => !q.hidden && q.style.visibility !== 'hidden')]
+    montrees += textes.length - noms.size
+    for (const [i, [un, a]] of textes.entries()) for (const [deux, b] of textes.slice(i + 1)) expect(couvre(a, b), `${id} : ${un} et ${deux}`).toBe(false)
+  }
+  expect(montrees).toBeGreaterThan(10) // elles ne se sont pas toutes cachées
+  vitrine.liberer()
+})
+
+it('laisse voir les maquettes du rang de devant, tout en haut', () => {
+  const { noms, vitrine } = ouvrir()
+  vitrine.montrer([], null)
+  dessiner()
+  const y = (id: string) => Number(noms.get(id)!.style.transform!.match(/-?[\d.]+/g)![1])
+  const rang = (r: number) => [...places].filter(([, p]) => p.gradin === 2 && p.rang === r).map(([id]) => y(id))
+  // Entre les deux rangées de noms, il reste la hauteur des maquettes des deux rangs.
+  expect(Math.min(...rang(0)) - Math.max(...rang(1))).toBeGreaterThan(BUREAU.haut + 60)
   vitrine.liberer()
 })
 

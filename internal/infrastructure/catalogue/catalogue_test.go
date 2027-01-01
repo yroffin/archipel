@@ -34,6 +34,23 @@ func TestFichiersRefuses(t *testing.T) {
 	}
 }
 
+// Un produit vendu sans famille est refusé, avec son nom et ce que l'on peut écrire.
+func TestUnProduitVenduAUneFamille(t *testing.T) {
+	bon := string(config.Produits)
+	for cas, source := range map[string]string{
+		"sans famille":     strings.Replace(bon, "    famille: loisirs\n", "", 1),
+		"famille inconnue": strings.Replace(bon, "famille: loisirs", "famille: jeux", 1),
+	} {
+		_, err := Lire([]byte(source), config.Batiments)
+		if source == bon || err == nil || !strings.Contains(err.Error(), "livre : ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou equipement") {
+			t.Errorf("%s : %v", cas, err)
+		}
+	}
+	if _, err := Lire([]byte(strings.Replace(bon, "travail: 0.25", "travail: 0.25, famille: maison", 1)), config.Batiments); err == nil || !strings.Contains(err.Error(), "betterave : famille ne sert que") {
+		t.Errorf("une matière avec une famille : %v", err)
+	}
+}
+
 func TestBatimentsRefuses(t *testing.T) {
 	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: extraction, capacite: 1000, frais: 60, travaux: 4200, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
 	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
@@ -55,7 +72,7 @@ func TestBatimentsRefuses(t *testing.T) {
 	}
 }
 
-// Dès le premier jour, chacun des sept produits est vendu par au moins un rival, et une chaîne complète le fabrique.
+// Dès le premier jour, chacun des quatorze produits est vendu par au moins un rival, et une chaîne complète le fabrique.
 func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 	c, err := Lire(config.Produits, config.Batiments)
 	if err != nil {
@@ -76,9 +93,12 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 				}
 			}
 		}
-		for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau", "vaisselle", "carafe"} {
-			if vendus[p] == 0 {
-				t.Errorf("aucun rival ne vend de %s : %v", p, vendus)
+		if len(vendus) != 14 {
+			t.Errorf("%d produits vendus", len(vendus))
+		}
+		for _, p := range c.Produits {
+			if p.Besoin > 0 && vendus[p.Id] == 0 {
+				t.Errorf("aucun rival ne vend de %s : %v", p.Id, vendus)
 			}
 		}
 		return
@@ -304,7 +324,7 @@ func BenchmarkJourneeFrance(b *testing.B) {
 		}
 	}
 	for ; vendus < 22; vendus++ {
-		beaucoup.Produits = append(beaucoup.Produits, domaine.Produit{Id: fmt.Sprintf("essai-%d", vendus), Nom: "Essai", Travail: 100, PrixReference: 300, Besoin: 5, Regard: domaine.RegardPrix})
+		beaucoup.Produits = append(beaucoup.Produits, domaine.Produit{Id: fmt.Sprintf("essai-%d", vendus), Nom: "Essai", Travail: 100, PrixReference: 300, Besoin: 5, Regard: domaine.RegardPrix, Famille: domaine.Alimentation})
 	}
 	for _, l := range (Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}).Lister() {
 		if l.Carte.Id != "france" {

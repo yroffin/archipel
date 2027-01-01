@@ -27,6 +27,8 @@ export interface VueCadre {
 
 export type Genre = 'ferme' | 'extraction' | 'atelier' | 'boutique' | 'ville' | 'libre'
 
+export type Famille = 'alimentation' | 'maison' | 'habillement' | 'loisirs' | 'equipement'
+
 export interface VueDevis {
   readonly remplissage: number
   readonly attente: number
@@ -37,6 +39,7 @@ export interface VueUsage {
   readonly genre: Genre
   readonly produit: string
   readonly nom: string
+  readonly famille: Famille | null
   readonly capacite: number
   readonly frais: number
   readonly devis: VueDevis
@@ -101,6 +104,7 @@ export interface VueStock {
 export interface VueProduit {
   readonly id: string
   readonly nom: string
+  readonly famille: Famille | null
 }
 
 export interface VueLiaison {
@@ -110,6 +114,13 @@ export interface VueLiaison {
   readonly arrive: boolean
   readonly produit: string
   readonly ouverte: boolean
+}
+
+export interface VuePriorite {
+  readonly atelier: string
+  readonly nom: string
+  readonly produit: string
+  readonly premier: boolean
 }
 
 export interface VueDetails {
@@ -128,6 +139,7 @@ export interface VueDetails {
   readonly revente: number
   readonly produits: readonly VueProduit[]
   readonly liens: readonly VueLiaison[]
+  readonly priorites: readonly VuePriorite[]
   readonly manques: readonly string[]
   readonly gisement: VueGisement | null
 }
@@ -138,6 +150,7 @@ export interface VueRayon {
   readonly id: string
   readonly produit: string
   readonly regard: Regard
+  readonly famille: Famille
   readonly prix: number
   readonly prixReference: number
   readonly prixMaximal: number
@@ -171,6 +184,7 @@ export interface VueMaison {
 
 export interface VueBesoin {
   readonly produit: string
+  readonly famille: Famille
   readonly quantite: number
 }
 
@@ -257,6 +271,7 @@ export interface VueVente {
   readonly marge: number
   readonly besoin: number
   readonly regard: Regard
+  readonly famille: Famille
 }
 
 export interface VueFicheProduit {
@@ -287,6 +302,11 @@ export interface DemandeLien {
 
 export interface DemandePartie {
   readonly carte: string
+}
+
+export interface DemandePriorite {
+  readonly de: string
+  readonly a: string
 }
 
 export interface DemandePrix {

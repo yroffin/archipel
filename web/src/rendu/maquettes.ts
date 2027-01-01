@@ -59,7 +59,7 @@ const suite = (n: number) => Array.from({ length: n }, (_, i) => i)
 /** L'angle d'or : n points bien répartis, sans hasard. */
 const OR = Math.PI * (3 - Math.sqrt(5))
 
-function planche(e: Etabli, l = 2, p = 1.4): void { e.bloc([l, 0.16, p], 'bois', [0, 0.08, 0], 0.07) }
+function plateau(e: Etabli, l = 2, p = 1.4): void { e.bloc([l, 0.16, p], 'bois', [0, 0.08, 0], 0.07) }
 
 /** Un polygone fermé, à découper. */
 function forme(...points: (readonly [number, number])[]): Shape { return new Shape(points.map(([x, y]) => new Vector2(x, y))) }
@@ -89,7 +89,7 @@ const maquettes: Readonly<Record<string, (e: Etabli) => void>> = {
     e.tourner([[0.2, 0], [0.27, 0.62]], 'verre', [0.85, 0, 0.55], 'verre')
   },
   raisin(e) {
-    planche(e)
+    plateau(e)
     const grains = suite(46).map((i) => {
       const t = i / 45, y = 2 - t * 1.55, large = (t < 0.15 ? 0.35 + t * 1.6 : 0.62 * Math.sqrt(1 - ((t - 0.15) / 0.9) ** 2)) * (i % 2 ? 1 : 0.8)
       return place(new Vector3(Math.cos(i * OR) * large, y, Math.sin(i * OR) * large), HAUT, 0.9 + (i % 4) * 0.05)
@@ -139,12 +139,12 @@ const maquettes: Readonly<Record<string, (e: Etabli) => void>> = {
     for (const [nom, gros, long] of [['etoffe', 0.3, 1.65], ['creme', 0.1, 1.8]] as const) e.rouleau(gros, long, nom, [0, 1.2, 0]).rotation.z = Math.PI / 2
   },
   verre(e) {
-    planche(e, 1.7, 1)
+    plateau(e, 1.7, 1)
     for (const i of suite(4)) e.bloc([1.35, 1.5, 0.06], i ? 'verre' : 'vitre', [i * 0.05, 0.92, -0.3 + i * 0.19], 0.02, 'verre').rotation.x = -0.08
     for (const x of [-0.7, 0.8]) e.bloc([0.08, 0.5, 0.85], 'bois', [x, 0.36, 0], 0.03)
   },
   pain(e) {
-    planche(e, 2.1, 1.3)
+    plateau(e, 2.1, 1.3)
     e.boule(1, 'croute', [0, 0.52, 0]).scale.set(0.95, 0.52, 0.6)
     for (const i of suite(4)) {
       const x = -0.48 + i * 0.32, haut = 0.5 + 0.52 * Math.sqrt(1 - (x / 0.95) ** 2)
@@ -209,6 +209,168 @@ const maquettes: Readonly<Record<string, (e: Etabli) => void>> = {
     e.tourner([[0, 0], [0.7, 0], [0.78, 0.1], [0.77, 0.34], [0.55, 0.8], [0.24, 1.22], [0.17, 1.5], [0.19, 1.72], [0.34, 1.86]], 'verre', undefined, 'verre')
     e.rouleau(0.13, 0.22, 'vitre', [0, 1.82, 0], 'brillant')
     e.boule(0.23, 'vitre', [0, 2.1, 0], 'brillant')
+  },
+  fruit(e) {
+    for (const [x, z, r, nom] of [[-0.5, 0.2, 0.52, 'fruit'], [0.5, 0.3, 0.48, 'fruit'], [0.02, -0.45, 0.5, 'vigne']] as const) {
+      e.tourner([[0, 0.1], [0.3, 0], [0.72, 0.25], [0.95, 0.85], [0.82, 1.4], [0.45, 1.66], [0.12, 1.58], [0, 1.45]].map(([a, b]) => [a! * r, b! * r] as const), nom, [x, 0, z], 'brillant')
+      e.fil([[x, r * 1.45, z], [x + 0.03, r * 1.85, z], [x + 0.1, r * 2.15, z]], 0.035, 'bois')
+      const feuille = e.boule(0.17, 'vigne', [x + 0.23, r * 1.95, z])
+      feuille.scale.set(1, 0.18, 0.5)
+      feuille.rotation.z = 0.4
+    }
+    e.fil([[0.02, 0.8, -0.45], [0.02, 1, -0.45]], 0.03, 'bois')
+  },
+  betterave(e) {
+    for (const [x, z, t, tour] of [[-0.42, 0.1, 1, 0.1], [0.5, 0.25, 0.8, -0.2]] as const) {
+      e.tourner([[0, 0], [0.05, 0.1], [0.3, 0.32], [0.56, 0.65], [0.55, 0.95], [0.3, 1.18], [0, 1.22]].map(([a, b]) => [a! * t, b! * t] as const), 'betterave', [x, 0, z])
+      for (const y of [0.5, 0.72]) e.anneau(0.5 * t * (y === 0.5 ? 0.86 : 1.13), 0.022, 'vin', [x, y * t, z]).rotation.x = Math.PI / 2
+      for (const i of suite(5)) {
+        const angle = i * 1.26 + tour, c = Math.cos(angle) * 0.32 * t, s = Math.sin(angle) * 0.32 * t
+        e.fil([[x, 1.15 * t, z], [x + c * 0.5, 1.5 * t, z + s * 0.5], [x + c, 1.75 * t, z + s]], 0.04, 'betterave')
+        const feuille = e.boule(0.24 * t, 'vigne', [x + c * 1.25, 1.95 * t, z + s * 1.25])
+        feuille.scale.set(0.75, 1.5, 0.4)
+        feuille.rotation.y = -angle + Math.PI / 2
+      }
+    }
+  },
+  legume(e) {
+    plateau(e, 2.2, 1.5)
+    for (const i of suite(3)) {
+      const z = 0.5 - i * 0.28, x = -0.15 + i * 0.1, y = 0.34 + (i === 1 ? 0.18 : 0)
+      e.poser(new ConeGeometry(0.2, 1.25, 16), 'carotte', [x, y, z]).rotation.z = -Math.PI / 2 - 0.05
+      for (const k of suite(3)) e.fil([[x - 0.6, y, z], [x - 0.8, y + 0.1 + k * 0.06, z + (k - 1) * 0.1], [x - 0.98, y + 0.06 + k * 0.1, z + (k - 1) * 0.18]], 0.04, 'vigne')
+    }
+    e.boule(0.5, 'vigne', [0.58, 0.64, -0.25])
+    for (const i of suite(5)) {
+      const angle = i * 1.256, feuille = e.boule(0.42, i % 2 ? 'vigne' : 'feuillage', [0.58 + Math.cos(angle) * 0.24, 0.56, -0.25 + Math.sin(angle) * 0.24])
+      feuille.scale.set(0.45, 1, 1)
+      feuille.rotation.y = -angle
+    }
+    e.boule(0.26, 'fruit', [0.95, 0.4, 0.5], 'brillant')
+    e.poser(new ConeGeometry(0.1, 0.07, 5), 'vigne', [0.95, 0.66, 0.5])
+  },
+  bois(e) {
+    for (const [x, y] of [[-0.55, 0.43], [0.55, 0.43], [0, 1.2]] as const) {
+      e.rouleau(0.44, 1.9, 'porte', [x, y, 0]).rotation.x = Math.PI / 2
+      e.rouleau(0.37, 1.94, 'creme', [x, y, 0]).rotation.x = Math.PI / 2
+      for (const r of [0.12, 0.24]) e.anneau(r, 0.018, 'bois', [x, y, 0.97])
+    }
+    e.rouleau(0.1, 0.5, 'porte', [0.3, 1.55, 0.2]).rotation.z = -0.7
+  },
+  peau(e) {
+    for (const c of [-1, 1]) e.rouleau(0.07, 2.2, 'bois', [c * 0.98, 1.1, 0])
+    for (const y of [0.25, 2.05]) e.rouleau(0.06, 2.25, 'bois', [0, y, 0]).rotation.z = Math.PI / 2
+    const tendue = new Shape().moveTo(-0.72, 0.42).quadraticCurveTo(-0.35, 0.62, 0, 0.45).quadraticCurveTo(0.35, 0.62, 0.72, 0.42).quadraticCurveTo(0.5, 1.15, 0.72, 1.85)
+      .quadraticCurveTo(0.3, 1.66, 0.14, 1.92).lineTo(-0.14, 1.92).quadraticCurveTo(-0.3, 1.66, -0.72, 1.85).quadraticCurveTo(-0.5, 1.15, -0.72, 0.42)
+    e.decouper(tendue, 0.04, 'peau', [0, 0, 0], 0.03)
+    for (const [x, y, r] of [[-0.2, 1.3, 0.2], [0.25, 0.95, 0.15], [0.2, 1.5, 0.1]] as const) e.boule(r, 'cuir', [x, y, 0.04]).scale.z = 0.12
+    for (const x of [-1, 1]) for (const [y, bas] of [[0.42, 0.25], [1.85, 2.05]] as const) e.fil([[x * 0.72, y, 0], [x * 0.85, (y + bas) / 2, 0.02], [x * 0.98, bas, 0]], 0.025, 'ficelle')
+  },
+  sucre(e) {
+    e.tourner([[0, 0.05], [0.56, 0.05], [0.5, 0.5], [0.3, 1.45], [0.16, 1.85], [0, 1.95]], 'lait', [-0.35, 0, -0.15])
+    e.tourner([[0.6, 0], [0.585, 0.3], [0.53, 0.72]], 'etoffe', [-0.35, 0, -0.15])
+    e.anneau(0.54, 0.035, 'ficelle', [-0.35, 0.5, -0.15]).rotation.x = Math.PI / 2
+    for (const [x, y, z, tour] of [[0.62, 0.17, 0.45, 0.2], [0.98, 0.17, 0.1, -0.3], [0.3, 0.17, 0.85, 0.6], [0.78, 0.5, 0.3, 0.5]] as const) e.bloc([0.33, 0.33, 0.33], 'lait', [x, y, z], 0.04).rotation.y = tour
+  },
+  planche(e) {
+    for (const i of suite(4)) for (const k of suite(3)) {
+      const long = i % 2 === 0, ecart = (k - 1) * 0.52
+      e.bloc(long ? [2.1, 0.17, 0.44] : [0.44, 0.17, 1.6], (i + k) % 2 ? 'paille' : 'facade', long ? [0, 0.1 + i * 0.2, ecart] : [ecart * 1.3, 0.1 + i * 0.2, 0], 0.025)
+    }
+    const posee = e.bloc([0.42, 2, 0.12], 'facade', [0.62, 1.35, -0.25], 0.025)
+    posee.rotation.set(-0.3, 0, -0.5)
+  },
+  papier(e) {
+    for (const i of suite(7)) e.bloc([1.5, 0.07, 1.1], i % 3 === 2 ? 'creme' : 'lait', [-0.1, 0.05 + i * 0.085, -0.1], 0.015).rotation.y = ((i * 7) % 5 - 2) * 0.05
+    for (const [x, y, z, tour] of [[0, 0.83, 0.1, 0.25], [-0.1, 0.83, -0.4, -0.1]] as const) {
+      const axe = new Group()
+      axe.add(e.rouleau(0.19, 1.5, 'lait', [0, 0, 0]), e.rouleau(0.1, 1.52, 'laine-fil', [0, 0, 0]), e.rouleau(0.2, 0.12, 'ficelle', [0, 0, 0]))
+      axe.rotation.set(0, tour, Math.PI / 2)
+      axe.position.set(x, y, z)
+      e.groupe.add(axe)
+    }
+  },
+  cuir(e) {
+    for (const [i, nom] of (['cuir', 'peau', 'cuir'] as const).entries()) e.bloc([1.7, 0.12, 1.15], nom, [0, 0.07 + i * 0.13, 0], 0.05).rotation.y = (i - 1) * 0.07
+    for (const [x, y, z] of [[0, 0.72, 0.28], [0, 0.72, -0.32], [0, 1.23, 0]] as const) {
+      e.rouleau(0.3, 1.55, 'cuir', [x, y, z], 'brillant').rotation.z = Math.PI / 2
+      e.rouleau(0.17, 1.57, 'peau', [x, y, z]).rotation.z = Math.PI / 2
+      for (const c of [-0.45, 0.45]) e.anneau(0.31, 0.03, 'porte', [c, y, z]).rotation.y = Math.PI / 2
+    }
+  },
+  confiture(e) {
+    e.tourner([[0, 0.05], [0.66, 0.05], [0.72, 0.15], [0.72, 1.1], [0.6, 1.22], [0, 1.22]], 'confiture', undefined, 'brillant')
+    e.tourner([[0, 0], [0.72, 0], [0.8, 0.1], [0.8, 1.15], [0.62, 1.4], [0.62, 1.55]], 'verre', undefined, 'verre')
+    e.tourner([[0.74, 1.3], [0.66, 1.5], [0.67, 1.7], [0.5, 1.76], [0, 1.78]], 'etoffe-rouge')
+    e.anneau(0.68, 0.045, 'creme', [0, 1.53, 0]).rotation.x = Math.PI / 2
+    e.bloc([0.8, 0.5, 0.06], 'creme', [0, 0.65, 0.8], 0.05)
+    e.boule(0.13, 'fruit', [0, 0.67, 0.84]).scale.z = 0.3
+  },
+  biscuit(e) {
+    e.tourner([[0, 0.02], [0.7, 0.02], [1.15, 0.14], [1.15, 0.2], [0.7, 0.1], [0, 0.1]], 'faience', undefined, 'brillant')
+    const pose = (x: number, y: number, z: number, debout = false) => {
+      const rond = new Group()
+      rond.add(e.rouleau(0.5, 0.15, 'brioche-fond', [0, 0, 0]))
+      for (const i of suite(7)) rond.add(e.boule(0.065, 'porte', [Math.cos(i * OR) * Math.sqrt(i / 7) * 0.42, 0.08, Math.sin(i * OR) * Math.sqrt(i / 7) * 0.42]))
+      rond.position.set(x, y, z)
+      if (debout) rond.rotation.set(1.15, 0, -0.2)
+      e.groupe.add(rond)
+    }
+    for (const i of suite(5)) pose(-0.35 + (i % 2) * 0.08, 0.2 + i * 0.17, -0.15 + (i % 3) * 0.04)
+    pose(0.5, 0.52, 0.2, true)
+    pose(0.05, 0.2, 0.55)
+  },
+  soupe(e) {
+    e.tourner([[0, 0], [0.45, 0], [0.5, 0.12], [0.85, 0.45], [1.08, 1], [1, 1], [0.78, 0.5], [0, 0.3]], 'faience', undefined, 'brillant')
+    e.tourner([[0.5, 0.005], [1.1, 0.005], [1.25, 0.07]], 'creme')
+    e.rouleau(0.98, 0.05, 'soupe', [0, 0.86, 0], 'brillant')
+    for (const i of suite(9)) e.bloc([0.16, 0.1, 0.16], i % 3 ? 'carotte' : 'vigne', [Math.cos(i * OR) * (0.2 + i * 0.07), 0.9, Math.sin(i * OR) * (0.2 + i * 0.07)], 0.03).rotation.y = i
+    e.fil([[0.3, 0.95, 0.1], [0.75, 1.35, 0], [1.2, 1.8, -0.1]], 0.05, 'metal', 'brillant')
+    for (const c of [-1, 1]) e.fil([[c * 0.3, 1.05, -0.2], [c * 0.3 + 0.12, 1.35, -0.2], [c * 0.3 - 0.08, 1.65, -0.2], [c * 0.3 + 0.05, 1.95, -0.2]], 0.045, 'fumee')
+  },
+  meuble(e) {
+    for (const x of [-0.82, 0.82]) for (const z of [-0.38, 0.38]) e.rouleau(0.08, 0.3, 'porte', [x, 0.15, z])
+    e.bloc([1.95, 1.5, 1], 'bois', [0, 1.02, 0], 0.05)
+    e.bloc([2.15, 0.13, 1.15], 'porte', [0, 1.83, 0], 0.05)
+    for (const i of suite(3)) {
+      e.bloc([1.7, 0.4, 0.07], 'facade', [0, 0.54 + i * 0.47, 0.5], 0.03)
+      for (const c of [-0.45, 0.45]) e.boule(0.065, 'epi', [c, 0.54 + i * 0.47, 0.57], 'brillant')
+    }
+    e.tourner([[0, 0], [0.16, 0], [0.22, 0.2], [0.1, 0.4], [0.13, 0.48]], 'faience', [0.55, 1.9, 0], 'brillant')
+  },
+  fauteuil(e) {
+    for (const x of [-0.72, 0.72]) for (const z of [-0.55, 0.6]) e.rouleau(0.08, 0.28, 'porte', [x, 0.14, z])
+    e.bloc([1.85, 0.4, 1.5], 'cuir', [0, 0.46, 0], 0.12, 'brillant')
+    e.bloc([1.2, 0.3, 1.15], 'peau', [0, 0.78, 0.12], 0.13)
+    e.bloc([1.75, 1.5, 0.4], 'cuir', [0, 1.3, -0.6], 0.18, 'brillant').rotation.x = -0.12
+    for (const c of [-1, 1]) {
+      e.bloc([0.36, 0.75, 1.4], 'cuir', [c * 0.82, 0.85, 0.05], 0.15, 'brillant')
+      e.rouleau(0.2, 1.42, 'cuir', [c * 0.82, 1.22, 0.05], 'brillant').rotation.x = Math.PI / 2
+    }
+    for (const [x, y] of [[-0.4, 1.35], [0, 1.35], [0.4, 1.35], [-0.2, 1.68], [0.2, 1.68]] as const) e.boule(0.05, 'porte', [x, y, -0.41 - (y - 1.3) * 0.12])
+  },
+  chaussures(e) {
+    const profil = new Shape().moveTo(-0.62, 0.16).lineTo(0.62, 0.16).quadraticCurveTo(0.85, 0.2, 0.78, 0.42).quadraticCurveTo(0.6, 0.62, 0.2, 0.68).quadraticCurveTo(0, 0.78, -0.04, 1.25).lineTo(-0.6, 1.3).quadraticCurveTo(-0.52, 0.7, -0.62, 0.16)
+    for (const [z, x] of [[0.48, 0.1], [-0.42, -0.12]] as const) {
+      e.decouper(profil, 0.38, 'cuir', [x, 0, z], 0.08)
+      e.bloc([1.55, 0.13, 0.6], 'porte', [x + 0.06, 0.07, z], 0.05)
+      e.bloc([0.4, 0.14, 0.58], 'porte', [x - 0.48, 0.13, z], 0.04)
+      e.bloc([0.7, 0.13, 0.6], 'etoffe', [x - 0.32, 1.32, z], 0.06)
+      for (const i of suite(3)) e.fil([[x + 0.04 + i * 0.13, 1.06 - i * 0.16, z - 0.2], [x + 0.12 + i * 0.13, 1.08 - i * 0.16, z], [x + 0.04 + i * 0.13, 1.06 - i * 0.16, z + 0.2]], 0.03, 'creme')
+    }
+  },
+  livre(e) {
+    const poser = (ou: Triplet, [l, h, p]: Triplet, nom: string, tour: Triplet) => {
+      const livre = new Group()
+      livre.add(e.bloc([l, h, p], 'creme', [0.05, 0, 0], 0.02), e.bloc([l + 0.12, 0.06, p + 0.12], nom, [0.02, h / 2, 0], 0.02), e.bloc([l + 0.12, 0.06, p + 0.12], nom, [0.02, -h / 2, 0], 0.02), e.bloc([0.08, h + 0.06, p + 0.12], nom, [-l / 2 - 0.02, 0, 0], 0.03))
+      livre.add(e.bloc([l * 0.5, 0.02, 0.1], 'epi', [0.02, h / 2 + 0.035, -p * 0.22], 0.01))
+      livre.position.set(...ou)
+      livre.rotation.set(...tour)
+      e.groupe.add(livre)
+    }
+    poser([-0.05, 0.2, 0.1], [1.25, 0.3, 1.5], 'etoffe', [0, Math.PI / 2 - 0.1, 0])
+    poser([-0.05, 0.56, 0.08], [1.1, 0.28, 1.4], 'etoffe-rouge', [0, Math.PI / 2 + 0.15, 0])
+    poser([0, 1.35, -0.1], [0.95, 0.24, 1.2], 'bouteille', [Math.PI / 2 - 0.25, 0, 0])
   },
 }
 

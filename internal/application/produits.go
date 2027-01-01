@@ -27,10 +27,11 @@ type VueIngredient struct {
 
 // VueVente est ce que l'on sait d'un produit en rayon, partout le même.
 type VueVente struct {
-	Prix   domaine.Centimes `json:"prix"`  // le prix habituel
-	Marge  domaine.Centimes `json:"marge"` // à ce prix
-	Besoin int              `json:"besoin"`
-	Regard domaine.Regard   `json:"regard"`
+	Prix    domaine.Centimes `json:"prix"`  // le prix habituel
+	Marge   domaine.Centimes `json:"marge"` // à ce prix
+	Besoin  int              `json:"besoin"`
+	Regard  domaine.Regard   `json:"regard"`
+	Famille domaine.Famille  `json:"famille"`
 }
 
 // VoirProduits donne tout le catalogue, dans son ordre : un ingrédient vient avant ce qui l'utilise.
@@ -47,7 +48,7 @@ func (v *MondeVivant) VoirProduits() []VueFicheProduit {
 			f.Recette = append(f.Recette, VueIngredient{Produit: i.Produit, Nom: v.nommer(i.Produit), Quantite: i.Quantite, Cout: domaine.Centimes(i.Quantite) * c.Cout(i.Produit)})
 		}
 		if p.Besoin > 0 {
-			f.Vente = &VueVente{Prix: p.PrixReference, Marge: p.PrixReference - f.Cout, Besoin: p.Besoin, Regard: p.Regard}
+			f.Vente = &VueVente{Prix: p.PrixReference, Marge: p.PrixReference - f.Cout, Besoin: p.Besoin, Regard: p.Regard, Famille: p.Famille}
 		}
 		fiches = append(fiches, f)
 	}

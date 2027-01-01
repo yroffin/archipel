@@ -52,6 +52,12 @@ type DemandeLien struct {
 	Ouvert bool   `json:"ouvert"`
 }
 
+// DemandePriorite choisit l'atelier qu'un bâtiment livre d'abord.
+type DemandePriorite struct {
+	De string `json:"de"`
+	A  string `json:"a"` // vide pour un partage égal
+}
+
 // DemandeProduit change ce que fait une ferme ou un atelier.
 type DemandeProduit struct {
 	Batiment string `json:"batiment"`
@@ -91,6 +97,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/achat", recevoir(func(d DemandeAchat) error { return monde.Acheter(d.Noeud) }))
 	mux.HandleFunc("POST /api/construction", recevoir(func(d DemandeConstruction) error { return monde.Construire(d.Noeud, d.Genre, d.Produits) }))
 	mux.HandleFunc("POST /api/lien", recevoir(func(d DemandeLien) error { return monde.Relier(d.De, d.A, d.Ouvert) }))
+	mux.HandleFunc("POST /api/priorite", recevoir(func(d DemandePriorite) error { return monde.Prioriser(d.De, d.A) }))
 	mux.HandleFunc("POST /api/produit", recevoir(func(d DemandeProduit) error { return monde.ChangerProduit(d.Batiment, d.Produit) }))
 	mux.HandleFunc("POST /api/rayon", recevoir(func(d DemandeRayon) error { return monde.ChangerRayon(d.Batiment, d.Produit, d.Ouvert) }))
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))

@@ -61,6 +61,8 @@ type Monde struct {
 	Liens    []Lien   // ceux qui se sont ouverts en plus
 	Coupes   []Lien   // ceux qu'il a coupés, de la map ou de Liens
 	Revendus []string // ses bâtiments du début qu'il a vendus : leur terrain est à vendre
+	// Priorites donne, pour un bâtiment du joueur, l'atelier qu'il livre avant les autres (décision 0016). Un au plus par bâtiment.
+	Priorites []Lien
 	// Gisements est ce qui est sorti du sol (décision 0014). Il manque celui dont rien n'est sorti, et celui qui est sans fin.
 	Gisements []Gisement
 }
@@ -301,6 +303,7 @@ func (m Monde) Finie() bool {
 func (m Monde) Copie() Monde {
 	m.Journal = slices.Clone(m.Journal)
 	m.Liens, m.Coupes, m.Revendus = slices.Clone(m.Liens), slices.Clone(m.Coupes), slices.Clone(m.Revendus)
+	m.Priorites = slices.Clone(m.Priorites)
 	m.Gisements = slices.Clone(m.Gisements)
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)

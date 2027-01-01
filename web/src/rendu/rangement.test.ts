@@ -1,22 +1,42 @@
 import { expect, it } from 'vitest'
 import { lireCatalogue } from './catalogue.essai'
-import { chaine, croisements, ranger } from './rangement'
+import { chaine, croisements, type Places, ranger } from './rangement'
 
-const produits = lireCatalogue()
+const tout = lireCatalogue()
+/** Seize produits dont les liens peuvent ne pas se croiser. Les trente-deux du jeu ne le peuvent pas : le blé et le lait vont ensemble à deux d'entre eux. */
+const SEIZE = ['ble', 'lait', 'raisin', 'laine', 'sable', 'argile', 'gaz', 'drap', 'verre', 'pain', 'fromage', 'brioche', 'vin', 'manteau', 'vaisselle', 'carafe']
+const produits = tout.filter((p) => SEIZE.includes(p.id))
 
-it('range le catalogue du jeu sans croiser deux liens', () => {
+it('ne croise pas deux liens quand c’est possible', () => {
   const places = ranger(produits)
-  expect(places.size).toBe(produits.length)
+  expect(places.size).toBe(16)
   expect(croisements(produits, places)).toBe(0)
+  expect([...places.values()].every((p) => p.rang === 0)).toBe(true)
+})
+
+it('range les 32 produits du jeu, en quinconce au-delà de huit par gradin', () => {
+  const debut = performance.now(), places = ranger(tout)
+  expect(performance.now() - debut).toBeLessThan(1500)
+  expect(places.size).toBe(32)
+  expect(croisements(tout, places)).toBeLessThanOrEqual(11)
+  const gradins = [0, 1, 2].map((g) => [...places.values()].filter((p) => p.gradin === g).sort((a, b) => a.x - b.x))
+  expect(gradins.map((g) => g.length)).toEqual([12, 6, 14])
+  for (const gradin of gradins) {
+    gradin.forEach((p, i) => expect(p.rang).toBe(gradin.length > 8 ? i % 2 : 0))
+    for (const rang of [0, 1]) {
+      const xs = gradin.filter((p) => p.rang === rang).map((p) => p.x)
+      for (let i = 1; i < xs.length; i++) expect(xs[i]! - xs[i - 1]!).toBeGreaterThan(0.999)
+    }
+  }
 })
 
 it('compte les liens qui se croisent', () => {
-  const places = new Map([['ble', { x: 1, gradin: 0 }], ['lait', { x: 0, gradin: 0 }], ['pain', { x: 0, gradin: 2 }], ['fromage', { x: 1, gradin: 2 }]])
+  const places: Places = new Map([['ble', { x: 1, gradin: 0, rang: 0 }], ['lait', { x: 0, gradin: 0, rang: 0 }], ['pain', { x: 0, gradin: 2, rang: 0 }], ['fromage', { x: 1, gradin: 2, rang: 0 }]] as const)
   expect(croisements(produits.filter((p) => places.has(p.id)), places)).toBe(1)
 })
 
 it('range toujours le même catalogue de la même façon', () => {
-  expect([...ranger(lireCatalogue())]).toEqual([...ranger(produits)])
+  expect([...ranger(lireCatalogue())]).toEqual([...ranger(tout)])
 })
 
 it('met les matières devant, ce qui se vend au fond, et laisse un pas entre deux produits', () => {
@@ -44,7 +64,7 @@ it('place un produit ajouté au catalogue, et range un catalogue de 32 produits 
 
 it('accepte un catalogue vide, un seul produit, et un produit fait avec un autre du même gradin', () => {
   expect(ranger([]).size).toBe(0)
-  expect(ranger(produits.slice(0, 1)).get('ble')).toEqual({ x: 0, gradin: 0 })
+  expect(ranger(produits.slice(0, 1)).get('ble')).toEqual({ x: 0, gradin: 0, rang: 0 })
   const sandwich = { ...produits.find((p) => p.id === 'pain')!, id: 'sandwich', recette: [{ produit: 'pain', nom: 'Pain', quantite: 1, cout: 0 }] }
   expect(ranger([...produits, sandwich]).get('sandwich')!.gradin).toBe(2)
 })

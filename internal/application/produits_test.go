@@ -16,7 +16,7 @@ func TestUneFicheDeProduitDonneSesCouts(t *testing.T) {
 	if ble.Batiment != "Ferme" || ble.Recette == nil || len(ble.Recette) != 0 || ble.Vente != nil || ble.Cout != 200 || gaz.Batiment != "Puits" {
 		t.Errorf("les matières : %+v, %+v", ble, gaz)
 	}
-	if pain.Batiment != "Atelier" || pain.Cout != 500 || pain.Travail != 100 || *pain.Vente != (VueVente{Prix: 800, Marge: 300, Besoin: 250, Regard: domaine.RegardPrix}) {
+	if pain.Batiment != "Atelier" || pain.Cout != 500 || pain.Travail != 100 || *pain.Vente != (VueVente{Prix: 800, Marge: 300, Besoin: 250, Regard: domaine.RegardPrix, Famille: domaine.Alimentation}) {
 		t.Errorf("%+v, %+v", pain, pain.Vente)
 	}
 	if !slices.Equal(pain.Recette, []VueIngredient{{Produit: "ble", Nom: "Blé", Quantite: 2, Cout: 400}}) {

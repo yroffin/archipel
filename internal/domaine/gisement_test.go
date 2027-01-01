@@ -13,7 +13,7 @@ var fouille = Catalogue{Produits: append(slices.Clone(varie.Produits),
 	Produit{Id: "sable", Nom: "Sable", Travail: Euros(1), Site: "Carrière"},
 	Produit{Id: "argile", Nom: "Argile", Travail: Euros(1), Site: "Carrière"},
 	Produit{Id: "gaz", Nom: "Gaz", Travail: Euros(1), Site: "Puits"},
-	Produit{Id: "vaisselle", Nom: "Vaisselle", Travail: Euros(1), Recette: []Ingredient{{"argile", 2}, {"gaz", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
+	Produit{Id: "vaisselle", Nom: "Vaisselle", Travail: Euros(1), Recette: []Ingredient{{"argile", 2}, {"gaz", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
 ), Batiments: essai.Batiments}
 
 // bassin donne au joueur une poterie, sa carrière de tant d'argile et un puits sans fin, à côté d'une ferme. Un puits est à vendre.

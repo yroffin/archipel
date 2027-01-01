@@ -2,7 +2,7 @@
 
 ## Une journée
 1. Les nœuds de la map prévus ce jour apparaissent. Puis les stocks suivent les liens, dans la limite de la place : trois
-   jours de travail. Un nœud qui en livre plusieurs partage également.
+   jours de travail. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un atelier à livrer d'abord.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
@@ -11,24 +11,50 @@
 Un jour dure 2 secondes à la vitesse ×1.
 
 ## Les produits
-| Produit | Recette | Prix habituel | Coût de revient | Besoin | Les clients regardent |
-| --- | --- | --- | --- | --- | --- |
-| Pain | 2 blés | 1,60 € | 1,00 € | 35 | le prix |
-| Fromage | 2 laits | 3,40 € | 2,00 € | 8 | le prix |
-| Brioche | 1 blé, 1 lait | 2,80 € | 1,50 € | 8 | le prix |
-| Vin | 2 raisins | 5,50 € | 3,40 € | 4 | la qualité |
-| Manteau | 2 draps, de 2 laines chacun | 55,00 € | 26,00 € | 1 | la qualité |
-| Vaisselle | 2 argiles, 1 gaz | 6,90 € | 3,60 € | 3 | le prix |
-| Carafe | 1 verre, de 2 sables et 1 gaz | 12,50 € | 6,10 € | 2 | la qualité |
+| Produit | Famille | Recette | Prix habituel | Coût de revient | Besoin | Les clients regardent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pain | alimentation | 2 blés | 1,60 € | 1,00 € | 35 | le prix |
+| Fromage | alimentation | 2 laits | 3,40 € | 2,00 € | 8 | le prix |
+| Brioche | alimentation | 1 blé, 1 lait | 2,80 € | 1,50 € | 8 | le prix |
+| Vin | alimentation | 2 raisins | 5,50 € | 3,40 € | 4 | la qualité |
+| Confiture | alimentation | 2 fruits, 1 sucre, 1 verre | 9,90 € | 5,90 € | 3 | le prix |
+| Biscuit | alimentation | 1 blé, 1 lait, 1 sucre | 3,90 € | 2,20 € | 6 | le prix |
+| Soupe | alimentation | 2 légumes, 1 lait | 3,50 € | 2,00 € | 10 | le prix |
+| Vaisselle | maison | 2 argiles, 1 gaz | 6,90 € | 3,60 € | 3 | le prix |
+| Carafe | maison | 1 verre | 12,50 € | 6,10 € | 2 | la qualité |
+| Meuble | maison | 4 planches | 68,00 € | 30,00 € | 1 | la qualité |
+| Fauteuil | maison | 2 planches, 2 cuirs | 60,00 € | 30,00 € | 1 | la qualité |
+| Manteau | habillement | 2 draps | 55,00 € | 26,00 € | 1 | la qualité |
+| Chaussures | habillement | 1 cuir, 1 drap | 36,00 € | 18,00 € | 2 | le prix |
+| Livre | loisirs | 2 papiers | 13,00 € | 6,50 € | 2 | la qualité |
+
+Six ingrédients se fabriquent eux-mêmes en atelier : le sucre avec 2 betteraves, le verre avec 2 sables et 1 gaz, le drap avec 2 laines, la
+planche avec 2 bois, le papier avec 1 bois, le cuir avec 1 peau.
 
 Le besoin est celui de 1 000 habitants par jour. Un gros produit demande plus de place et de travail : sa taille divise ce qu'une ferme, une
-extraction ou un atelier fait en un jour, et ce que tient un stock. Elle est de 2 pour le raisin et le vin, de 4 pour le sable, l'argile, le
-gaz, le verre, la vaisselle et la carafe, de 5 pour la laine et le drap, de 10 pour le manteau, et de 1 pour le reste. Tout cela se règle dans `config/produits.yaml`.
+extraction ou un atelier fait en un jour, et ce que tient un stock.
+
+| Taille | Produits |
+| --- | --- |
+| 20 | meuble |
+| 10 | manteau, fauteuil |
+| 5 | laine, drap, peau, cuir, chaussures |
+| 4 | bois, planche, sable, argile, gaz, verre, vaisselle, carafe, confiture, livre |
+| 2 | raisin, vin, papier |
+| 1 | tous les autres |
+
+Tout cela se règle dans `config/produits.yaml`.
+
+Ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou équipement. Sans elle, le fichier est refusé. Rien n'est encore
+de la famille équipement. Les fiches des villes, la liste des boutiques ouvertes et la page des produits se filtrent par famille. Le choix vaut pour
+ces trois écrans, et reste d'une ville à l'autre. Un bouton n'apparaît que si sa famille a quelque chose à montrer.
 
 Le bouton « Produits » montre tout le catalogue sur trois gradins : ce qui vient du sol et des champs, ce qui se transforme encore, ce qui se
 vend. Le temps continue. Choisir un produit éclaire tout ce qu'il faut pour le faire, avec les quantités, et ouvre sa fiche : coût de revient,
 recette, et pour un produit vendu prix habituel, marge à ce prix et demande. Sa chaîne dit, étape par étape, ce que le joueur produit et le
-bâtiment à ouvrir pour le reste. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne compte plus.
+bâtiment à ouvrir pour le reste. Choisir une famille garde ses produits et tout ce qu'il faut pour les faire. Un gradin de plus de huit
+produits les range sur deux rangs, en quinconce. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne
+compte plus.
 
 ## Les bâtiments, au niveau 1
 | Bâtiment | Capacité par jour | Frais par jour | Agrandir |
@@ -102,6 +128,9 @@ bandeau dit combien il reste avant la faillite.
 - **Les liens** : un bâtiment que le joueur construit se relie seul aux siens, dans la même ville, quand l'un a besoin de l'autre. Sa fiche
   montre tous ses liens possibles, et chacun se coupe ou se rétablit. Un lien coupé ne livre rien dès le lendemain. Il le reste tant que
   les deux bâtiments existent, même si l'un change de produit.
+- **Qui est livré d'abord** : quand un bâtiment fournit plusieurs ateliers, sa fiche permet d'en choisir un. Il reçoit ce qu'il lui faut, dans la
+  limite de sa place, et les autres se partagent également ce qui reste. Sans choix, chacun reçoit la même part. Le choix s'oublie quand le
+  lien est coupé, ou quand l'un des deux bâtiments change de produit ou se vend.
 - **Le produit** : une ferme ou un atelier, mais pas une extraction, peut en changer, sans changer de genre. Il perd son stock et ferme 10 jours, pendant lesquels
   il ne reçoit rien et paie ses frais.
 - **Les rayons** : une boutique en ajoute ou en retire un sans fermer, et en garde de un à quatre. Un nouveau rayon est au prix habituel.
@@ -117,4 +146,4 @@ changements de prix face au joueur. S'il ne suit pas la demande, il monte le pri
 et sa caisse suffisante, il agrandit son bâtiment le plus petit.
 
 Sur la France, les deux concurrents vendent les mêmes produits dans une même ville. Le pain est partout, les autres changent d'une ville à
-l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois ou quatre terrains libres.
+l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois à cinq terrains libres.

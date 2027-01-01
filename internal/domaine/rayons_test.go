@@ -10,9 +10,9 @@ import (
 var varie = Catalogue{Produits: append(essai.Produits[:len(essai.Produits):len(essai.Produits)],
 	Produit{Id: "lait", Nom: "Lait", Travail: Euros(2)},
 	Produit{Id: "raisin", Nom: "Raisin", Travail: Euros(2)},
-	Produit{Id: "fromage", Nom: "Fromage", Travail: Euros(1), Recette: []Ingredient{{"lait", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
-	Produit{Id: "brioche", Nom: "Brioche", Travail: Euros(1), Recette: []Ingredient{{"ble", 1}, {"lait", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
-	Produit{Id: "vin", Nom: "Vin", Travail: Euros(1), Recette: []Ingredient{{"raisin", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardQualite},
+	Produit{Id: "fromage", Nom: "Fromage", Travail: Euros(1), Recette: []Ingredient{{"lait", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
+	Produit{Id: "brioche", Nom: "Brioche", Travail: Euros(1), Recette: []Ingredient{{"ble", 1}, {"lait", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
+	Produit{Id: "vin", Nom: "Vin", Travail: Euros(1), Recette: []Ingredient{{"raisin", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardQualite, Famille: Alimentation},
 ), Batiments: essai.Batiments}
 
 // halles a une boutique de trois rayons. La ferme de lait livre deux ateliers.
@@ -105,7 +105,7 @@ func TestUneFermeDeLaitSePartageEntreDeuxAteliers(t *testing.T) {
 	batiment(&m, "fromagerie").Entrees[0].Quantite = 2900 // il reste 100 places
 	batiment(&m, "brioches").Entrees[1].Quantite = 0
 	batiment(&m, "ble").Sortie.Quantite = 0
-	m.Maisons[0].livrer(varie, halles.Liens)
+	m.Maisons[0].livrer(varie, halles.Liens, nil)
 	if f, b := batiment(&m, "fromagerie").Entrees[0].Quantite, batiment(&m, "brioches").Entrees[1].Quantite; f != 3000 || b != 901 {
 		t.Errorf("%d et %d", f, b)
 	}

@@ -47,7 +47,7 @@ const (
 // quartiers nomme les chaînes d'une ville.
 var quartiers = []string{"du Marché", "de la Gare", "des Halles", "du Pont", "du Parc", "du Théâtre", "des Remparts", "du Lavoir", "de la Fontaine", "du Beffroi", "du Canal", "des Tanneurs"}
 
-// lieuxDits nomme les terrains libres d'une ville : il en faut autant que la plus longue chaîne a de bâtiments.
+// lieuxDits nomme les terrains libres d'une ville. Une longue chaîne laisse plus de places : les plus éloignées restent vides.
 var lieuxDits = []string{"du Moulin", "de l'Écluse", "du Verger", "de la Colline", "du Vallon"}
 
 // gisements donne ce que contient chaque terrain à extraire, en unités : de huit mois à un an et demi de travail au niveau 1. Les villes
@@ -251,24 +251,48 @@ var (
 	verrerie   = maillon{"atelier", "verre", "Verrerie"}
 	poterie    = maillon{"atelier", "vaisselle", "Poterie"}
 	taillerie  = maillon{"atelier", "carafe", "Taillerie"}
+
+	verger       = maillon{"ferme", "fruit", "Verger"}
+	betteraves   = maillon{"ferme", "betterave", "Champ"}
+	potager      = maillon{"ferme", "legume", "Potager"}
+	foret        = maillon{"ferme", "bois", "Forêt"}
+	elevage      = maillon{"ferme", "peau", "Élevage"}
+	sucrerie     = maillon{"atelier", "sucre", "Sucrerie"}
+	scierie      = maillon{"atelier", "planche", "Scierie"}
+	papeterie    = maillon{"atelier", "papier", "Papeterie"}
+	tannerie     = maillon{"atelier", "cuir", "Tannerie"}
+	confiturerie = maillon{"atelier", "confiture", "Confiturerie"}
+	biscuiterie  = maillon{"atelier", "biscuit", "Biscuiterie"}
+	cuisine      = maillon{"atelier", "soupe", "Cuisine"}
+	ebenisterie  = maillon{"atelier", "meuble", "Ébénisterie"}
+	sellerie     = maillon{"atelier", "fauteuil", "Sellerie"}
+	cordonnerie  = maillon{"atelier", "chaussures", "Cordonnerie"}
+	imprimerie   = maillon{"atelier", "livre", "Imprimerie"}
 )
 
-// chaine fabrique un produit : son dernier atelier, et ce qui est derrière lui. Une longue chaîne a un second rang, encore plus loin.
+// chaine fabrique un produit : son dernier atelier, et ce qui est derrière lui, rang après rang. Un rang a deux maillons au plus : un
+// troisième toucherait la chaîne voisine.
 type chaine struct {
-	dernier  maillon
-	derriere []maillon
-	auFond   []maillon
+	dernier maillon
+	rangs   [][]maillon
 }
 
 // Le pain, le produit le plus demandé, se vend partout. Les autres changent d'une ville à l'autre.
 var (
-	pain      = chaine{dernier: fournil, derriere: []maillon{champ}}
-	fromage   = chaine{dernier: fromagerie, derriere: []maillon{etable}}
-	brioche   = chaine{dernier: patisserie, derriere: []maillon{champ, etable}}
-	vin       = chaine{dernier: chai, derriere: []maillon{vigne}}
-	manteau   = chaine{dernier: confection, derriere: []maillon{bergerie, filature}}
-	vaisselle = chaine{dernier: poterie, derriere: []maillon{argiliere, puits}}
-	carafe    = chaine{dernier: taillerie, derriere: []maillon{verrerie}, auFond: []maillon{sabliere, puits}}
+	pain       = chaine{fournil, [][]maillon{{champ}}}
+	fromage    = chaine{fromagerie, [][]maillon{{etable}}}
+	brioche    = chaine{patisserie, [][]maillon{{champ, etable}}}
+	vin        = chaine{chai, [][]maillon{{vigne}}}
+	manteau    = chaine{confection, [][]maillon{{bergerie, filature}}}
+	vaisselle  = chaine{poterie, [][]maillon{{argiliere, puits}}}
+	carafe     = chaine{taillerie, [][]maillon{{verrerie}, {sabliere, puits}}}
+	confiture  = chaine{confiturerie, [][]maillon{{sucrerie, verrerie}, {betteraves, sabliere}, {verger, puits}}}
+	biscuit    = chaine{biscuiterie, [][]maillon{{sucrerie, champ}, {betteraves, etable}}}
+	soupe      = chaine{cuisine, [][]maillon{{potager, etable}}}
+	meuble     = chaine{ebenisterie, [][]maillon{{scierie}, {foret}}}
+	fauteuil   = chaine{sellerie, [][]maillon{{scierie, tannerie}, {foret, elevage}}}
+	chaussures = chaine{cordonnerie, [][]maillon{{filature, tannerie}, {bergerie, elevage}}}
+	livre      = chaine{imprimerie, [][]maillon{{papeterie}, {foret}}}
 )
 
 // quartierDeVille est une chaîne posée dans une ville, avec sa boutique.
@@ -282,7 +306,7 @@ type quartierDeVille struct {
 }
 
 func (q quartierDeVille) maillons() []maillon {
-	return slices.Concat([]maillon{q.dernier}, q.derriere, q.auFond)
+	return append([]maillon{q.dernier}, slices.Concat(q.rangs...)...)
 }
 
 // proprietaire est la maison à qui la chaîne est, ou sera une fois achetée.
@@ -303,7 +327,7 @@ var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "lib
 func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue) []quartierDeVille {
 	tourner := func(l ...chaine) []chaine { return append(l[rang%len(l):], l[:rang%len(l)]...) }
 	joueur, terrains := 0, 4
-	o := append([]chaine{pain}, tourner(fromage, vaisselle, brioche, carafe, vin, manteau)...)
+	o := append([]chaine{pain}, tourner(fromage, vaisselle, brioche, confiture, vin, meuble, biscuit, manteau, soupe, carafe, livre, chaussures, fauteuil)...)
 	rivales := []chaine{o[0], o[0], o[1], o[1], o[2], o[2], o[3], o[3]}
 	aVendre := []chaine{o[3], o[4], o[0], o[1]}
 	if chezSoi {
@@ -393,6 +417,9 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 			if q.libre {
 				lieu := 0
 				poser := func(couronne float64, rang, cote int) {
+					if lieu == len(lieuxDits) {
+						return
+					}
 					x, z := placer(float64(i), len(tous), couronne, rang, cote)
 					ident := fmt.Sprintf("%s-libre-%d", id, lieu+1)
 					fmt.Fprintf(&noeuds, "  - { id: %s, ville: %s, genre: libre, nom: %q, a_vendre: %d, position: [%.1f, %.1f] }\n", ident, id, "Terrain "+lieuxDits[lieu], prix["libre"], x, z)
@@ -401,11 +428,10 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 				}
 				poser(0, 0, 1)
 				poser(1, 0, 1)
-				for j := range q.derriere {
-					poser(2, j, len(q.derriere))
-				}
-				for j := range q.auFond {
-					poser(3, j, len(q.auFond))
+				for r, maillons := range q.rangs {
+					for j := range maillons {
+						poser(float64(r+2), j, len(maillons))
+					}
 				}
 				continue
 			}
@@ -423,11 +449,10 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 				x, z := placer(float64(i), len(tous), couronne, rang, cote)
 				fmt.Fprintf(&noeuds, "  - { id: %s, ville: %s, genre: %s, nom: %s %s, %s, %s, position: [%.1f, %.1f] }\n", ident, id, genre, nom, quartiers[i], produit, fin, x, z)
 			}
-			for j, m := range q.derriere {
-				poser(de(m.produit, i), m.genre, m.nom, "produit: "+m.produit, q.niveau, 2, j, len(q.derriere))
-			}
-			for j, m := range q.auFond {
-				poser(de(m.produit, i), m.genre, m.nom, "produit: "+m.produit, q.niveau, 3, j, len(q.auFond))
+			for r, maillons := range q.rangs {
+				for j, m := range maillons {
+					poser(de(m.produit, i), m.genre, m.nom, "produit: "+m.produit, q.niveau, float64(r+2), j, len(maillons))
+				}
 			}
 			poser(de(q.dernier.produit, i), q.dernier.genre, q.dernier.nom, "produit: "+q.dernier.produit, q.niveau, 1, 0, 1)
 			vend := "produit: " + q.rayons[0]

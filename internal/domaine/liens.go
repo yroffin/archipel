@@ -57,6 +57,28 @@ func (m *Monde) relier(id string) {
 	}
 }
 
+// Choix donne les ateliers entre lesquels un bâtiment du joueur partage ce qu'il produit, et celui qui passe d'abord, s'il y en a un. Il
+// faut au moins deux ateliers pour choisir.
+func (m Monde) Choix(de string, liaisons []Liaison) (ateliers []string, premier string) {
+	for _, l := range liaisons {
+		if l.De == de && l.Ouverte && m.batiment(l.A).Genre == Atelier {
+			ateliers = append(ateliers, l.A)
+			if slices.Contains(m.Priorites, l.Lien) {
+				premier = l.A
+			}
+		}
+	}
+	if len(ateliers) < 2 {
+		return nil, ""
+	}
+	return ateliers, premier
+}
+
+// oublierPriorites efface celles que cette condition désigne.
+func (m *Monde) oublierPriorites(lesquelles func(Lien) bool) {
+	m.Priorites = slices.DeleteFunc(m.Priorites, lesquelles)
+}
+
 // oublierFlux efface ce qui a circulé la veille par un bâtiment qui change. La liste d'avant appartient encore au monde d'avant.
 func (a *Maison) oublierFlux(id string) {
 	a.Flux = slices.DeleteFunc(slices.Clone(a.Flux), func(f Flux) bool { return f.De == id || f.A == id })

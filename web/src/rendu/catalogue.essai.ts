@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { VueFicheProduit } from '../api/contrat'
+import type { Famille, VueFicheProduit } from '../api/contrat'
 
 /** Le vrai config/produits.yaml, lu pour les essais de la page : juste ce qu'il faut de YAML, et un produit mal lu est une erreur. */
 export function lireCatalogue(ajout = ''): VueFicheProduit[] {
@@ -10,7 +10,7 @@ export function lireCatalogue(ajout = ''): VueFicheProduit[] {
     const prix = lire('prix_reference')
     return {
       id: lire('id')!, nom: lire('nom')!, batiment: lire('site') ?? (recette.length ? 'Atelier' : 'Ferme'), recette, travail: 0, cout: 0,
-      vente: prix ? { prix: Math.round(Number(prix) * 100), marge: 0, besoin: Number(lire('besoin')), regard: lire('clients') as 'prix' | 'qualite' } : null,
+      vente: prix ? { prix: Math.round(Number(prix) * 100), marge: 0, besoin: Number(lire('besoin')), regard: lire('clients') as 'prix' | 'qualite', famille: lire('famille') as Famille } : null,
     }
   })
   if (produits.length !== texte.match(/\bid: /g)?.length || produits.some((p) => !p.id || !p.nom)) throw new Error('config/produits.yaml est mal lu')

@@ -59,14 +59,14 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 	}
 }
 
-// Les rivaux et les terrains se partagent les sept chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
+// Les rivaux et les terrains se partagent les quatorze chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
 func TestLesChainesSePartagentLesVilles(t *testing.T) {
 	c, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		t.Fatal(err)
 	}
 	rivaux, terrains := map[string]map[string]bool{}, map[string]int{}
-	for rang := range 6 {
+	for rang := range 13 { // autant que de chaînes qui tournent
 		for _, chezSoi := range []bool{true, false} {
 			fabrique := map[string]bool{}
 			tous := partager(rang, 60_000, 10, chezSoi, c)
@@ -93,7 +93,7 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 			}
 		}
 	}
-	for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau", "vaisselle", "carafe"} {
+	for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau", "vaisselle", "carafe", "confiture", "biscuit", "soupe", "meuble", "fauteuil", "chaussures", "livre"} {
 		if len(rivaux[p]) != 2 || terrains[p] == 0 {
 			t.Errorf("%s : %v, %d terrains", p, rivaux[p], terrains[p])
 		}
@@ -107,13 +107,16 @@ func TestChaqueVilleASesGisements(t *testing.T) {
 		t.Fatal(err)
 	}
 	var communes []ville
-	noms := []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"}
+	var noms []string // toute la rotation des chaînes, puis des villes de départ
+	for i := range 19 {
+		noms = append(noms, string(rune('A'+i)))
+	}
 	for i, nom := range noms {
-		communes = append(communes, commune(nom, "75", 900_000-i*50_000, -3+float64(i), 47))
+		communes = append(communes, commune(nom, "75", 900_000-i*50_000, -7+float64(i), 47))
 	}
 	for boutiques := 6; boutiques <= len(quartiers); boutiques++ {
 		villes := choisir(communes, len(noms), 60)
-		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, noms[6:], "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}, c), "essai", c)
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, noms[13:], "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}, c), "essai", c)
 		if err != nil {
 			t.Fatalf("%d boutiques : %v", boutiques, err)
 		}
@@ -133,7 +136,7 @@ func TestChaqueVilleASesGisements(t *testing.T) {
 			}
 		}
 		for i, v := range villes {
-			if ici := aVendre[identifiant(v.Nom)]; !ici["gaz"] || len(ici) < 2 || (i >= 6 && len(ici) != 3) {
+			if ici := aVendre[identifiant(v.Nom)]; !ici["gaz"] || len(ici) < 2 || (i >= 13 && len(ici) != 3) {
 				t.Errorf("%s : %v", v.Nom, ici)
 			}
 		}

@@ -12,7 +12,7 @@ import (
 
 var essai = domaine.Catalogue{Produits: []domaine.Produit{
 	{Id: "ble", Nom: "Blé", Travail: 200},
-	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix},
+	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix, Famille: domaine.Alimentation},
 }, Batiments: []domaine.Fiche{
 	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, Travaux: 1_200_000, NiveauMax: 5, Terrain: 400_000},
 	{Genre: domaine.Extraction, Capacite: 1000, Frais: 30_000, Travaux: 2_000_000, NiveauMax: 5, Terrain: 800_000},
@@ -336,6 +336,43 @@ func TestUnTerrainLibreMontreTousSesUsages(t *testing.T) {
 	}
 }
 
+func TestLeJoueurChoisitQuiEstLivreDAbord(t *testing.T) {
+	v := ouvrir(t, &memoire{monde: domaine.NouveauMonde(essai, enVille(), 1), plein: true})
+	ferme := func() *VueDetails { return v.voir("v").Maisons[0].Batiments[0].Details }
+	if p := ferme().Priorites; p == nil || len(p) != 0 {
+		t.Fatalf("un seul atelier, rien à choisir : %+v", p)
+	}
+	if err := v.Construire("quai", domaine.Atelier, []string{"pain"}); err != nil {
+		t.Fatal(err)
+	}
+	if p := ferme().Priorites; len(p) != 2 || p[0].Premier || p[1].Premier || p[1].Atelier != "quai" || p[1].Nom != "Atelier du Quai" || p[1].Produit != "Pain" {
+		t.Fatalf("sans choix, personne ne passe devant : %+v", p)
+	}
+	if err := v.Prioriser("joueur-ferme", "quai"); err != nil {
+		t.Fatal(err)
+	}
+	if p := ferme().Priorites; p[0].Premier || !p[1].Premier {
+		t.Errorf("%+v", p)
+	}
+	if err := v.Prioriser("joueur-ferme", ""); err != nil {
+		t.Fatal(err)
+	}
+	if p := ferme().Priorites; p[0].Premier || p[1].Premier {
+		t.Errorf("le partage redevient égal : %+v", p)
+	}
+}
+
+func TestLaVueDonneLaFamilleDeCeQuiSeVend(t *testing.T) {
+	v := ouvrir(t, &memoire{monde: domaine.NouveauMonde(essai, enVille(), 1), plein: true})
+	e := v.voir("v")
+	if b := e.Villes[0].Besoins; len(b) != 1 || b[0].Famille != domaine.Alimentation {
+		t.Errorf("besoins : %+v", b)
+	}
+	if u := e.Terrains[1].Usages; u[0].Famille != nil || u[1].Famille == nil || *u[1].Famille != domaine.Alimentation {
+		t.Errorf("le blé n'a pas de famille, le pain oui : %+v", u)
+	}
+}
+
 func TestLeDevisPrevientSansInterdire(t *testing.T) {
 	v := ouvrir(t, &memoire{monde: domaine.NouveauMonde(essai, enVille(), 1), plein: true})
 	v.monde.Jour = 2 // le premier jour, un bâtiment a une journée d'avance
@@ -394,7 +431,7 @@ func TestUnBatimentALArretDitQuandIlRouvre(t *testing.T) {
 
 func TestLeDevisDUneBoutiqueCompteTousSesRayons(t *testing.T) {
 	c := essai
-	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "gateau", Nom: "Gâteau", Travail: 900, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 1}}, PrixReference: 2000, Besoin: 10, Regard: domaine.RegardPrix})
+	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "gateau", Nom: "Gâteau", Travail: 900, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 1}}, PrixReference: 2000, Besoin: 10, Regard: domaine.RegardPrix, Famille: domaine.Alimentation})
 	m := domaine.NouveauMonde(c, enVille(), 1)
 	m.Jour = 2
 	v, err := Reveiller(t.Context(), &memoire{monde: m, plein: true}, c, essais, func() uint64 { return 1 })
@@ -428,7 +465,7 @@ func enFouille(t *testing.T) *MondeVivant {
 	t.Helper()
 	c := essai
 	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "argile", Nom: "Argile", Travail: 100, Site: "Carrière"}, domaine.Produit{Id: "gaz", Nom: "Gaz", Travail: 100, Site: "Puits"},
-		domaine.Produit{Id: "pot", Nom: "Pot", Travail: 100, Recette: []domaine.Ingredient{{Produit: "argile", Quantite: 1}, {Produit: "gaz", Quantite: 1}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix})
+		domaine.Produit{Id: "pot", Nom: "Pot", Travail: 100, Recette: []domaine.Ingredient{{Produit: "argile", Quantite: 1}, {Produit: "gaz", Quantite: 1}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix, Famille: domaine.Alimentation})
 	k := enVille()
 	for _, n := range []domaine.Noeud{
 		{Id: "carriere", Genre: domaine.Extraction, Maison: "joueur", Produit: "argile"},

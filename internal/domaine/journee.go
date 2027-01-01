@@ -1,6 +1,9 @@
 package domaine
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 const (
 	// La récolte varie avec le temps qu'il fait.
@@ -38,7 +41,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		if a.Faillite {
 			continue
 		}
-		a.livrer(c, liens)
+		a.livrer(c, liens, m.Priorites)
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			a.depenser(b, b.Frais(c))
@@ -79,9 +82,9 @@ func Journee(c Catalogue, avant Monde) Monde {
 	return m
 }
 
-// livrer fait suivre aux produits les liens ouverts. Un bâtiment à l'arrêt ne reçoit rien. Quand une sortie a plusieurs liens, chacun reçoit une part égale, puis
-// ce que les autres n'ont pas pu prendre.
-func (a *Maison) livrer(c Catalogue, liens []Lien) {
+// livrer fait suivre aux produits les liens ouverts. Un bâtiment à l'arrêt ne reçoit rien. Quand une sortie a plusieurs liens, l'atelier
+// prioritaire se sert d'abord, s'il y en a un. Puis chacun des autres reçoit une part égale, et ce que ses voisins n'ont pas pu prendre.
+func (a *Maison) livrer(c Catalogue, liens, priorites []Lien) {
 	a.Flux = nil // un nouveau : l'ancien appartient au monde de la veille
 	rangs := make(map[string]int, len(a.Batiments))
 	for i, b := range a.Batiments {
@@ -98,26 +101,42 @@ func (a *Maison) livrer(c Catalogue, liens []Lien) {
 		b := &a.Batiments[i]
 		var places []*Stock
 		var libres []int
-		debut := len(a.Flux)
+		debut, premier := len(a.Flux), -1
 		for _, j := range arrivees {
 			vers := &a.Batiments[j]
 			if s, place := vers.reserve(c, b.Sortie.Produit); s != nil && vers.Etat != Arret {
+				if slices.ContainsFunc(priorites, func(l Lien) bool { return l.De == b.Id && l.A == vers.Id }) {
+					premier = len(places)
+				}
 				places = append(places, s)
 				libres = append(libres, max(0, place-s.Quantite))
 				a.Flux = append(a.Flux, Flux{De: b.Id, A: vers.Id, Produit: s.Produit})
 			}
 		}
+		envoyer := func(n, envoi int) {
+			envoi = min(envoi, libres[n])
+			places[n].ajouter(envoi, b.Sortie.Qualite)
+			libres[n] -= envoi
+			b.Sortie.Quantite -= envoi
+			a.Flux[debut+n].Quantite += envoi
+		}
+		autres := len(places)
+		if premier >= 0 {
+			envoyer(premier, b.Sortie.Quantite)
+			autres--
+		}
 		for _, equitable := range []bool{true, false} {
+			attendent := autres
 			for n := range places {
+				if n == premier {
+					continue
+				}
 				envoi := b.Sortie.Quantite
 				if equitable {
-					envoi /= len(places) - n
+					envoi /= attendent
+					attendent--
 				}
-				envoi = min(envoi, libres[n])
-				places[n].ajouter(envoi, b.Sortie.Qualite)
-				libres[n] -= envoi
-				b.Sortie.Quantite -= envoi
-				a.Flux[debut+n].Quantite += envoi
+				envoyer(n, envoi)
 			}
 		}
 	}

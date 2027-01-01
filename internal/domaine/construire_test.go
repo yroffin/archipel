@@ -188,7 +188,7 @@ func TestUnRayonAjouteSeRemplitLeLendemain(t *testing.T) {
 func TestUneBoutiqueAUnAQuatreRayons(t *testing.T) {
 	ok := reussir(t)
 	c := varie
-	c.Produits = append(slices.Clone(varie.Produits), Produit{Id: "tarte", Nom: "Tarte", Travail: 1, Recette: []Ingredient{{"ble", 1}}, PrixReference: 2, Besoin: 1, Regard: RegardPrix})
+	c.Produits = append(slices.Clone(varie.Produits), Produit{Id: "tarte", Nom: "Tarte", Travail: 1, Recette: []Ingredient{{"ble", 1}}, PrixReference: 2, Besoin: 1, Regard: RegardPrix, Famille: Alimentation})
 	m := NouveauMonde(c, chantier, 1)
 	if _, err := RetirerRayon(c, m, "boutique", "pain"); !errors.Is(err, ErrRayonSeul) {
 		t.Errorf("le dernier rayon : %v", err)

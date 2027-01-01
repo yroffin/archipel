@@ -3,13 +3,19 @@ import type { VueFicheProduit } from '../api/contrat'
 /** Les gradins, du premier plan au fond. */
 export const GRADINS = ['Du sol et des champs', 'À transformer', 'En rayon'] as const
 
-/** La place d'un produit. `x` se compte en pas entre deux produits, zéro au milieu. */
-export interface Place { readonly x: number; readonly gradin: number }
+/** La place d'un produit. `x` se compte en pas entre deux produits, zéro au milieu. `rang` est 1 pour le rang du fond, quand son gradin en a deux. */
+export interface Place { readonly x: number; readonly gradin: number; readonly rang: 0 | 1 }
 export type Places = ReadonlyMap<string, Place>
 
 type Produits = readonly VueFicheProduit[]
 interface Arete { readonly de: string; readonly a: string }
 type Ordres = readonly (readonly string[])[]
+
+/** Au-delà, un gradin se range sur deux rangs en quinconce : les noms gardent leur place. */
+const RANG_MAX = 8
+const rangDe = (i: number, n: number) => n > RANG_MAX && i % 2 ? 1 : 0
+/** Jusqu'où une place recule, en gradins : assez pour savoir ce qui passe devant quoi. */
+const recul = (p: Place) => p.gradin + p.rang * 0.4
 
 /** Ce qui vient du sol devant, ce qui se vend au fond, le reste entre les deux. */
 const gradin = ({ recette, vente }: VueFicheProduit) => recette.length === 0 ? 0 : vente ? 2 : 1
@@ -28,49 +34,64 @@ export function chaine(produits: Produits, id: string): ReadonlySet<string> {
 
 const relier = (produits: Produits): Arete[] => produits.flatMap((p) => p.recette.map((i) => ({ de: i.produit, a: p.id })))
 
-/** Deux liens se croisent quand on les voit d'en haut. Deux liens qui partent ou arrivent au même produit ne se croisent pas. */
-function seCroisent(places: Places, un: Arete, deux: Arete): boolean {
-  if (un.de === deux.de || un.a === deux.a || un.de === deux.a || un.a === deux.de) return false
-  const [a, b, c, d] = [places.get(un.de)!, places.get(un.a)!, places.get(deux.de)!, places.get(deux.a)!]
-  const cote = (p: Place, q: Place, r: Place) => Math.sign((q.x - p.x) * (r.gradin - p.gradin) - (q.gradin - p.gradin) * (r.x - p.x))
-  return cote(a, b, c) * cote(a, b, d) < 0 && cote(c, d, a) * cote(c, d, b) < 0
-}
+/** Un lien vu d'en haut : d'un point à l'autre. */
+interface Trace { readonly de: Place; readonly a: Place; readonly x: number; readonly z: number; readonly dx: number; readonly dz: number }
 
-/** Combien de paires de liens se croisent. */
-export function croisements(produits: Produits, places: Places): number {
-  const aretes = relier(produits)
+const tracer = (aretes: readonly Arete[], places: Places): Trace[] => aretes.map((l) => {
+  const de = places.get(l.de)!, a = places.get(l.a)!
+  return { de, a, x: de.x, z: recul(de), dx: a.x - de.x, dz: recul(a) - recul(de) }
+})
+
+/** De quel côté d'un lien tombe un autre point. */
+const cote = (t: Trace, x: number, z: number) => t.dx * (z - t.z) - t.dz * (x - t.x)
+
+/** Combien de paires de liens se croisent. Deux liens qui partent ou arrivent au même produit ne se croisent pas. Appelée des milliers de fois. */
+function compter(traces: readonly Trace[]): number {
   let total = 0
-  for (const [i, un] of aretes.entries()) for (const deux of aretes.slice(i + 1)) if (seCroisent(places, un, deux)) total++
+  for (let i = 0; i < traces.length; i++) {
+    const un = traces[i]!
+    for (let j = i + 1; j < traces.length; j++) {
+      const deux = traces[j]!
+      if (un.de === deux.de || un.a === deux.a || un.de === deux.a || un.a === deux.de) continue
+      if (cote(un, deux.x, deux.z) * cote(un, deux.x + deux.dx, deux.z + deux.dz) < 0 && cote(deux, un.x, un.z) * cote(deux, un.x + un.dx, un.z + un.dz) < 0) total++
+    }
+  }
   return total
 }
+
+export const croisements = (produits: Produits, places: Places): number => compter(tracer(relier(produits), places))
 
 /** Le devant et le fond sont réguliers ; chaque produit du milieu se met entre ses voisins, à un pas au moins du suivant. */
 function placer(ordres: Ordres, voisins: ReadonlyMap<string, readonly string[]>): Map<string, Place> {
   const places = new Map<string, Place>()
-  const largeur = Math.max(...ordres.map((o) => o.length)) - 1
+  /** Deux voisins sont à un pas, ou à un demi-pas quand ils ne sont pas sur le même rang. */
+  const ecart = (n: number) => n > RANG_MAX ? 0.5 : 1
+  const largeur = Math.max(...ordres.map((o) => (o.length - 1) * ecart(o.length)))
   for (const g of [0, 2]) {
-    const ordre = ordres[g]!, pas = Math.min(1.5, largeur / Math.max(1, ordre.length - 1))
-    ordre.forEach((id, i) => places.set(id, { x: (i - (ordre.length - 1) / 2) * pas, gradin: g }))
+    const ordre = ordres[g]!, n = ordre.length, pas = Math.min(1.5 * ecart(n), largeur / Math.max(1, n - 1))
+    ordre.forEach((id, i) => places.set(id, { x: (i - (n - 1) / 2) * pas, gradin: g, rang: rangDe(i, n) }))
   }
   const milieu = ordres[1]!.map((id) => {
     const xs = voisins.get(id)!.flatMap((v) => places.get(v)?.x ?? [])
     return { id, x: xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0 }
   }).sort((a, b) => a.x - b.x)
   const xs: number[] = []
-  for (const [i, { x }] of milieu.entries()) xs.push(i ? Math.max(x, xs[i - 1]! + 1) : x)
+  for (const [i, { x }] of milieu.entries()) xs.push(i ? Math.max(x, xs[i - 1]! + ecart(milieu.length)) : x)
   const recentrer = xs.length ? milieu.reduce((s, { x }, i) => s + x - xs[i]!, 0) / xs.length : 0 // on s'écarte des deux côtés
-  milieu.forEach(({ id }, i) => places.set(id, { x: xs[i]! + recentrer, gradin: 1 }))
+  milieu.forEach(({ id }, i) => places.set(id, { x: xs[i]! + recentrer, gradin: 1, rang: rangDe(i, milieu.length) }))
   return places
 }
 
 /** Ce que l'on veut le plus petit possible : d'abord les croisements, puis les liens qui passent sur un autre produit, puis leur longueur. */
-function defaut(produits: Produits, places: Places): number {
-  const milieu = produits.filter((p) => places.get(p.id)!.gradin === 1).map((p) => places.get(p.id)!.x)
-  let total = croisements(produits, places) * 1000
-  for (const { de, a } of relier(produits)) {
-    const d = places.get(de)!, f = places.get(a)!
-    total += Math.abs(f.x - d.x)
-    if (f.gradin - d.gradin === 2) total += 200 * milieu.filter((x) => Math.abs(x - (d.x + f.x) / 2) < 0.45).length
+function defaut(aretes: readonly Arete[], places: Places): number {
+  const toutes = [...places.values()], traces = tracer(aretes, places)
+  let total = compter(traces) * 1000
+  for (const { de, a, x, z, dx, dz } of traces) {
+    total += Math.abs(dx)
+    for (const p of toutes) {
+      const t = (recul(p) - z) / dz
+      if (p !== de && p !== a && t > 0 && t < 1 && Math.abs(p.x - x - dx * t) < (p.gradin === 1 ? 0.45 : 0.2)) total += 200
+    }
   }
   return total
 }
@@ -79,14 +100,15 @@ function defaut(produits: Produits, places: Places): number {
 export function ranger(produits: Produits): Places {
   if (!produits.length) return new Map()
   const voisins = new Map<string, string[]>(produits.map((p) => [p.id, []]))
-  for (const { de, a } of relier(produits)) {
+  const aretes = relier(produits)
+  for (const { de, a } of aretes) {
     voisins.get(de)?.push(a)
     voisins.get(a)!.push(de)
   }
   let ordres = GRADINS.map((_, g) => produits.filter((p) => gradin(p) === g).map((p) => p.id))
-  let places = placer(ordres, voisins), mieux = defaut(produits, places)
+  let places = placer(ordres, voisins), mieux = defaut(aretes, places)
   const essayer = (essai: string[][]) => {
-    const p = placer(essai, voisins), d = defaut(produits, p)
+    const p = placer(essai, voisins), d = defaut(aretes, p)
     if (d >= mieux - 1e-9) return false
     ;[ordres, places, mieux] = [essai, p, d]
     return true

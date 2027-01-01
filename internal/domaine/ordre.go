@@ -24,6 +24,7 @@ var (
 	ErrUnSeul    = errors.New("une ferme ou un atelier n'a qu'un produit")
 	ErrRayon     = errors.New("ce produit n'est pas dans cette boutique")
 	ErrLien      = errors.New("ces deux bâtiments ne peuvent pas être reliés")
+	ErrPriorite  = errors.New("ce bâtiment ne partage pas sa production avec cet atelier")
 	ErrSol       = errors.New("ce terrain n'a pas de gisement")
 	ErrGisement  = errors.New("une extraction ne change pas de produit : son gisement est fixé")
 	ErrVide      = errors.New("son gisement est vide")
@@ -178,6 +179,7 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 		}
 		touche := func(l Lien) bool { return l.De == id || l.A == id }
 		m.Liens, m.Coupes = slices.DeleteFunc(m.Liens, touche), slices.DeleteFunc(m.Coupes, touche)
+		m.oublierPriorites(touche)
 		a.oublierFlux(id)
 		return nil
 	})
@@ -199,6 +201,7 @@ func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error)
 		b.equiper(p)
 		b.Etat, b.Fait, b.Reprise = Arret, 0, m.Jour+JoursDArret+1
 		a.oublierFlux(id)
+		m.oublierPriorites(func(l Lien) bool { return l.De == id || l.A == id })
 		m.relier(id)
 		m.noter("%s passe au produit « %s » et ferme %d jours.", m.situer(id), minuscule(p.Nom), JoursDArret)
 		return nil
@@ -261,6 +264,7 @@ func Relier(avant Monde, de, a string, ouvert bool) (Monde, error) {
 		}
 		if !ouvert {
 			m.Coupes = append(m.Coupes, l.Lien)
+			m.oublierPriorites(func(x Lien) bool { return x == l.Lien })
 			m.noter("Lien coupé : de %s à %s.", m.situer(de), m.situer(a))
 			return nil
 		}
@@ -269,6 +273,27 @@ func Relier(avant Monde, de, a string, ouvert bool) (Monde, error) {
 			m.Liens = append(m.Liens, l.Lien)
 		}
 		m.noter("Lien ouvert : de %s à %s.", m.situer(de), m.situer(a))
+		return nil
+	})
+}
+
+// Prioriser choisit l'atelier qu'un bâtiment du joueur livre avant les autres. Sans atelier, le partage redevient égal.
+func Prioriser(avant Monde, de, a string) (Monde, error) {
+	return agir(avant, de, func(m *Monde, _ *Maison, _ *Batiment) error {
+		ateliers, premier := m.Choix(de, m.Liaisons(m.Carte.Noeud(de).Ville))
+		if a == premier {
+			return nil
+		}
+		if a != "" && !slices.Contains(ateliers, a) {
+			return ErrPriorite
+		}
+		m.oublierPriorites(func(l Lien) bool { return l.De == de })
+		if a == "" {
+			m.noter("%s partage de nouveau à égalité.", m.situer(de))
+			return nil
+		}
+		m.Priorites = append(m.Priorites, Lien{De: de, A: a})
+		m.noter("%s livre d'abord : %s.", m.situer(de), m.situer(a))
 		return nil
 	})
 }

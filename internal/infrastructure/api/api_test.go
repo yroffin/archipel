@@ -106,6 +106,8 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/construction", `{"noeud":"terrain-quai","genre":"boutique","produits":["pain","fromage"]}`, "", http.StatusNoContent},
 		{"/api/lien", `{"de":"joueur-boutique","a":"joueur-ferme","ouvert":true}`, "", http.StatusConflict},
 		{"/api/lien", `{"de":"joueur-ferme","a":"joueur-atelier","ouvert":false}`, "", http.StatusNoContent},
+		{"/api/priorite", `{"de":"joueur-ferme","a":"brumeval-atelier"}`, "", http.StatusConflict},
+		{"/api/priorite", `{"de":"joueur-ferme","a":""}`, "", http.StatusNoContent},
 		{"/api/produit", `{"batiment":"joueur-ferme","produit":"pain"}`, "", http.StatusConflict},
 		{"/api/produit", `{"batiment":"joueur-ferme","produit":"lait"}`, "", http.StatusNoContent},
 		{"/api/rayon", `{"batiment":"joueur-boutique","produit":"pain","ouvert":false}`, "", http.StatusConflict},

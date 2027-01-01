@@ -39,7 +39,9 @@ type Produit struct {
 	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas.
 	PrixReference Centimes
 	Besoin        int
-	Regard        Regard // vide, lui aussi, pour ce qui ne se vend pas
+	// Regard et Famille sont vides, eux aussi, pour ce qui ne se vend pas.
+	Regard  Regard
+	Famille Famille
 }
 
 // parTaille réduit une capacité comptée en pains à celle de ce produit.
@@ -55,6 +57,20 @@ const (
 
 // Regards les donne tous.
 var Regards = []Regard{RegardPrix, RegardQualite}
+
+// Famille range ce qui se vend, pour s'y retrouver dans les écrans. Elle ne compte dans aucune règle.
+type Famille string
+
+const (
+	Alimentation Famille = "alimentation"
+	Foyer        Famille = "maison"
+	Habillement  Famille = "habillement"
+	Loisirs      Famille = "loisirs"
+	Equipement   Famille = "equipement"
+)
+
+// Familles les donne toutes, dans l'ordre des écrans.
+var Familles = []Famille{Alimentation, Foyer, Habillement, Loisirs, Equipement}
 
 // PasDePrix est l'écart entre deux prix voisins d'un réglage : assez fin pour compter, assez grand pour se voir.
 func (p Produit) PasDePrix() Centimes {
@@ -159,6 +175,12 @@ func (c Catalogue) verifierProduits() error {
 		}
 		if p.Besoin == 0 && p.Regard != "" {
 			return fmt.Errorf("%s : clients ne sert que pour ce qui se vend", p.Id)
+		}
+		if p.Besoin > 0 && !slices.Contains(Familles, p.Famille) {
+			return fmt.Errorf("%s : ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou equipement", p.Id)
+		}
+		if p.Besoin == 0 && p.Famille != "" {
+			return fmt.Errorf("%s : famille ne sert que pour ce qui se vend", p.Id)
 		}
 		if p.Site != "" && len(p.Recette) > 0 {
 			return fmt.Errorf("%s : ce qui a un site s'extrait du sol, et n'a pas de recette", p.Id)

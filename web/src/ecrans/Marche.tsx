@@ -1,17 +1,29 @@
-import type { VueMaison, VueTerrain, VueVille } from '../api/contrat'
+import type { Famille, VueMaison, VueTerrain, VueVille } from '../api/contrat'
 import { euros, pourcent } from '../textes'
+import { Familles } from './Familles'
 
-interface Props { maisons: readonly VueMaison[]; villes: readonly VueVille[]; terrains: readonly VueTerrain[]; choisi: string | null; onChoisir: (id: string) => void; onRetour?: () => void }
+interface Props {
+  maisons: readonly VueMaison[]
+  villes: readonly VueVille[]
+  terrains: readonly VueTerrain[]
+  famille: Famille | null
+  choisi: string | null
+  onFamille: (famille: Famille | null) => void
+  onChoisir: (id: string) => void
+  onRetour?: () => void
+}
 
 /** Un plateau : qui vend à quel prix, produit par produit, et un accès au clavier à chaque nœud du joueur et à chaque ville. */
-export function Marche({ maisons, villes, terrains, choisi, onChoisir, onRetour }: Props) {
+export function Marche({ maisons, villes, terrains, famille, choisi, onFamille, onChoisir, onRetour }: Props) {
   const joueur = maisons.find((m) => m.joueur)
   const etals = maisons.flatMap((m) => m.batiments.flatMap((b) => b.rayons.map((r) => ({ m, b, r }))))
-  const produits = [...new Set(etals.map(({ r }) => r.produit))]
+  const produits = [...new Set(etals.filter(({ r }) => !famille || r.famille === famille).map(({ r }) => r.produit))]
   return (
     <section className="panneau gauche">
       {onRetour && <header><h2>{villes[0]?.nom}</h2><button type="button" onClick={onRetour}>← La carte</button></header>}
-      <table>
+      <Familles presentes={etals.map(({ r }) => r.famille)} choisie={famille} onChoisir={onFamille} />
+      {produits.length === 0 && <p className="discret">Aucune boutique ouverte ici ne vend de cette famille.</p>}
+      <table hidden={produits.length === 0}>
         <thead><tr><th>Boutiques ouvertes</th><th>Prix</th><th>Part</th></tr></thead>
         {produits.map((produit) => (
           <tbody key={produit}>
