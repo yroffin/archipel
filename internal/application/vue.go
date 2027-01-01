@@ -28,6 +28,9 @@ type Etat struct {
 	Villes   []VueVille          `json:"villes"`
 	Liens    []VueLien           `json:"liens"`
 	Journal  []domaine.Evenement `json:"journal"` // le plus récent d'abord
+	// Ce que le joueur produit et ce qu'il a en rayon, dans toutes ses villes : des id de produits.
+	Fabriques []string `json:"fabriques"`
+	EnRayon   []string `json:"enRayon"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -348,6 +351,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 		e.Maisons = append(e.Maisons, v.voirMaison(p, m))
 	}
 	e.Liens = v.voirLiens(p)
+	e.Fabriques, e.EnRayon = v.voirFabriques()
 	return e
 }
 

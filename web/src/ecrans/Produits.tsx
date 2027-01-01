@@ -1,0 +1,78 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Etat, VueFicheProduit } from '../api/contrat'
+import { lireProduits } from '../api/direct'
+import { chaine, GRADINS, type Places, ranger } from '../rendu/rangement'
+import { cleLien, Vitrine } from '../rendu/vitrine'
+import { euros, nombre } from '../textes'
+import { FicheProduit } from './FicheProduit'
+
+interface Props { etat: Etat; choisi: string | null; onChoisir: (id: string | null) => void }
+
+/** La page des produits : elle demande le catalogue au serveur, une fois, puis le montre. */
+export function Produits(props: Props) {
+  const [produits, setProduits] = useState<readonly VueFicheProduit[] | null>(null)
+  const [erreur, setErreur] = useState('')
+  useEffect(() => {
+    let la = true
+    lireProduits().then((p) => { if (la) setProduits(p) }, (e: Error) => { if (la) setErreur(e.message) })
+    return () => { la = false }
+  }, [])
+  if (erreur) return <p className="panneau message alerte" role="alert">Le catalogue manque : {erreur}.</p>
+  return produits && <Gradins {...props} produits={produits} />
+}
+
+function Gradins({ etat, choisi, onChoisir, produits }: Props & { produits: readonly VueFicheProduit[] }) {
+  const places = useMemo(() => ranger(produits), [produits])
+  const scene = useRef<HTMLDivElement>(null), etiquettes = useRef<HTMLDivElement>(null), libre = useRef<HTMLDivElement>(null)
+  const vitrine = useRef<Vitrine | null>(null)
+  useEffect(() => {
+    const nouvelle = new Vitrine({ scene: scene.current!, etiquettes: etiquettes.current!, libre: libre.current! }, produits, places, onChoisir)
+    vitrine.current = nouvelle
+    return () => { nouvelle.liberer(); vitrine.current = null }
+  }, [produits, places, onChoisir])
+  useEffect(() => { vitrine.current?.montrer(etat.fabriques, choisi) }, [etat.fabriques, choisi, produits, places, onChoisir])
+  const produit = produits.find((p) => p.id === choisi)
+  return (
+    <>
+      <div className="vitrine">
+        <div ref={scene} className="scene" />
+        <div ref={etiquettes}><Noms produits={produits} places={places} choisi={choisi} onChoisir={onChoisir} /></div>
+      </div>
+      <div ref={libre} className="libre" />
+      {produit
+        ? <FicheProduit produit={produit} produits={produits} etat={etat} onChoisir={onChoisir} />
+        : <p className="panneau invite discret">Choisissez un produit pour voir sa chaîne.</p>}
+      <p className="panneau legende">
+        <span>{nombre(produits.length)} produits, de la matière au rayon</span>
+        <span><i className="socle joueur" />Vous en produisez</span>
+        <span><i className="socle" />Pas encore</span>
+        <span><i className="trait" />La chaîne choisie</span>
+      </p>
+    </>
+  )
+}
+
+interface PropsNoms { produits: readonly VueFicheProduit[]; places: Places; choisi: string | null; onChoisir: (id: string) => void }
+
+/** Les noms posés sur la scène, gradin par gradin et de gauche à droite : l'ordre où le clavier les parcourt. La vitrine les place. */
+export function Noms({ produits, places, choisi, onChoisir }: PropsNoms) {
+  const eclaires = choisi ? chaine(produits, choisi) : new Set<string>()
+  return (
+    <>
+      {GRADINS.map((nom, g) => (
+        <div key={nom} role="group" aria-label={nom} className={`noms gradin-${g}`}>
+          {produits.filter((p) => places.get(p.id)!.gradin === g).toSorted((a, b) => places.get(a.id)!.x - places.get(b.id)!.x).map((p) => (
+            <button key={p.id} type="button" data-ancre={p.id} className={eclaires.has(p.id) ? 'eclaire' : ''} aria-pressed={p.id === choisi} onClick={() => onChoisir(p.id)}>
+              {p.nom} <small>{p.vente ? euros(p.vente.prix) : p.batiment.toLocaleLowerCase('fr')}</small>
+            </button>
+          ))}
+        </div>
+      ))}
+      <div className="noms quantites" aria-hidden="true">
+        {produits.flatMap((p) => p.recette.map((i) => (
+          <span key={cleLien(i.produit, p.id)} data-lien={cleLien(i.produit, p.id)} hidden={!eclaires.has(p.id)}>× {nombre(i.quantite)}</span>
+        )))}
+      </div>
+    </>
+  )
+}

@@ -1,12 +1,23 @@
+import type { Ref } from 'react'
 import type { Etat, VueMaison } from '../api/contrat'
 import { euros, pourcent } from '../textes'
 
 /** Donnée à la construction (décision 0008). */
 const version = import.meta.env.VITE_APP_VERSION ?? 'dev'
 
-interface Props { etat: Etat; maison: VueMaison; onVitesse: (vitesse: number) => void; onComptes: () => void; onCartes: () => void }
+interface Props {
+  etat: Etat
+  maison: VueMaison
+  /** La page des produits est ouverte. */
+  produits: boolean
+  boutonProduits?: Ref<HTMLButtonElement>
+  onVitesse: (vitesse: number) => void
+  onComptes: () => void
+  onProduits: () => void
+  onCartes: () => void
+}
 
-export function Bandeau({ etat, maison, onVitesse, onComptes, onCartes }: Props) {
+export function Bandeau({ etat, maison, produits, boutonProduits, onVitesse, onComptes, onProduits, onCartes }: Props) {
   const comptes = maison.comptes
   return (
     <header className="panneau bandeau">
@@ -22,6 +33,7 @@ export function Bandeau({ etat, maison, onVitesse, onComptes, onCartes }: Props)
         </>}
       </dl>
       <button type="button" onClick={onComptes}>Comptes</button>
+      <button type="button" ref={boutonProduits} aria-pressed={produits} onClick={onProduits}>Produits</button>
       <button type="button" onClick={onCartes}>Nouvelle partie</button>
       <div className="vitesses" role="group" aria-label="Vitesse du temps">
         {etat.vitesses.map((v) => (

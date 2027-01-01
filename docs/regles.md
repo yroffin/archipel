@@ -25,6 +25,11 @@ Le besoin est celui de 1 000 habitants par jour. Un gros produit demande plus de
 extraction ou un atelier fait en un jour, et ce que tient un stock. Elle est de 2 pour le raisin et le vin, de 4 pour le sable, l'argile, le
 gaz, le verre, la vaisselle et la carafe, de 5 pour la laine et le drap, de 10 pour le manteau, et de 1 pour le reste. Tout cela se règle dans `config/produits.yaml`.
 
+Le bouton « Produits » montre tout le catalogue sur trois gradins : ce qui vient du sol et des champs, ce qui se transforme encore, ce qui se
+vend. Le temps continue. Choisir un produit éclaire tout ce qu'il faut pour le faire, avec les quantités, et ouvre sa fiche : coût de revient,
+recette, et pour un produit vendu prix habituel, marge à ce prix et demande. Sa chaîne dit, étape par étape, ce que le joueur produit et le
+bâtiment à ouvrir pour le reste. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne compte plus.
+
 ## Les bâtiments, au niveau 1
 | Bâtiment | Capacité par jour | Frais par jour | Agrandir |
 | --- | --- | --- | --- |

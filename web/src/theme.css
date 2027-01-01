@@ -43,6 +43,40 @@
   --c-champ-vert: #cfdfa6;
   --c-champ-terre: #dccbab;
 
+  /* La page des produits : ses gradins, ses liens, puis la matière des maquettes */
+  --c-ciel: #dae6e3;
+  --c-horizon: #f0f0e1;
+  --c-gradin: #ecd9b4;
+  --c-gradin-sol: #dbe3b6;
+  --c-socle-libre: #f6efe2;
+  --c-fil: #b3a184;
+  --c-reflet: #6a6a66;
+  --c-paille: #d9a93c;
+  --c-epi: #e6ad2f;
+  --c-ficelle: #c8452f;
+  --c-metal: #b4bcc2;
+  --c-lait: #fdfcf7;
+  --c-raisin: #6b3592;
+  --c-vigne: #6fa544;
+  --c-laine: #efe3c8;
+  --c-laine-fil: #dfcda6;
+  --c-sable: #e8c983;
+  --c-argile: #c46a3f;
+  --c-gaz: #1f7f88;
+  --c-ardoise: #4a5560;
+  --c-etoffe: #2f6b94;
+  --c-etoffe-rouge: #b9402f;
+  --c-creme: #f8ecd2;
+  --c-verre: #a9dfe6;
+  --c-eau: #7ccbd8;
+  --c-croute: #cf8036;
+  --c-brioche-fond: #dfa044;
+  --c-fromage: #f0bf4a;
+  --c-fromage-trou: #d9a02f;
+  --c-bouteille: #1e5239;
+  --c-vin: #8a2340;
+  --c-faience: #5f9cc4;
+
   /* Les nœuds */
   --c-socle-joueur: #a9d5d6;
   --c-socle-rival: #ecbcb4;

@@ -66,8 +66,13 @@ export class Vue {
     this.#taille = new ResizeObserver(() => this.#ajuster(toile))
     this.#taille.observe(toile)
     this.#ajuster(toile)
-    this.#rendu.setAnimationLoop((t) => this.#dessiner(t / 1000))
+    this.reprendre()
   }
+
+  /** Une seule scène tourne à la fois : celle que l'on quitte s'arrête, et garde tout ce qu'elle montre. */
+  arreter(): void { this.#rendu.setAnimationLoop(null) }
+
+  reprendre(): void { this.#rendu.setAnimationLoop((t) => this.#dessiner(t / 1000)) }
 
   montrer(etat: Etat, choisi: string | null): void {
     this.#vitesse = etat.finie ? 0 : etat.vitesse
@@ -180,7 +185,7 @@ export class Vue {
   }
 
   liberer(): void {
-    this.#rendu.setAnimationLoop(null)
+    this.arreter()
     this.#ecoute.abort()
     this.#taille.disconnect()
     this.#controles.dispose()

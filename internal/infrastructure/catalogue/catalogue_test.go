@@ -1,6 +1,7 @@
 package catalogue
 
 import (
+	"context"
 	"fmt"
 	"io/fs"
 	"os"
@@ -183,6 +184,40 @@ noeuds:
 		}
 	}
 }
+
+// La carafe coûte 6,10 € et en rapporte 6,40. Pour chaque produit du jeu, les lignes de la fiche font la somme exacte.
+func TestLesFichesDesProduitsTombentJuste(t *testing.T) {
+	c, err := Lire(config.Produits, config.Batiments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := application.Reveiller(t.Context(), sansPartie{}, c, Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	fiches := v.VoirProduits()
+	if len(fiches) != len(c.Produits) {
+		t.Fatalf("%d fiches pour %d produits", len(fiches), len(c.Produits))
+	}
+	for _, f := range fiches {
+		total := f.Travail
+		for _, i := range f.Recette {
+			total += i.Cout
+		}
+		if total != f.Cout || (f.Vente != nil && f.Vente.Prix-f.Cout != f.Vente.Marge) || f.Batiment == "" {
+			t.Errorf("%s : %+v, %+v", f.Id, f, f.Vente)
+		}
+		if f.Id == "carafe" && (f.Cout != 610 || f.Vente.Marge != 640) {
+			t.Errorf("la carafe : %v de coût, %v de marge", f.Cout, f.Vente.Marge)
+		}
+	}
+}
+
+// sansPartie est un dépôt toujours vide.
+type sansPartie struct{}
+
+func (sansPartie) Charger(context.Context) (m domaine.Monde, trouve bool, err error) { return }
+func (sansPartie) Sauver(context.Context, domaine.Monde) error                       { return nil }
 
 // Les matières du sol coûtent plus cher à exploiter que les cultures.
 func TestUneExtractionCoutePlusQuUneFerme(t *testing.T) {

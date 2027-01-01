@@ -111,6 +111,12 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(monde.VoirCartes())
 	})
+	// Il ne change pas en cours de partie : la page le demande une fois, pas à chaque journée.
+	mux.HandleFunc("GET /api/produits", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(monde.VoirProduits())
+	})
 	mux.HandleFunc("GET /api/images/{nom}", func(w http.ResponseWriter, r *http.Request) {
 		nom := r.PathValue("nom")
 		contenu, err := image(nom)

@@ -141,6 +141,19 @@ func TestLeDevisSeDemandeAvantDeConstruire(t *testing.T) {
 	}
 }
 
+func TestLeCatalogueSeDemandeUneFois(t *testing.T) {
+	s := serveur(t)
+	reponse, err := s.Client().Get(s.URL + "/api/produits")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reponse.Body.Close()
+	var fiches []application.VueFicheProduit
+	if err := json.NewDecoder(reponse.Body).Decode(&fiches); err != nil || len(fiches) < 16 || fiches[0].Id != "ble" {
+		t.Errorf("%v, %+v", err, fiches)
+	}
+}
+
 func TestLesImagesDUneMap(t *testing.T) {
 	s := serveur(t)
 	demander := func(nom, connue string) *http.Response {

@@ -82,3 +82,5 @@ Un arbre intéressant a des carrefours. Ceux-ci sont voulus :
 
 ## Ajouter un produit
 Il mérite sa place s'il crée un carrefour, demande une matière rare ou vise des clients différents. Sinon, c'est du pain sous un autre nom.
+
+Il apparaît seul sur la page des produits, avec une caisse en bois. Sa maquette s'écrit dans `web/src/rendu/maquettes.ts`, sous son id.

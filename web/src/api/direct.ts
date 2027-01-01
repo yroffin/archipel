@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeConstruction, DemandeLien, DemandePartie, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis } from './contrat'
+import type { DemandeAchat, DemandeConstruction, DemandeLien, DemandePartie, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis, VueFicheProduit } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -42,6 +42,13 @@ export async function lireDevis({ noeud, genre, produits }: DemandeConstruction)
   const reponse = await fetch(`/api/devis?${question}`)
   if (!reponse.ok) throw new Error('le devis manque')
   return await reponse.json() as VueDevis
+}
+
+/** Le catalogue, avec ses coûts : il ne change pas en cours de partie. */
+export async function lireProduits(): Promise<readonly VueFicheProduit[]> {
+  const reponse = await fetch('/api/produits')
+  if (!reponse.ok) throw new Error('le serveur ne répond pas')
+  return await reponse.json() as VueFicheProduit[]
 }
 
 /** Les maps, relues par le serveur à chaque appel. */

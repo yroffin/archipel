@@ -234,6 +234,8 @@ export interface Etat {
   readonly villes: readonly VueVille[]
   readonly liens: readonly VueLien[]
   readonly journal: readonly Evenement[]
+  readonly fabriques: readonly string[]
+  readonly enRayon: readonly string[]
 }
 
 export interface VueCarte {
@@ -241,6 +243,30 @@ export interface VueCarte {
   readonly nom: string
   readonly description: string
   readonly erreur: string
+}
+
+export interface VueIngredient {
+  readonly produit: string
+  readonly nom: string
+  readonly quantite: number
+  readonly cout: number
+}
+
+export interface VueVente {
+  readonly prix: number
+  readonly marge: number
+  readonly besoin: number
+  readonly regard: Regard
+}
+
+export interface VueFicheProduit {
+  readonly id: string
+  readonly nom: string
+  readonly batiment: string
+  readonly recette: readonly VueIngredient[]
+  readonly travail: number
+  readonly cout: number
+  readonly vente: VueVente | null
 }
 
 export interface DemandeAchat {
