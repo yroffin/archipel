@@ -30,6 +30,16 @@ type DemandeTravaux struct {
 	Batiment string `json:"batiment"`
 }
 
+// DemandeAchat construit sur un terrain à vendre.
+type DemandeAchat struct {
+	Noeud string `json:"noeud"`
+}
+
+// DemandePartie commence une partie sur une map.
+type DemandePartie struct {
+	Carte string `json:"carte"`
+}
+
 // DemandeVitesse règle le temps, 0 pour la pause.
 type DemandeVitesse struct {
 	Vitesse int `json:"vitesse"`
@@ -42,15 +52,21 @@ func Routes(monde *application.MondeVivant, pages fs.FS) http.Handler {
 	mux.HandleFunc("POST /api/prix", recevoir(func(d DemandePrix) error { return monde.FixerPrix(d.Batiment, d.Prix) }))
 	mux.HandleFunc("POST /api/travaux", recevoir(func(d DemandeTravaux) error { return monde.Agrandir(d.Batiment) }))
 	mux.HandleFunc("POST /api/vitesse", recevoir(func(d DemandeVitesse) error { return monde.ChangerVitesse(d.Vitesse) }))
-	mux.HandleFunc("POST /api/recommencer", recevoir(func(struct{}) error { return monde.Recommencer() }))
+	mux.HandleFunc("POST /api/recommencer", recevoir(func(d DemandePartie) error { return monde.Recommencer(d.Carte) }))
+	mux.HandleFunc("POST /api/achat", recevoir(func(d DemandeAchat) error { return monde.Acheter(d.Noeud) }))
+	mux.HandleFunc("GET /api/cartes", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(monde.VoirCartes())
+	})
 	mux.Handle("GET /", http.FileServerFS(pages))
 	// Un autre site ouvert dans le même navigateur ne peut pas donner d'ordre.
 	return http.NewCrossOriginProtection().Handler(mux)
 }
 
-// direct envoie l'état, puis chaque changement, en « server-sent events ».
+// direct envoie l'état, puis chaque changement, en « server-sent events ». « ?ville= » dit dans quelle ville la page est entrée.
 func direct(w http.ResponseWriter, r *http.Request, monde *application.MondeVivant) {
-	etats, arreter := monde.Suivre()
+	etats, arreter := monde.Suivre(r.URL.Query().Get("ville"))
 	defer arreter()
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-store")

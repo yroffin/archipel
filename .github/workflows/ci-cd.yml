@@ -1,0 +1,192 @@
+# Contrôles et livraison d'Archipel (décision 0009).
+# - chaque demande de fusion et chaque push : contrôles (Go, page, secrets, failles) et, pour une demande, essai de l'image ;
+# - push sur develop : image develop-<heure UTC>-<sha>, pour la recette ;
+# - push sur main, après accord dans l'environnement « production » : l'image déjà construite pour les mêmes sources reçoit
+#   main-<heure UTC>-<sha>. Elle n'est reconstruite que si ces sources ne sont jamais passées par develop.
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  verifier-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make verifier-go
+
+  verifier-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: make verifier-web
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tout l'historique
+      # La même version que le hook (décision 0006).
+      - name: gitleaks
+        run: >
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --config /repo/.gitleaks.toml --redact --verbose
+
+  # Une faille publiée hier ne vient pas du changement du jour : elle se voit, mais ne bloque pas la livraison.
+  failles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: make failles
+
+  essai-image:
+    if: github.event_name == 'pull_request'
+    needs: [verifier-go, verifier-web, secrets]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  recette:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [verifier-go, verifier-web, secrets]
+    runs-on: ubuntu-latest
+    environment: recette
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: recette
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # la version compte les commits (décision 0008)
+      - name: Étiquettes
+        id: etiquettes
+        run: |
+          version=$(outils/version.sh)
+          {
+            echo "version=$version"
+            echo "sources=$(git rev-parse "HEAD^{tree}")"
+            echo "livraison=develop-$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: APP_VERSION=${{ steps.etiquettes.outputs.version }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.etiquettes.outputs.livraison }}
+            ${{ env.IMAGE }}:sources-${{ steps.etiquettes.outputs.sources }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.etiquettes.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Résumé
+        run: echo "La recette reçoit \`${{ steps.etiquettes.outputs.livraison }}\`, version ${{ steps.etiquettes.outputs.version }}." >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [verifier-go, verifier-web, secrets]
+    runs-on: ubuntu-latest
+    # Qui doit donner son accord se règle sur cet environnement, dans les réglages du dépôt.
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # la version compte les commits (décision 0008)
+      - name: Étiquettes
+        id: etiquettes
+        run: |
+          version=$(outils/version.sh)
+          {
+            echo "version=$version"
+            echo "sources=$(git rev-parse "HEAD^{tree}")"
+            echo "livraison=main-$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Chercher l'image essayée en recette
+        id: essayee
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:sources-${{ steps.etiquettes.outputs.sources }}" > /dev/null 2>&1; then
+            echo "trouvee=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "trouvee=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Ces sources ne sont jamais passées par develop : l'image est construite sans avoir été essayée en recette."
+          fi
+      - name: Livrer l'image essayée
+        if: steps.essayee.outputs.trouvee == 'true'
+        run: >
+          docker buildx imagetools create
+          --tag "$IMAGE:${{ steps.etiquettes.outputs.livraison }}"
+          "$IMAGE:sources-${{ steps.etiquettes.outputs.sources }}"
+      - name: Construire (sources jamais passées en recette)
+        if: steps.essayee.outputs.trouvee == 'false'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: APP_VERSION=${{ steps.etiquettes.outputs.version }}
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.etiquettes.outputs.livraison }}
+            ${{ env.IMAGE }}:sources-${{ steps.etiquettes.outputs.sources }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.etiquettes.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Résumé
+        run: |
+          echo "La production reçoit \`${{ steps.etiquettes.outputs.livraison }}\` (essayée en recette : ${{ steps.essayee.outputs.trouvee }})." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,200 @@
+{
+ "Jour": 41,
+ "Hasard": 8166725934087849623,
+ "Maisons": [
+  {
+   "Id": "joueur",
+   "Nom": "Votre maison",
+   "Joueur": true,
+   "Tresorerie": 6012200,
+   "Reputation": 0.21188090479112387,
+   "Batiments": [
+    {
+     "Id": "joueur-ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 1011,
+      "Qualite": 0.5
+     },
+     "Etat": "marche",
+     "Fait": 1011,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 0
+    },
+    {
+     "Id": "joueur-atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 760,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 500,
+      "Qualite": 0.5
+     },
+     "Etat": "marche",
+     "Fait": 500,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 3
+    },
+    {
+     "Id": "joueur-boutique",
+     "Genre": "boutique",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "pain",
+       "Quantite": 0,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Etat": "manque",
+     "Fait": 500,
+     "Prix": 800,
+     "Demande": 562,
+     "Part": 0.40111243098087224,
+     "Alerte": 32
+    }
+   ],
+   "Faillite": false,
+   "Ventes": 400000,
+   "Depenses": 297200
+  },
+  {
+   "Id": "brumeval",
+   "Nom": "Régie Brumeval",
+   "Joueur": false,
+   "Tresorerie": 7109518,
+   "Reputation": 0.2964429757584643,
+   "Batiments": [
+    {
+     "Id": "brumeval-ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 1083,
+      "Qualite": 0.5
+     },
+     "Etat": "marche",
+     "Fait": 1083,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 0
+    },
+    {
+     "Id": "brumeval-atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 211,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 500,
+      "Qualite": 0.5
+     },
+     "Etat": "marche",
+     "Fait": 500,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 0
+    },
+    {
+     "Id": "brumeval-boutique",
+     "Genre": "boutique",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "pain",
+       "Quantite": 0,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Etat": "manque",
+     "Fait": 500,
+     "Prix": 776,
+     "Demande": 671,
+     "Part": 0.4794202968261962,
+     "Alerte": 0
+    }
+   ],
+   "Faillite": false,
+   "Ventes": 388000,
+   "Depenses": 311600
+  }
+ ],
+ "Journal": [
+  {
+   "jour": 1,
+   "texte": "Votre maison ouvre à Port-Sauge, face à la Régie Brumeval."
+  },
+  {
+   "jour": 2,
+   "texte": "Votre boutique est en rupture : des clients repartent sans rien."
+  },
+  {
+   "jour": 3,
+   "texte": "Votre atelier tourne au ralenti : il manque des matières."
+  },
+  {
+   "jour": 7,
+   "texte": "Régie Brumeval passe son pain de 8,00 écus à 8,32 écus."
+  },
+  {
+   "jour": 14,
+   "texte": "Régie Brumeval passe son pain de 8,32 écus à 8,65 écus."
+  },
+  {
+   "jour": 21,
+   "texte": "Régie Brumeval passe son pain de 8,65 écus à 8,99 écus."
+  },
+  {
+   "jour": 28,
+   "texte": "Régie Brumeval passe son pain de 8,99 écus à 9,34 écus."
+  },
+  {
+   "jour": 32,
+   "texte": "Votre boutique est en rupture : des clients repartent sans rien."
+  },
+  {
+   "jour": 35,
+   "texte": "Régie Brumeval passe son pain de 9,34 écus à 7,76 écus."
+  }
+ ]
+}

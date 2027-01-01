@@ -1,6 +1,24 @@
+# Le programme et les parties
 /bin/
 /donnees/
+
+# Les réglages et les secrets de chacun
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# La page construite ; Go a besoin du dossier pour compiler
 node_modules/
 web/dist/*
 !web/dist/.gitkeep
+
+# Journaux, mesures, caches
 *.log
+*.prof
+*.test
+coverage/
+coverage.out
+.vite/
+*.tsbuildinfo

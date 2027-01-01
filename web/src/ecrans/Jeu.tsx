@@ -2,40 +2,67 @@ import { useEffect, useRef, useState } from 'react'
 import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
+import { Cartes } from './Cartes'
 import { Fiche } from './Fiche'
+import { FicheTerrain } from './FicheTerrain'
+import { FicheVille } from './FicheVille'
 import { Marche } from './Marche'
+import { Pays } from './Pays'
 
 export function Jeu() {
-  const { etat, relie } = useDirect()
-  const [choisi, setChoisi] = useState<string | null>('joueur-boutique')
+  const [entree, setEntree] = useState('') // la ville où l'on est entré, vide sur la carte
+  const { etat, relie } = useDirect(entree)
+  const [choisi, setChoisi] = useState<string | null>(null)
+  const [menu, setMenu] = useState(false)
   const [refus, setRefus] = useState('')
+  const surLaCarte = etat?.niveaux === 2 && etat.ville === ''
+  const aller = (ville: string) => { setChoisi(null); setEntree(ville) }
+  const clic = useRef<(id: string | null) => void>(setChoisi)
+  useEffect(() => { clic.current = surLaCarte ? (id) => { if (id) aller(id) } : setChoisi })
   const toile = useRef<HTMLCanvasElement>(null)
   const vue = useRef<Vue | null>(null)
 
   useEffect(() => {
     if (!toile.current) return
-    const nouvelle = new Vue(toile.current, setChoisi)
+    const nouvelle = new Vue(toile.current, (id) => clic.current(id))
     vue.current = nouvelle
     return () => { nouvelle.liberer(); vue.current = null }
   }, [])
   useEffect(() => { if (etat) vue.current?.montrer(etat, choisi) }, [etat, choisi])
 
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (menu) setMenu(false)
+      else if (choisi) setChoisi(null)
+      else setEntree('')
+    }
+    addEventListener('keydown', touche)
+    return () => removeEventListener('keydown', touche)
+  }, [menu, choisi])
+
   const donner = (ordre: Promise<void>) => { ordre.then(() => setRefus(''), (e: Error) => setRefus(e.message)) }
   const joueur = etat?.maisons.find((m) => m.joueur)
   const maison = etat?.maisons.find((m) => m.batiments.some((b) => b.id === choisi))
   const batiment = maison?.batiments.find((b) => b.id === choisi)
+  const ville = etat?.villes.find((v) => v.id === choisi)
+  const terrain = etat?.terrains.find((t) => t.id === choisi)
 
   return (
     <>
-      <canvas ref={toile} className="vue" aria-label="L’île de Port-Sauge en 3D" />
+      <canvas ref={toile} className="vue" aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
-        <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} />
-        <Marche maisons={etat.maisons} choisi={choisi} onChoisir={setChoisi} />
+        <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCartes={() => setMenu(true)} />
+        {surLaCarte
+          ? <Pays villes={etat.villes} onEntrer={aller} />
+          : <Marche maisons={etat.maisons} villes={etat.villes} terrains={etat.terrains} choisi={choisi} onChoisir={setChoisi} onRetour={etat.ville ? () => aller('') : undefined} />}
         {maison && batiment && (
           <Fiche key={batiment.id} maison={maison} batiment={batiment} onFermer={() => setChoisi(null)}
             onPrix={(prix) => donner(ordres.prix({ batiment: batiment.id, prix }))}
             onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))} />
         )}
+        {terrain && <FicheTerrain terrain={terrain} onFermer={() => setChoisi(null)} onAcheter={() => donner(ordres.achat({ noeud: terrain.id }))} />}
+        {ville && <FicheVille ville={ville} onFermer={() => setChoisi(null)} />}
         <section className="panneau journal">
           <h2>Journal</h2>
           <ul>{etat.journal.map((e, i) => <li key={etat.journal.length - i}><span className="discret">Jour {e.jour}</span> {e.texte}</li>)}</ul>
@@ -45,12 +72,13 @@ export function Jeu() {
         <div className="panneau message fin" role="alertdialog" aria-label="Fin de la partie">
           <h2>Votre maison a fait faillite</h2>
           <p>Elle aura tenu {etat.jour} jours.</p>
-          <button type="button" className="principal" onClick={() => donner(ordres.recommencer())}>Nouvelle partie</button>
+          <button type="button" className="principal" onClick={() => setMenu(true)}>Nouvelle partie</button>
         </div>
       )}
+      {menu && <Cartes onFermer={() => setMenu(false)} onChoisir={(carte) => { setMenu(false); aller(''); donner(ordres.recommencer({ carte })) }} />}
       {!relie && <p className="panneau message" role="status">Connexion au serveur du jeu…</p>}
       {relie && refus && <p className="panneau message alerte" role="alert">Refusé : {refus}.</p>}
-      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
+      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !menu && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
     </>
   )
 }

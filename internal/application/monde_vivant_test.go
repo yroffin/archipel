@@ -11,7 +11,31 @@ import (
 
 var essai = domaine.Catalogue{
 	{Id: "ble", Nom: "Blé", Travail: 200},
-	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 1000},
+	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250},
+}
+
+type maps []CarteLue
+
+func (c maps) Lister() []CarteLue { return c }
+
+var essais = maps{
+	{Carte: domaine.Carte{Id: "trois-villes", Nom: "Essai",
+		Maisons: []domaine.MaisonDeCarte{{Id: "joueur", Nom: "Votre maison", Joueur: true, Tresorerie: 2_000_000}, {Id: "brumeval", Nom: "Régie", Tresorerie: 2_000_000}},
+		Noeuds: []domaine.Noeud{
+			{Id: "v", Genre: domaine.CentreVille, Nom: "V", Habitants: 4000},
+			{Id: "joueur-ferme", Genre: domaine.Ferme, Maison: "joueur", Produit: "ble"},
+			{Id: "joueur-atelier", Genre: domaine.Atelier, Maison: "joueur", Produit: "pain"},
+			{Id: "joueur-boutique", Genre: domaine.Boutique, Maison: "joueur", Produit: "pain"},
+			{Id: "brumeval-ferme", Genre: domaine.Ferme, Maison: "brumeval", Produit: "ble"},
+			{Id: "brumeval-atelier", Genre: domaine.Atelier, Maison: "brumeval", Produit: "pain"},
+			{Id: "brumeval-boutique", Genre: domaine.Boutique, Maison: "brumeval", Produit: "pain"},
+			{Id: "terrain", Genre: domaine.Boutique, Produit: "pain", AVendre: 500_000},
+		},
+		Liens: []domaine.Lien{{De: "joueur-ferme", A: "joueur-atelier"}, {De: "joueur-atelier", A: "joueur-boutique"}, {De: "joueur-atelier", A: "terrain"},
+			{De: "brumeval-ferme", A: "brumeval-atelier"}, {De: "brumeval-atelier", A: "brumeval-boutique"},
+			{De: "joueur-boutique", A: "v", Distance: 1}, {De: "brumeval-boutique", A: "v", Distance: 2}, {De: "terrain", A: "v", Distance: 1}},
+	}.Disposer()},
+	{Carte: domaine.Carte{Id: "cassee", Nom: "cassee.yaml"}, Erreur: errors.New("ligne 3")},
 }
 
 type memoire struct {
@@ -33,7 +57,7 @@ func (d *memoire) Sauver(_ context.Context, m domaine.Monde) error {
 
 func ouvrir(t *testing.T, d *memoire) *MondeVivant {
 	t.Helper()
-	v, err := Reveiller(t.Context(), d, essai, func() uint64 { return 1 })
+	v, err := Reveiller(t.Context(), d, essai, essais, func() uint64 { return 1 })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +76,7 @@ func TestLeTempsAttendUnePageEtLaFinDeLaPause(t *testing.T) {
 	if passer(midi); jour() != 1 {
 		t.Error("le temps avance sans page")
 	}
-	etats, arreter := v.Suivre()
+	etats, arreter := v.Suivre("")
 	if passer(midi.Add(time.Hour)); jour() != 2 {
 		t.Errorf("jour %d", jour())
 	}
@@ -94,13 +118,18 @@ func TestUnOrdreEstObeiEnPauseEtEnregistre(t *testing.T) {
 	if d.nombre != 1 {
 		t.Errorf("%d sauvegardes", d.nombre)
 	}
-	if e := ouvrir(t, d).voir(); e.Maisons[0].Batiments[2].Etal.Prix != 900 {
+	if e := ouvrir(t, d).voir(""); e.Maisons[0].Batiments[2].Etal.Prix != 900 {
 		t.Error("le prix est perdu")
 	}
 }
 
 func TestLesComptesDuRivalRestentSecrets(t *testing.T) {
-	rival := ouvrir(t, &memoire{}).voir().Maisons[1]
+	rival := ouvrir(t, &memoire{}).voir("").Maisons[1]
+	for _, l := range ouvrir(t, &memoire{}).voir("").Liens {
+		if secret := l.Teinte != "joueur" && l.A != "v"; secret != (l.Quantite == nil) {
+			t.Errorf("%+v", l)
+		}
+	}
 	if rival.Comptes != nil || rival.Batiments[0].Details != nil || rival.Batiments[2].Etal == nil {
 		t.Errorf("%+v", rival)
 	}
@@ -110,10 +139,84 @@ func TestRecommencer(t *testing.T) {
 	v := ouvrir(t, &memoire{})
 	v.monde.Jour = 50
 	_ = v.ChangerVitesse(5)
-	if err := v.Recommencer(); err != nil {
+	if err := v.Recommencer("trois-villes"); err != nil {
 		t.Fatal(err)
 	}
-	if e := v.voir(); e.Jour != 1 || e.Vitesse != 0 {
+	if e := v.voir(""); e.Jour != 1 || e.Vitesse != 0 {
 		t.Errorf("jour %d, vitesse %d", e.Jour, e.Vitesse)
+	}
+}
+
+func TestUnePartieDAvantLesMapsEstReprise(t *testing.T) {
+	ancienne := domaine.NouveauMonde(essai, essais[0].Carte, 1)
+	ancienne.Jour, ancienne.Carte, ancienne.Villes = 12, domaine.Carte{}, nil
+	ancienne.Maisons[0].Tresorerie = 123
+	e := ouvrir(t, &memoire{monde: ancienne, plein: true}).voir("")
+	if e.Jour != 12 || e.Maisons[0].Comptes.Tresorerie != 123 || len(e.Villes) != 1 || len(e.Liens) != 6 || e.Maisons[0].Batiments[0].Nom != "Ferme" {
+		t.Errorf("%+v", e)
+	}
+}
+
+func TestAcheterRemplaceLeTerrainParUnBatiment(t *testing.T) {
+	v := ouvrir(t, &memoire{})
+	if e := v.voir(""); len(e.Terrains) != 1 || !e.Terrains[0].PeutPayer {
+		t.Fatalf("%+v", e.Terrains)
+	}
+	if err := v.Acheter("terrain"); err != nil {
+		t.Fatal(err)
+	}
+	if e := v.voir(""); len(e.Terrains) != 0 || len(e.Maisons[0].Batiments) != 4 || len(e.Liens) != 8 {
+		t.Errorf("%d terrains, %d bâtiments, %d liens", len(e.Terrains), len(e.Maisons[0].Batiments), len(e.Liens))
+	}
+}
+
+func TestUneMapCasseeNArreteRien(t *testing.T) {
+	v := ouvrir(t, &memoire{})
+	if c := v.VoirCartes(); len(c) != 2 || c[0].Erreur != "" || c[1].Erreur != "ligne 3" {
+		t.Errorf("%+v", c)
+	}
+	if err := v.Recommencer("cassee"); err == nil {
+		t.Error("une map cassée est jouée")
+	}
+	if err := v.Recommencer("lune"); !errors.Is(err, ErrCarte) {
+		t.Errorf("%v", err)
+	}
+}
+
+func TestChaquePageNeVoitQueSonPlateau(t *testing.T) {
+	k := essais[0].Carte
+	k.Id, k.Noeuds = "pays", append([]domaine.Noeud{{Id: "w", Genre: domaine.CentreVille, Nom: "W", Habitants: 1000}}, k.Noeuds...)
+	k.Fond = []domaine.Contour{{{X: -90, Z: 0}, {X: 90, Z: 0}, {X: 0, Z: 90}}}
+	for i := range k.Noeuds {
+		if k.Noeuds[i].Place = nil; k.Noeuds[i].Genre != domaine.CentreVille {
+			k.Noeuds[i].Ville = "v"
+		}
+	}
+	v, err := Reveiller(t.Context(), &memoire{}, essai, append(maps{{Carte: k.Disposer()}}, essais...), func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := v.voir(""); e.Niveaux != 1 || len(e.Maisons[0].Batiments) != 3 {
+		t.Errorf("une map à un niveau montre tout : %+v", e)
+	}
+	if err := v.Recommencer("pays"); err != nil {
+		t.Fatal(err)
+	}
+	v.monde = domaine.Journee(essai, v.monde)
+	carte := v.voir("lune") // une ville inconnue ramène à la carte
+	if carte.Niveaux != 2 || carte.Ville != "" || len(carte.Villes) != 2 || len(carte.Maisons[0].Batiments)+len(carte.Liens)+len(carte.Terrains) != 0 || len(carte.Fond) != 1 || carte.Cadre.Rayon < 90 {
+		t.Errorf("la carte : %+v", carte)
+	}
+	if ville := carte.Villes[1]; ville.Boutiques != 1 || ville.Terrains != 1 || len(ville.Parts) != 2 || len(ville.Offres) != 0 {
+		t.Errorf("le résumé d'une ville : %+v", ville)
+	}
+	etats, arreter := v.Suivre("v")
+	defer arreter()
+	if e := <-etats; e.Ville != "v" || len(e.Villes) != 1 || e.Villes[0].X != 0 || len(e.Maisons[0].Batiments) != 3 || len(e.Liens) != 6 || len(e.Terrains) != 1 || len(e.Fond) != 0 {
+		t.Errorf("la ville : %+v", e)
+	}
+	_ = v.ChangerVitesse(0)
+	if e := <-etats; e.Ville != "v" {
+		t.Errorf("la page est sortie de la ville : %q", e.Ville)
 	}
 }

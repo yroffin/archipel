@@ -4,12 +4,14 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"testing/fstest"
 
+	"github.com/yroffin/archipel/cartes"
 	"github.com/yroffin/archipel/config"
 	"github.com/yroffin/archipel/internal/application"
 	"github.com/yroffin/archipel/internal/domaine"
@@ -27,7 +29,7 @@ func serveur(t *testing.T) *httptest.Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	monde, err := application.Reveiller(t.Context(), oubli{}, c, func() uint64 { return 1 })
+	monde, err := application.Reveiller(t.Context(), oubli{}, c, catalogue.Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}, func() uint64 { return 1 })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +96,9 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/prix", `du bruit`, "", http.StatusBadRequest},
 		{"/api/vitesse", `{"vitesse":3}`, "", http.StatusConflict},
 		{"/api/travaux", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
-		{"/api/recommencer", `{}`, "https://ailleurs.example", http.StatusForbidden},
+		{"/api/recommencer", `{"carte":"lune"}`, "", http.StatusConflict},
+		{"/api/achat", `{"noeud":"port-sauge"}`, "", http.StatusConflict},
+		{"/api/recommencer", `{"carte":"deux-rives"}`, "https://ailleurs.example", http.StatusForbidden},
 	} {
 		if code := envoyer(t, s, cas.chemin, cas.corps, cas.origine); code != cas.code {
 			t.Errorf("%s %s : %d", cas.chemin, cas.corps, code)

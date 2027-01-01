@@ -1,0 +1,107 @@
+# Créer une map
+
+1. Copier `cartes/deux-rives.yaml` sous un autre nom, par exemple `cartes/ma-map.yaml`.
+2. Le modifier.
+3. Dans le jeu, cliquer sur **Nouvelle partie** : la map est dans la liste. Rien n'est à reconstruire ni à relancer.
+
+S'il y a des erreurs, la liste les montre toutes. Corriger le fichier, puis cliquer sur **Relire les fichiers**.
+Une partie en cours garde la map avec laquelle elle a commencé.
+
+## Un exemple complet
+
+```yaml
+nom: Le petit port
+description: Une ville, un rival, et un phare à conquérir.
+
+maisons:
+  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
+  - { id: rival, nom: Les Frères Corbin, tresorerie: 20000 }
+
+noeuds:
+  - { id: port, genre: ville, nom: Le Port, habitants: 15000 }
+
+  - { id: ma-ferme, genre: ferme, maison: moi, produit: ble }
+  - { id: mon-atelier, genre: atelier, maison: moi, produit: pain }
+  - { id: ma-boutique, genre: boutique, maison: moi, produit: pain }
+
+  - { id: sa-ferme, genre: ferme, maison: rival, produit: ble }
+  - { id: son-atelier, genre: atelier, maison: rival, produit: pain }
+  - { id: sa-boutique, genre: boutique, maison: rival, produit: pain }
+
+  # Le jour 10, une ville sort de terre, et un terrain est à vendre à côté.
+  - { id: phare, genre: ville, nom: Le Phare, habitants: 8000, apparait: 10 }
+  - { id: boutique-phare, genre: boutique, nom: Boutique du phare, produit: pain, apparait: 10, a_vendre: 12000 }
+
+liens:
+  - { de: ma-ferme, a: mon-atelier }
+  - { de: mon-atelier, a: ma-boutique }
+  - { de: mon-atelier, a: boutique-phare }
+  - { de: sa-ferme, a: son-atelier }
+  - { de: son-atelier, a: sa-boutique }
+  - { de: ma-boutique, a: port, distance: 1 }
+  - { de: sa-boutique, a: port, distance: 1 }
+  - { de: sa-boutique, a: phare, distance: 3 }
+  - { de: boutique-phare, a: phare, distance: 1 }
+```
+
+## Les maisons
+
+| Champ | |
+| --- | --- |
+| `id` | un nom court et unique |
+| `nom` | affiché dans le jeu |
+| `joueur` | `true` pour la vôtre, une seule par map |
+| `tresorerie` | en écus |
+
+Quatre maisons au plus.
+
+## Les nœuds
+
+| Champ | |
+| --- | --- |
+| `id` | un nom court et unique |
+| `genre` | `ferme`, `atelier`, `boutique` ou `ville` |
+| `nom` | facultatif, sauf pour une ville |
+| `maison` | à qui est le bâtiment ; pas pour une ville ni un terrain à vendre |
+| `produit` | ce qu'il produit ou vend : un id de `config/produits.yaml` |
+| `ville` | la ville où est le bâtiment, pour une map à deux niveaux |
+| `habitants` | pour une ville |
+| `niveau` | de 1 à 5, facultatif |
+| `position` | `[x, z]`, facultatif : sans elle, le jeu place le nœud. `z` grandit vers le bas de l'écran. Laisser 5 entre deux nœuds |
+
+## Une map à deux niveaux
+
+Avec beaucoup de villes, donner à chaque bâtiment sa `ville`. Le jeu montre alors une carte avec les villes seules, et un clic
+entre dans l'une d'elles :
+
+```yaml
+  - { id: port, genre: ville, nom: Le Port, habitants: 15000, position: [-20, 0] }
+  - { id: ma-ferme, ville: port, genre: ferme, maison: moi, produit: ble }
+```
+
+- Si un bâtiment a une ville, tous en ont une, et un lien reste dans sa ville.
+- La `position` d'un bâtiment se compte depuis le centre de sa ville. Sans elle, les boutiques entourent le centre, puis viennent
+  les ateliers et les fermes : déclarer les chaînes dans le même ordre les met chacune sur un rayon.
+- `fond` dessine des terres sous les villes. C'est une liste de contours, chacun une liste de points `[x, z]` :
+
+```yaml
+fond:
+  - [[-40, -20], [30, -25], [35, 20], [-30, 25]]
+```
+
+`cartes/france.yaml` est écrite par `make carte-france`, depuis des données ouvertes. Pour la régler, par exemple :
+`make carte-france ARGS="-villes 50 -ecart 50 -boutiques 8 -depart Lyon,Grenoble"`.
+
+## Faire apparaître un nœud
+
+- **À une date** : `apparait: 30` le fait arriver le jour 30. Cela marche pour tous les genres : une ville, ou toute la chaîne
+  d'un nouveau concurrent, nœud par nœud.
+- **Par achat** : `a_vendre: 15000` en fait un terrain, que le joueur peut construire pour 15 000 écus. Avec `apparait`, il est
+  en vente à partir de ce jour.
+
+Sur une map à deux niveaux, un bâtiment n'apparaît pas avant sa ville. Ses liens s'ouvrent quand les deux bouts sont là.
+
+## Les liens
+
+`de` et `a` sont des id de nœuds, dans le sens où va la marchandise. De la boutique à la ville, ajouter `distance` : 1 est la
+porte à côté, et chaque étape de plus fait perdre des clients.

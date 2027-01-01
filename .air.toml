@@ -5,7 +5,7 @@ tmp_dir = "bin"
 [build]
 cmd = "go build -o bin/archipel ."
 entrypoint = ["bin/archipel", "-partie", "donnees/dev.db"]
-include_dir = ["config", "internal"]
+include_dir = ["cartes", "config", "internal"]
 include_file = ["main.go"]
 include_ext = ["go", "yaml", "sql"]
 exclude_regex = ["_test\\.go$"]

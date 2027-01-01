@@ -1,9 +1,8 @@
-// Package catalogue lit config/produits.yaml.
+// Package catalogue lit les produits et les maps.
 package catalogue
 
 import (
 	"bytes"
-	"fmt"
 	"math"
 
 	"gopkg.in/yaml.v3"
@@ -28,9 +27,7 @@ type fichier struct {
 // Lire donne les produits du fichier, ou dit ce qui ne va pas.
 func Lire(source []byte) (domaine.Catalogue, error) {
 	var f fichier
-	lecteur := yaml.NewDecoder(bytes.NewReader(source))
-	lecteur.KnownFields(true) // une faute de frappe est une erreur
-	if err := lecteur.Decode(&f); err != nil {
+	if err := decoder(source, &f); err != nil {
 		return nil, err
 	}
 	var c domaine.Catalogue
@@ -41,15 +38,13 @@ func Lire(source []byte) (domaine.Catalogue, error) {
 		}
 		c = append(c, produit)
 	}
-	if err := c.Verifier(); err != nil {
-		return nil, err
-	}
-	for _, id := range []string{"ble", "pain"} { // la partie commence avec eux
-		if _, existe := c.Produit(id); !existe {
-			return nil, fmt.Errorf("il manque le produit %q", id)
-		}
-	}
-	return c, nil
+	return c, c.Verifier()
 }
 
 func centimes(ecus float64) domaine.Centimes { return domaine.Centimes(math.Round(ecus * 100)) }
+
+func decoder(source []byte, vers any) error {
+	lecteur := yaml.NewDecoder(bytes.NewReader(source))
+	lecteur.KnownFields(true) // une faute de frappe est une erreur
+	return lecteur.Decode(vers)
+}

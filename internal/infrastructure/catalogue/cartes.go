@@ -1,0 +1,115 @@
+package catalogue
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"io/fs"
+	"path"
+	"slices"
+	"strings"
+
+	"github.com/yroffin/archipel/internal/application"
+	"github.com/yroffin/archipel/internal/domaine"
+)
+
+// Cartes lit les maps, à chaque demande : un fichier modifié sert dès la partie suivante.
+type Cartes struct {
+	Produits domaine.Catalogue
+	// Dossiers sont lus dans l'ordre. Un fichier remplace celui de même nom d'un dossier précédent.
+	Dossiers []fs.FS
+}
+
+// Lister donne toutes les maps, avec ce qui ne va pas dans celles qui ont une erreur, par ordre de nom.
+func (d Cartes) Lister() []application.CarteLue {
+	var lues []application.CarteLue
+	for _, dossier := range d.Dossiers {
+		fichiers, _ := fs.Glob(dossier, "*.yaml") // un dossier absent ne donne rien
+		for _, fichier := range fichiers {
+			lue := d.lire(dossier, fichier)
+			lues = slices.DeleteFunc(lues, func(l application.CarteLue) bool { return l.Carte.Id == lue.Carte.Id })
+			lues = append(lues, lue)
+		}
+	}
+	slices.SortFunc(lues, func(a, b application.CarteLue) int { return cmp.Compare(a.Carte.Id, b.Carte.Id) })
+	return lues
+}
+
+func (d Cartes) lire(dossier fs.FS, fichier string) application.CarteLue {
+	id := strings.TrimSuffix(path.Base(fichier), ".yaml")
+	source, err := fs.ReadFile(dossier, fichier)
+	if err == nil {
+		var k domaine.Carte
+		if k, err = LireCarte(source, id, d.Produits); err == nil {
+			return application.CarteLue{Carte: k}
+		}
+	}
+	return application.CarteLue{Carte: domaine.Carte{Id: id, Nom: fichier}, Erreur: err}
+}
+
+// LireCarte donne une map prête à jouer, ou dit ce qui ne va pas.
+func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Carte, error) {
+	var f struct {
+		Nom         string `yaml:"nom"`
+		Description string `yaml:"description"`
+		Maisons     []struct {
+			Id         string  `yaml:"id"`
+			Nom        string  `yaml:"nom"`
+			Joueur     bool    `yaml:"joueur"`
+			Tresorerie float64 `yaml:"tresorerie"`
+		} `yaml:"maisons"`
+		Noeuds []struct {
+			Id        string    `yaml:"id"`
+			Nom       string    `yaml:"nom"`
+			Genre     string    `yaml:"genre"`
+			Maison    string    `yaml:"maison"`
+			Produit   string    `yaml:"produit"`
+			Ville     string    `yaml:"ville"`
+			Habitants int       `yaml:"habitants"`
+			Niveau    int       `yaml:"niveau"`
+			Apparait  int       `yaml:"apparait"`
+			AVendre   float64   `yaml:"a_vendre"`
+			Position  []float64 `yaml:"position"`
+		} `yaml:"noeuds"`
+		Liens []struct {
+			De       string `yaml:"de"`
+			A        string `yaml:"a"`
+			Distance int    `yaml:"distance"`
+		} `yaml:"liens"`
+		Fond [][][2]float64 `yaml:"fond"`
+	}
+	if err := decoder(source, &f); err != nil {
+		return domaine.Carte{}, err
+	}
+	k := domaine.Carte{Id: id, Nom: f.Nom, Description: f.Description}
+	for _, a := range f.Maisons {
+		k.Maisons = append(k.Maisons, domaine.MaisonDeCarte{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: centimes(a.Tresorerie)})
+	}
+	var fautes []error
+	for _, n := range f.Noeuds {
+		noeud := domaine.Noeud{Id: n.Id, Nom: n.Nom, Genre: domaine.Genre(n.Genre), Maison: n.Maison, Produit: n.Produit, Ville: n.Ville,
+			Habitants: n.Habitants, Niveau: n.Niveau, Apparait: n.Apparait, AVendre: centimes(n.AVendre)}
+		switch len(n.Position) {
+		case 0:
+		case 2:
+			noeud.Place = &domaine.Place{X: n.Position[0], Z: n.Position[1]}
+		default:
+			fautes = append(fautes, fmt.Errorf("nœud %s : la position s'écrit [x, z]", n.Id))
+		}
+		k.Noeuds = append(k.Noeuds, noeud)
+	}
+	for _, l := range f.Liens {
+		k.Liens = append(k.Liens, domaine.Lien{De: l.De, A: l.A, Distance: l.Distance})
+	}
+	for _, points := range f.Fond {
+		var tour domaine.Contour
+		for _, p := range points {
+			tour = append(tour, domaine.Place{X: p[0], Z: p[1]})
+		}
+		k.Fond = append(k.Fond, tour)
+	}
+	if err := errors.Join(append(fautes, k.Verifier(produits))...); err != nil {
+		return domaine.Carte{}, err
+	}
+	return k.Disposer(), nil
+}

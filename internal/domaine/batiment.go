@@ -50,6 +50,7 @@ func (s *Stock) ajouter(quantite int, qualite float64) {
 // Batiment est un maillon de la chaîne.
 type Batiment struct {
 	Id      string
+	Nom     string
 	Genre   Genre
 	Produit string // ce qu'il produit ou vend
 	Niveau  int

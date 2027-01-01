@@ -31,7 +31,7 @@ type Produit struct {
 	Nom     string
 	Travail Centimes
 	Recette []Ingredient
-	// PrixReference et Besoin sont nuls pour ce que les clients n'achètent pas.
+	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas.
 	PrixReference Centimes
 	Besoin        int
 }

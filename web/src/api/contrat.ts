@@ -1,13 +1,43 @@
 // Généré depuis les types Go par `make contrat`. Ne pas modifier.
 
+export interface VuePoint {
+  readonly x: number
+  readonly z: number
+}
+
+export interface VueContour {
+  readonly points: readonly VuePoint[]
+}
+
+export interface VueCadre {
+  readonly x: number
+  readonly z: number
+  readonly rayon: number
+}
+
+export type Genre = 'ferme' | 'atelier' | 'boutique' | 'ville'
+
+export interface VueTerrain {
+  readonly id: string
+  readonly nom: string
+  readonly genre: Genre
+  readonly produit: string
+  readonly x: number
+  readonly z: number
+  readonly prix: number
+  readonly peutPayer: boolean
+  readonly capacite: number
+  readonly frais: number
+}
+
+export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3'
+
 export interface VueComptes {
   readonly tresorerie: number
   readonly ventes: number
   readonly depenses: number
   readonly reputation: number
 }
-
-export type Genre = 'ferme' | 'atelier' | 'boutique'
 
 export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature'
 
@@ -39,6 +69,9 @@ export interface VueEtal {
 
 export interface VueBatiment {
   readonly id: string
+  readonly nom: string
+  readonly x: number
+  readonly z: number
   readonly genre: Genre
   readonly produit: string
   readonly niveau: number
@@ -50,9 +83,52 @@ export interface VueMaison {
   readonly id: string
   readonly nom: string
   readonly joueur: boolean
+  readonly teinte: Teinte
   readonly faillite: boolean
   readonly comptes: VueComptes | null
   readonly batiments: readonly VueBatiment[]
+}
+
+export interface VueBesoin {
+  readonly produit: string
+  readonly quantite: number
+}
+
+export interface VuePart {
+  readonly teinte: Teinte
+  readonly part: number
+}
+
+export interface VueOffre {
+  readonly boutique: string
+  readonly maison: string
+  readonly teinte: Teinte
+  readonly produit: string
+  readonly distance: number
+  readonly prix: number
+  readonly part: number
+}
+
+export interface VueVille {
+  readonly id: string
+  readonly nom: string
+  readonly habitants: number
+  readonly x: number
+  readonly z: number
+  readonly besoins: readonly VueBesoin[]
+  readonly parts: readonly VuePart[]
+  readonly boutiques: number
+  readonly alertes: number
+  readonly terrains: number
+  readonly offres: readonly VueOffre[]
+}
+
+export interface VueLien {
+  readonly de: string
+  readonly a: string
+  readonly teinte: Teinte
+  readonly produit: string
+  readonly quantite: number | null
 }
 
 export interface Evenement {
@@ -61,12 +137,36 @@ export interface Evenement {
 }
 
 export interface Etat {
+  readonly partie: string
+  readonly carte: string
+  readonly niveaux: number
+  readonly ville: string
+  readonly fond: readonly VueContour[]
+  readonly cadre: VueCadre
+  readonly terrains: readonly VueTerrain[]
   readonly jour: number
   readonly vitesse: number
   readonly vitesses: readonly number[]
   readonly finie: boolean
   readonly maisons: readonly VueMaison[]
+  readonly villes: readonly VueVille[]
+  readonly liens: readonly VueLien[]
   readonly journal: readonly Evenement[]
+}
+
+export interface VueCarte {
+  readonly id: string
+  readonly nom: string
+  readonly description: string
+  readonly erreur: string
+}
+
+export interface DemandeAchat {
+  readonly noeud: string
+}
+
+export interface DemandePartie {
+  readonly carte: string
 }
 
 export interface DemandePrix {

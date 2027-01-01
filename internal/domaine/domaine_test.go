@@ -4,13 +4,38 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 )
 
 var essai = Catalogue{
 	{Id: "ble", Nom: "Blé", Travail: Ecus(2)},
-	{Id: "pain", Nom: "Pain", Travail: Ecus(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Ecus(8), Besoin: 1000},
+	{Id: "pain", Nom: "Pain", Travail: Ecus(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Ecus(8), Besoin: 250},
 }
+
+// carte a deux villes, une chaîne par maison, une seconde boutique à acheter le jour 3 et une ville le jour 10.
+var carte = Carte{Id: "essai", Nom: "Essai",
+	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Ecus(20_000)}, {"brumeval", "Régie Brumeval", false, Ecus(20_000)}},
+	Noeuds: []Noeud{
+		{Id: "pres", Genre: CentreVille, Nom: "Près", Habitants: 3000},
+		{Id: "loin", Genre: CentreVille, Nom: "Loin", Habitants: 1000},
+		{Id: "joueur-ferme", Genre: Ferme, Maison: "joueur", Produit: "ble"},
+		{Id: "joueur-atelier", Genre: Atelier, Maison: "joueur", Produit: "pain"},
+		{Id: "joueur-boutique", Genre: Boutique, Maison: "joueur", Produit: "pain"},
+		{Id: "brumeval-ferme", Genre: Ferme, Maison: "brumeval", Produit: "ble"},
+		{Id: "brumeval-atelier", Genre: Atelier, Maison: "brumeval", Produit: "pain"},
+		{Id: "brumeval-boutique", Genre: Boutique, Maison: "brumeval", Produit: "pain"},
+		{Id: "terrain", Genre: Boutique, Nom: "Terrain", Produit: "pain", AVendre: Ecus(5_000), Apparait: 3},
+		{Id: "neuve", Genre: CentreVille, Nom: "Neuve", Habitants: 2000, Apparait: 10},
+	},
+	Liens: []Lien{
+		{De: "joueur-ferme", A: "joueur-atelier"}, {De: "joueur-atelier", A: "joueur-boutique"}, {De: "joueur-atelier", A: "terrain"},
+		{De: "brumeval-ferme", A: "brumeval-atelier"}, {De: "brumeval-atelier", A: "brumeval-boutique"},
+		{"joueur-boutique", "pres", 1}, {"brumeval-boutique", "pres", 1}, {"joueur-boutique", "loin", 4}, {"brumeval-boutique", "loin", 1},
+		{"terrain", "loin", 1}, {"joueur-boutique", "neuve", 2},
+	},
+}.Disposer()
 
 func vivre(m Monde, jours int) Monde {
 	for range jours {
@@ -56,7 +81,7 @@ func TestCoutDuPain(t *testing.T) {
 }
 
 func TestUneHausseDePrixFaitPerdreDesClients(t *testing.T) {
-	m := NouveauMonde(essai, 1)
+	m := NouveauMonde(essai, carte, 1)
 	cher, err := FixerPrix(essai, m, "joueur-boutique", 960)
 	if err != nil {
 		t.Fatal(err)
@@ -68,7 +93,7 @@ func TestUneHausseDePrixFaitPerdreDesClients(t *testing.T) {
 }
 
 func TestSansBleLAtelierSArrete(t *testing.T) {
-	m := NouveauMonde(essai, 1)
+	m := NouveauMonde(essai, carte, 1)
 	batiment(&m, "joueur-atelier").Entrees[0].Quantite = 0
 	m = vivre(m, 1)
 	if b := batiment(&m, "joueur-atelier"); b.Etat != Manque || b.Fait != 0 {
@@ -77,7 +102,7 @@ func TestSansBleLAtelierSArrete(t *testing.T) {
 }
 
 func TestUnStockPleinBloqueLaFerme(t *testing.T) {
-	m := NouveauMonde(essai, 1)
+	m := NouveauMonde(essai, carte, 1)
 	batiment(&m, "joueur-atelier").Entrees[0].Quantite = 3000
 	batiment(&m, "joueur-ferme").Sortie.Quantite = 3000
 	m = vivre(m, 1)
@@ -87,17 +112,17 @@ func TestUnStockPleinBloqueLaFerme(t *testing.T) {
 }
 
 func TestLaMemeGraineDonneLaMemePartie(t *testing.T) {
-	a, b := vivre(NouveauMonde(essai, 7), 200), vivre(NouveauMonde(essai, 7), 200)
+	a, b := vivre(NouveauMonde(essai, carte, 7), 200), vivre(NouveauMonde(essai, carte, 7), 200)
 	if !reflect.DeepEqual(a, b) {
 		t.Error("deux parties différentes")
 	}
-	if reflect.DeepEqual(a.Maisons, vivre(NouveauMonde(essai, 8), 200).Maisons) {
+	if reflect.DeepEqual(a.Maisons, vivre(NouveauMonde(essai, carte, 8), 200).Maisons) {
 		t.Error("la graine ne change rien")
 	}
 }
 
 func TestJourneeNeTouchePasLeMondeRecu(t *testing.T) {
-	m := vivre(NouveauMonde(essai, 3), 40)
+	m := vivre(NouveauMonde(essai, carte, 3), 40)
 	copie := m.Copie()
 	vivre(m, 10)
 	if !reflect.DeepEqual(m, copie) {
@@ -106,7 +131,7 @@ func TestJourneeNeTouchePasLeMondeRecu(t *testing.T) {
 }
 
 func TestLeRivalRepondAuxPrix(t *testing.T) {
-	m, err := FixerPrix(essai, NouveauMonde(essai, 1), "joueur-boutique", 750)
+	m, err := FixerPrix(essai, NouveauMonde(essai, carte, 1), "joueur-boutique", 750)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +143,7 @@ func TestLeRivalRepondAuxPrix(t *testing.T) {
 
 // L'argent ne sort que des comptes affichés, et les stocks restent dans leurs murs, pendant deux ans.
 func TestLesComptesTombentJuste(t *testing.T) {
-	m := NouveauMonde(essai, 5)
+	m := NouveauMonde(essai, carte, 5)
 	for range 730 {
 		n := Journee(essai, m)
 		for i, a := range n.Maisons {
@@ -145,7 +170,7 @@ func TestLesComptesTombentJuste(t *testing.T) {
 }
 
 func TestFaillite(t *testing.T) {
-	m := NouveauMonde(essai, 1)
+	m := NouveauMonde(essai, carte, 1)
 	m.Maisons[0].Tresorerie = -Ecus(20_000)
 	m = vivre(m, 1)
 	if !m.Finie() {
@@ -160,7 +185,7 @@ func TestFaillite(t *testing.T) {
 }
 
 func TestOrdresRefuses(t *testing.T) {
-	m := NouveauMonde(essai, 1)
+	m := NouveauMonde(essai, carte, 1)
 	pauvre := m.Copie()
 	pauvre.Maisons[0].Tresorerie = 0
 	grand := m.Copie()
@@ -184,7 +209,7 @@ func TestOrdresRefuses(t *testing.T) {
 }
 
 func TestAgrandirCouteEtAgrandit(t *testing.T) {
-	m, err := Agrandir(NouveauMonde(essai, 1), "joueur-ferme")
+	m, err := Agrandir(NouveauMonde(essai, carte, 1), "joueur-ferme")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,6 +230,212 @@ func TestCatalogueRefuse(t *testing.T) {
 	} {
 		if c.Verifier() == nil {
 			t.Errorf("%s : accepté", nom)
+		}
+	}
+}
+
+func TestUneVilleLointaineVientMoins(t *testing.T) {
+	m := vivre(NouveauMonde(essai, carte, 1), 1)
+	pres, loin := m.Villes[0].Routes, m.Villes[1].Routes
+	if loin[0].Part >= pres[0].Part || loin[1].Part <= pres[1].Part {
+		t.Errorf("près : %+v, loin : %+v", pres, loin)
+	}
+	if b := m.Villes[0].Besoin(essai[1]); b != 750 {
+		t.Errorf("besoin : %d", b)
+	}
+}
+
+// Ce qui part des villes est exactement ce que vend la boutique, même en rupture.
+func TestLesVentesDesVillesFontCellesDeLaBoutique(t *testing.T) {
+	m := NouveauMonde(essai, carte, 1)
+	batiment(&m, "joueur-boutique").Entrees[0].Quantite = 101
+	batiment(&m, "joueur-atelier").Sortie.Quantite = 0
+	m = vivre(m, 1)
+	clients, ventes := 0, 0
+	for _, v := range m.Villes {
+		clients += v.Routes[0].Clients
+		ventes += v.Routes[0].Ventes
+	}
+	if b := batiment(&m, "joueur-boutique"); b.Etat != Manque || ventes != 101 || b.Fait != 101 || clients != b.Demande {
+		t.Errorf("%d clients et %d ventes dans les villes, boutique : %+v", clients, ventes, b)
+	}
+}
+
+func TestLesFluxSontCeuxDeLaChaine(t *testing.T) {
+	m := vivre(NouveauMonde(essai, carte, 1), 5)
+	flux := m.Maisons[0].Flux
+	if len(flux) != 2 || flux[0].De != "joueur-ferme" || flux[0].A != "joueur-atelier" || flux[1].A != "joueur-boutique" || flux[0].Quantite == 0 {
+		t.Errorf("%+v", flux)
+	}
+}
+
+func TestUnNoeudApparaitASonJour(t *testing.T) {
+	m := vivre(NouveauMonde(essai, carte, 1), 8)
+	if m.Presents()["neuve"] || len(m.Villes) != 2 {
+		t.Fatalf("jour %d : la ville est déjà là", m.Jour)
+	}
+	m = vivre(m, 1)
+	if !m.Presents()["neuve"] || len(m.Villes[2].Routes) != 1 || m.Villes[2].Routes[0].Clients == 0 {
+		t.Errorf("jour %d : %+v", m.Jour, m.Villes)
+	}
+}
+
+func TestAcheterUnTerrain(t *testing.T) {
+	m := NouveauMonde(essai, carte, 1)
+	if _, err := Acheter(essai, m, "terrain"); !errors.Is(err, ErrTerrain) {
+		t.Errorf("acheté trop tôt : %v", err)
+	}
+	m = vivre(m, 2)
+	caisse := m.Maisons[0].Tresorerie
+	n, err := Acheter(essai, m, "terrain")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n.Maisons[0].Tresorerie != caisse-Ecus(5_000) || len(n.Terrains()) != 0 || len(m.Terrains()) != 1 {
+		t.Errorf("caisse %v, terrains %v", n.Maisons[0].Tresorerie, n.Terrains())
+	}
+	if _, err := Acheter(essai, n, "terrain"); !errors.Is(err, ErrTerrain) {
+		t.Errorf("acheté deux fois : %v", err)
+	}
+	n = vivre(n, 2)
+	if b := batiment(&n, "terrain"); b.Fait == 0 || len(n.Villes[1].Routes) != 3 {
+		t.Errorf("la boutique ne vend rien : %+v, %+v", b, n.Villes[1])
+	}
+	m.Maisons[0].Tresorerie = 0
+	if _, err := Acheter(essai, m, "terrain"); !errors.Is(err, ErrArgent) {
+		t.Errorf("acheté sans argent : %v", err)
+	}
+}
+
+func TestUneSortieSePartageEntreSesLiens(t *testing.T) {
+	m, err := Acheter(essai, vivre(NouveauMonde(essai, carte, 1), 2), "terrain")
+	if err != nil {
+		t.Fatal(err)
+	}
+	batiment(&m, "joueur-atelier").Sortie.Quantite = 1001
+	batiment(&m, "joueur-boutique").Entrees[0].Quantite = 1700 // il reste 100 places
+	batiment(&m, "terrain").Entrees[0].Quantite = 0
+	m.Maisons[0].livrer(essai, carte.Liens)
+	if a, b := batiment(&m, "joueur-boutique").Entrees[0].Quantite, batiment(&m, "terrain").Entrees[0].Quantite; a != 1800 || b != 901 {
+		t.Errorf("%d et %d", a, b)
+	}
+}
+
+func TestDisposerNeSuperposeRien(t *testing.T) {
+	for i, n := range carte.Noeuds {
+		if n.Place == nil {
+			t.Fatalf("%s n'a pas de place", n.Id)
+		}
+		for _, b := range carte.Noeuds[:i] {
+			if math.Hypot(n.Place.X-b.Place.X, n.Place.Z-b.Place.Z) < EcartMinimal {
+				t.Errorf("%s est sur %s", n.Id, b.Id)
+			}
+		}
+	}
+}
+
+func TestCarteRefusee(t *testing.T) {
+	if err := carte.Verifier(essai); err != nil {
+		t.Fatal(err)
+	}
+	for attendu, changer := range map[string]func(*Carte){
+		"une seule":            func(k *Carte) { k.Maisons[0].Joueur = false },
+		"déclaré deux fois":    func(k *Carte) { k.Noeuds[3].Id = "pres" },
+		"genre \"moulin\"":     func(k *Carte) { k.Noeuds[2].Genre = "moulin" },
+		"produit \"or\"":       func(k *Carte) { k.Noeuds[2].Produit = "or" },
+		"a une recette":        func(k *Carte) { k.Noeuds[2].Produit = "pain" },
+		"maison \"lune\"":      func(k *Carte) { k.Noeuds[2].Maison = "lune" },
+		"des habitants":        func(k *Carte) { k.Noeuds[0].Habitants = 0 },
+		"trop près de":         func(k *Carte) { k.Noeuds[1].Place = k.Noeuds[0].Place },
+		"nœuds n'existe pas":   func(k *Carte) { k.Liens[0].A = "lune" },
+		"il faut une distance": func(k *Carte) { k.Liens[5].Distance = 0 },
+		"seule une boutique":   func(k *Carte) { k.Liens[5].De = "joueur-ferme" },
+		"pas la même maison":   func(k *Carte) { k.Liens[0].A = "brumeval-atelier" },
+		"n'a pas besoin de":    func(k *Carte) { k.Liens[1].De = "joueur-ferme" },
+		"une ville dès":        func(k *Carte) { k.Noeuds[0].Apparait, k.Noeuds[1].Apparait = 5, 5 },
+		"pas encore de maison": func(k *Carte) { k.Noeuds[8].Maison = "joueur" },
+	} {
+		k := carte
+		k.Maisons, k.Noeuds, k.Liens = slices.Clone(k.Maisons), slices.Clone(k.Noeuds), slices.Clone(k.Liens)
+		changer(&k)
+		if err := k.Verifier(essai); err == nil || !strings.Contains(err.Error(), attendu) {
+			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
+		}
+	}
+}
+
+// pays a deux villes, chacune avec son plateau. Le joueur n'est que dans la première.
+func pays() Carte {
+	k := Carte{Id: "pays", Nom: "Pays", Maisons: slices.Clone(carte.Maisons)}
+	for _, v := range []struct {
+		ville   string
+		maisons []string
+	}{{"nord", []string{"joueur", "brumeval", ""}}, {"sud", []string{"brumeval"}}} {
+		k.Noeuds = append(k.Noeuds, Noeud{Id: v.ville, Genre: CentreVille, Nom: v.ville, Habitants: 3000})
+		for i, maison := range v.maisons {
+			id := func(g Genre) string { return v.ville + "-" + string(g) + "-" + string(rune('1'+i)) }
+			for _, g := range Genres {
+				n := Noeud{Id: id(g), Genre: g, Ville: v.ville, Maison: maison, Produit: "pain"}
+				if g == Ferme {
+					n.Produit = "ble"
+				}
+				if maison == "" {
+					n.AVendre = Ecus(1000)
+				}
+				k.Noeuds = append(k.Noeuds, n)
+			}
+			k.Liens = append(k.Liens, Lien{De: id(Ferme), A: id(Atelier)}, Lien{De: id(Atelier), A: id(Boutique)}, Lien{id(Boutique), v.ville, 1})
+		}
+	}
+	return k.Disposer()
+}
+
+func TestUnConcurrentNeSuitQueLesPrixDeSaVille(t *testing.T) {
+	m, err := FixerPrix(essai, NouveauMonde(essai, pays(), 1), "nord-boutique-1", 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.Jour = joursEntrePrix
+	m.revoirPrix(essai, m.maison("brumeval"))
+	if nord, sud := batiment(&m, "nord-boutique-2").Prix, batiment(&m, "sud-boutique-1").Prix; nord != 582 || sud != Ecus(8) {
+		t.Errorf("au nord %v, au sud %v", nord, sud)
+	}
+	if dernier := m.Journal[len(m.Journal)-1].Texte; !strings.Contains(dernier, "Boutique, nord") {
+		t.Errorf("journal : %s", dernier)
+	}
+}
+
+func TestLaPartDUneBoutiqueEstCelleDeSaVille(t *testing.T) {
+	m := vivre(NouveauMonde(essai, pays(), 1), 1)
+	if b := batiment(&m, "sud-boutique-1"); math.Abs(b.Part-m.Villes[1].Routes[0].Part) > 0.01 {
+		t.Errorf("part %v, dans la ville %v", b.Part, m.Villes[1].Routes[0].Part)
+	}
+}
+
+func TestDisposerRangeChaqueVilleSurSonPlateau(t *testing.T) {
+	k := pays()
+	if err := k.Verifier(essai); err != nil { // dit aussi si deux nœuds se touchent
+		t.Error(err)
+	}
+	loin := func(id string) float64 { p := k.Noeud(id).Place; return math.Hypot(p.X, p.Z) }
+	if b, a, f := loin("nord-boutique-1"), loin("nord-atelier-1"), loin("nord-ferme-1"); b < EcartMinimal || a <= b || f <= a {
+		t.Errorf("boutique à %v, atelier à %v, ferme à %v", b, a, f)
+	}
+}
+
+func TestCarteADeuxNiveauxRefusee(t *testing.T) {
+	for attendu, changer := range map[string]func(*Carte){
+		"la ville \"lune\"":    func(k *Carte) { k.Noeuds[1].Ville = "lune" },
+		"tous en ont une":      func(k *Carte) { k.Noeuds[1].Ville = "" },
+		"la même ville":        func(k *Carte) { k.Liens[2].A = "sud" },
+		"avant sa ville":       func(k *Carte) { k.Noeuds[0].Apparait = 9 },
+		"du centre":            func(k *Carte) { k.Noeuds[1].Place = &Place{1, 1} },
+		"au moins trois point": func(k *Carte) { k.Fond = []Contour{{{0, 0}, {1, 1}}} },
+	} {
+		k := pays()
+		changer(&k)
+		if err := k.Verifier(essai); err == nil || !strings.Contains(err.Error(), attendu) {
+			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
 		}
 	}
 }

@@ -1,0 +1,11 @@
+# Seules les sources partent à la construction : jamais .env, donnees/, bin/, ni les node_modules de l'ordinateur.
+*
+!go.mod
+!go.sum
+!main.go
+!cartes/
+!config/
+!internal/
+!web/
+web/node_modules/
+web/dist/

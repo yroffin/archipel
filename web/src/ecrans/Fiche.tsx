@@ -17,8 +17,8 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onFermer }: Props)
     <aside className="panneau fiche" aria-label="Bâtiment choisi">
       <header>
         <div>
-          <h2>{genres[genre]}</h2>
-          <p className="discret">{maison.nom} · {batiment.produit} · niveau {batiment.niveau}</p>
+          <h2>{batiment.nom}</h2>
+          <p className="discret">{maison.nom} · {genres[genre]} · {batiment.produit} · niveau {batiment.niveau}</p>
         </div>
         <button type="button" onClick={onFermer}>Fermer</button>
       </header>

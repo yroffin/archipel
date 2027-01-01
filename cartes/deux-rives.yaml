@@ -1,0 +1,926 @@
+# La grande map : 100 villes, 100 fermes, 100 ateliers et 100 boutiques, de part et d'autre d'un fleuve.
+# Chaque ville a son quartier : une ferme, un atelier et une boutique de la même maison, qui la sert à une distance de 1.
+# Les boutiques des deux autres maisons y viennent des quartiers voisins : distance 2, ou 3 quand il faut passer le fleuve.
+nom: Deux rives
+description: Cent villes le long d'un fleuve, deux maisons pour les servir, et une troisième qui s'installe à partir du jour 30.
+
+maisons:
+  - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 510000 }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: 660000 }
+  - { id: vantour, nom: Comptoir Vantour, tresorerie: 990000 }
+
+noeuds:
+  # La rive gauche : les villes
+  - { id: aubeline, genre: ville, nom: Aubeline, habitants: 8000, position: [-72.5, -66.5] }
+  - { id: brisemont, genre: ville, nom: Brisemont, habitants: 9000, position: [-58.5, -66.5] }
+  - { id: cormeraie, genre: ville, nom: Cormeraie, habitants: 10000, position: [-44.5, -66.5] }
+  - { id: douvelle, genre: ville, nom: Douvelle, habitants: 11000, position: [-30.5, -66.5] }
+  - { id: eaubrune, genre: ville, nom: Eaubrune, habitants: 12000, position: [-16.5, -66.5] }
+  - { id: fontelune, genre: ville, nom: Fontelune, habitants: 11500, position: [-72.5, -52.5] }
+  - { id: garennes, genre: ville, nom: Garennes, habitants: 8000, position: [-58.5, -52.5] }
+  - { id: hautebise, genre: ville, nom: Hautebise, habitants: 9000, position: [-44.5, -52.5] }
+  - { id: islemarne, genre: ville, nom: Islemarne, habitants: 10000, position: [-30.5, -52.5] }
+  - { id: jonchere, genre: ville, nom: Jonchère, habitants: 11000, position: [-16.5, -52.5] }
+  - { id: kervanne, genre: ville, nom: Kervanne, habitants: 10500, position: [-72.5, -38.5] }
+  - { id: lormelle, genre: ville, nom: Lormelle, habitants: 11500, position: [-58.5, -38.5] }
+  - { id: marevy, genre: ville, nom: Marévy, habitants: 8000, position: [-44.5, -38.5] }
+  - { id: noirval, genre: ville, nom: Noirval, habitants: 9000, position: [-30.5, -38.5] }
+  - { id: orsange, genre: ville, nom: Orsange, habitants: 10000, position: [-16.5, -38.5] }
+  - { id: pierrelente, genre: ville, nom: Pierrelente, habitants: 9500, position: [-72.5, -24.5] }
+  - { id: quatrevents, genre: ville, nom: Quatrevents, habitants: 10500, position: [-58.5, -24.5] }
+  - { id: roselande, genre: ville, nom: Roselande, habitants: 11500, position: [-44.5, -24.5] }
+  - { id: sablonne, genre: ville, nom: Sablonne, habitants: 8000, position: [-30.5, -24.5] }
+  - { id: tourmel, genre: ville, nom: Tourmel, habitants: 9000, position: [-16.5, -24.5] }
+  - { id: usselaine, genre: ville, nom: Usselaine, habitants: 8500, position: [-72.5, -10.5] }
+  - { id: valombre, genre: ville, nom: Valombre, habitants: 9500, position: [-58.5, -10.5] }
+  - { id: rive-gauche, genre: ville, nom: Rive Gauche, habitants: 12000, position: [-44.5, -10.5] }
+  - { id: vertefeuille, genre: ville, nom: Vertefeuille, habitants: 11500, position: [-30.5, -10.5] }
+  - { id: yvremont, genre: ville, nom: Yvremont, habitants: 8000, position: [-16.5, -10.5] }
+  - { id: ambrelle, genre: ville, nom: Ambrelle, habitants: 12000, position: [-72.5, 3.5] }
+  - { id: boisclairet, genre: ville, nom: Boisclairet, habitants: 8500, position: [-58.5, 3.5] }
+  - { id: chantegrue, genre: ville, nom: Chantegrue, habitants: 9500, position: [-44.5, 3.5] }
+  - { id: drapiere, genre: ville, nom: Drapière, habitants: 10500, position: [-30.5, 3.5] }
+  - { id: ecluseau, genre: ville, nom: Écluseau, habitants: 11500, position: [-16.5, 3.5] }
+  - { id: fauvelin, genre: ville, nom: Fauvelin, habitants: 11000, position: [-72.5, 17.5] }
+  - { id: grandsaule, genre: ville, nom: Grandsaule, habitants: 12000, position: [-58.5, 17.5] }
+  - { id: herbelune, genre: ville, nom: Herbelune, habitants: 8500, position: [-44.5, 17.5] }
+  - { id: iversaule, genre: ville, nom: Iversaule, habitants: 9500, position: [-30.5, 17.5] }
+  - { id: joncval, genre: ville, nom: Joncval, habitants: 10500, position: [-16.5, 17.5] }
+  - { id: landemer, genre: ville, nom: Landemer, habitants: 10000, position: [-72.5, 31.5] }
+  - { id: moulinard, genre: ville, nom: Moulinard, habitants: 11000, position: [-58.5, 31.5] }
+  - { id: nacrelle, genre: ville, nom: Nacrelle, habitants: 12000, position: [-44.5, 31.5] }
+  - { id: ormevent, genre: ville, nom: Ormevent, habitants: 8500, position: [-30.5, 31.5] }
+  - { id: pontgris, genre: ville, nom: Pontgris, habitants: 9500, position: [-16.5, 31.5] }
+  - { id: quenouille, genre: ville, nom: Quenouille, habitants: 9000, position: [-72.5, 45.5] }
+  - { id: ravinelle, genre: ville, nom: Ravinelle, habitants: 10000, position: [-58.5, 45.5] }
+  - { id: saulnoy, genre: ville, nom: Saulnoy, habitants: 11000, position: [-44.5, 45.5] }
+  - { id: tuilemont, genre: ville, nom: Tuilemont, habitants: 12000, position: [-30.5, 45.5] }
+  - { id: ventaille, genre: ville, nom: Ventaille, habitants: 8500, position: [-16.5, 45.5] }
+  - { id: alouvre, genre: ville, nom: Alouvre, habitants: 8000, position: [-72.5, 59.5] }
+  - { id: belleroche, genre: ville, nom: Belleroche, habitants: 9000, position: [-58.5, 59.5] }
+  - { id: corvaline, genre: ville, nom: Corvaline, habitants: 10000, position: [-44.5, 59.5] }
+  - { id: dormelin, genre: ville, nom: Dormelin, habitants: 11000, position: [-30.5, 59.5] }
+  - { id: estuaine, genre: ville, nom: Estuaine, habitants: 12000, position: [-16.5, 59.5] }
+
+  # La rive droite : les villes
+  - { id: ardoisel, genre: ville, nom: Ardoisel, habitants: 8500, position: [9.5, -66.5] }
+  - { id: blanchegreve, genre: ville, nom: Blanchegrève, habitants: 9500, position: [23.5, -66.5] }
+  - { id: cendrelle, genre: ville, nom: Cendrelle, habitants: 10500, position: [37.5, -66.5] }
+  - { id: duneval, genre: ville, nom: Duneval, habitants: 11500, position: [51.5, -66.5] }
+  - { id: epinoche, genre: ville, nom: Épinoche, habitants: 8000, position: [65.5, -66.5] }
+  - { id: falaisel, genre: ville, nom: Falaisel, habitants: 12000, position: [9.5, -52.5] }
+  - { id: givremont, genre: ville, nom: Givremont, habitants: 8500, position: [23.5, -52.5] }
+  - { id: hurlevague, genre: ville, nom: Hurlevague, habitants: 9500, position: [37.5, -52.5] }
+  - { id: ilonne, genre: ville, nom: Ilonne, habitants: 10500, position: [51.5, -52.5] }
+  - { id: jaspine, genre: ville, nom: Jaspine, habitants: 11500, position: [65.5, -52.5] }
+  - { id: lavandel, genre: ville, nom: Lavandel, habitants: 11000, position: [9.5, -38.5] }
+  - { id: merlecourt, genre: ville, nom: Merlecourt, habitants: 12000, position: [23.5, -38.5] }
+  - { id: nuagelle, genre: ville, nom: Nuagelle, habitants: 8500, position: [37.5, -38.5] }
+  - { id: oyatine, genre: ville, nom: Oyatine, habitants: 9500, position: [51.5, -38.5] }
+  - { id: pommeraude, genre: ville, nom: Pommeraude, habitants: 10500, position: [65.5, -38.5] }
+  - { id: quaibrun, genre: ville, nom: Quaibrun, habitants: 10000, position: [9.5, -24.5] }
+  - { id: rochelune, genre: ville, nom: Rochelune, habitants: 11000, position: [23.5, -24.5] }
+  - { id: soufflevent, genre: ville, nom: Soufflevent, habitants: 12000, position: [37.5, -24.5] }
+  - { id: tamarelle, genre: ville, nom: Tamarelle, habitants: 8500, position: [51.5, -24.5] }
+  - { id: uzelune, genre: ville, nom: Uzelune, habitants: 9500, position: [65.5, -24.5] }
+  - { id: rive-droite, genre: ville, nom: Rive Droite, habitants: 12000, position: [9.5, -10.5] }
+  - { id: aiguebleue, genre: ville, nom: Aiguebleue, habitants: 10000, position: [23.5, -10.5] }
+  - { id: vasebelle, genre: ville, nom: Vasebelle, habitants: 11000, position: [37.5, -10.5] }
+  - { id: bruyval, genre: ville, nom: Bruyval, habitants: 12000, position: [51.5, -10.5] }
+  - { id: coquelande, genre: ville, nom: Coquelande, habitants: 8500, position: [65.5, -10.5] }
+  - { id: digueval, genre: ville, nom: Digueval, habitants: 8000, position: [9.5, 3.5] }
+  - { id: embrunelle, genre: ville, nom: Embrunelle, habitants: 9000, position: [23.5, 3.5] }
+  - { id: feuillerive, genre: ville, nom: Feuillerive, habitants: 10000, position: [37.5, 3.5] }
+  - { id: grisemer, genre: ville, nom: Grisemer, habitants: 11000, position: [51.5, 3.5] }
+  - { id: houblonne, genre: ville, nom: Houblonne, habitants: 12000, position: [65.5, 3.5] }
+  - { id: irisval, genre: ville, nom: Irisval, habitants: 11500, position: [9.5, 17.5] }
+  - { id: jardinelle, genre: ville, nom: Jardinelle, habitants: 8000, position: [23.5, 17.5] }
+  - { id: limonier, genre: ville, nom: Limonier, habitants: 9000, position: [37.5, 17.5] }
+  - { id: mouettier, genre: ville, nom: Mouettier, habitants: 10000, position: [51.5, 17.5] }
+  - { id: nordelune, genre: ville, nom: Nordelune, habitants: 11000, position: [65.5, 17.5] }
+  - { id: ondeval, genre: ville, nom: Ondeval, habitants: 10500, position: [9.5, 31.5] }
+  - { id: perlemont, genre: ville, nom: Perlemont, habitants: 11500, position: [23.5, 31.5] }
+  - { id: quillebrume, genre: ville, nom: Quillebrume, habitants: 8000, position: [37.5, 31.5] }
+  - { id: ressacq, genre: ville, nom: Ressacq, habitants: 9000, position: [51.5, 31.5] }
+  - { id: salicorne, genre: ville, nom: Salicorne, habitants: 10000, position: [65.5, 31.5] }
+  - { id: tremaline, genre: ville, nom: Trémaline, habitants: 9500, position: [9.5, 45.5] }
+  - { id: varechin, genre: ville, nom: Varechin, habitants: 10500, position: [23.5, 45.5] }
+  - { id: airelune, genre: ville, nom: Airelune, habitants: 11500, position: [37.5, 45.5] }
+  - { id: bassecombe, genre: ville, nom: Bassecombe, habitants: 8000, position: [51.5, 45.5] }
+  - { id: clairpont, genre: ville, nom: Clairpont, habitants: 9000, position: [65.5, 45.5] }
+  - { id: dentelier, genre: ville, nom: Dentelier, habitants: 8500, position: [9.5, 59.5] }
+  - { id: ecumelle, genre: ville, nom: Écumelle, habitants: 9500, position: [23.5, 59.5] }
+  - { id: flottebois, genre: ville, nom: Flottebois, habitants: 10500, position: [37.5, 59.5] }
+  - { id: galetiere, genre: ville, nom: Galetière, habitants: 11500, position: [51.5, 59.5] }
+  - { id: havrelune, genre: ville, nom: Havrelune, habitants: 8000, position: [65.5, 59.5] }
+
+  # Votre maison
+  - { id: ferme-aubeline, genre: ferme, nom: Ferme Aubeline, maison: joueur, produit: ble, position: [-65.5, -66.5] }
+  - { id: atelier-aubeline, genre: atelier, nom: Atelier Aubeline, maison: joueur, produit: pain, position: [-65.5, -59.5] }
+  - { id: boutique-aubeline, genre: boutique, nom: Boutique Aubeline, maison: joueur, produit: pain, position: [-72.5, -59.5] }
+  - { id: ferme-douvelle, genre: ferme, nom: Ferme Douvelle, maison: joueur, produit: ble, position: [-23.5, -66.5] }
+  - { id: atelier-douvelle, genre: atelier, nom: Atelier Douvelle, maison: joueur, produit: pain, position: [-23.5, -59.5] }
+  - { id: boutique-douvelle, genre: boutique, nom: Boutique Douvelle, maison: joueur, produit: pain, position: [-30.5, -59.5] }
+  - { id: ferme-blanchegreve, genre: ferme, nom: Ferme Blanchegrève, maison: joueur, produit: ble, position: [30.5, -66.5] }
+  - { id: atelier-blanchegreve, genre: atelier, nom: Atelier Blanchegrève, maison: joueur, produit: pain, position: [30.5, -59.5] }
+  - { id: boutique-blanchegreve, genre: boutique, nom: Boutique Blanchegrève, maison: joueur, produit: pain, position: [23.5, -59.5] }
+  - { id: ferme-epinoche, genre: ferme, nom: Ferme Épinoche, maison: joueur, produit: ble, position: [72.5, -66.5] }
+  - { id: atelier-epinoche, genre: atelier, nom: Atelier Épinoche, maison: joueur, produit: pain, position: [72.5, -59.5] }
+  - { id: boutique-epinoche, genre: boutique, nom: Boutique Épinoche, maison: joueur, produit: pain, position: [65.5, -59.5] }
+  - { id: ferme-garennes, genre: ferme, nom: Ferme Garennes, maison: joueur, produit: ble, position: [-51.5, -52.5] }
+  - { id: atelier-garennes, genre: atelier, nom: Atelier Garennes, maison: joueur, produit: pain, position: [-51.5, -45.5] }
+  - { id: boutique-garennes, genre: boutique, nom: Boutique Garennes, maison: joueur, produit: pain, position: [-58.5, -45.5] }
+  - { id: ferme-jonchere, genre: ferme, nom: Ferme Jonchère, maison: joueur, produit: ble, position: [-9.5, -52.5] }
+  - { id: atelier-jonchere, genre: atelier, nom: Atelier Jonchère, maison: joueur, produit: pain, position: [-9.5, -45.5] }
+  - { id: boutique-jonchere, genre: boutique, nom: Boutique Jonchère, maison: joueur, produit: pain, position: [-16.5, -45.5] }
+  - { id: ferme-hurlevague, genre: ferme, nom: Ferme Hurlevague, maison: joueur, produit: ble, position: [44.5, -52.5] }
+  - { id: atelier-hurlevague, genre: atelier, nom: Atelier Hurlevague, maison: joueur, produit: pain, position: [44.5, -45.5] }
+  - { id: boutique-hurlevague, genre: boutique, nom: Boutique Hurlevague, maison: joueur, produit: pain, position: [37.5, -45.5] }
+  - { id: ferme-marevy, genre: ferme, nom: Ferme Marévy, maison: joueur, produit: ble, position: [-37.5, -38.5] }
+  - { id: atelier-marevy, genre: atelier, nom: Atelier Marévy, maison: joueur, produit: pain, position: [-37.5, -31.5] }
+  - { id: boutique-marevy, genre: boutique, nom: Boutique Marévy, maison: joueur, produit: pain, position: [-44.5, -31.5] }
+  - { id: ferme-lavandel, genre: ferme, nom: Ferme Lavandel, maison: joueur, produit: ble, position: [16.5, -38.5] }
+  - { id: atelier-lavandel, genre: atelier, nom: Atelier Lavandel, maison: joueur, produit: pain, position: [16.5, -31.5] }
+  - { id: boutique-lavandel, genre: boutique, nom: Boutique Lavandel, maison: joueur, produit: pain, position: [9.5, -31.5] }
+  - { id: ferme-oyatine, genre: ferme, nom: Ferme Oyatine, maison: joueur, produit: ble, position: [58.5, -38.5] }
+  - { id: atelier-oyatine, genre: atelier, nom: Atelier Oyatine, maison: joueur, produit: pain, position: [58.5, -31.5] }
+  - { id: boutique-oyatine, genre: boutique, nom: Boutique Oyatine, maison: joueur, produit: pain, position: [51.5, -31.5] }
+  - { id: ferme-pierrelente, genre: ferme, nom: Ferme Pierrelente, maison: joueur, produit: ble, position: [-65.5, -24.5] }
+  - { id: atelier-pierrelente, genre: atelier, nom: Atelier Pierrelente, maison: joueur, produit: pain, position: [-65.5, -17.5] }
+  - { id: boutique-pierrelente, genre: boutique, nom: Boutique Pierrelente, maison: joueur, produit: pain, position: [-72.5, -17.5] }
+  - { id: ferme-sablonne, genre: ferme, nom: Ferme Sablonne, maison: joueur, produit: ble, position: [-23.5, -24.5] }
+  - { id: atelier-sablonne, genre: atelier, nom: Atelier Sablonne, maison: joueur, produit: pain, position: [-23.5, -17.5] }
+  - { id: boutique-sablonne, genre: boutique, nom: Boutique Sablonne, maison: joueur, produit: pain, position: [-30.5, -17.5] }
+  - { id: ferme-rochelune, genre: ferme, nom: Ferme Rochelune, maison: joueur, produit: ble, position: [30.5, -24.5] }
+  - { id: atelier-rochelune, genre: atelier, nom: Atelier Rochelune, maison: joueur, produit: pain, position: [30.5, -17.5] }
+  - { id: boutique-rochelune, genre: boutique, nom: Boutique Rochelune, maison: joueur, produit: pain, position: [23.5, -17.5] }
+  - { id: ferme-uzelune, genre: ferme, nom: Ferme Uzelune, maison: joueur, produit: ble, position: [72.5, -24.5] }
+  - { id: atelier-uzelune, genre: atelier, nom: Atelier Uzelune, maison: joueur, produit: pain, position: [72.5, -17.5] }
+  - { id: boutique-uzelune, genre: boutique, nom: Boutique Uzelune, maison: joueur, produit: pain, position: [65.5, -17.5] }
+  - { id: ferme-valombre, genre: ferme, nom: Ferme Valombre, maison: joueur, produit: ble, position: [-51.5, -10.5] }
+  - { id: atelier-valombre, genre: atelier, nom: Atelier Valombre, maison: joueur, produit: pain, position: [-51.5, -3.5] }
+  - { id: boutique-valombre, genre: boutique, nom: Boutique Valombre, maison: joueur, produit: pain, position: [-58.5, -3.5] }
+  - { id: ferme-yvremont, genre: ferme, nom: Ferme Yvremont, maison: joueur, produit: ble, position: [-9.5, -10.5] }
+  - { id: atelier-yvremont, genre: atelier, nom: Atelier Yvremont, maison: joueur, produit: pain, position: [-9.5, -3.5] }
+  - { id: boutique-yvremont, genre: boutique, nom: Boutique Yvremont, maison: joueur, produit: pain, position: [-16.5, -3.5] }
+  - { id: ferme-vasebelle, genre: ferme, nom: Ferme Vasebelle, maison: joueur, produit: ble, position: [44.5, -10.5] }
+  - { id: atelier-vasebelle, genre: atelier, nom: Atelier Vasebelle, maison: joueur, produit: pain, position: [44.5, -3.5] }
+  - { id: boutique-vasebelle, genre: boutique, nom: Boutique Vasebelle, maison: joueur, produit: pain, position: [37.5, -3.5] }
+  - { id: ferme-chantegrue, genre: ferme, nom: Ferme Chantegrue, maison: joueur, produit: ble, position: [-37.5, 3.5] }
+  - { id: atelier-chantegrue, genre: atelier, nom: Atelier Chantegrue, maison: joueur, produit: pain, position: [-37.5, 10.5] }
+  - { id: boutique-chantegrue, genre: boutique, nom: Boutique Chantegrue, maison: joueur, produit: pain, position: [-44.5, 10.5] }
+  - { id: ferme-digueval, genre: ferme, nom: Ferme Digueval, maison: joueur, produit: ble, position: [16.5, 3.5] }
+  - { id: atelier-digueval, genre: atelier, nom: Atelier Digueval, maison: joueur, produit: pain, position: [16.5, 10.5] }
+  - { id: boutique-digueval, genre: boutique, nom: Boutique Digueval, maison: joueur, produit: pain, position: [9.5, 10.5] }
+  - { id: ferme-grisemer, genre: ferme, nom: Ferme Grisemer, maison: joueur, produit: ble, position: [58.5, 3.5] }
+  - { id: atelier-grisemer, genre: atelier, nom: Atelier Grisemer, maison: joueur, produit: pain, position: [58.5, 10.5] }
+  - { id: boutique-grisemer, genre: boutique, nom: Boutique Grisemer, maison: joueur, produit: pain, position: [51.5, 10.5] }
+  - { id: ferme-fauvelin, genre: ferme, nom: Ferme Fauvelin, maison: joueur, produit: ble, position: [-65.5, 17.5] }
+  - { id: atelier-fauvelin, genre: atelier, nom: Atelier Fauvelin, maison: joueur, produit: pain, position: [-65.5, 24.5] }
+  - { id: boutique-fauvelin, genre: boutique, nom: Boutique Fauvelin, maison: joueur, produit: pain, position: [-72.5, 24.5] }
+  - { id: ferme-iversaule, genre: ferme, nom: Ferme Iversaule, maison: joueur, produit: ble, position: [-23.5, 17.5] }
+  - { id: atelier-iversaule, genre: atelier, nom: Atelier Iversaule, maison: joueur, produit: pain, position: [-23.5, 24.5] }
+  - { id: boutique-iversaule, genre: boutique, nom: Boutique Iversaule, maison: joueur, produit: pain, position: [-30.5, 24.5] }
+  - { id: ferme-jardinelle, genre: ferme, nom: Ferme Jardinelle, maison: joueur, produit: ble, position: [30.5, 17.5] }
+  - { id: atelier-jardinelle, genre: atelier, nom: Atelier Jardinelle, maison: joueur, produit: pain, position: [30.5, 24.5] }
+  - { id: boutique-jardinelle, genre: boutique, nom: Boutique Jardinelle, maison: joueur, produit: pain, position: [23.5, 24.5] }
+  - { id: ferme-nordelune, genre: ferme, nom: Ferme Nordelune, maison: joueur, produit: ble, position: [72.5, 17.5] }
+  - { id: atelier-nordelune, genre: atelier, nom: Atelier Nordelune, maison: joueur, produit: pain, position: [72.5, 24.5] }
+  - { id: boutique-nordelune, genre: boutique, nom: Boutique Nordelune, maison: joueur, produit: pain, position: [65.5, 24.5] }
+  - { id: ferme-moulinard, genre: ferme, nom: Ferme Moulinard, maison: joueur, produit: ble, position: [-51.5, 31.5] }
+  - { id: atelier-moulinard, genre: atelier, nom: Atelier Moulinard, maison: joueur, produit: pain, position: [-51.5, 38.5] }
+  - { id: boutique-moulinard, genre: boutique, nom: Boutique Moulinard, maison: joueur, produit: pain, position: [-58.5, 38.5] }
+  - { id: ferme-pontgris, genre: ferme, nom: Ferme Pontgris, maison: joueur, produit: ble, position: [-9.5, 31.5] }
+  - { id: atelier-pontgris, genre: atelier, nom: Atelier Pontgris, maison: joueur, produit: pain, position: [-9.5, 38.5] }
+  - { id: boutique-pontgris, genre: boutique, nom: Boutique Pontgris, maison: joueur, produit: pain, position: [-16.5, 38.5] }
+  - { id: ferme-quillebrume, genre: ferme, nom: Ferme Quillebrume, maison: joueur, produit: ble, position: [44.5, 31.5] }
+  - { id: atelier-quillebrume, genre: atelier, nom: Atelier Quillebrume, maison: joueur, produit: pain, position: [44.5, 38.5] }
+  - { id: boutique-quillebrume, genre: boutique, nom: Boutique Quillebrume, maison: joueur, produit: pain, position: [37.5, 38.5] }
+  - { id: ferme-saulnoy, genre: ferme, nom: Ferme Saulnoy, maison: joueur, produit: ble, position: [-37.5, 45.5] }
+  - { id: atelier-saulnoy, genre: atelier, nom: Atelier Saulnoy, maison: joueur, produit: pain, position: [-37.5, 52.5] }
+  - { id: boutique-saulnoy, genre: boutique, nom: Boutique Saulnoy, maison: joueur, produit: pain, position: [-44.5, 52.5] }
+  - { id: ferme-tremaline, genre: ferme, nom: Ferme Trémaline, maison: joueur, produit: ble, position: [16.5, 45.5] }
+  - { id: atelier-tremaline, genre: atelier, nom: Atelier Trémaline, maison: joueur, produit: pain, position: [16.5, 52.5] }
+  - { id: boutique-tremaline, genre: boutique, nom: Boutique Trémaline, maison: joueur, produit: pain, position: [9.5, 52.5] }
+  - { id: ferme-bassecombe, genre: ferme, nom: Ferme Bassecombe, maison: joueur, produit: ble, position: [58.5, 45.5] }
+  - { id: atelier-bassecombe, genre: atelier, nom: Atelier Bassecombe, maison: joueur, produit: pain, position: [58.5, 52.5] }
+  - { id: boutique-bassecombe, genre: boutique, nom: Boutique Bassecombe, maison: joueur, produit: pain, position: [51.5, 52.5] }
+  - { id: ferme-alouvre, genre: ferme, nom: Ferme Alouvre, maison: joueur, produit: ble, position: [-65.5, 59.5] }
+  - { id: atelier-alouvre, genre: atelier, nom: Atelier Alouvre, maison: joueur, produit: pain, position: [-65.5, 66.5] }
+  - { id: boutique-alouvre, genre: boutique, nom: Boutique Alouvre, maison: joueur, produit: pain, position: [-72.5, 66.5] }
+  - { id: ferme-dormelin, genre: ferme, nom: Ferme Dormelin, maison: joueur, produit: ble, position: [-23.5, 59.5] }
+  - { id: atelier-dormelin, genre: atelier, nom: Atelier Dormelin, maison: joueur, produit: pain, position: [-23.5, 66.5] }
+  - { id: boutique-dormelin, genre: boutique, nom: Boutique Dormelin, maison: joueur, produit: pain, position: [-30.5, 66.5] }
+  - { id: ferme-ecumelle, genre: ferme, nom: Ferme Écumelle, maison: joueur, produit: ble, position: [30.5, 59.5] }
+  - { id: atelier-ecumelle, genre: atelier, nom: Atelier Écumelle, maison: joueur, produit: pain, position: [30.5, 66.5] }
+  - { id: boutique-ecumelle, genre: boutique, nom: Boutique Écumelle, maison: joueur, produit: pain, position: [23.5, 66.5] }
+  - { id: ferme-havrelune, genre: ferme, nom: Ferme Havrelune, maison: joueur, produit: ble, position: [72.5, 59.5] }
+  - { id: atelier-havrelune, genre: atelier, nom: Atelier Havrelune, maison: joueur, produit: pain, position: [72.5, 66.5] }
+  - { id: boutique-havrelune, genre: boutique, nom: Boutique Havrelune, maison: joueur, produit: pain, position: [65.5, 66.5] }
+
+  # Régie Brumeval
+  - { id: ferme-brisemont, genre: ferme, nom: Ferme Brisemont, maison: brumeval, produit: ble, position: [-51.5, -66.5] }
+  - { id: atelier-brisemont, genre: atelier, nom: Atelier Brisemont, maison: brumeval, produit: pain, position: [-51.5, -59.5] }
+  - { id: boutique-brisemont, genre: boutique, nom: Boutique Brisemont, maison: brumeval, produit: pain, position: [-58.5, -59.5] }
+  - { id: ferme-eaubrune, genre: ferme, nom: Ferme Eaubrune, maison: brumeval, produit: ble, position: [-9.5, -66.5] }
+  - { id: atelier-eaubrune, genre: atelier, nom: Atelier Eaubrune, maison: brumeval, produit: pain, position: [-9.5, -59.5] }
+  - { id: boutique-eaubrune, genre: boutique, nom: Boutique Eaubrune, maison: brumeval, produit: pain, position: [-16.5, -59.5] }
+  - { id: ferme-cendrelle, genre: ferme, nom: Ferme Cendrelle, maison: brumeval, produit: ble, position: [44.5, -66.5] }
+  - { id: atelier-cendrelle, genre: atelier, nom: Atelier Cendrelle, maison: brumeval, produit: pain, position: [44.5, -59.5] }
+  - { id: boutique-cendrelle, genre: boutique, nom: Boutique Cendrelle, maison: brumeval, produit: pain, position: [37.5, -59.5] }
+  - { id: ferme-hautebise, genre: ferme, nom: Ferme Hautebise, maison: brumeval, produit: ble, position: [-37.5, -52.5] }
+  - { id: atelier-hautebise, genre: atelier, nom: Atelier Hautebise, maison: brumeval, produit: pain, position: [-37.5, -45.5] }
+  - { id: boutique-hautebise, genre: boutique, nom: Boutique Hautebise, maison: brumeval, produit: pain, position: [-44.5, -45.5] }
+  - { id: ferme-falaisel, genre: ferme, nom: Ferme Falaisel, maison: brumeval, produit: ble, position: [16.5, -52.5] }
+  - { id: atelier-falaisel, genre: atelier, nom: Atelier Falaisel, maison: brumeval, produit: pain, position: [16.5, -45.5] }
+  - { id: boutique-falaisel, genre: boutique, nom: Boutique Falaisel, maison: brumeval, produit: pain, position: [9.5, -45.5] }
+  - { id: ferme-ilonne, genre: ferme, nom: Ferme Ilonne, maison: brumeval, produit: ble, position: [58.5, -52.5] }
+  - { id: atelier-ilonne, genre: atelier, nom: Atelier Ilonne, maison: brumeval, produit: pain, position: [58.5, -45.5] }
+  - { id: boutique-ilonne, genre: boutique, nom: Boutique Ilonne, maison: brumeval, produit: pain, position: [51.5, -45.5] }
+  - { id: ferme-kervanne, genre: ferme, nom: Ferme Kervanne, maison: brumeval, produit: ble, position: [-65.5, -38.5] }
+  - { id: atelier-kervanne, genre: atelier, nom: Atelier Kervanne, maison: brumeval, produit: pain, position: [-65.5, -31.5] }
+  - { id: boutique-kervanne, genre: boutique, nom: Boutique Kervanne, maison: brumeval, produit: pain, position: [-72.5, -31.5] }
+  - { id: ferme-noirval, genre: ferme, nom: Ferme Noirval, maison: brumeval, produit: ble, position: [-23.5, -38.5] }
+  - { id: atelier-noirval, genre: atelier, nom: Atelier Noirval, maison: brumeval, produit: pain, position: [-23.5, -31.5] }
+  - { id: boutique-noirval, genre: boutique, nom: Boutique Noirval, maison: brumeval, produit: pain, position: [-30.5, -31.5] }
+  - { id: ferme-merlecourt, genre: ferme, nom: Ferme Merlecourt, maison: brumeval, produit: ble, position: [30.5, -38.5] }
+  - { id: atelier-merlecourt, genre: atelier, nom: Atelier Merlecourt, maison: brumeval, produit: pain, position: [30.5, -31.5] }
+  - { id: boutique-merlecourt, genre: boutique, nom: Boutique Merlecourt, maison: brumeval, produit: pain, position: [23.5, -31.5] }
+  - { id: ferme-pommeraude, genre: ferme, nom: Ferme Pommeraude, maison: brumeval, produit: ble, position: [72.5, -38.5] }
+  - { id: atelier-pommeraude, genre: atelier, nom: Atelier Pommeraude, maison: brumeval, produit: pain, position: [72.5, -31.5] }
+  - { id: boutique-pommeraude, genre: boutique, nom: Boutique Pommeraude, maison: brumeval, produit: pain, position: [65.5, -31.5] }
+  - { id: ferme-quatrevents, genre: ferme, nom: Ferme Quatrevents, maison: brumeval, produit: ble, position: [-51.5, -24.5] }
+  - { id: atelier-quatrevents, genre: atelier, nom: Atelier Quatrevents, maison: brumeval, produit: pain, position: [-51.5, -17.5] }
+  - { id: boutique-quatrevents, genre: boutique, nom: Boutique Quatrevents, maison: brumeval, produit: pain, position: [-58.5, -17.5] }
+  - { id: ferme-tourmel, genre: ferme, nom: Ferme Tourmel, maison: brumeval, produit: ble, position: [-9.5, -24.5] }
+  - { id: atelier-tourmel, genre: atelier, nom: Atelier Tourmel, maison: brumeval, produit: pain, position: [-9.5, -17.5] }
+  - { id: boutique-tourmel, genre: boutique, nom: Boutique Tourmel, maison: brumeval, produit: pain, position: [-16.5, -17.5] }
+  - { id: ferme-soufflevent, genre: ferme, nom: Ferme Soufflevent, maison: brumeval, produit: ble, position: [44.5, -24.5] }
+  - { id: atelier-soufflevent, genre: atelier, nom: Atelier Soufflevent, maison: brumeval, produit: pain, position: [44.5, -17.5] }
+  - { id: boutique-soufflevent, genre: boutique, nom: Boutique Soufflevent, maison: brumeval, produit: pain, position: [37.5, -17.5] }
+  - { id: ferme-rive-gauche, genre: ferme, nom: Ferme Rive Gauche, maison: brumeval, produit: ble, position: [-37.5, -10.5] }
+  - { id: atelier-rive-gauche, genre: atelier, nom: Atelier Rive Gauche, maison: brumeval, produit: pain, position: [-37.5, -3.5] }
+  - { id: boutique-rive-gauche, genre: boutique, nom: Boutique Rive Gauche, maison: brumeval, produit: pain, position: [-44.5, -3.5] }
+  - { id: ferme-rive-droite, genre: ferme, nom: Ferme Rive Droite, maison: brumeval, produit: ble, position: [16.5, -10.5] }
+  - { id: atelier-rive-droite, genre: atelier, nom: Atelier Rive Droite, maison: brumeval, produit: pain, position: [16.5, -3.5] }
+  - { id: boutique-rive-droite, genre: boutique, nom: Boutique Rive Droite, maison: brumeval, produit: pain, position: [9.5, -3.5] }
+  - { id: ferme-bruyval, genre: ferme, nom: Ferme Bruyval, maison: brumeval, produit: ble, position: [58.5, -10.5] }
+  - { id: atelier-bruyval, genre: atelier, nom: Atelier Bruyval, maison: brumeval, produit: pain, position: [58.5, -3.5] }
+  - { id: boutique-bruyval, genre: boutique, nom: Boutique Bruyval, maison: brumeval, produit: pain, position: [51.5, -3.5] }
+  - { id: ferme-ambrelle, genre: ferme, nom: Ferme Ambrelle, maison: brumeval, produit: ble, position: [-65.5, 3.5] }
+  - { id: atelier-ambrelle, genre: atelier, nom: Atelier Ambrelle, maison: brumeval, produit: pain, position: [-65.5, 10.5] }
+  - { id: boutique-ambrelle, genre: boutique, nom: Boutique Ambrelle, maison: brumeval, produit: pain, position: [-72.5, 10.5] }
+  - { id: ferme-drapiere, genre: ferme, nom: Ferme Drapière, maison: brumeval, produit: ble, position: [-23.5, 3.5] }
+  - { id: atelier-drapiere, genre: atelier, nom: Atelier Drapière, maison: brumeval, produit: pain, position: [-23.5, 10.5] }
+  - { id: boutique-drapiere, genre: boutique, nom: Boutique Drapière, maison: brumeval, produit: pain, position: [-30.5, 10.5] }
+  - { id: ferme-embrunelle, genre: ferme, nom: Ferme Embrunelle, maison: brumeval, produit: ble, position: [30.5, 3.5] }
+  - { id: atelier-embrunelle, genre: atelier, nom: Atelier Embrunelle, maison: brumeval, produit: pain, position: [30.5, 10.5] }
+  - { id: boutique-embrunelle, genre: boutique, nom: Boutique Embrunelle, maison: brumeval, produit: pain, position: [23.5, 10.5] }
+  - { id: ferme-houblonne, genre: ferme, nom: Ferme Houblonne, maison: brumeval, produit: ble, position: [72.5, 3.5] }
+  - { id: atelier-houblonne, genre: atelier, nom: Atelier Houblonne, maison: brumeval, produit: pain, position: [72.5, 10.5] }
+  - { id: boutique-houblonne, genre: boutique, nom: Boutique Houblonne, maison: brumeval, produit: pain, position: [65.5, 10.5] }
+  - { id: ferme-grandsaule, genre: ferme, nom: Ferme Grandsaule, maison: brumeval, produit: ble, position: [-51.5, 17.5] }
+  - { id: atelier-grandsaule, genre: atelier, nom: Atelier Grandsaule, maison: brumeval, produit: pain, position: [-51.5, 24.5] }
+  - { id: boutique-grandsaule, genre: boutique, nom: Boutique Grandsaule, maison: brumeval, produit: pain, position: [-58.5, 24.5] }
+  - { id: ferme-joncval, genre: ferme, nom: Ferme Joncval, maison: brumeval, produit: ble, position: [-9.5, 17.5] }
+  - { id: atelier-joncval, genre: atelier, nom: Atelier Joncval, maison: brumeval, produit: pain, position: [-9.5, 24.5] }
+  - { id: boutique-joncval, genre: boutique, nom: Boutique Joncval, maison: brumeval, produit: pain, position: [-16.5, 24.5] }
+  - { id: ferme-limonier, genre: ferme, nom: Ferme Limonier, maison: brumeval, produit: ble, position: [44.5, 17.5] }
+  - { id: atelier-limonier, genre: atelier, nom: Atelier Limonier, maison: brumeval, produit: pain, position: [44.5, 24.5] }
+  - { id: boutique-limonier, genre: boutique, nom: Boutique Limonier, maison: brumeval, produit: pain, position: [37.5, 24.5] }
+  - { id: ferme-nacrelle, genre: ferme, nom: Ferme Nacrelle, maison: brumeval, produit: ble, position: [-37.5, 31.5] }
+  - { id: atelier-nacrelle, genre: atelier, nom: Atelier Nacrelle, maison: brumeval, produit: pain, position: [-37.5, 38.5] }
+  - { id: boutique-nacrelle, genre: boutique, nom: Boutique Nacrelle, maison: brumeval, produit: pain, position: [-44.5, 38.5] }
+  - { id: ferme-ondeval, genre: ferme, nom: Ferme Ondeval, maison: brumeval, produit: ble, position: [16.5, 31.5] }
+  - { id: atelier-ondeval, genre: atelier, nom: Atelier Ondeval, maison: brumeval, produit: pain, position: [16.5, 38.5] }
+  - { id: boutique-ondeval, genre: boutique, nom: Boutique Ondeval, maison: brumeval, produit: pain, position: [9.5, 38.5] }
+  - { id: ferme-ressacq, genre: ferme, nom: Ferme Ressacq, maison: brumeval, produit: ble, position: [58.5, 31.5] }
+  - { id: atelier-ressacq, genre: atelier, nom: Atelier Ressacq, maison: brumeval, produit: pain, position: [58.5, 38.5] }
+  - { id: boutique-ressacq, genre: boutique, nom: Boutique Ressacq, maison: brumeval, produit: pain, position: [51.5, 38.5] }
+  - { id: ferme-quenouille, genre: ferme, nom: Ferme Quenouille, maison: brumeval, produit: ble, position: [-65.5, 45.5] }
+  - { id: atelier-quenouille, genre: atelier, nom: Atelier Quenouille, maison: brumeval, produit: pain, position: [-65.5, 52.5] }
+  - { id: boutique-quenouille, genre: boutique, nom: Boutique Quenouille, maison: brumeval, produit: pain, position: [-72.5, 52.5] }
+  - { id: ferme-tuilemont, genre: ferme, nom: Ferme Tuilemont, maison: brumeval, produit: ble, position: [-23.5, 45.5] }
+  - { id: atelier-tuilemont, genre: atelier, nom: Atelier Tuilemont, maison: brumeval, produit: pain, position: [-23.5, 52.5] }
+  - { id: boutique-tuilemont, genre: boutique, nom: Boutique Tuilemont, maison: brumeval, produit: pain, position: [-30.5, 52.5] }
+  - { id: ferme-varechin, genre: ferme, nom: Ferme Varechin, maison: brumeval, produit: ble, position: [30.5, 45.5] }
+  - { id: atelier-varechin, genre: atelier, nom: Atelier Varechin, maison: brumeval, produit: pain, position: [30.5, 52.5] }
+  - { id: boutique-varechin, genre: boutique, nom: Boutique Varechin, maison: brumeval, produit: pain, position: [23.5, 52.5] }
+  - { id: ferme-clairpont, genre: ferme, nom: Ferme Clairpont, maison: brumeval, produit: ble, position: [72.5, 45.5] }
+  - { id: atelier-clairpont, genre: atelier, nom: Atelier Clairpont, maison: brumeval, produit: pain, position: [72.5, 52.5] }
+  - { id: boutique-clairpont, genre: boutique, nom: Boutique Clairpont, maison: brumeval, produit: pain, position: [65.5, 52.5] }
+  - { id: ferme-belleroche, genre: ferme, nom: Ferme Belleroche, maison: brumeval, produit: ble, position: [-51.5, 59.5] }
+  - { id: atelier-belleroche, genre: atelier, nom: Atelier Belleroche, maison: brumeval, produit: pain, position: [-51.5, 66.5] }
+  - { id: boutique-belleroche, genre: boutique, nom: Boutique Belleroche, maison: brumeval, produit: pain, position: [-58.5, 66.5] }
+  - { id: ferme-estuaine, genre: ferme, nom: Ferme Estuaine, maison: brumeval, produit: ble, position: [-9.5, 59.5] }
+  - { id: atelier-estuaine, genre: atelier, nom: Atelier Estuaine, maison: brumeval, produit: pain, position: [-9.5, 66.5] }
+  - { id: boutique-estuaine, genre: boutique, nom: Boutique Estuaine, maison: brumeval, produit: pain, position: [-16.5, 66.5] }
+  - { id: ferme-flottebois, genre: ferme, nom: Ferme Flottebois, maison: brumeval, produit: ble, position: [44.5, 59.5] }
+  - { id: atelier-flottebois, genre: atelier, nom: Atelier Flottebois, maison: brumeval, produit: pain, position: [44.5, 66.5] }
+  - { id: boutique-flottebois, genre: boutique, nom: Boutique Flottebois, maison: brumeval, produit: pain, position: [37.5, 66.5] }
+
+  # Comptoir Vantour : un quartier de plus chaque jour à partir du jour 30
+  - { id: ferme-cormeraie, genre: ferme, nom: Ferme Cormeraie, maison: vantour, produit: ble, apparait: 30, position: [-37.5, -66.5] }
+  - { id: atelier-cormeraie, genre: atelier, nom: Atelier Cormeraie, maison: vantour, produit: pain, apparait: 32, position: [-37.5, -59.5] }
+  - { id: boutique-cormeraie, genre: boutique, nom: Boutique Cormeraie, maison: vantour, produit: pain, apparait: 35, position: [-44.5, -59.5] }
+  - { id: ferme-ardoisel, genre: ferme, nom: Ferme Ardoisel, maison: vantour, produit: ble, apparait: 31, position: [16.5, -66.5] }
+  - { id: atelier-ardoisel, genre: atelier, nom: Atelier Ardoisel, maison: vantour, produit: pain, apparait: 33, position: [16.5, -59.5] }
+  - { id: boutique-ardoisel, genre: boutique, nom: Boutique Ardoisel, maison: vantour, produit: pain, apparait: 36, position: [9.5, -59.5] }
+  - { id: ferme-duneval, genre: ferme, nom: Ferme Duneval, maison: vantour, produit: ble, apparait: 32, position: [58.5, -66.5] }
+  - { id: atelier-duneval, genre: atelier, nom: Atelier Duneval, maison: vantour, produit: pain, apparait: 34, position: [58.5, -59.5] }
+  - { id: boutique-duneval, genre: boutique, nom: Boutique Duneval, maison: vantour, produit: pain, apparait: 37, position: [51.5, -59.5] }
+  - { id: ferme-fontelune, genre: ferme, nom: Ferme Fontelune, maison: vantour, produit: ble, apparait: 33, position: [-65.5, -52.5] }
+  - { id: atelier-fontelune, genre: atelier, nom: Atelier Fontelune, maison: vantour, produit: pain, apparait: 35, position: [-65.5, -45.5] }
+  - { id: boutique-fontelune, genre: boutique, nom: Boutique Fontelune, maison: vantour, produit: pain, apparait: 38, position: [-72.5, -45.5] }
+  - { id: ferme-islemarne, genre: ferme, nom: Ferme Islemarne, maison: vantour, produit: ble, apparait: 34, position: [-23.5, -52.5] }
+  - { id: atelier-islemarne, genre: atelier, nom: Atelier Islemarne, maison: vantour, produit: pain, apparait: 36, position: [-23.5, -45.5] }
+  - { id: boutique-islemarne, genre: boutique, nom: Boutique Islemarne, maison: vantour, produit: pain, apparait: 39, position: [-30.5, -45.5] }
+  - { id: ferme-givremont, genre: ferme, nom: Ferme Givremont, maison: vantour, produit: ble, apparait: 35, position: [30.5, -52.5] }
+  - { id: atelier-givremont, genre: atelier, nom: Atelier Givremont, maison: vantour, produit: pain, apparait: 37, position: [30.5, -45.5] }
+  - { id: boutique-givremont, genre: boutique, nom: Boutique Givremont, maison: vantour, produit: pain, apparait: 40, position: [23.5, -45.5] }
+  - { id: ferme-jaspine, genre: ferme, nom: Ferme Jaspine, maison: vantour, produit: ble, apparait: 36, position: [72.5, -52.5] }
+  - { id: atelier-jaspine, genre: atelier, nom: Atelier Jaspine, maison: vantour, produit: pain, apparait: 38, position: [72.5, -45.5] }
+  - { id: boutique-jaspine, genre: boutique, nom: Boutique Jaspine, maison: vantour, produit: pain, apparait: 41, position: [65.5, -45.5] }
+  - { id: ferme-lormelle, genre: ferme, nom: Ferme Lormelle, maison: vantour, produit: ble, apparait: 37, position: [-51.5, -38.5] }
+  - { id: atelier-lormelle, genre: atelier, nom: Atelier Lormelle, maison: vantour, produit: pain, apparait: 39, position: [-51.5, -31.5] }
+  - { id: boutique-lormelle, genre: boutique, nom: Boutique Lormelle, maison: vantour, produit: pain, apparait: 42, position: [-58.5, -31.5] }
+  - { id: ferme-orsange, genre: ferme, nom: Ferme Orsange, maison: vantour, produit: ble, apparait: 38, position: [-9.5, -38.5] }
+  - { id: atelier-orsange, genre: atelier, nom: Atelier Orsange, maison: vantour, produit: pain, apparait: 40, position: [-9.5, -31.5] }
+  - { id: boutique-orsange, genre: boutique, nom: Boutique Orsange, maison: vantour, produit: pain, apparait: 43, position: [-16.5, -31.5] }
+  - { id: ferme-nuagelle, genre: ferme, nom: Ferme Nuagelle, maison: vantour, produit: ble, apparait: 39, position: [44.5, -38.5] }
+  - { id: atelier-nuagelle, genre: atelier, nom: Atelier Nuagelle, maison: vantour, produit: pain, apparait: 41, position: [44.5, -31.5] }
+  - { id: boutique-nuagelle, genre: boutique, nom: Boutique Nuagelle, maison: vantour, produit: pain, apparait: 44, position: [37.5, -31.5] }
+  - { id: ferme-roselande, genre: ferme, nom: Ferme Roselande, maison: vantour, produit: ble, apparait: 40, position: [-37.5, -24.5] }
+  - { id: atelier-roselande, genre: atelier, nom: Atelier Roselande, maison: vantour, produit: pain, apparait: 42, position: [-37.5, -17.5] }
+  - { id: boutique-roselande, genre: boutique, nom: Boutique Roselande, maison: vantour, produit: pain, apparait: 45, position: [-44.5, -17.5] }
+  - { id: ferme-quaibrun, genre: ferme, nom: Ferme Quaibrun, maison: vantour, produit: ble, apparait: 41, position: [16.5, -24.5] }
+  - { id: atelier-quaibrun, genre: atelier, nom: Atelier Quaibrun, maison: vantour, produit: pain, apparait: 43, position: [16.5, -17.5] }
+  - { id: boutique-quaibrun, genre: boutique, nom: Boutique Quaibrun, maison: vantour, produit: pain, apparait: 46, position: [9.5, -17.5] }
+  - { id: ferme-tamarelle, genre: ferme, nom: Ferme Tamarelle, maison: vantour, produit: ble, apparait: 42, position: [58.5, -24.5] }
+  - { id: atelier-tamarelle, genre: atelier, nom: Atelier Tamarelle, maison: vantour, produit: pain, apparait: 44, position: [58.5, -17.5] }
+  - { id: boutique-tamarelle, genre: boutique, nom: Boutique Tamarelle, maison: vantour, produit: pain, apparait: 47, position: [51.5, -17.5] }
+  - { id: ferme-usselaine, genre: ferme, nom: Ferme Usselaine, maison: vantour, produit: ble, apparait: 43, position: [-65.5, -10.5] }
+  - { id: atelier-usselaine, genre: atelier, nom: Atelier Usselaine, maison: vantour, produit: pain, apparait: 45, position: [-65.5, -3.5] }
+  - { id: boutique-usselaine, genre: boutique, nom: Boutique Usselaine, maison: vantour, produit: pain, apparait: 48, position: [-72.5, -3.5] }
+  - { id: ferme-vertefeuille, genre: ferme, nom: Ferme Vertefeuille, maison: vantour, produit: ble, apparait: 44, position: [-23.5, -10.5] }
+  - { id: atelier-vertefeuille, genre: atelier, nom: Atelier Vertefeuille, maison: vantour, produit: pain, apparait: 46, position: [-23.5, -3.5] }
+  - { id: boutique-vertefeuille, genre: boutique, nom: Boutique Vertefeuille, maison: vantour, produit: pain, apparait: 49, position: [-30.5, -3.5] }
+  - { id: ferme-aiguebleue, genre: ferme, nom: Ferme Aiguebleue, maison: vantour, produit: ble, apparait: 45, position: [30.5, -10.5] }
+  - { id: atelier-aiguebleue, genre: atelier, nom: Atelier Aiguebleue, maison: vantour, produit: pain, apparait: 47, position: [30.5, -3.5] }
+  - { id: boutique-aiguebleue, genre: boutique, nom: Boutique Aiguebleue, maison: vantour, produit: pain, apparait: 50, position: [23.5, -3.5] }
+  - { id: ferme-coquelande, genre: ferme, nom: Ferme Coquelande, maison: vantour, produit: ble, apparait: 46, position: [72.5, -10.5] }
+  - { id: atelier-coquelande, genre: atelier, nom: Atelier Coquelande, maison: vantour, produit: pain, apparait: 48, position: [72.5, -3.5] }
+  - { id: boutique-coquelande, genre: boutique, nom: Boutique Coquelande, maison: vantour, produit: pain, apparait: 51, position: [65.5, -3.5] }
+  - { id: ferme-boisclairet, genre: ferme, nom: Ferme Boisclairet, maison: vantour, produit: ble, apparait: 47, position: [-51.5, 3.5] }
+  - { id: atelier-boisclairet, genre: atelier, nom: Atelier Boisclairet, maison: vantour, produit: pain, apparait: 49, position: [-51.5, 10.5] }
+  - { id: boutique-boisclairet, genre: boutique, nom: Boutique Boisclairet, maison: vantour, produit: pain, apparait: 52, position: [-58.5, 10.5] }
+  - { id: ferme-ecluseau, genre: ferme, nom: Ferme Écluseau, maison: vantour, produit: ble, apparait: 48, position: [-9.5, 3.5] }
+  - { id: atelier-ecluseau, genre: atelier, nom: Atelier Écluseau, maison: vantour, produit: pain, apparait: 50, position: [-9.5, 10.5] }
+  - { id: boutique-ecluseau, genre: boutique, nom: Boutique Écluseau, maison: vantour, produit: pain, apparait: 53, position: [-16.5, 10.5] }
+  - { id: ferme-feuillerive, genre: ferme, nom: Ferme Feuillerive, maison: vantour, produit: ble, apparait: 49, position: [44.5, 3.5] }
+  - { id: atelier-feuillerive, genre: atelier, nom: Atelier Feuillerive, maison: vantour, produit: pain, apparait: 51, position: [44.5, 10.5] }
+  - { id: boutique-feuillerive, genre: boutique, nom: Boutique Feuillerive, maison: vantour, produit: pain, apparait: 54, position: [37.5, 10.5] }
+  - { id: ferme-herbelune, genre: ferme, nom: Ferme Herbelune, maison: vantour, produit: ble, apparait: 50, position: [-37.5, 17.5] }
+  - { id: atelier-herbelune, genre: atelier, nom: Atelier Herbelune, maison: vantour, produit: pain, apparait: 52, position: [-37.5, 24.5] }
+  - { id: boutique-herbelune, genre: boutique, nom: Boutique Herbelune, maison: vantour, produit: pain, apparait: 55, position: [-44.5, 24.5] }
+  - { id: ferme-irisval, genre: ferme, nom: Ferme Irisval, maison: vantour, produit: ble, apparait: 51, position: [16.5, 17.5] }
+  - { id: atelier-irisval, genre: atelier, nom: Atelier Irisval, maison: vantour, produit: pain, apparait: 53, position: [16.5, 24.5] }
+  - { id: boutique-irisval, genre: boutique, nom: Boutique Irisval, maison: vantour, produit: pain, apparait: 56, position: [9.5, 24.5] }
+  - { id: ferme-mouettier, genre: ferme, nom: Ferme Mouettier, maison: vantour, produit: ble, apparait: 52, position: [58.5, 17.5] }
+  - { id: atelier-mouettier, genre: atelier, nom: Atelier Mouettier, maison: vantour, produit: pain, apparait: 54, position: [58.5, 24.5] }
+  - { id: boutique-mouettier, genre: boutique, nom: Boutique Mouettier, maison: vantour, produit: pain, apparait: 57, position: [51.5, 24.5] }
+  - { id: ferme-landemer, genre: ferme, nom: Ferme Landemer, maison: vantour, produit: ble, apparait: 53, position: [-65.5, 31.5] }
+  - { id: atelier-landemer, genre: atelier, nom: Atelier Landemer, maison: vantour, produit: pain, apparait: 55, position: [-65.5, 38.5] }
+  - { id: boutique-landemer, genre: boutique, nom: Boutique Landemer, maison: vantour, produit: pain, apparait: 58, position: [-72.5, 38.5] }
+  - { id: ferme-ormevent, genre: ferme, nom: Ferme Ormevent, maison: vantour, produit: ble, apparait: 54, position: [-23.5, 31.5] }
+  - { id: atelier-ormevent, genre: atelier, nom: Atelier Ormevent, maison: vantour, produit: pain, apparait: 56, position: [-23.5, 38.5] }
+  - { id: boutique-ormevent, genre: boutique, nom: Boutique Ormevent, maison: vantour, produit: pain, apparait: 59, position: [-30.5, 38.5] }
+  - { id: ferme-perlemont, genre: ferme, nom: Ferme Perlemont, maison: vantour, produit: ble, apparait: 55, position: [30.5, 31.5] }
+  - { id: atelier-perlemont, genre: atelier, nom: Atelier Perlemont, maison: vantour, produit: pain, apparait: 57, position: [30.5, 38.5] }
+  - { id: boutique-perlemont, genre: boutique, nom: Boutique Perlemont, maison: vantour, produit: pain, apparait: 60, position: [23.5, 38.5] }
+  - { id: ferme-salicorne, genre: ferme, nom: Ferme Salicorne, maison: vantour, produit: ble, apparait: 56, position: [72.5, 31.5] }
+  - { id: atelier-salicorne, genre: atelier, nom: Atelier Salicorne, maison: vantour, produit: pain, apparait: 58, position: [72.5, 38.5] }
+  - { id: boutique-salicorne, genre: boutique, nom: Boutique Salicorne, maison: vantour, produit: pain, apparait: 61, position: [65.5, 38.5] }
+  - { id: ferme-ravinelle, genre: ferme, nom: Ferme Ravinelle, maison: vantour, produit: ble, apparait: 57, position: [-51.5, 45.5] }
+  - { id: atelier-ravinelle, genre: atelier, nom: Atelier Ravinelle, maison: vantour, produit: pain, apparait: 59, position: [-51.5, 52.5] }
+  - { id: boutique-ravinelle, genre: boutique, nom: Boutique Ravinelle, maison: vantour, produit: pain, apparait: 62, position: [-58.5, 52.5] }
+  - { id: ferme-ventaille, genre: ferme, nom: Ferme Ventaille, maison: vantour, produit: ble, apparait: 58, position: [-9.5, 45.5] }
+  - { id: atelier-ventaille, genre: atelier, nom: Atelier Ventaille, maison: vantour, produit: pain, apparait: 60, position: [-9.5, 52.5] }
+  - { id: boutique-ventaille, genre: boutique, nom: Boutique Ventaille, maison: vantour, produit: pain, apparait: 63, position: [-16.5, 52.5] }
+  - { id: ferme-airelune, genre: ferme, nom: Ferme Airelune, maison: vantour, produit: ble, apparait: 59, position: [44.5, 45.5] }
+  - { id: atelier-airelune, genre: atelier, nom: Atelier Airelune, maison: vantour, produit: pain, apparait: 61, position: [44.5, 52.5] }
+  - { id: boutique-airelune, genre: boutique, nom: Boutique Airelune, maison: vantour, produit: pain, apparait: 64, position: [37.5, 52.5] }
+  - { id: ferme-corvaline, genre: ferme, nom: Ferme Corvaline, maison: vantour, produit: ble, apparait: 60, position: [-37.5, 59.5] }
+  - { id: atelier-corvaline, genre: atelier, nom: Atelier Corvaline, maison: vantour, produit: pain, apparait: 62, position: [-37.5, 66.5] }
+  - { id: boutique-corvaline, genre: boutique, nom: Boutique Corvaline, maison: vantour, produit: pain, apparait: 65, position: [-44.5, 66.5] }
+  - { id: ferme-dentelier, genre: ferme, nom: Ferme Dentelier, maison: vantour, produit: ble, apparait: 61, position: [16.5, 59.5] }
+  - { id: atelier-dentelier, genre: atelier, nom: Atelier Dentelier, maison: vantour, produit: pain, apparait: 63, position: [16.5, 66.5] }
+  - { id: boutique-dentelier, genre: boutique, nom: Boutique Dentelier, maison: vantour, produit: pain, apparait: 66, position: [9.5, 66.5] }
+  - { id: ferme-galetiere, genre: ferme, nom: Ferme Galetière, maison: vantour, produit: ble, apparait: 62, position: [58.5, 59.5] }
+  - { id: atelier-galetiere, genre: atelier, nom: Atelier Galetière, maison: vantour, produit: pain, apparait: 64, position: [58.5, 66.5] }
+  - { id: boutique-galetiere, genre: boutique, nom: Boutique Galetière, maison: vantour, produit: pain, apparait: 67, position: [51.5, 66.5] }
+
+liens:
+  # De la ferme à l'atelier, puis à la boutique
+  - { de: ferme-aubeline, a: atelier-aubeline }
+  - { de: atelier-aubeline, a: boutique-aubeline }
+  - { de: ferme-brisemont, a: atelier-brisemont }
+  - { de: atelier-brisemont, a: boutique-brisemont }
+  - { de: ferme-cormeraie, a: atelier-cormeraie }
+  - { de: atelier-cormeraie, a: boutique-cormeraie }
+  - { de: ferme-douvelle, a: atelier-douvelle }
+  - { de: atelier-douvelle, a: boutique-douvelle }
+  - { de: ferme-eaubrune, a: atelier-eaubrune }
+  - { de: atelier-eaubrune, a: boutique-eaubrune }
+  - { de: ferme-ardoisel, a: atelier-ardoisel }
+  - { de: atelier-ardoisel, a: boutique-ardoisel }
+  - { de: ferme-blanchegreve, a: atelier-blanchegreve }
+  - { de: atelier-blanchegreve, a: boutique-blanchegreve }
+  - { de: ferme-cendrelle, a: atelier-cendrelle }
+  - { de: atelier-cendrelle, a: boutique-cendrelle }
+  - { de: ferme-duneval, a: atelier-duneval }
+  - { de: atelier-duneval, a: boutique-duneval }
+  - { de: ferme-epinoche, a: atelier-epinoche }
+  - { de: atelier-epinoche, a: boutique-epinoche }
+  - { de: ferme-fontelune, a: atelier-fontelune }
+  - { de: atelier-fontelune, a: boutique-fontelune }
+  - { de: ferme-garennes, a: atelier-garennes }
+  - { de: atelier-garennes, a: boutique-garennes }
+  - { de: ferme-hautebise, a: atelier-hautebise }
+  - { de: atelier-hautebise, a: boutique-hautebise }
+  - { de: ferme-islemarne, a: atelier-islemarne }
+  - { de: atelier-islemarne, a: boutique-islemarne }
+  - { de: ferme-jonchere, a: atelier-jonchere }
+  - { de: atelier-jonchere, a: boutique-jonchere }
+  - { de: ferme-falaisel, a: atelier-falaisel }
+  - { de: atelier-falaisel, a: boutique-falaisel }
+  - { de: ferme-givremont, a: atelier-givremont }
+  - { de: atelier-givremont, a: boutique-givremont }
+  - { de: ferme-hurlevague, a: atelier-hurlevague }
+  - { de: atelier-hurlevague, a: boutique-hurlevague }
+  - { de: ferme-ilonne, a: atelier-ilonne }
+  - { de: atelier-ilonne, a: boutique-ilonne }
+  - { de: ferme-jaspine, a: atelier-jaspine }
+  - { de: atelier-jaspine, a: boutique-jaspine }
+  - { de: ferme-kervanne, a: atelier-kervanne }
+  - { de: atelier-kervanne, a: boutique-kervanne }
+  - { de: ferme-lormelle, a: atelier-lormelle }
+  - { de: atelier-lormelle, a: boutique-lormelle }
+  - { de: ferme-marevy, a: atelier-marevy }
+  - { de: atelier-marevy, a: boutique-marevy }
+  - { de: ferme-noirval, a: atelier-noirval }
+  - { de: atelier-noirval, a: boutique-noirval }
+  - { de: ferme-orsange, a: atelier-orsange }
+  - { de: atelier-orsange, a: boutique-orsange }
+  - { de: ferme-lavandel, a: atelier-lavandel }
+  - { de: atelier-lavandel, a: boutique-lavandel }
+  - { de: ferme-merlecourt, a: atelier-merlecourt }
+  - { de: atelier-merlecourt, a: boutique-merlecourt }
+  - { de: ferme-nuagelle, a: atelier-nuagelle }
+  - { de: atelier-nuagelle, a: boutique-nuagelle }
+  - { de: ferme-oyatine, a: atelier-oyatine }
+  - { de: atelier-oyatine, a: boutique-oyatine }
+  - { de: ferme-pommeraude, a: atelier-pommeraude }
+  - { de: atelier-pommeraude, a: boutique-pommeraude }
+  - { de: ferme-pierrelente, a: atelier-pierrelente }
+  - { de: atelier-pierrelente, a: boutique-pierrelente }
+  - { de: ferme-quatrevents, a: atelier-quatrevents }
+  - { de: atelier-quatrevents, a: boutique-quatrevents }
+  - { de: ferme-roselande, a: atelier-roselande }
+  - { de: atelier-roselande, a: boutique-roselande }
+  - { de: ferme-sablonne, a: atelier-sablonne }
+  - { de: atelier-sablonne, a: boutique-sablonne }
+  - { de: ferme-tourmel, a: atelier-tourmel }
+  - { de: atelier-tourmel, a: boutique-tourmel }
+  - { de: ferme-quaibrun, a: atelier-quaibrun }
+  - { de: atelier-quaibrun, a: boutique-quaibrun }
+  - { de: ferme-rochelune, a: atelier-rochelune }
+  - { de: atelier-rochelune, a: boutique-rochelune }
+  - { de: ferme-soufflevent, a: atelier-soufflevent }
+  - { de: atelier-soufflevent, a: boutique-soufflevent }
+  - { de: ferme-tamarelle, a: atelier-tamarelle }
+  - { de: atelier-tamarelle, a: boutique-tamarelle }
+  - { de: ferme-uzelune, a: atelier-uzelune }
+  - { de: atelier-uzelune, a: boutique-uzelune }
+  - { de: ferme-usselaine, a: atelier-usselaine }
+  - { de: atelier-usselaine, a: boutique-usselaine }
+  - { de: ferme-valombre, a: atelier-valombre }
+  - { de: atelier-valombre, a: boutique-valombre }
+  - { de: ferme-rive-gauche, a: atelier-rive-gauche }
+  - { de: atelier-rive-gauche, a: boutique-rive-gauche }
+  - { de: ferme-vertefeuille, a: atelier-vertefeuille }
+  - { de: atelier-vertefeuille, a: boutique-vertefeuille }
+  - { de: ferme-yvremont, a: atelier-yvremont }
+  - { de: atelier-yvremont, a: boutique-yvremont }
+  - { de: ferme-rive-droite, a: atelier-rive-droite }
+  - { de: atelier-rive-droite, a: boutique-rive-droite }
+  - { de: ferme-aiguebleue, a: atelier-aiguebleue }
+  - { de: atelier-aiguebleue, a: boutique-aiguebleue }
+  - { de: ferme-vasebelle, a: atelier-vasebelle }
+  - { de: atelier-vasebelle, a: boutique-vasebelle }
+  - { de: ferme-bruyval, a: atelier-bruyval }
+  - { de: atelier-bruyval, a: boutique-bruyval }
+  - { de: ferme-coquelande, a: atelier-coquelande }
+  - { de: atelier-coquelande, a: boutique-coquelande }
+  - { de: ferme-ambrelle, a: atelier-ambrelle }
+  - { de: atelier-ambrelle, a: boutique-ambrelle }
+  - { de: ferme-boisclairet, a: atelier-boisclairet }
+  - { de: atelier-boisclairet, a: boutique-boisclairet }
+  - { de: ferme-chantegrue, a: atelier-chantegrue }
+  - { de: atelier-chantegrue, a: boutique-chantegrue }
+  - { de: ferme-drapiere, a: atelier-drapiere }
+  - { de: atelier-drapiere, a: boutique-drapiere }
+  - { de: ferme-ecluseau, a: atelier-ecluseau }
+  - { de: atelier-ecluseau, a: boutique-ecluseau }
+  - { de: ferme-digueval, a: atelier-digueval }
+  - { de: atelier-digueval, a: boutique-digueval }
+  - { de: ferme-embrunelle, a: atelier-embrunelle }
+  - { de: atelier-embrunelle, a: boutique-embrunelle }
+  - { de: ferme-feuillerive, a: atelier-feuillerive }
+  - { de: atelier-feuillerive, a: boutique-feuillerive }
+  - { de: ferme-grisemer, a: atelier-grisemer }
+  - { de: atelier-grisemer, a: boutique-grisemer }
+  - { de: ferme-houblonne, a: atelier-houblonne }
+  - { de: atelier-houblonne, a: boutique-houblonne }
+  - { de: ferme-fauvelin, a: atelier-fauvelin }
+  - { de: atelier-fauvelin, a: boutique-fauvelin }
+  - { de: ferme-grandsaule, a: atelier-grandsaule }
+  - { de: atelier-grandsaule, a: boutique-grandsaule }
+  - { de: ferme-herbelune, a: atelier-herbelune }
+  - { de: atelier-herbelune, a: boutique-herbelune }
+  - { de: ferme-iversaule, a: atelier-iversaule }
+  - { de: atelier-iversaule, a: boutique-iversaule }
+  - { de: ferme-joncval, a: atelier-joncval }
+  - { de: atelier-joncval, a: boutique-joncval }
+  - { de: ferme-irisval, a: atelier-irisval }
+  - { de: atelier-irisval, a: boutique-irisval }
+  - { de: ferme-jardinelle, a: atelier-jardinelle }
+  - { de: atelier-jardinelle, a: boutique-jardinelle }
+  - { de: ferme-limonier, a: atelier-limonier }
+  - { de: atelier-limonier, a: boutique-limonier }
+  - { de: ferme-mouettier, a: atelier-mouettier }
+  - { de: atelier-mouettier, a: boutique-mouettier }
+  - { de: ferme-nordelune, a: atelier-nordelune }
+  - { de: atelier-nordelune, a: boutique-nordelune }
+  - { de: ferme-landemer, a: atelier-landemer }
+  - { de: atelier-landemer, a: boutique-landemer }
+  - { de: ferme-moulinard, a: atelier-moulinard }
+  - { de: atelier-moulinard, a: boutique-moulinard }
+  - { de: ferme-nacrelle, a: atelier-nacrelle }
+  - { de: atelier-nacrelle, a: boutique-nacrelle }
+  - { de: ferme-ormevent, a: atelier-ormevent }
+  - { de: atelier-ormevent, a: boutique-ormevent }
+  - { de: ferme-pontgris, a: atelier-pontgris }
+  - { de: atelier-pontgris, a: boutique-pontgris }
+  - { de: ferme-ondeval, a: atelier-ondeval }
+  - { de: atelier-ondeval, a: boutique-ondeval }
+  - { de: ferme-perlemont, a: atelier-perlemont }
+  - { de: atelier-perlemont, a: boutique-perlemont }
+  - { de: ferme-quillebrume, a: atelier-quillebrume }
+  - { de: atelier-quillebrume, a: boutique-quillebrume }
+  - { de: ferme-ressacq, a: atelier-ressacq }
+  - { de: atelier-ressacq, a: boutique-ressacq }
+  - { de: ferme-salicorne, a: atelier-salicorne }
+  - { de: atelier-salicorne, a: boutique-salicorne }
+  - { de: ferme-quenouille, a: atelier-quenouille }
+  - { de: atelier-quenouille, a: boutique-quenouille }
+  - { de: ferme-ravinelle, a: atelier-ravinelle }
+  - { de: atelier-ravinelle, a: boutique-ravinelle }
+  - { de: ferme-saulnoy, a: atelier-saulnoy }
+  - { de: atelier-saulnoy, a: boutique-saulnoy }
+  - { de: ferme-tuilemont, a: atelier-tuilemont }
+  - { de: atelier-tuilemont, a: boutique-tuilemont }
+  - { de: ferme-ventaille, a: atelier-ventaille }
+  - { de: atelier-ventaille, a: boutique-ventaille }
+  - { de: ferme-tremaline, a: atelier-tremaline }
+  - { de: atelier-tremaline, a: boutique-tremaline }
+  - { de: ferme-varechin, a: atelier-varechin }
+  - { de: atelier-varechin, a: boutique-varechin }
+  - { de: ferme-airelune, a: atelier-airelune }
+  - { de: atelier-airelune, a: boutique-airelune }
+  - { de: ferme-bassecombe, a: atelier-bassecombe }
+  - { de: atelier-bassecombe, a: boutique-bassecombe }
+  - { de: ferme-clairpont, a: atelier-clairpont }
+  - { de: atelier-clairpont, a: boutique-clairpont }
+  - { de: ferme-alouvre, a: atelier-alouvre }
+  - { de: atelier-alouvre, a: boutique-alouvre }
+  - { de: ferme-belleroche, a: atelier-belleroche }
+  - { de: atelier-belleroche, a: boutique-belleroche }
+  - { de: ferme-corvaline, a: atelier-corvaline }
+  - { de: atelier-corvaline, a: boutique-corvaline }
+  - { de: ferme-dormelin, a: atelier-dormelin }
+  - { de: atelier-dormelin, a: boutique-dormelin }
+  - { de: ferme-estuaine, a: atelier-estuaine }
+  - { de: atelier-estuaine, a: boutique-estuaine }
+  - { de: ferme-dentelier, a: atelier-dentelier }
+  - { de: atelier-dentelier, a: boutique-dentelier }
+  - { de: ferme-ecumelle, a: atelier-ecumelle }
+  - { de: atelier-ecumelle, a: boutique-ecumelle }
+  - { de: ferme-flottebois, a: atelier-flottebois }
+  - { de: atelier-flottebois, a: boutique-flottebois }
+  - { de: ferme-galetiere, a: atelier-galetiere }
+  - { de: atelier-galetiere, a: boutique-galetiere }
+  - { de: ferme-havrelune, a: atelier-havrelune }
+  - { de: atelier-havrelune, a: boutique-havrelune }
+
+  # Des boutiques aux villes
+  - { de: boutique-aubeline, a: aubeline, distance: 1 }
+  - { de: boutique-brisemont, a: aubeline, distance: 2 }
+  - { de: boutique-fontelune, a: aubeline, distance: 2 }
+  - { de: boutique-brisemont, a: brisemont, distance: 1 }
+  - { de: boutique-cormeraie, a: brisemont, distance: 2 }
+  - { de: boutique-aubeline, a: brisemont, distance: 2 }
+  - { de: boutique-cormeraie, a: cormeraie, distance: 1 }
+  - { de: boutique-douvelle, a: cormeraie, distance: 2 }
+  - { de: boutique-brisemont, a: cormeraie, distance: 2 }
+  - { de: boutique-douvelle, a: douvelle, distance: 1 }
+  - { de: boutique-eaubrune, a: douvelle, distance: 2 }
+  - { de: boutique-cormeraie, a: douvelle, distance: 2 }
+  - { de: boutique-eaubrune, a: eaubrune, distance: 1 }
+  - { de: boutique-ardoisel, a: eaubrune, distance: 3 }
+  - { de: boutique-douvelle, a: eaubrune, distance: 2 }
+  - { de: boutique-ardoisel, a: ardoisel, distance: 1 }
+  - { de: boutique-blanchegreve, a: ardoisel, distance: 2 }
+  - { de: boutique-eaubrune, a: ardoisel, distance: 3 }
+  - { de: boutique-blanchegreve, a: blanchegreve, distance: 1 }
+  - { de: boutique-cendrelle, a: blanchegreve, distance: 2 }
+  - { de: boutique-ardoisel, a: blanchegreve, distance: 2 }
+  - { de: boutique-cendrelle, a: cendrelle, distance: 1 }
+  - { de: boutique-duneval, a: cendrelle, distance: 2 }
+  - { de: boutique-blanchegreve, a: cendrelle, distance: 2 }
+  - { de: boutique-duneval, a: duneval, distance: 1 }
+  - { de: boutique-epinoche, a: duneval, distance: 2 }
+  - { de: boutique-cendrelle, a: duneval, distance: 2 }
+  - { de: boutique-epinoche, a: epinoche, distance: 1 }
+  - { de: boutique-ilonne, a: epinoche, distance: 2 }
+  - { de: boutique-duneval, a: epinoche, distance: 2 }
+  - { de: boutique-fontelune, a: fontelune, distance: 1 }
+  - { de: boutique-aubeline, a: fontelune, distance: 2 }
+  - { de: boutique-kervanne, a: fontelune, distance: 2 }
+  - { de: boutique-garennes, a: garennes, distance: 1 }
+  - { de: boutique-brisemont, a: garennes, distance: 2 }
+  - { de: boutique-fontelune, a: garennes, distance: 2 }
+  - { de: boutique-hautebise, a: hautebise, distance: 1 }
+  - { de: boutique-cormeraie, a: hautebise, distance: 2 }
+  - { de: boutique-garennes, a: hautebise, distance: 2 }
+  - { de: boutique-islemarne, a: islemarne, distance: 1 }
+  - { de: boutique-douvelle, a: islemarne, distance: 2 }
+  - { de: boutique-hautebise, a: islemarne, distance: 2 }
+  - { de: boutique-jonchere, a: jonchere, distance: 1 }
+  - { de: boutique-eaubrune, a: jonchere, distance: 2 }
+  - { de: boutique-islemarne, a: jonchere, distance: 2 }
+  - { de: boutique-falaisel, a: falaisel, distance: 1 }
+  - { de: boutique-ardoisel, a: falaisel, distance: 2 }
+  - { de: boutique-jonchere, a: falaisel, distance: 3 }
+  - { de: boutique-givremont, a: givremont, distance: 1 }
+  - { de: boutique-blanchegreve, a: givremont, distance: 2 }
+  - { de: boutique-falaisel, a: givremont, distance: 2 }
+  - { de: boutique-hurlevague, a: hurlevague, distance: 1 }
+  - { de: boutique-cendrelle, a: hurlevague, distance: 2 }
+  - { de: boutique-givremont, a: hurlevague, distance: 2 }
+  - { de: boutique-ilonne, a: ilonne, distance: 1 }
+  - { de: boutique-duneval, a: ilonne, distance: 2 }
+  - { de: boutique-hurlevague, a: ilonne, distance: 2 }
+  - { de: boutique-jaspine, a: jaspine, distance: 1 }
+  - { de: boutique-epinoche, a: jaspine, distance: 2 }
+  - { de: boutique-ilonne, a: jaspine, distance: 2 }
+  - { de: boutique-kervanne, a: kervanne, distance: 1 }
+  - { de: boutique-fontelune, a: kervanne, distance: 2 }
+  - { de: boutique-pierrelente, a: kervanne, distance: 2 }
+  - { de: boutique-lormelle, a: lormelle, distance: 1 }
+  - { de: boutique-garennes, a: lormelle, distance: 2 }
+  - { de: boutique-kervanne, a: lormelle, distance: 2 }
+  - { de: boutique-marevy, a: marevy, distance: 1 }
+  - { de: boutique-hautebise, a: marevy, distance: 2 }
+  - { de: boutique-lormelle, a: marevy, distance: 2 }
+  - { de: boutique-noirval, a: noirval, distance: 1 }
+  - { de: boutique-islemarne, a: noirval, distance: 2 }
+  - { de: boutique-marevy, a: noirval, distance: 2 }
+  - { de: boutique-orsange, a: orsange, distance: 1 }
+  - { de: boutique-jonchere, a: orsange, distance: 2 }
+  - { de: boutique-noirval, a: orsange, distance: 2 }
+  - { de: boutique-lavandel, a: lavandel, distance: 1 }
+  - { de: boutique-falaisel, a: lavandel, distance: 2 }
+  - { de: boutique-orsange, a: lavandel, distance: 3 }
+  - { de: boutique-merlecourt, a: merlecourt, distance: 1 }
+  - { de: boutique-givremont, a: merlecourt, distance: 2 }
+  - { de: boutique-lavandel, a: merlecourt, distance: 2 }
+  - { de: boutique-nuagelle, a: nuagelle, distance: 1 }
+  - { de: boutique-hurlevague, a: nuagelle, distance: 2 }
+  - { de: boutique-merlecourt, a: nuagelle, distance: 2 }
+  - { de: boutique-oyatine, a: oyatine, distance: 1 }
+  - { de: boutique-ilonne, a: oyatine, distance: 2 }
+  - { de: boutique-nuagelle, a: oyatine, distance: 2 }
+  - { de: boutique-pommeraude, a: pommeraude, distance: 1 }
+  - { de: boutique-jaspine, a: pommeraude, distance: 2 }
+  - { de: boutique-oyatine, a: pommeraude, distance: 2 }
+  - { de: boutique-pierrelente, a: pierrelente, distance: 1 }
+  - { de: boutique-kervanne, a: pierrelente, distance: 2 }
+  - { de: boutique-usselaine, a: pierrelente, distance: 2 }
+  - { de: boutique-quatrevents, a: quatrevents, distance: 1 }
+  - { de: boutique-lormelle, a: quatrevents, distance: 2 }
+  - { de: boutique-pierrelente, a: quatrevents, distance: 2 }
+  - { de: boutique-roselande, a: roselande, distance: 1 }
+  - { de: boutique-marevy, a: roselande, distance: 2 }
+  - { de: boutique-quatrevents, a: roselande, distance: 2 }
+  - { de: boutique-sablonne, a: sablonne, distance: 1 }
+  - { de: boutique-noirval, a: sablonne, distance: 2 }
+  - { de: boutique-roselande, a: sablonne, distance: 2 }
+  - { de: boutique-tourmel, a: tourmel, distance: 1 }
+  - { de: boutique-orsange, a: tourmel, distance: 2 }
+  - { de: boutique-sablonne, a: tourmel, distance: 2 }
+  - { de: boutique-quaibrun, a: quaibrun, distance: 1 }
+  - { de: boutique-lavandel, a: quaibrun, distance: 2 }
+  - { de: boutique-tourmel, a: quaibrun, distance: 3 }
+  - { de: boutique-rochelune, a: rochelune, distance: 1 }
+  - { de: boutique-merlecourt, a: rochelune, distance: 2 }
+  - { de: boutique-quaibrun, a: rochelune, distance: 2 }
+  - { de: boutique-soufflevent, a: soufflevent, distance: 1 }
+  - { de: boutique-nuagelle, a: soufflevent, distance: 2 }
+  - { de: boutique-rochelune, a: soufflevent, distance: 2 }
+  - { de: boutique-tamarelle, a: tamarelle, distance: 1 }
+  - { de: boutique-oyatine, a: tamarelle, distance: 2 }
+  - { de: boutique-soufflevent, a: tamarelle, distance: 2 }
+  - { de: boutique-uzelune, a: uzelune, distance: 1 }
+  - { de: boutique-pommeraude, a: uzelune, distance: 2 }
+  - { de: boutique-tamarelle, a: uzelune, distance: 2 }
+  - { de: boutique-usselaine, a: usselaine, distance: 1 }
+  - { de: boutique-pierrelente, a: usselaine, distance: 2 }
+  - { de: boutique-ambrelle, a: usselaine, distance: 2 }
+  - { de: boutique-valombre, a: valombre, distance: 1 }
+  - { de: boutique-quatrevents, a: valombre, distance: 2 }
+  - { de: boutique-usselaine, a: valombre, distance: 2 }
+  - { de: boutique-rive-gauche, a: rive-gauche, distance: 1 }
+  - { de: boutique-roselande, a: rive-gauche, distance: 2 }
+  - { de: boutique-valombre, a: rive-gauche, distance: 2 }
+  - { de: boutique-vertefeuille, a: vertefeuille, distance: 1 }
+  - { de: boutique-sablonne, a: vertefeuille, distance: 2 }
+  - { de: boutique-rive-gauche, a: vertefeuille, distance: 2 }
+  - { de: boutique-yvremont, a: yvremont, distance: 1 }
+  - { de: boutique-tourmel, a: yvremont, distance: 2 }
+  - { de: boutique-vertefeuille, a: yvremont, distance: 2 }
+  - { de: boutique-rive-droite, a: rive-droite, distance: 1 }
+  - { de: boutique-quaibrun, a: rive-droite, distance: 2 }
+  - { de: boutique-yvremont, a: rive-droite, distance: 3 }
+  - { de: boutique-aiguebleue, a: aiguebleue, distance: 1 }
+  - { de: boutique-rochelune, a: aiguebleue, distance: 2 }
+  - { de: boutique-rive-droite, a: aiguebleue, distance: 2 }
+  - { de: boutique-vasebelle, a: vasebelle, distance: 1 }
+  - { de: boutique-soufflevent, a: vasebelle, distance: 2 }
+  - { de: boutique-aiguebleue, a: vasebelle, distance: 2 }
+  - { de: boutique-bruyval, a: bruyval, distance: 1 }
+  - { de: boutique-tamarelle, a: bruyval, distance: 2 }
+  - { de: boutique-vasebelle, a: bruyval, distance: 2 }
+  - { de: boutique-coquelande, a: coquelande, distance: 1 }
+  - { de: boutique-uzelune, a: coquelande, distance: 2 }
+  - { de: boutique-bruyval, a: coquelande, distance: 2 }
+  - { de: boutique-ambrelle, a: ambrelle, distance: 1 }
+  - { de: boutique-usselaine, a: ambrelle, distance: 2 }
+  - { de: boutique-fauvelin, a: ambrelle, distance: 2 }
+  - { de: boutique-boisclairet, a: boisclairet, distance: 1 }
+  - { de: boutique-valombre, a: boisclairet, distance: 2 }
+  - { de: boutique-ambrelle, a: boisclairet, distance: 2 }
+  - { de: boutique-chantegrue, a: chantegrue, distance: 1 }
+  - { de: boutique-rive-gauche, a: chantegrue, distance: 2 }
+  - { de: boutique-boisclairet, a: chantegrue, distance: 2 }
+  - { de: boutique-drapiere, a: drapiere, distance: 1 }
+  - { de: boutique-vertefeuille, a: drapiere, distance: 2 }
+  - { de: boutique-chantegrue, a: drapiere, distance: 2 }
+  - { de: boutique-ecluseau, a: ecluseau, distance: 1 }
+  - { de: boutique-yvremont, a: ecluseau, distance: 2 }
+  - { de: boutique-drapiere, a: ecluseau, distance: 2 }
+  - { de: boutique-digueval, a: digueval, distance: 1 }
+  - { de: boutique-rive-droite, a: digueval, distance: 2 }
+  - { de: boutique-ecluseau, a: digueval, distance: 3 }
+  - { de: boutique-embrunelle, a: embrunelle, distance: 1 }
+  - { de: boutique-aiguebleue, a: embrunelle, distance: 2 }
+  - { de: boutique-digueval, a: embrunelle, distance: 2 }
+  - { de: boutique-feuillerive, a: feuillerive, distance: 1 }
+  - { de: boutique-vasebelle, a: feuillerive, distance: 2 }
+  - { de: boutique-embrunelle, a: feuillerive, distance: 2 }
+  - { de: boutique-grisemer, a: grisemer, distance: 1 }
+  - { de: boutique-bruyval, a: grisemer, distance: 2 }
+  - { de: boutique-feuillerive, a: grisemer, distance: 2 }
+  - { de: boutique-houblonne, a: houblonne, distance: 1 }
+  - { de: boutique-coquelande, a: houblonne, distance: 2 }
+  - { de: boutique-grisemer, a: houblonne, distance: 2 }
+  - { de: boutique-fauvelin, a: fauvelin, distance: 1 }
+  - { de: boutique-ambrelle, a: fauvelin, distance: 2 }
+  - { de: boutique-landemer, a: fauvelin, distance: 2 }
+  - { de: boutique-grandsaule, a: grandsaule, distance: 1 }
+  - { de: boutique-boisclairet, a: grandsaule, distance: 2 }
+  - { de: boutique-fauvelin, a: grandsaule, distance: 2 }
+  - { de: boutique-herbelune, a: herbelune, distance: 1 }
+  - { de: boutique-chantegrue, a: herbelune, distance: 2 }
+  - { de: boutique-grandsaule, a: herbelune, distance: 2 }
+  - { de: boutique-iversaule, a: iversaule, distance: 1 }
+  - { de: boutique-drapiere, a: iversaule, distance: 2 }
+  - { de: boutique-herbelune, a: iversaule, distance: 2 }
+  - { de: boutique-joncval, a: joncval, distance: 1 }
+  - { de: boutique-ecluseau, a: joncval, distance: 2 }
+  - { de: boutique-iversaule, a: joncval, distance: 2 }
+  - { de: boutique-irisval, a: irisval, distance: 1 }
+  - { de: boutique-digueval, a: irisval, distance: 2 }
+  - { de: boutique-joncval, a: irisval, distance: 3 }
+  - { de: boutique-jardinelle, a: jardinelle, distance: 1 }
+  - { de: boutique-embrunelle, a: jardinelle, distance: 2 }
+  - { de: boutique-irisval, a: jardinelle, distance: 2 }
+  - { de: boutique-limonier, a: limonier, distance: 1 }
+  - { de: boutique-feuillerive, a: limonier, distance: 2 }
+  - { de: boutique-jardinelle, a: limonier, distance: 2 }
+  - { de: boutique-mouettier, a: mouettier, distance: 1 }
+  - { de: boutique-grisemer, a: mouettier, distance: 2 }
+  - { de: boutique-limonier, a: mouettier, distance: 2 }
+  - { de: boutique-nordelune, a: nordelune, distance: 1 }
+  - { de: boutique-houblonne, a: nordelune, distance: 2 }
+  - { de: boutique-mouettier, a: nordelune, distance: 2 }
+  - { de: boutique-landemer, a: landemer, distance: 1 }
+  - { de: boutique-fauvelin, a: landemer, distance: 2 }
+  - { de: boutique-quenouille, a: landemer, distance: 2 }
+  - { de: boutique-moulinard, a: moulinard, distance: 1 }
+  - { de: boutique-grandsaule, a: moulinard, distance: 2 }
+  - { de: boutique-landemer, a: moulinard, distance: 2 }
+  - { de: boutique-nacrelle, a: nacrelle, distance: 1 }
+  - { de: boutique-herbelune, a: nacrelle, distance: 2 }
+  - { de: boutique-moulinard, a: nacrelle, distance: 2 }
+  - { de: boutique-ormevent, a: ormevent, distance: 1 }
+  - { de: boutique-iversaule, a: ormevent, distance: 2 }
+  - { de: boutique-nacrelle, a: ormevent, distance: 2 }
+  - { de: boutique-pontgris, a: pontgris, distance: 1 }
+  - { de: boutique-joncval, a: pontgris, distance: 2 }
+  - { de: boutique-ormevent, a: pontgris, distance: 2 }
+  - { de: boutique-ondeval, a: ondeval, distance: 1 }
+  - { de: boutique-irisval, a: ondeval, distance: 2 }
+  - { de: boutique-pontgris, a: ondeval, distance: 3 }
+  - { de: boutique-perlemont, a: perlemont, distance: 1 }
+  - { de: boutique-jardinelle, a: perlemont, distance: 2 }
+  - { de: boutique-ondeval, a: perlemont, distance: 2 }
+  - { de: boutique-quillebrume, a: quillebrume, distance: 1 }
+  - { de: boutique-limonier, a: quillebrume, distance: 2 }
+  - { de: boutique-perlemont, a: quillebrume, distance: 2 }
+  - { de: boutique-ressacq, a: ressacq, distance: 1 }
+  - { de: boutique-mouettier, a: ressacq, distance: 2 }
+  - { de: boutique-quillebrume, a: ressacq, distance: 2 }
+  - { de: boutique-salicorne, a: salicorne, distance: 1 }
+  - { de: boutique-nordelune, a: salicorne, distance: 2 }
+  - { de: boutique-ressacq, a: salicorne, distance: 2 }
+  - { de: boutique-quenouille, a: quenouille, distance: 1 }
+  - { de: boutique-landemer, a: quenouille, distance: 2 }
+  - { de: boutique-alouvre, a: quenouille, distance: 2 }
+  - { de: boutique-ravinelle, a: ravinelle, distance: 1 }
+  - { de: boutique-moulinard, a: ravinelle, distance: 2 }
+  - { de: boutique-quenouille, a: ravinelle, distance: 2 }
+  - { de: boutique-saulnoy, a: saulnoy, distance: 1 }
+  - { de: boutique-nacrelle, a: saulnoy, distance: 2 }
+  - { de: boutique-ravinelle, a: saulnoy, distance: 2 }
+  - { de: boutique-tuilemont, a: tuilemont, distance: 1 }
+  - { de: boutique-ormevent, a: tuilemont, distance: 2 }
+  - { de: boutique-saulnoy, a: tuilemont, distance: 2 }
+  - { de: boutique-ventaille, a: ventaille, distance: 1 }
+  - { de: boutique-pontgris, a: ventaille, distance: 2 }
+  - { de: boutique-tuilemont, a: ventaille, distance: 2 }
+  - { de: boutique-tremaline, a: tremaline, distance: 1 }
+  - { de: boutique-ondeval, a: tremaline, distance: 2 }
+  - { de: boutique-ventaille, a: tremaline, distance: 3 }
+  - { de: boutique-varechin, a: varechin, distance: 1 }
+  - { de: boutique-perlemont, a: varechin, distance: 2 }
+  - { de: boutique-tremaline, a: varechin, distance: 2 }
+  - { de: boutique-airelune, a: airelune, distance: 1 }
+  - { de: boutique-quillebrume, a: airelune, distance: 2 }
+  - { de: boutique-varechin, a: airelune, distance: 2 }
+  - { de: boutique-bassecombe, a: bassecombe, distance: 1 }
+  - { de: boutique-ressacq, a: bassecombe, distance: 2 }
+  - { de: boutique-airelune, a: bassecombe, distance: 2 }
+  - { de: boutique-clairpont, a: clairpont, distance: 1 }
+  - { de: boutique-salicorne, a: clairpont, distance: 2 }
+  - { de: boutique-bassecombe, a: clairpont, distance: 2 }
+  - { de: boutique-alouvre, a: alouvre, distance: 1 }
+  - { de: boutique-quenouille, a: alouvre, distance: 2 }
+  - { de: boutique-ravinelle, a: alouvre, distance: 2 }
+  - { de: boutique-belleroche, a: belleroche, distance: 1 }
+  - { de: boutique-ravinelle, a: belleroche, distance: 2 }
+  - { de: boutique-alouvre, a: belleroche, distance: 2 }
+  - { de: boutique-corvaline, a: corvaline, distance: 1 }
+  - { de: boutique-saulnoy, a: corvaline, distance: 2 }
+  - { de: boutique-belleroche, a: corvaline, distance: 2 }
+  - { de: boutique-dormelin, a: dormelin, distance: 1 }
+  - { de: boutique-tuilemont, a: dormelin, distance: 2 }
+  - { de: boutique-corvaline, a: dormelin, distance: 2 }
+  - { de: boutique-estuaine, a: estuaine, distance: 1 }
+  - { de: boutique-ventaille, a: estuaine, distance: 2 }
+  - { de: boutique-dormelin, a: estuaine, distance: 2 }
+  - { de: boutique-dentelier, a: dentelier, distance: 1 }
+  - { de: boutique-tremaline, a: dentelier, distance: 2 }
+  - { de: boutique-estuaine, a: dentelier, distance: 3 }
+  - { de: boutique-ecumelle, a: ecumelle, distance: 1 }
+  - { de: boutique-varechin, a: ecumelle, distance: 2 }
+  - { de: boutique-dentelier, a: ecumelle, distance: 2 }
+  - { de: boutique-flottebois, a: flottebois, distance: 1 }
+  - { de: boutique-airelune, a: flottebois, distance: 2 }
+  - { de: boutique-ecumelle, a: flottebois, distance: 2 }
+  - { de: boutique-galetiere, a: galetiere, distance: 1 }
+  - { de: boutique-bassecombe, a: galetiere, distance: 2 }
+  - { de: boutique-flottebois, a: galetiere, distance: 2 }
+  - { de: boutique-havrelune, a: havrelune, distance: 1 }
+  - { de: boutique-clairpont, a: havrelune, distance: 2 }
+  - { de: boutique-galetiere, a: havrelune, distance: 2 }

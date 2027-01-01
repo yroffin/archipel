@@ -4,6 +4,7 @@ package contrat
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/yroffin/archipel/internal/application"
@@ -12,12 +13,13 @@ import (
 )
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
-var echanges = []any{application.Etat{}, api.DemandePrix{}, api.DemandeTravaux{}, api.DemandeVitesse{}}
+var echanges = []any{application.Etat{}, application.VueCarte{}, api.DemandeAchat{}, api.DemandePartie{}, api.DemandePrix{}, api.DemandeTravaux{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.
 var valeurs = map[reflect.Type]string{
-	reflect.TypeFor[domaine.Genre](): mots(domaine.Genres),
-	reflect.TypeFor[domaine.Etat]():  mots(domaine.Etats),
+	reflect.TypeFor[domaine.Genre]():      mots(append(slices.Clone(domaine.Genres), domaine.CentreVille)),
+	reflect.TypeFor[application.Teinte](): mots(application.Teintes),
+	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
 }
 
 // noms évite que deux types Go de même nom se confondent.

@@ -1,10 +1,12 @@
 # Archipel & Compagnie
 
-Un jeu de gestion en 3D dans le navigateur : vous dirigez une maison de commerce dans un archipel imaginaire, face à des
+Un jeu de gestion en 3D dans le navigateur : vous dirigez une maison de commerce dans un pays imaginaire, face à des
 concurrents gérés par l'ordinateur. Le nom est provisoire.
 
-**État** : un premier prototype. Une île, Port-Sauge ; la chaîne du pain, de la ferme à la boutique ; un prix à fixer, des
-bâtiments à agrandir, et un rival, la Régie Brumeval, qui casse les prix.
+**État** : un premier prototype. Un graphe en 3D : des fermes, des ateliers, des boutiques et des centres-villes, décrits dans
+un fichier YAML par map, avec des nœuds qui apparaissent en cours de partie ; la chaîne du pain, de la ferme à la boutique ; un prix à fixer, des
+bâtiments à agrandir, et des rivaux qui cassent les prix. La map « France » a deux niveaux : la carte avec 40 villes, puis chaque ville
+avec ses 10 boutiques.
 
 ## Jouer
 
@@ -26,8 +28,9 @@ go run .
 ```
 
 - Le temps n'avance que si la page est ouverte. La partie est enregistrée toutes les 10 secondes et à l'arrêt.
-- Elle est dans `donnees/partie.db`. Supprimer ce fichier, serveur arrêté, recommence à zéro.
-- `-adresse` et `-partie` changent l'adresse d'écoute et le fichier. Il n'y a pas de compte : ne pas ouvrir le jeu sur Internet.
+- Elle est dans `donnees/partie.db`. **Nouvelle partie** recommence sur la map choisie.
+- Les maps sont dans `cartes/` : voir [créer une map](docs/creer-une-map.md).
+- `-adresse`, `-partie` et `-cartes` changent l'adresse d'écoute, le fichier de la partie et le dossier des maps. Il n'y a pas de compte : ne pas ouvrir le jeu sur Internet, sauf derrière un proxy qui demande une identité.
 
 ## Développer
 
@@ -35,13 +38,28 @@ go run .
 make dev        # http://localhost:5173, tout se recharge à chaque modification
 make contrat    # après un changement de type envoyé à la page
 make verifier   # avant chaque commit
+make failles    # les failles connues des bibliothèques
+make mesurer    # le temps d'un jour de jeu
+make image      # le conteneur, comme la CI le construit
+make carte-france # réécrit la map de France, avec Internet
 ```
+
+`make installer` pose aussi le contrôle des secrets avant chaque commit. Il lui faut [pre-commit](https://pre-commit.com).
+
+Les règles de travail sont dans [AGENTS.md](AGENTS.md), et une nouvelle demande part de [ce modèle](docs/demandes/MODELE.md).
+
+## Livrer
+
+`develop` publie une image pour la recette, `main` la même image pour la production : voir
+[la décision 0009](docs/decisions/0009-livrer-par-une-recette.md). Avec Docker, sur son ordinateur : `docker compose up --build`.
 
 ## Structure
 
 ```
 main.go              <- assemblage
-config/produits.yaml <- matières, recettes, prix habituels, besoins de l'île
+config/produits.yaml <- matières, recettes, prix habituels, besoins
+cartes/*.yaml        <- une map par fichier : maisons, nœuds, liens
+outils/france/       <- écrit cartes/france.yaml depuis des données ouvertes
 internal/
   domaine/           <- le monde et ses règles, sans entrée-sortie, sans horloge
   application/       <- la partie en cours, ce que reçoit la page
@@ -52,8 +70,13 @@ web/src/
   rendu/             <- Three.js, ne connaît pas React
   ecrans/            <- React
   theme.css          <- toutes les couleurs, 3D comprise
-docs/                <- règles du jeu et décisions
+outils/              <- version, et contrôles de l'image et des crédits
+docs/                <- règles du jeu, décisions, demandes en cours
 ```
 
 La structure et plusieurs outils viennent d'[imperika](https://github.com/yroffin/imperika). Le module Go s'appelle
 `github.com/yroffin/archipel` : à changer si le dépôt porte un autre nom.
+
+## Crédits
+
+La map de France vient de données ouvertes : voir [CREDITS.md](CREDITS.md).

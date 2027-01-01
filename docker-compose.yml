@@ -1,0 +1,14 @@
+services:
+  archipel:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev} # affichée dans le jeu (décision 0008)
+    ports:
+      - "127.0.0.1:8080:8080" # cet ordinateur seulement : le jeu n'a pas de comptes
+    volumes:
+      - archipel-donnees:/donnees # la partie, à sauvegarder
+    restart: unless-stopped
+
+volumes:
+  archipel-donnees:

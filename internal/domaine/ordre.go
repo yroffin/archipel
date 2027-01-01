@@ -12,6 +12,7 @@ var (
 	ErrBatiment  = errors.New("ce bâtiment n'est pas à vous")
 	ErrPrix      = errors.New("ce prix n'est pas possible")
 	ErrArgent    = errors.New("la caisse ne suffit pas")
+	ErrTerrain   = errors.New("ce terrain n'est pas à vendre")
 	ErrNiveauMax = errors.New("ce bâtiment est déjà à sa taille maximale")
 )
 
@@ -30,7 +31,7 @@ func FixerPrix(c Catalogue, avant Monde, id string, prix Centimes) (Monde, error
 		}
 		if prix != b.Prix {
 			b.Prix = prix
-			m.noter("Vous vendez votre %s à %v.", minuscule(p.Nom), prix)
+			m.noter("%s : vous vendez votre %s à %v.", m.situer(b.Id), minuscule(p.Nom), prix)
 		}
 		return nil
 	})
@@ -48,9 +49,32 @@ func Agrandir(avant Monde, id string) (Monde, error) {
 		}
 		a.Tresorerie -= prix
 		b.Niveau++
-		m.noter("Travaux : votre %s passe au niveau %d.", b.Genre, b.Niveau)
+		m.noter("Travaux : %s passe au niveau %d.", m.situer(b.Id), b.Niveau)
 		return nil
 	})
+}
+
+// Acheter construit un bâtiment du joueur sur un terrain à vendre. Il ouvre aussitôt, sans stock.
+func Acheter(c Catalogue, avant Monde, id string) (Monde, error) {
+	if avant.Finie() {
+		return avant, ErrFinie
+	}
+	for _, n := range avant.Terrains() {
+		if n.Id != id {
+			continue
+		}
+		m := avant.Copie()
+		a := m.maison(m.Carte.joueur())
+		if a.Tresorerie < n.AVendre {
+			return avant, ErrArgent
+		}
+		a.Tresorerie -= n.AVendre
+		m.poser(c, n, a.Id)
+		m.ouvrirRoutes()
+		m.noter("Vous ouvrez : %s.", m.situer(n.Id))
+		return m, nil
+	}
+	return avant, ErrTerrain
 }
 
 // agir rend le monde d'avant, intact, quand l'ordre est refusé.

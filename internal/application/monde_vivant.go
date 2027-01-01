@@ -31,30 +31,55 @@ type Depot interface {
 	Sauver(ctx context.Context, m domaine.Monde) error
 }
 
+// Cartes donne les maps, relues à chaque appel.
+type Cartes interface{ Lister() []CarteLue }
+
+// CarteLue est une map, ou ce qui ne va pas dans son fichier.
+type CarteLue struct {
+	Carte  domaine.Carte
+	Erreur error
+}
+
+// cartePremiere est celle de la toute première partie.
+const cartePremiere = "trois-villes"
+
+// ErrCarte refuse une map qui n'existe pas.
+var ErrCarte = errors.New("cette map n'existe pas")
+
 // MondeVivant est l'unique partie du serveur. Le temps n'avance que si une page la regarde.
 type MondeVivant struct {
 	depot      Depot
 	catalogue  domaine.Catalogue
+	cartes     Cartes
 	graine     func() uint64
 	sauvegarde sync.Mutex // une à la fois, prise avant mu
 
 	mu      sync.Mutex
 	monde   domaine.Monde
 	vitesse int
-	a       time.Time // heure réelle atteinte par le monde
-	change  bool      // depuis la dernière sauvegarde
-	pages   map[chan Etat]struct{}
+	a       time.Time            // heure réelle atteinte par le monde
+	change  bool                 // depuis la dernière sauvegarde
+	pages   map[chan Etat]string // la ville que chacune regarde, ou rien
 }
 
 // Reveiller reprend la partie enregistrée, ou en commence une. Elle est toujours en pause au début.
-func Reveiller(ctx context.Context, depot Depot, c domaine.Catalogue, graine func() uint64) (*MondeVivant, error) {
-	v := &MondeVivant{depot: depot, catalogue: c, graine: graine, pages: map[chan Etat]struct{}{}}
+func Reveiller(ctx context.Context, depot Depot, c domaine.Catalogue, cartes Cartes, graine func() uint64) (*MondeVivant, error) {
+	v := &MondeVivant{depot: depot, catalogue: c, cartes: cartes, graine: graine, pages: map[chan Etat]string{}}
 	m, trouve, err := depot.Charger(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("charger la partie : %w", err)
 	}
-	if !trouve {
-		m, v.change = domaine.NouveauMonde(c, graine()), true
+	if !trouve || m.Carte.Id == "" { // une partie d'avant les maps se jouait sur la première
+		k, err := v.carte(cartePremiere)
+		if err != nil {
+			return nil, err
+		}
+		if trouve {
+			m = domaine.Reprendre(c, m, k)
+		} else {
+			m = domaine.NouveauMonde(c, k, graine())
+		}
+		v.change = true
 	}
 	v.monde = m
 	return v, nil
@@ -86,23 +111,22 @@ func (v *MondeVivant) Avancer(maintenant time.Time) {
 
 // publier remplace l'état qu'une page n'a pas encore lu : seul le dernier compte.
 func (v *MondeVivant) publier() {
-	etat := v.voir()
-	for page := range v.pages {
+	for page, ville := range v.pages {
 		select {
 		case <-page:
 		default:
 		}
-		page <- etat
+		page <- v.voir(ville)
 	}
 }
 
-// Suivre donne l'état actuel, puis chaque nouveau. Appeler arreter à la fin.
-func (v *MondeVivant) Suivre() (etats <-chan Etat, arreter func()) {
+// Suivre donne l'état actuel, puis chaque nouveau, vus d'une ville ou de la carte si ville est vide. Appeler arreter à la fin.
+func (v *MondeVivant) Suivre(ville string) (etats <-chan Etat, arreter func()) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	page := make(chan Etat, 1)
-	page <- v.voir()
-	v.pages[page] = struct{}{}
+	page <- v.voir(ville)
+	v.pages[page] = ville
 	return page, func() {
 		v.mu.Lock()
 		defer v.mu.Unlock()
@@ -135,11 +159,32 @@ func (v *MondeVivant) Agrandir(batiment string) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Agrandir(m, batiment) })
 }
 
-// Recommencer abandonne la partie pour une neuve, en pause.
-func (v *MondeVivant) Recommencer() error {
+// Acheter construit sur un terrain à vendre.
+func (v *MondeVivant) Acheter(noeud string) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Acheter(v.catalogue, m, noeud) })
+}
+
+func (v *MondeVivant) carte(id string) (domaine.Carte, error) {
+	for _, l := range v.cartes.Lister() {
+		if l.Carte.Id == id {
+			if l.Erreur != nil {
+				return domaine.Carte{}, fmt.Errorf("map %s : %w", id, l.Erreur)
+			}
+			return l.Carte, nil
+		}
+	}
+	return domaine.Carte{}, ErrCarte
+}
+
+// Recommencer abandonne la partie pour une neuve sur cette map, en pause.
+func (v *MondeVivant) Recommencer(carte string) error {
+	k, err := v.carte(carte)
+	if err != nil {
+		return err
+	}
 	return v.ordonner(func(domaine.Monde) (domaine.Monde, error) {
 		v.vitesse = 0
-		return domaine.NouveauMonde(v.catalogue, v.graine()), nil
+		return domaine.NouveauMonde(v.catalogue, k, v.graine()), nil
 	})
 }
 

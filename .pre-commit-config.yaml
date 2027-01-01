@@ -1,0 +1,6 @@
+# Cherche un secret avant chaque commit (décision 0006). « make verifier » reste le contrôle de la qualité.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

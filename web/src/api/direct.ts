@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import type { DemandePrix, DemandeTravaux, DemandeVitesse, Etat } from './contrat'
+import type { DemandeAchat, DemandePartie, DemandePrix, DemandeTravaux, DemandeVitesse, Etat, VueCarte } from './contrat'
 
-/** Suit la partie. Le navigateur reprend lui-même le direct quand il est coupé. */
-export function useDirect(): { etat: Etat | null; relie: boolean } {
+/** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
+export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
   const [etat, setEtat] = useState<Etat | null>(null)
   const [relie, setRelie] = useState(false)
   useEffect(() => {
-    const source = new EventSource('/api/direct')
+    const source = new EventSource(`/api/direct?ville=${encodeURIComponent(ville)}`)
     source.onopen = () => setRelie(true)
     source.onerror = () => setRelie(false)
     source.onmessage = (message: MessageEvent<string>) => setEtat(JSON.parse(message.data) as Etat)
     return () => source.close()
-  }, [])
+  }, [ville])
   return { etat, relie }
 }
 
@@ -27,5 +27,13 @@ export const ordres = {
   prix: (demande: DemandePrix) => envoyer('prix', demande),
   travaux: (demande: DemandeTravaux) => envoyer('travaux', demande),
   vitesse: (demande: DemandeVitesse) => envoyer('vitesse', demande),
-  recommencer: () => envoyer('recommencer', {}),
+  achat: (demande: DemandeAchat) => envoyer('achat', demande),
+  recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
+}
+
+/** Les maps, relues par le serveur à chaque appel. */
+export async function lireCartes(): Promise<readonly VueCarte[]> {
+  const reponse = await fetch('/api/cartes')
+  if (!reponse.ok) throw new Error('le serveur ne répond pas')
+  return await reponse.json() as VueCarte[]
 }

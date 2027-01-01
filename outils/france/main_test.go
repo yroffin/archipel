@@ -1,0 +1,52 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/infrastructure/catalogue"
+)
+
+func commune(nom, departement string, population int, lon, lat float64) ville {
+	v := ville{Nom: nom, Code: nom, Departement: departement, Population: population}
+	v.Centre.Coordinates = [2]float64{lon, lat}
+	return v
+}
+
+func TestChoisirSauteLesVillesTropProches(t *testing.T) {
+	villes := choisir([]ville{
+		commune("Petite", "36", 5_000, 2.5, 46.5), commune("Banlieue", "92", 90_000, 2.24, 48.84), commune("Outre-mer", "974", 150_000, 55.5, -21),
+		commune("Capitale", "75", 2_000_000, 2.35, 48.86), commune("Lointaine", "13", 800_000, 5.4, 43.3),
+	}, 3, 60)
+	if len(villes) != 3 || villes[0].Nom != "Capitale" || villes[1].Nom != "Lointaine" || villes[2].Nom != "Petite" {
+		t.Fatalf("%+v", villes)
+	}
+	if p := villes[2]; p.x != 0 || p.z != 0 || villes[0].z > 0 || villes[1].x < 0 {
+		t.Errorf("mal placées : %+v", villes)
+	}
+}
+
+func TestLaMapEcriteEstJouable(t *testing.T) {
+	produits, err := catalogue.Lire(config.Produits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	villes := choisir([]ville{commune("L'Île-d'Été", "75", 2_000_000, 2.35, 48.86), commune("Tours", "37", 140_000, 0.7, 47.4)}, 2, 60)
+	for _, boutiques := range []int{6, 10, len(quartiers)} {
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, []string{"Tours"}), "essai", produits)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !k.DeuxNiveaux() || len(k.Noeuds) != 2+2*3*boutiques || len(k.Fond) != 1 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
+			t.Errorf("%d boutiques : %d nœuds", boutiques, len(k.Noeuds))
+		}
+	}
+}
+
+func TestSimplifierGardeLesCaps(t *testing.T) {
+	ligne := simplifier([]point{{0, 0}, {1, detail / 2}, {2, 0}, {3, 4}, {4, 0}})
+	if len(ligne) != 4 || math.Abs(ligne[2][1]-4) > 0 {
+		t.Errorf("%v", ligne)
+	}
+}

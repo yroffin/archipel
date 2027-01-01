@@ -13,32 +13,41 @@
   --c-accent: #1f6f78;
   --c-sur-accent: #ffffff;
   --c-alerte: #a8381f;
+  --c-halo: #fffaf0; /* autour des noms, dans la vue */
   --c-ombre: rgb(30 40 50 / 22%);
 
-  /* L'île */
-  --c-ciel: #bfe3ea;
-  --c-mer: #3c9aa8;
-  --c-ecume: #e8f7f5;
-  --c-sable: #ecd9a8;
-  --c-herbe: #8fb86a;
-  --c-chemin: #d9c092;
-  --c-roche: #9a938a;
-  --c-tronc: #7a5638;
-  --c-feuillage: #4f8a55;
-  --c-epi: #e6bd4a;
+  /* Le plateau du graphe */
+  --c-fond: #dfe9e6;
+  --c-plateau: #e9efe9;
+  --c-grille: #d3ddd8;
+  --c-mer: #bcd7de; /* autour des terres, sur la carte */
+  --c-terre: #e6ead2;
+  --c-cote: #c9b98f;
   --c-soleil: #fff0d2;
-  --c-ambiance: #cfe4f0;
+  --c-ambiance: #dbe6ee;
+  --c-grain: #e6ad2f; /* ce qui circule sur les liens */
+  --c-personne: #b9b6ae; /* les clients qui n'achètent rien */
+  --c-choisi: #e6ad2f;
 
-  /* Les bâtiments */
+  /* Les nœuds */
+  --c-socle-joueur: #a9d5d6;
+  --c-socle-rival: #ecbcb4;
+  --c-socle-rival-2: #cfc3e4;
+  --c-socle-rival-3: #ecd3a8;
+  --c-socle-terrain: #cfd6cd;
+  --c-socle-ville: #f6eddb;
   --c-mur: #fbf1dc;
+  --c-facade: #e3cda6;
+  --c-toit-ville: #8d7f9c;
   --c-bois: #9a6b43;
   --c-porte: #5a3d28;
   --c-vitre: #7fc4cf;
-  --c-toit-village: #b9806a;
+  --c-roche: #9a938a;
   --c-fumee: #f5f3ee;
-  --c-joueur: #1f8a94; /* les toits de votre maison */
-  --c-rival: #b8433a; /* ceux de la Régie Brumeval */
-  --c-choisi: #ffffff;
+  --c-joueur: #1f8a94; /* votre maison */
+  --c-rival: #b8433a; /* les concurrents, dans l'ordre de la map */
+  --c-rival-2: #7453a6;
+  --c-rival-3: #b9791b;
   /* Le repère au-dessus d'un bâtiment, selon son état */
   --c-marche: #4f9a55;
   --c-manque: #d1442c;

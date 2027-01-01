@@ -2,7 +2,7 @@
 
 * { box-sizing: border-box; }
 html, body, #racine { margin: 0; height: 100%; }
-body { background: var(--c-ciel); color: var(--c-texte); font: 15px/1.4 var(--police); overflow: hidden; }
+body { background: var(--c-fond); color: var(--c-texte); font: 15px/1.4 var(--police); overflow: hidden; }
 h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
 h1 { font-size: 17px; }
 h2 { font-size: 18px; }
@@ -25,7 +25,15 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .bandeau dl { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .bandeau dt { font-size: 12px; color: var(--c-discret); }
 .bandeau dd { font-weight: 650; }
-.vitesses { display: flex; gap: 6px; margin-left: auto; }
+.vitesses { display: flex; gap: 6px; }
+.bandeau > button { margin-left: auto; }
+
+.cartes { top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(480px, calc(100% - 24px)); max-height: 80vh; overflow: auto; display: grid; gap: 12px; }
+.cartes header { display: flex; justify-content: space-between; align-items: center; }
+.cartes ul { list-style: none; display: grid; gap: 8px; }
+.cartes li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: var(--c-releve); border-radius: 8px; }
+.cartes li div { min-width: 0; }
+.cartes pre { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.4 ui-monospace, monospace; }
 
 .fiche { top: 92px; right: 12px; width: 330px; max-height: calc(100% - 104px); overflow: auto; display: grid; gap: 12px; }
 .fiche header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
@@ -39,25 +47,39 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .prix > div { display: flex; justify-content: space-between; align-items: baseline; }
 .prix output { font-size: 20px; font-weight: 700; }
 
-.gauche { left: 12px; top: 92px; width: 300px; }
+.gauche { left: 12px; top: 92px; width: 300px; max-height: calc(68vh - 116px); overflow: auto; scrollbar-width: thin; }
+.gauche header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pays { display: grid; gap: 4px; }
+.pays + .pays { margin-top: 14px; }
+.pays button { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.offres { width: 100%; border-collapse: collapse; }
+.offres th { font-size: 12px; font-weight: 500; color: var(--c-discret); text-align: right; }
+.offres td + td, .offres th + th { padding-left: 10px; }
+.offres td { text-align: right; padding: 5px 0; white-space: nowrap; border-top: 1px solid var(--c-bord); }
+.offres th:first-child, .offres td:first-child { text-align: left; }
 .gauche table { width: 100%; border-collapse: collapse; margin-top: 6px; }
 .gauche th { font-size: 12px; font-weight: 500; color: var(--c-discret); text-align: right; }
-.gauche th:first-child, .gauche td:first-child { text-align: left; }
-.gauche td { text-align: right; padding: 4px 0; border-top: 1px solid var(--c-bord); }
+.gauche td { text-align: right; padding: 4px 0 4px 6px; white-space: nowrap; border-top: 1px solid var(--c-bord); }
+.gauche th:first-child, .gauche td:first-child { text-align: left; padding-left: 0; white-space: normal; }
 .puce { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; background: var(--c-rival); }
 .puce.joueur { background: var(--c-joueur); }
+.puce.rival-2 { background: var(--c-rival-2); }
+.puce.rival-3 { background: var(--c-rival-3); }
 .chaine { display: flex; gap: 6px; margin-top: 12px; }
-.chaine button { flex: 1; padding: 0 4px; font-size: 14px; }
+.chaine { flex-wrap: wrap; }
+.chaine button { flex: 1 1 30%; padding: 0 4px; font-size: 14px; }
 
-.journal { left: 12px; bottom: 12px; width: 300px; max-height: 32vh; overflow: auto; }
+.journal { left: 12px; bottom: 12px; width: 300px; max-height: 32vh; overflow: auto; scrollbar-width: thin; }
 .journal ul { list-style: none; margin-top: 4px; display: grid; gap: 5px; font-size: 13px; }
 
 .message { left: 50%; bottom: 24px; transform: translateX(-50%); text-align: center; max-width: min(420px, calc(100% - 24px)); }
 .fin { top: 50%; bottom: auto; transform: translate(-50%, -50%); display: grid; gap: 12px; }
 
 @media (max-width: 760px) {
-  .gauche { width: auto; right: 12px; top: 192px; }
+  .bandeau, .gauche { position: relative; inset: auto; width: auto; margin: 12px 12px 0; }
+  .gauche { max-height: 30vh; }
   .gauche table, .journal { display: none; }
+
   .chaine { margin-top: 6px; }
-  .fiche { top: auto; bottom: 12px; left: 12px; width: auto; max-height: 48vh; }
+  .fiche { top: auto; bottom: 12px; left: 12px; width: auto; max-height: 46vh; }
 }

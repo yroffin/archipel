@@ -1,19 +1,140 @@
 package application
 
 import (
+	"math"
 	"slices"
+	"strconv"
 
 	"github.com/yroffin/archipel/internal/domaine"
 )
 
-// Etat est tout ce que reçoit la page, prêt à afficher.
+// Etat est tout ce que reçoit la page, prêt à afficher. Sur une map à deux niveaux, il ne contient que le plateau qu'elle
+// regarde : la carte avec toutes les villes, ou une seule ville avec ses bâtiments.
 type Etat struct {
+	Partie   string              `json:"partie"`  // change à chaque nouvelle partie
+	Carte    string              `json:"carte"`   // le nom de la map
+	Niveaux  int                 `json:"niveaux"` // 2 si l'on peut entrer dans les villes
+	Ville    string              `json:"ville"`   // celle où l'on est entré, vide sur la carte
+	Fond     []VueContour        `json:"fond"`
+	Cadre    VueCadre            `json:"cadre"`
+	Terrains []VueTerrain        `json:"terrains"`
 	Jour     int                 `json:"jour"`
 	Vitesse  int                 `json:"vitesse"`
 	Vitesses []int               `json:"vitesses"`
 	Finie    bool                `json:"finie"`
 	Maisons  []VueMaison         `json:"maisons"`
+	Villes   []VueVille          `json:"villes"`
+	Liens    []VueLien           `json:"liens"`
 	Journal  []domaine.Evenement `json:"journal"` // le plus récent d'abord
+}
+
+// VueContour est le tour d'une terre, à dessiner sous les villes.
+type VueContour struct {
+	Points []VuePoint `json:"points"`
+}
+
+// VuePoint est un endroit du plateau.
+type VuePoint struct {
+	X float64 `json:"x"`
+	Z float64 `json:"z"`
+}
+
+// VueCadre entoure tous les nœuds du plateau, ceux à venir compris : la caméra n'a pas à bouger quand il en apparaît.
+type VueCadre struct {
+	X     float64 `json:"x"`
+	Z     float64 `json:"z"`
+	Rayon float64 `json:"rayon"`
+}
+
+// VueTerrain est un nœud que le joueur peut acheter.
+type VueTerrain struct {
+	Id        string           `json:"id"`
+	Nom       string           `json:"nom"`
+	Genre     domaine.Genre    `json:"genre"`
+	Produit   string           `json:"produit"`
+	X         float64          `json:"x"`
+	Z         float64          `json:"z"`
+	Prix      domaine.Centimes `json:"prix"`
+	PeutPayer bool             `json:"peutPayer"`
+	Capacite  int              `json:"capacite"`
+	Frais     domaine.Centimes `json:"frais"`
+}
+
+// VueCarte est une map que l'on peut choisir.
+type VueCarte struct {
+	Id          string `json:"id"`
+	Nom         string `json:"nom"`
+	Description string `json:"description"`
+	Erreur      string `json:"erreur"` // vide si elle est jouable
+}
+
+// VueBesoin est ce qu'une ville veut chaque jour.
+type VueBesoin struct {
+	Produit  string `json:"produit"`
+	Quantite int    `json:"quantite"`
+}
+
+// VueVille est un centre-ville.
+type VueVille struct {
+	Id        string      `json:"id"`
+	Nom       string      `json:"nom"`
+	Habitants int         `json:"habitants"`
+	X         float64     `json:"x"`
+	Z         float64     `json:"z"`
+	Besoins   []VueBesoin `json:"besoins"`
+	Parts     []VuePart   `json:"parts"`     // une par maison qui a des clients ici
+	Boutiques int         `json:"boutiques"` // celles du joueur
+	Alertes   int         `json:"alertes"`   // ses boutiques où des clients repartent sans rien
+	Terrains  int         `json:"terrains"`  // à vendre dans cette ville
+	Offres    []VueOffre  `json:"offres"`    // vide sur la carte à deux niveaux
+}
+
+// VuePart est la part des clients d'une ville que sert une maison.
+type VuePart struct {
+	Teinte Teinte  `json:"teinte"`
+	Part   float64 `json:"part"`
+}
+
+// VueOffre est une boutique vue depuis une ville.
+type VueOffre struct {
+	Boutique string           `json:"boutique"`
+	Maison   string           `json:"maison"`
+	Teinte   Teinte           `json:"teinte"`
+	Produit  string           `json:"produit"`
+	Distance int              `json:"distance"`
+	Prix     domaine.Centimes `json:"prix"`
+	Part     float64          `json:"part"`
+}
+
+// VueLien est une arête du graphe : ce qui a circulé la veille d'un nœud à un autre.
+type VueLien struct {
+	De       string `json:"de"`
+	A        string `json:"a"`
+	Teinte   Teinte `json:"teinte"`
+	Produit  string `json:"produit"`
+	Quantite *int   `json:"quantite"` // nul entre les bâtiments d'un concurrent : c'est son secret
+}
+
+// Teinte est la couleur d'une maison, la même partout.
+type Teinte string
+
+// Teintes commence par celle du joueur, puis en donne une à chaque concurrent.
+var Teintes = []Teinte{"joueur", "rival", "rival-2", "rival-3"}
+
+func (v *MondeVivant) teinte(maison string) Teinte {
+	rang := 0
+	for _, m := range v.monde.Maisons {
+		if !m.Joueur {
+			rang++
+		}
+		if m.Id == maison {
+			if m.Joueur {
+				return Teintes[0]
+			}
+			return Teintes[rang]
+		}
+	}
+	return Teintes[0]
 }
 
 // VueMaison montre une maison. Les comptes d'un concurrent restent secrets.
@@ -21,6 +142,7 @@ type VueMaison struct {
 	Id        string        `json:"id"`
 	Nom       string        `json:"nom"`
 	Joueur    bool          `json:"joueur"`
+	Teinte    Teinte        `json:"teinte"`
 	Faillite  bool          `json:"faillite"`
 	Comptes   *VueComptes   `json:"comptes"`
 	Batiments []VueBatiment `json:"batiments"`
@@ -37,6 +159,9 @@ type VueComptes struct {
 // VueBatiment montre un bâtiment.
 type VueBatiment struct {
 	Id      string        `json:"id"`
+	Nom     string        `json:"nom"`
+	X       float64       `json:"x"`
+	Z       float64       `json:"z"`
 	Genre   domaine.Genre `json:"genre"`
 	Produit string        `json:"produit"`
 	Niveau  int           `json:"niveau"`
@@ -75,24 +200,75 @@ type VueEtal struct {
 	Part          float64          `json:"part"`
 }
 
-func (v *MondeVivant) voir() Etat {
+// plateau est ce que regarde une page : les nœuds qui s'y trouvent, et où.
+type plateau struct {
+	niveaux int
+	ville   string // vide sur la carte, ou quand la map n'a qu'un niveau
+	places  map[string]domaine.Place
+}
+
+// plateau donne celui d'une ville, ou la carte si cette ville n'est pas dans la partie.
+func (v *MondeVivant) plateau(ville string) plateau {
+	p := plateau{niveaux: 1, places: map[string]domaine.Place{}}
+	if v.monde.Carte.DeuxNiveaux() {
+		p.niveaux = 2
+		if slices.ContainsFunc(v.monde.Villes, func(x domaine.Ville) bool { return x.Id == ville }) {
+			p.ville = ville
+		}
+	}
+	for _, n := range v.monde.Carte.Noeuds {
+		switch {
+		case n.Id == p.ville:
+			p.places[n.Id] = domaine.Place{} // le centre de son propre plateau
+		case n.Ville == p.ville && (p.ville == "" || n.Genre != domaine.CentreVille) && n.Place != nil:
+			p.places[n.Id] = *n.Place
+		}
+	}
+	return p
+}
+
+func (p plateau) montre(id string) bool {
+	_, oui := p.places[id]
+	return oui
+}
+
+// voir donne l'état à une page qui regarde cette ville, ou la carte.
+func (v *MondeVivant) voir(ville string) Etat {
 	journal := slices.Clone(v.monde.Journal)
 	slices.Reverse(journal)
-	e := Etat{Jour: v.monde.Jour, Vitesse: v.vitesse, Vitesses: Vitesses, Finie: v.monde.Finie(), Journal: journal}
-	for _, m := range v.monde.Maisons {
-		e.Maisons = append(e.Maisons, v.voirMaison(m))
+	p := v.plateau(ville)
+	e := Etat{Partie: strconv.FormatUint(v.monde.Graine, 36), Carte: v.monde.Carte.Nom, Niveaux: p.niveaux, Ville: p.ville, Fond: []VueContour{},
+		Cadre: v.cadre(p), Terrains: v.voirTerrains(p), Villes: v.voirVilles(p), Jour: v.monde.Jour, Vitesse: v.vitesse, Vitesses: Vitesses,
+		Finie: v.monde.Finie(), Journal: journal}
+	if p.ville == "" {
+		for _, c := range v.monde.Carte.Fond {
+			tour := VueContour{}
+			for _, ou := range c {
+				tour.Points = append(tour.Points, VuePoint{X: ou.X, Z: ou.Z})
+			}
+			e.Fond = append(e.Fond, tour)
+		}
 	}
+	for _, m := range v.monde.Maisons {
+		e.Maisons = append(e.Maisons, v.voirMaison(p, m))
+	}
+	e.Liens = v.voirLiens(p)
 	return e
 }
 
-func (v *MondeVivant) voirMaison(m domaine.Maison) VueMaison {
-	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Faillite: m.Faillite}
+func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
+	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite}
 	if m.Joueur {
 		vue.Comptes = &VueComptes{Tresorerie: m.Tresorerie, Ventes: m.Ventes, Depenses: m.Depenses, Reputation: m.Reputation}
 	}
+	vue.Batiments = []VueBatiment{} // un concurrent peut arriver plus tard
 	for _, b := range m.Batiments {
+		ou, ici := pl.places[b.Id]
+		if !ici {
+			continue
+		}
 		p, _ := v.catalogue.Produit(b.Produit)
-		vb := VueBatiment{Id: b.Id, Genre: b.Genre, Produit: p.Nom, Niveau: b.Niveau}
+		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: p.Nom, Niveau: b.Niveau}
 		if m.Joueur {
 			vb.Details = v.voirDetails(m, b)
 		}
@@ -121,4 +297,184 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment) *VueDeta
 		stock(b.Sortie, b.PlaceSortie())
 	}
 	return d
+}
+
+// boutique cherche une boutique par son id.
+func (v *MondeVivant) boutique(id string) (m domaine.Maison, b domaine.Batiment, existe bool) {
+	for _, m := range v.monde.Maisons {
+		for _, b := range m.Batiments {
+			if b.Id == id {
+				return m, b, true
+			}
+		}
+	}
+	return m, b, false
+}
+
+func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
+	// Ce que le joueur a dans chaque ville, sur une map à deux niveaux.
+	alertes, terrains := map[string]int{}, map[string]int{}
+	if pl.niveaux == 2 {
+		ou := map[string]string{}
+		for _, n := range v.monde.Carte.Noeuds {
+			ou[n.Id] = n.Ville
+		}
+		for _, m := range v.monde.Maisons {
+			for _, b := range m.Batiments {
+				if m.Joueur && b.Genre == domaine.Boutique && (b.Etat == domaine.Manque || b.Etat == domaine.Sature) {
+					alertes[ou[b.Id]]++
+				}
+			}
+		}
+		for _, n := range v.monde.Terrains() {
+			terrains[n.Ville]++
+		}
+	}
+	vues := []VueVille{}
+	for _, ville := range v.monde.Villes {
+		if !pl.montre(ville.Id) {
+			continue
+		}
+		vue := v.voirVille(ville)
+		vue.X, vue.Z = pl.places[ville.Id].X, pl.places[ville.Id].Z
+		vue.Alertes, vue.Terrains = alertes[ville.Id], terrains[ville.Id]
+		if pl.niveaux == 2 && pl.ville == "" {
+			vue.Offres = []VueOffre{}
+		}
+		vues = append(vues, vue)
+	}
+	return vues
+}
+
+func (v *MondeVivant) voirVille(ville domaine.Ville) VueVille {
+	vue := VueVille{Id: ville.Id, Nom: ville.Nom, Habitants: ville.Habitants, Besoins: []VueBesoin{}, Parts: []VuePart{}, Offres: []VueOffre{}}
+	besoin := 0
+	for _, p := range v.catalogue {
+		if n := ville.Besoin(p); n > 0 {
+			vue.Besoins = append(vue.Besoins, VueBesoin{Produit: p.Nom, Quantite: n})
+			besoin += n
+		}
+	}
+	clients := map[string]int{}
+	for _, r := range ville.Routes {
+		if m, b, existe := v.boutique(r.Boutique); existe && !m.Faillite {
+			p, _ := v.catalogue.Produit(b.Produit)
+			vue.Offres = append(vue.Offres, VueOffre{Boutique: b.Id, Maison: m.Nom, Teinte: v.teinte(m.Id), Produit: p.Nom, Distance: r.Distance, Prix: b.Prix, Part: r.Part})
+			clients[m.Id] += r.Clients
+			if m.Joueur {
+				vue.Boutiques++
+			}
+		}
+	}
+	for _, m := range v.monde.Maisons {
+		if n := clients[m.Id]; n > 0 {
+			vue.Parts = append(vue.Parts, VuePart{Teinte: v.teinte(m.Id), Part: float64(n) / float64(max(1, besoin))})
+		}
+	}
+	return vue
+}
+
+// voirLiens donne toutes les arêtes, même celles où rien n'a encore circulé.
+func (v *MondeVivant) voirLiens(pl plateau) []VueLien {
+	liens := []VueLien{}
+	for _, m := range v.monde.Maisons {
+		for _, l := range v.monde.Carte.Liens {
+			if !pl.montre(l.De) || !pl.montre(l.A) {
+				continue
+			}
+			de, a := batiment(m, l.De), batiment(m, l.A)
+			if de == nil || a == nil {
+				continue
+			}
+			for _, s := range a.Entrees {
+				if de.Sortie.Produit == s.Produit {
+					p, _ := v.catalogue.Produit(s.Produit)
+					lien := VueLien{De: de.Id, A: a.Id, Teinte: v.teinte(m.Id), Produit: p.Nom}
+					if m.Joueur {
+						lien.Quantite = new(int)
+						for _, f := range m.Flux {
+							if f.De == de.Id && f.A == a.Id {
+								*lien.Quantite += f.Quantite
+							}
+						}
+					}
+					liens = append(liens, lien)
+				}
+			}
+		}
+	}
+	for _, ville := range v.monde.Villes {
+		for _, r := range ville.Routes {
+			if !pl.montre(ville.Id) || !pl.montre(r.Boutique) {
+				continue
+			}
+			if m, b, existe := v.boutique(r.Boutique); existe {
+				p, _ := v.catalogue.Produit(b.Produit)
+				ventes := r.Ventes
+				liens = append(liens, VueLien{De: b.Id, A: ville.Id, Teinte: v.teinte(m.Id), Produit: p.Nom, Quantite: &ventes})
+			}
+		}
+	}
+	return liens
+}
+
+func batiment(m domaine.Maison, id string) *domaine.Batiment {
+	for i := range m.Batiments {
+		if m.Batiments[i].Id == id {
+			return &m.Batiments[i]
+		}
+	}
+	return nil
+}
+
+func (v *MondeVivant) cadre(pl plateau) VueCadre {
+	ouest, est, nord, sud := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
+	entourer := func(ou domaine.Place) {
+		ouest, est, nord, sud = min(ouest, ou.X), max(est, ou.X), min(nord, ou.Z), max(sud, ou.Z)
+	}
+	for _, ou := range pl.places {
+		entourer(ou)
+	}
+	if pl.ville == "" {
+		for _, c := range v.monde.Carte.Fond {
+			for _, ou := range c {
+				entourer(ou)
+			}
+		}
+	}
+	return VueCadre{X: (ouest + est) / 2, Z: (nord + sud) / 2, Rayon: math.Hypot(est-ouest, sud-nord)/2 + 3}
+}
+
+func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
+	terrains := []VueTerrain{}
+	var caisse domaine.Centimes
+	for _, m := range v.monde.Maisons {
+		if m.Joueur {
+			caisse = m.Tresorerie
+		}
+	}
+	for _, n := range v.monde.Terrains() {
+		ou, ici := pl.places[n.Id]
+		if !ici {
+			continue
+		}
+		p, _ := v.catalogue.Produit(n.Produit)
+		futur := domaine.Batiment{Genre: n.Genre, Niveau: max(1, n.Niveau)}
+		terrains = append(terrains, VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, Produit: p.Nom, X: ou.X, Z: ou.Z,
+			Prix: n.AVendre, PeutPayer: caisse >= n.AVendre, Capacite: futur.Capacite(), Frais: futur.Frais()})
+	}
+	return terrains
+}
+
+// VoirCartes donne les maps à choisir, et les erreurs des fichiers qui en ont.
+func (v *MondeVivant) VoirCartes() []VueCarte {
+	vues := []VueCarte{}
+	for _, l := range v.cartes.Lister() {
+		vue := VueCarte{Id: l.Carte.Id, Nom: l.Carte.Nom, Description: l.Carte.Description}
+		if l.Erreur != nil {
+			vue.Erreur = l.Erreur.Error()
+		}
+		vues = append(vues, vue)
+	}
+	return vues
 }

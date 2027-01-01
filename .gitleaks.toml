@@ -1,0 +1,12 @@
+# Réglages de gitleaks (décision 0006), à partir de la version 8.25.
+# Garde les règles d'origine, et n'accepte que des faux positifs connus : jamais un fichier entier, mais la valeur factice,
+# pour qu'un vrai secret collé au même endroit soit encore vu.
+title = "archipel"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Valeur factice des documents et des tests"
+regexes = ['''A_REMPLACER''']
+stopwords = ["A_REMPLACER"]
