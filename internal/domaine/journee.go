@@ -54,7 +54,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		} else {
 			m.decider(c, a)
 		}
-		if a.Tresorerie < -Ecus(decouvertPermis) {
+		if a.Tresorerie < -Euros(decouvertPermis) {
 			a.Faillite = true
 			m.noter("%s : faillite.", a.Nom)
 		}

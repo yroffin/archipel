@@ -75,7 +75,7 @@ func lancer(adresse, fichier, dossier string) (err error) {
 		BaseContext: func(net.Listener) context.Context { return ctx }} // l'arrêt coupe aussi le direct
 	fini := make(chan error, 1)
 	go func() { fini <- serveur.Serve(ecoute) }()
-	log.Printf("Archipel & Compagnie : http://%s (Ctrl+C pour arrêter et enregistrer)", ecoute.Addr())
+	log.Printf("Pignon sur rue : http://%s (Ctrl+C pour arrêter et enregistrer)", ecoute.Addr())
 	select {
 	case err := <-fini:
 		return err

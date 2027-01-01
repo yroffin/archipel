@@ -1,7 +1,7 @@
-# Archipel & Compagnie
+# Pignon sur rue
 
-Un jeu de gestion en 3D dans le navigateur : vous dirigez une maison de commerce dans un pays imaginaire, face à des
-concurrents gérés par l'ordinateur. Le nom est provisoire.
+Un jeu de gestion en 3D dans le navigateur : vous dirigez une maison de commerce en France, face à des concurrents
+gérés par l'ordinateur.
 
 **État** : un premier prototype. Un graphe en 3D : des fermes, des ateliers, des boutiques et des centres-villes, décrits dans
 un fichier YAML par map, avec des nœuds qui apparaissent en cours de partie ; la chaîne du pain, de la ferme à la boutique ; un prix à fixer, des
@@ -74,8 +74,7 @@ outils/              <- version, et contrôles de l'image et des crédits
 docs/                <- règles du jeu, décisions, demandes en cours
 ```
 
-La structure et plusieurs outils viennent d'[imperika](https://github.com/yroffin/imperika). Le module Go s'appelle
-`github.com/yroffin/archipel` : à changer si le dépôt porte un autre nom.
+Le module Go s'appelle `github.com/yroffin/archipel` : à changer si le dépôt porte un autre nom.
 
 ## Crédits
 

@@ -1,4 +1,4 @@
-# Tout ce que les maisons savent produire et vendre. Les montants sont en écus.
+# Tout ce que les maisons savent produire et vendre. Les montants sont en euros.
 # Un id ne change jamais : les parties enregistrées s'en servent.
 produits:
   - id: ble

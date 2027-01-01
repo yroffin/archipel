@@ -1,6 +1,6 @@
 import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry } from 'three'
 import type { Teinte, VueBatiment, VueTerrain, VueVille } from '../api/contrat'
-import { nombre, pourcent, prix, somme } from '../textes'
+import { euros, nombre, pourcent } from '../textes'
 import { couleur, matiere } from './couleurs'
 import { Etiquette } from './etiquette'
 
@@ -113,7 +113,7 @@ export class NoeudBatiment extends Noeud {
     this.#repere.visible = details !== null
     if (details) this.#repere.material.color.copy(couleur(details.etat))
     this.#actif = enMarche && (details === null || details.fait > 0)
-    this.etiquette.ecrire(sansGenre(nom), etal ? prix(etal.prix) : details ? `${nombre(details.fait)} / ${nombre(details.capacite)}` : `niveau ${niveau}`)
+    this.etiquette.ecrire(sansGenre(nom), etal ? euros(etal.prix) : details ? `${nombre(details.fait)} / ${nombre(details.capacite)}` : `niveau ${niveau}`)
   }
 
   override animer(t: number): void {
@@ -198,5 +198,5 @@ export class NoeudTerrain extends Noeud {
     super(terrain, new Mesh(SOCLE, matiere('socle-terrain')), [...piquets, bloc(0.16, 1.5, 0.16, 'porte'), bloc(1.6, 0.8, 0.12, 'mur', 0, 1.6, 0.05)], neuf)
   }
 
-  montrer({ nom, prix: montant }: VueTerrain): void { this.etiquette.ecrire(sansGenre(nom), `à vendre, ${somme(montant)}`) }
+  montrer({ nom, prix: montant }: VueTerrain): void { this.etiquette.ecrire(sansGenre(nom), `à vendre, ${euros(montant)}`) }
 }

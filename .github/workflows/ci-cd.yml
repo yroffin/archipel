@@ -1,4 +1,4 @@
-# Contrôles et livraison d'Archipel (décision 0009).
+# Contrôles et livraison de Pignon sur rue (décision 0009).
 # - chaque demande de fusion et chaque push : contrôles (Go, page, secrets, failles) et, pour une demande, essai de l'image ;
 # - push sur develop : image develop-<heure UTC>-<sha>, pour la recette ;
 # - push sur main, après accord dans l'environnement « production » : l'image déjà construite pour les mêmes sources reçoit

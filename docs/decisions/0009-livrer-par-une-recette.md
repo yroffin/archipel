@@ -1,6 +1,6 @@
 # 0009 : livrer par une recette
 
-Chaque changement est joué avant d'arriver en production. Le circuit est celui d'imperika.
+Chaque changement est joué avant d'arriver en production.
 
 - Deux branches durables : `develop` va en recette, `main` en production.
 - GitHub Actions contrôle chaque demande de fusion et chaque push, puis construit l'image.

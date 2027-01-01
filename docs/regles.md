@@ -5,16 +5,16 @@
    jours de travail. Un nœud qui en livre plusieurs partage également.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, les clients choisissent une boutique, ou n'achètent rien.
-4. Le rival décide, puis une maison à plus de 10 000 écus de dette fait faillite.
+4. Le rival décide, puis une maison à plus de 10 000 euros de dette fait faillite.
 
 Un jour dure 2 secondes à la vitesse ×1.
 
 ## Les bâtiments, au niveau 1
 | Bâtiment | Capacité par jour | Frais par jour | Agrandir |
 | --- | --- | --- | --- |
-| Ferme | 1 000 blés | 100 écus | 12 000 écus |
-| Atelier | 500 pains | 200 écus | 18 000 écus |
-| Boutique | 600 ventes | 150 écus | 15 000 écus |
+| Ferme | 1 000 blés | 100 euros | 12 000 euros |
+| Atelier | 500 pains | 200 euros | 18 000 euros |
+| Boutique | 600 ventes | 150 euros | 15 000 euros |
 
 La capacité, les frais et le coût du niveau suivant sont multipliés par le niveau. Le niveau maximal est 5. Chaque niveau
 ajoute 10 points de savoir-faire, à partir de 50. La qualité du pain vient à 60 % du blé et à 40 % de l'atelier.

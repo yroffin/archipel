@@ -51,7 +51,7 @@ liens:
 | `id` | un nom court et unique |
 | `nom` | affiché dans le jeu |
 | `joueur` | `true` pour la vôtre, une seule par map |
-| `tresorerie` | en écus |
+| `tresorerie` | en euros |
 
 Quatre maisons au plus.
 
@@ -112,7 +112,7 @@ Laisser le terrain plat à moins de 3 unités d'une ville, sinon son socle s'enf
 
 - **À une date** : `apparait: 30` le fait arriver le jour 30. Cela marche pour tous les genres : une ville, ou toute la chaîne
   d'un nouveau concurrent, nœud par nœud.
-- **Par achat** : `a_vendre: 15000` en fait un terrain, que le joueur peut construire pour 15 000 écus. Avec `apparait`, il est
+- **Par achat** : `a_vendre: 15000` en fait un terrain, que le joueur peut construire pour 15 000 euros. Avec `apparait`, il est
   en vente à partir de ce jour.
 
 Sur une map à deux niveaux, un bâtiment n'apparaît pas avant sa ville. Ses liens s'ouvrent quand les deux bouts sont là.

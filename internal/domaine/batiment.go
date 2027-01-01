@@ -75,11 +75,11 @@ type fiche struct {
 func (g Genre) fiche() fiche {
 	switch g {
 	case Ferme:
-		return fiche{capacite: 1000, frais: Ecus(100), travaux: Ecus(12_000)}
+		return fiche{capacite: 1000, frais: Euros(100), travaux: Euros(12_000)}
 	case Atelier:
-		return fiche{capacite: 500, frais: Ecus(200), travaux: Ecus(18_000)}
+		return fiche{capacite: 500, frais: Euros(200), travaux: Euros(18_000)}
 	default:
-		return fiche{capacite: 600, frais: Ecus(150), travaux: Ecus(15_000)}
+		return fiche{capacite: 600, frais: Euros(150), travaux: Euros(15_000)}
 	}
 }
 

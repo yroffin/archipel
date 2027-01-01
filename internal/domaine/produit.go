@@ -5,18 +5,18 @@ import (
 	"fmt"
 )
 
-// Centimes compte l'argent, toujours en entiers. Un écu vaut 100 centimes.
+// Centimes compte l'argent, toujours en entiers. Un euro vaut 100 centimes.
 type Centimes int64
 
-// Ecus donne un montant rond.
-func Ecus(n int) Centimes { return Centimes(n) * 100 }
+// Euros donne un montant rond.
+func Euros(n int) Centimes { return Centimes(n) * 100 }
 
 func (c Centimes) String() string {
 	signe := ""
 	if c < 0 {
 		signe, c = "-", -c
 	}
-	return fmt.Sprintf("%s%d,%02d écus", signe, c/100, c%100)
+	return fmt.Sprintf("%s%d,%02d €", signe, c/100, c%100)
 }
 
 // Ingredient est ce qu'il faut pour fabriquer une unité.

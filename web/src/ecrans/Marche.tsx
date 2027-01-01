@@ -1,5 +1,5 @@
 import type { VueMaison, VueTerrain, VueVille } from '../api/contrat'
-import { pourcent, prix } from '../textes'
+import { euros, pourcent } from '../textes'
 
 interface Props { maisons: readonly VueMaison[]; villes: readonly VueVille[]; terrains: readonly VueTerrain[]; choisi: string | null; onChoisir: (id: string) => void; onRetour?: () => void }
 
@@ -15,7 +15,7 @@ export function Marche({ maisons, villes, terrains, choisi, onChoisir, onRetour 
           {maisons.flatMap((m) => m.batiments.filter((b) => b.etal).map((b) => (
             <tr key={b.id} title={m.nom}>
               <td><span className={`puce ${m.teinte}`} />{m.joueur || onRetour ? b.nom : m.nom}</td>
-              <td>{m.faillite ? 'fermée' : prix(b.etal!.prix)}</td>
+              <td>{m.faillite ? 'fermée' : euros(b.etal!.prix)}</td>
               <td>{m.faillite ? '' : pourcent(b.etal!.part)}</td>
             </tr>
           )))}

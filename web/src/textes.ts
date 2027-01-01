@@ -6,10 +6,8 @@ const taux = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionD
 
 export const nombre = (n: number) => entier.format(n)
 export const pourcent = (n: number) => taux.format(n)
-/** Une grosse somme, sans les centimes. */
-export const somme = (centimes: number) => `${entier.format(Math.round(centimes / 100) + 0)} écus`
-/** Un prix, au centime près. */
-export const prix = (centimes: number) => `${precis.format(centimes / 100)} écus`
+/** Un montant, au centime près, comme dans le journal. */
+export const euros = (centimes: number) => `${precis.format(centimes / 100)} €`
 
 type Bati = Exclude<Genre, 'ville'>
 export const genres: Record<Genre, string> = { ferme: 'Ferme', atelier: 'Atelier', boutique: 'Boutique', ville: 'Centre-ville' }

@@ -41,7 +41,7 @@ func Lire(source []byte) (domaine.Catalogue, error) {
 	return c, c.Verifier()
 }
 
-func centimes(ecus float64) domaine.Centimes { return domaine.Centimes(math.Round(ecus * 100)) }
+func centimes(euros float64) domaine.Centimes { return domaine.Centimes(math.Round(euros * 100)) }
 
 func decoder(source []byte, vers any) error {
 	lecteur := yaml.NewDecoder(bytes.NewReader(source))

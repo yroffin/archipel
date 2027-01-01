@@ -17,7 +17,7 @@ func TestLeFichierDuJeu(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cout := c.Cout("pain"); cout != domaine.Ecus(5) {
+	if cout := c.Cout("pain"); cout != domaine.Euros(5) {
 		t.Errorf("le pain coûte %v", cout)
 	}
 }

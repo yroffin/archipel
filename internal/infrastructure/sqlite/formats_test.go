@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -77,8 +78,12 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Jour    int
 				Maisons []struct {
 					Tresorerie domaine.Centimes
-					Batiments  []struct{ Id string }
+					Batiments  []struct {
+						Id   string
+						Prix domaine.Centimes
+					}
 				}
+				Journal []domaine.Evenement
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -97,6 +102,17 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			e := <-etats
 			if moi := e.Maisons[0]; e.Jour != avant.Jour || moi.Comptes.Tresorerie != avant.Maisons[0].Tresorerie || len(moi.Batiments) != len(avant.Maisons[0].Batiments) {
 				t.Errorf("jour %d, %+v ; attendu : %+v", e.Jour, moi, avant)
+			}
+			for i, maison := range avant.Maisons {
+				for j, b := range maison.Batiments {
+					if etal := e.Maisons[i].Batiments[j].Etal; etal != nil && etal.Prix != b.Prix {
+						t.Errorf("%s vend à %s ; attendu : %s", b.Id, etal.Prix, b.Prix)
+					}
+				}
+			}
+			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
+			if !slices.Equal(e.Journal, avant.Journal) {
+				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
 			}
 			// Et elle continue.
 			if err := v.ChangerVitesse(1); err != nil {

@@ -1,5 +1,5 @@
 import type { VueVille } from '../api/contrat'
-import { nombre, pourcent, prix } from '../textes'
+import { euros, nombre, pourcent } from '../textes'
 
 /** Un centre-ville : ce qu'il veut, et où vont ses clients. */
 export function FicheVille({ ville, onFermer }: { ville: VueVille; onFermer: () => void }) {
@@ -20,7 +20,7 @@ export function FicheVille({ ville, onFermer }: { ville: VueVille; onFermer: () 
           {ville.offres.map((o) => (
             <tr key={o.boutique}>
               <td><span className={`puce ${o.teinte}`} />{o.teinte === 'joueur' ? 'Vous' : o.maison}</td>
-              <td>{o.distance}</td><td>{prix(o.prix)}</td><td>{pourcent(o.part)}</td>
+              <td>{o.distance}</td><td>{euros(o.prix)}</td><td>{pourcent(o.part)}</td>
             </tr>
           ))}
           <tr><td>N’achètent rien</td><td /><td /><td>{pourcent(personne)}</td></tr>
