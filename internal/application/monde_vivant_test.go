@@ -192,6 +192,7 @@ func TestChaquePageNeVoitQueSonPlateau(t *testing.T) {
 			k.Noeuds[i].Ville = "v"
 		}
 	}
+	k.Relief = &domaine.Relief{Altitudes: "a.png", Image: "b.jpg", Ouest: -90, Nord: 0, Est: 90, Sud: 90, Hauteur: 3}
 	v, err := Reveiller(t.Context(), &memoire{}, essai, append(maps{{Carte: k.Disposer()}}, essais...), func() uint64 { return 1 })
 	if err != nil {
 		t.Fatal(err)
@@ -204,7 +205,7 @@ func TestChaquePageNeVoitQueSonPlateau(t *testing.T) {
 	}
 	v.monde = domaine.Journee(essai, v.monde)
 	carte := v.voir("lune") // une ville inconnue ramène à la carte
-	if carte.Niveaux != 2 || carte.Ville != "" || len(carte.Villes) != 2 || len(carte.Maisons[0].Batiments)+len(carte.Liens)+len(carte.Terrains) != 0 || len(carte.Fond) != 1 || carte.Cadre.Rayon < 90 {
+	if carte.Niveaux != 2 || carte.Ville != "" || len(carte.Villes) != 2 || len(carte.Maisons[0].Batiments)+len(carte.Liens)+len(carte.Terrains) != 0 || len(carte.Fond) != 1 || carte.Relief == nil || carte.Relief.Image != "b.jpg" || carte.Cadre.Rayon < 90 {
 		t.Errorf("la carte : %+v", carte)
 	}
 	if ville := carte.Villes[1]; ville.Boutiques != 1 || ville.Terrains != 1 || len(ville.Parts) != 2 || len(ville.Offres) != 0 {
@@ -212,11 +213,33 @@ func TestChaquePageNeVoitQueSonPlateau(t *testing.T) {
 	}
 	etats, arreter := v.Suivre("v")
 	defer arreter()
-	if e := <-etats; e.Ville != "v" || len(e.Villes) != 1 || e.Villes[0].X != 0 || len(e.Maisons[0].Batiments) != 3 || len(e.Liens) != 6 || len(e.Terrains) != 1 || len(e.Fond) != 0 {
+	if e := <-etats; e.Ville != "v" || len(e.Villes) != 1 || e.Villes[0].X != 0 || len(e.Maisons[0].Batiments) != 3 || len(e.Liens) != 6 || len(e.Terrains) != 1 || len(e.Fond) != 0 || e.Relief != nil {
 		t.Errorf("la ville : %+v", e)
 	}
 	_ = v.ChangerVitesse(0)
 	if e := <-etats; e.Ville != "v" {
 		t.Errorf("la page est sortie de la ville : %q", e.Ville)
+	}
+}
+
+func TestUnePartieCommenceeSansReliefPrendCeluiDeSaMap(t *testing.T) {
+	avant := essais[0].Carte
+	avant.Fond = []domaine.Contour{{{X: -90, Z: 0}, {X: 90, Z: 0}, {X: 0, Z: 90}}}
+	maintenant := avant
+	maintenant.Relief = &domaine.Relief{Image: "b.jpg"}
+	ailleurs := maintenant
+	ailleurs.Fond = []domaine.Contour{{{X: -80, Z: 0}, {X: 90, Z: 0}, {X: 0, Z: 90}}}
+	for nom, cas := range map[string]struct {
+		fichier domaine.Carte
+		relief  bool
+	}{"mêmes terres": {maintenant, true}, "autres terres": {ailleurs, false}, "toujours plate": {avant, false}} {
+		d := &memoire{monde: domaine.Journee(essai, domaine.NouveauMonde(essai, avant, 1)), plein: true}
+		v, err := Reveiller(t.Context(), d, essai, maps{{Carte: cas.fichier}}, func() uint64 { return 1 })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v.monde.Jour != 2 || (v.monde.Carte.Relief != nil) != cas.relief || v.change != cas.relief {
+			t.Errorf("%s : jour %d, relief %v", nom, v.monde.Jour, v.monde.Carte.Relief)
+		}
 	}
 }

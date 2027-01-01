@@ -16,6 +16,7 @@ type Etat struct {
 	Niveaux  int                 `json:"niveaux"` // 2 si l'on peut entrer dans les villes
 	Ville    string              `json:"ville"`   // celle où l'on est entré, vide sur la carte
 	Fond     []VueContour        `json:"fond"`
+	Relief   *VueRelief          `json:"relief"` // nul si les terres sont plates, et dans une ville
 	Cadre    VueCadre            `json:"cadre"`
 	Terrains []VueTerrain        `json:"terrains"`
 	Jour     int                 `json:"jour"`
@@ -37,6 +38,17 @@ type VueContour struct {
 type VuePoint struct {
 	X float64 `json:"x"`
 	Z float64 `json:"z"`
+}
+
+// VueRelief est le décor des terres : deux images de « /api/images/ », sur le même rectangle du plateau.
+type VueRelief struct {
+	Altitudes string  `json:"altitudes"` // en gris : l'altitude est le carré du gris, de 0 à hauteur
+	Image     string  `json:"image"`
+	Ouest     float64 `json:"ouest"`
+	Nord      float64 `json:"nord"`
+	Est       float64 `json:"est"`
+	Sud       float64 `json:"sud"`
+	Hauteur   float64 `json:"hauteur"`
 }
 
 // VueCadre entoure tous les nœuds du plateau, ceux à venir compris : la caméra n'a pas à bouger quand il en apparaît.
@@ -247,6 +259,9 @@ func (v *MondeVivant) voir(ville string) Etat {
 				tour.Points = append(tour.Points, VuePoint{X: ou.X, Z: ou.Z})
 			}
 			e.Fond = append(e.Fond, tour)
+		}
+		if r := v.monde.Carte.Relief; r != nil {
+			e.Relief = &VueRelief{Altitudes: r.Altitudes, Image: r.Image, Ouest: r.Ouest, Nord: r.Nord, Est: r.Est, Sud: r.Sud, Hauteur: r.Hauteur}
 		}
 	}
 	for _, m := range v.monde.Maisons {

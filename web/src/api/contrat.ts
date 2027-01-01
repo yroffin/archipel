@@ -9,6 +9,16 @@ export interface VueContour {
   readonly points: readonly VuePoint[]
 }
 
+export interface VueRelief {
+  readonly altitudes: string
+  readonly image: string
+  readonly ouest: number
+  readonly nord: number
+  readonly est: number
+  readonly sud: number
+  readonly hauteur: number
+}
+
 export interface VueCadre {
   readonly x: number
   readonly z: number
@@ -142,6 +152,7 @@ export interface Etat {
   readonly niveaux: number
   readonly ville: string
   readonly fond: readonly VueContour[]
+  readonly relief: VueRelief | null
   readonly cadre: VueCadre
   readonly terrains: readonly VueTerrain[]
   readonly jour: number

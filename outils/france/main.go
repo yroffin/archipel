@@ -6,12 +6,14 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"math"
 	"net/http"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -87,7 +89,12 @@ func ecrire(nombre int, ecart float64, boutiques int, depart []string, sortie st
 	if err != nil {
 		return err
 	}
-	texte := rediger(villes, contours, boutiques, depart)
+	decor, err := lireRelief(contours, villes)
+	if err != nil {
+		return err
+	}
+	nom := strings.TrimSuffix(sortie, ".yaml")
+	texte := rediger(villes, contours, boutiques, depart, filepath.Base(nom), decor)
 	produits, err := catalogue.Lire(config.Produits)
 	if err != nil {
 		return err
@@ -95,7 +102,8 @@ func ecrire(nombre int, ecart float64, boutiques int, depart []string, sortie st
 	if _, err := catalogue.LireCarte(texte, "france", produits); err != nil {
 		return fmt.Errorf("la map écrite n'est pas jouable : %w", err)
 	}
-	return os.WriteFile(sortie, texte, 0o644)
+	return errors.Join(os.WriteFile(nom+altitudes, decor.altitudes, 0o644), os.WriteFile(nom+satellite, decor.image, 0o644),
+		os.WriteFile(sortie, texte, 0o644))
 }
 
 func lire(adresse string, vers any) error {
@@ -114,6 +122,11 @@ func lire(adresse string, vers any) error {
 func projeter(lon, lat float64) (x, z float64) {
 	const kmParDegre = 111.3
 	return (lon - longitude) * math.Cos(latitude*math.Pi/180) * kmParDegre / kmParUnite, (latitude - lat) * kmParDegre / kmParUnite
+}
+
+func deprojeter(x, z float64) (lon, lat float64) {
+	parLon, parLat := projeter(longitude+1, latitude-1)
+	return longitude + x/parLon, latitude - z/parLat
 }
 
 // choisir prend les communes de métropole les plus peuplées, en sautant celles qui sont trop près d'une ville déjà prise.
@@ -203,7 +216,10 @@ func simplifier(ligne []point) []point {
 	return append(simplifier(ligne[:ou+1]), simplifier(ligne[ou:])[1:]...)
 }
 
-func rediger(villes []ville, contours [][]point, boutiques int, depart []string) []byte {
+// altitudes et satellite finissent le nom des images du relief, à côté de la map.
+const altitudes, satellite = "-altitudes.png", "-satellite.jpg"
+
+func rediger(villes []ville, contours [][]point, boutiques int, depart []string, nom string, decor relief) []byte {
 	var noeuds, liens bytes.Buffer
 	chezSoi, rivales := 0, [2]int{}
 	for _, v := range villes {
@@ -255,7 +271,7 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string)
 	var f bytes.Buffer
 	fmt.Fprintf(&f, `# Écrit par « make carte-france ». Ne pas modifier à la main : copier ce fichier sous un autre nom.
 # Villes, places et populations : INSEE, par l'API Découpage administratif (geo.api.gouv.fr), Licence Ouverte, lues le %s.
-# Contour : Natural Earth, domaine public.
+# Contour : Natural Earth, domaine public. Altitudes : IGN, Licence Ouverte. Image : Sentinel-2 2016 par EOX, CC-BY 4.0.
 # Les habitants du jeu ne sont pas les vrais : les écarts entre villes sont réduits pour que chacune fasse vivre %d boutiques.
 nom: France
 description: %d villes, %d boutiques dans chacune. Vous commencez à %s ; ailleurs, des terrains sont à vendre.
@@ -277,6 +293,8 @@ noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques, en
 		}
 		fmt.Fprintf(&f, "  - [%s]\n", strings.Join(points, ", "))
 	}
+	fmt.Fprintf(&f, "\nrelief: { altitudes: %s, image: %s, cadre: [%g, %g, %g, %g], hauteur: %.2f }\n", nom+altitudes, nom+satellite,
+		decor.ouest, decor.nord, decor.est, decor.sud, decor.hauteur)
 	return f.Bytes()
 }
 

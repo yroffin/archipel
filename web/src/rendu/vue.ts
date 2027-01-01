@@ -53,7 +53,7 @@ export class Vue {
     this.#scene.add(soleil, soleil.target, new AmbientLight(couleur('ambiance'), 1.6), this.#sol, this.#grille, this.#noeuds, this.#aretes)
 
     this.#controles = new OrbitControls(this.#camera, toile)
-    Object.assign(this.#controles, { enableDamping: true, minDistance: 12, minPolarAngle: 0.05, maxPolarAngle: 1.35 })
+    Object.assign(this.#controles, { enableDamping: true, minPolarAngle: 0.05 })
 
     this.#controles.addEventListener('start', () => { this.#approche = 1 }) // la main du joueur passe devant
 
@@ -92,6 +92,7 @@ export class Vue {
       noeud.montrer(v)
       noeud.choisir(v.id === choisi)
     })
+    this.#asseoir()
     accorder(this.#liens, this.#aretes, etat.liens, (l) => `${l.de} ${l.a} ${l.produit}`, (l) => new Lien(l, lieux.get(l.de)!, lieux.get(l.a)!, neuf), (lien, l) => lien.montrer(l))
   }
 
@@ -124,13 +125,19 @@ export class Vue {
     this.#approche = 0
   }
 
-  #poserFond({ fond }: Etat): void {
+  #poserFond({ fond, relief }: Etat): void {
+    Object.assign(this.#controles, relief ? { minDistance: 20, maxPolarAngle: 1.25 } : { minDistance: 12, maxPolarAngle: 1.35 }) // au-dessus des montagnes
     this.#sol.material = matiere(fond.length ? 'mer' : 'plateau')
     this.#sol.position.y = fond.length ? -0.5 : -0.2
     this.#grille.visible = fond.length === 0
     if (!fond.length) return
-    this.#fond = new Fond(fond)
+    this.#fond = new Fond(fond, relief, () => this.#asseoir())
     this.#scene.add(this.#fond.groupe)
+  }
+
+  /** Pose chaque ville sur le sol. */
+  #asseoir(): void {
+    for (const { groupe: { position } } of this.#villes.values()) position.y = this.#fond?.hauteur(position.x, position.z) ?? 0
   }
 
   #vider(): void {

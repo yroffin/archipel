@@ -439,3 +439,31 @@ func TestCarteADeuxNiveauxRefusee(t *testing.T) {
 		}
 	}
 }
+
+func TestReliefRefuse(t *testing.T) {
+	avec := func(changer func(*Carte)) error {
+		k := pays()
+		k.Fond = []Contour{{{X: -9}, {X: 9}, {Z: 9}}}
+		k.Relief = &Relief{Altitudes: "a.png", Image: "b.jpg", Ouest: -9, Nord: 0, Est: 9, Sud: 9, Hauteur: 3}
+		changer(&k)
+		return k.Verifier(essai)
+	}
+	if err := avec(func(*Carte) {}); err != nil {
+		t.Fatal(err)
+	}
+	for i, cas := range []struct {
+		attendu string
+		changer func(*Carte)
+	}{
+		{"il lui faut un fond", func(k *Carte) { k.Fond = nil }},
+		{"n'est pas un nom de fichier", func(k *Carte) { k.Relief.Image = "../b.jpg" }},
+		{"n'est pas un nom de fichier", func(k *Carte) { k.Relief.Altitudes = "france.yaml" }},
+		{"[ouest, nord, est, sud]", func(k *Carte) { k.Relief.Ouest = 10 }},
+		{"la hauteur va jusqu'à", func(k *Carte) { k.Relief.Hauteur = 0 }},
+		{"la hauteur va jusqu'à", func(k *Carte) { k.Relief.Hauteur = HauteurMax + 1 }},
+	} {
+		if err := avec(cas.changer); err == nil || !strings.Contains(err.Error(), cas.attendu) {
+			t.Errorf("%d : « %s » attendu, reçu : %v", i, cas.attendu, err)
+		}
+	}
+}

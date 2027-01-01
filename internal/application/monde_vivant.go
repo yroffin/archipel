@@ -81,8 +81,23 @@ func Reveiller(ctx context.Context, depot Depot, c domaine.Catalogue, cartes Car
 		}
 		v.change = true
 	}
+	if r := v.reliefArrive(m.Carte); r != nil {
+		m.Carte.Relief, v.change = r, true
+	}
 	v.monde = m
 	return v, nil
+}
+
+// reliefArrive donne le relief que la map a reçu depuis le début de la partie. Il ne va qu'à des terres restées les mêmes.
+func (v *MondeVivant) reliefArrive(k domaine.Carte) *domaine.Relief {
+	if k.Relief != nil || len(k.Fond) == 0 {
+		return nil
+	}
+	actuelle, err := v.carte(k.Id)
+	if err != nil || !slices.EqualFunc(k.Fond, actuelle.Fond, slices.Equal[domaine.Contour]) {
+		return nil
+	}
+	return actuelle.Relief
 }
 
 // Avancer vit les jours dus à cette heure réelle.

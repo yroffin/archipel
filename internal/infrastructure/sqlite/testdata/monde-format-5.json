@@ -1,0 +1,475 @@
+{
+ "Carte": {
+  "Id": "temoin",
+  "Nom": "Témoin",
+  "Description": "",
+  "Maisons": [
+   {
+    "Id": "moi",
+    "Nom": "Ma maison",
+    "Joueur": true,
+    "Tresorerie": 2000000
+   },
+   {
+    "Id": "rival",
+    "Nom": "Les Frères Corbin",
+    "Joueur": false,
+    "Tresorerie": 2000000
+   }
+  ],
+  "Noeuds": [
+   {
+    "Id": "port",
+    "Nom": "Le Port",
+    "Genre": "ville",
+    "Maison": "",
+    "Produit": "",
+    "Ville": "",
+    "Habitants": 15000,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -10,
+     "Z": 0
+    }
+   },
+   {
+    "Id": "ma-ferme",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "moi",
+    "Produit": "ble",
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 1.285879139104719e-15,
+     "Z": 21
+    }
+   },
+   {
+    "Id": "mon-atelier",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "moi",
+    "Produit": "pain",
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 8.57252759403146e-16,
+     "Z": 14
+    }
+   },
+   {
+    "Id": "ma-boutique",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "moi",
+    "Produit": "pain",
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 0,
+     "Z": 9
+    }
+   },
+   {
+    "Id": "sa-ferme",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "rival",
+    "Produit": "ble",
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 2,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -3.857637417314157e-15,
+     "Z": -21
+    }
+   },
+   {
+    "Id": "son-atelier",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "rival",
+    "Produit": "pain",
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 2,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -2.571758278209438e-15,
+     "Z": -14
+    }
+   },
+   {
+    "Id": "sa-boutique",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "rival",
+    "Produit": "pain",
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -1.285879139104719e-15,
+     "Z": -7
+    }
+   },
+   {
+    "Id": "phare",
+    "Nom": "Le Phare",
+    "Genre": "ville",
+    "Maison": "",
+    "Produit": "",
+    "Ville": "",
+    "Habitants": 8000,
+    "Niveau": 0,
+    "Apparait": 10,
+    "AVendre": 0,
+    "Place": {
+     "X": 10,
+     "Z": 0
+    }
+   },
+   {
+    "Id": "terrain",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "",
+    "Produit": "pain",
+    "Ville": "phare",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 60,
+    "AVendre": 1200000,
+    "Place": {
+     "X": 4.28626379701573e-16,
+     "Z": 7
+    }
+   }
+  ],
+  "Liens": [
+   {
+    "De": "ma-ferme",
+    "A": "mon-atelier",
+    "Distance": 0
+   },
+   {
+    "De": "mon-atelier",
+    "A": "ma-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "ma-boutique",
+    "A": "port",
+    "Distance": 1
+   },
+   {
+    "De": "sa-ferme",
+    "A": "son-atelier",
+    "Distance": 0
+   },
+   {
+    "De": "son-atelier",
+    "A": "sa-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "sa-boutique",
+    "A": "port",
+    "Distance": 2
+   },
+   {
+    "De": "terrain",
+    "A": "phare",
+    "Distance": 1
+   }
+  ],
+  "Fond": [
+   [
+    {
+     "X": -20,
+     "Z": -10
+    },
+    {
+     "X": 20,
+     "Z": -10
+    },
+    {
+     "X": 0,
+     "Z": 20
+    }
+   ]
+  ],
+  "Relief": {
+   "Altitudes": "temoin-relief.png",
+   "Image": "temoin.jpg",
+   "Ouest": -20,
+   "Nord": -10,
+   "Est": 20,
+   "Sud": 20,
+   "Hauteur": 3
+  }
+ },
+ "Graine": 7,
+ "Jour": 41,
+ "Hasard": 12278733189936530423,
+ "Maisons": [
+  {
+   "Id": "moi",
+   "Nom": "Ma maison",
+   "Joueur": true,
+   "Tresorerie": 2754200,
+   "Reputation": 0.36620564828606383,
+   "Batiments": [
+    {
+     "Id": "ma-ferme",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 3000,
+      "Qualite": 0.5
+     },
+     "Etat": "plein",
+     "Fait": 836,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 0
+    },
+    {
+     "Id": "mon-atelier",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 2164,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 1500,
+      "Qualite": 0.5
+     },
+     "Etat": "plein",
+     "Fait": 418,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 3
+    },
+    {
+     "Id": "ma-boutique",
+     "Nom": "Boutique",
+     "Genre": "boutique",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "pain",
+       "Quantite": 1382,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Etat": "marche",
+     "Fait": 418,
+     "Prix": 800,
+     "Demande": 418,
+     "Part": 0.7961904761904762,
+     "Alerte": 0
+    }
+   ],
+   "Faillite": false,
+   "Ventes": 334400,
+   "Depenses": 254000,
+   "Flux": [
+    {
+     "De": "ma-ferme",
+     "A": "mon-atelier",
+     "Produit": "ble",
+     "Quantite": 836
+    },
+    {
+     "De": "mon-atelier",
+     "A": "ma-boutique",
+     "Produit": "pain",
+     "Quantite": 418
+    }
+   ]
+  },
+  {
+   "Id": "rival",
+   "Nom": "Les Frères Corbin",
+   "Joueur": false,
+   "Tresorerie": -1000664,
+   "Reputation": 0.3197675477868066,
+   "Batiments": [
+    {
+     "Id": "sa-ferme",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 2,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 2038,
+      "Qualite": 0.6
+     },
+     "Etat": "marche",
+     "Fait": 2038,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 0
+    },
+    {
+     "Id": "son-atelier",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 2,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 4334,
+       "Qualite": 0.6
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 3000,
+      "Qualite": 0.6
+     },
+     "Etat": "plein",
+     "Fait": 230,
+     "Prix": 0,
+     "Demande": 0,
+     "Part": 0,
+     "Alerte": 0
+    },
+    {
+     "Id": "sa-boutique",
+     "Nom": "Boutique",
+     "Genre": "boutique",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "pain",
+       "Quantite": 1569,
+       "Qualite": 0.5779834491953576
+      }
+     ],
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Etat": "marche",
+     "Fait": 231,
+     "Prix": 776,
+     "Demande": 0,
+     "Part": 0.44,
+     "Alerte": 0
+    }
+   ],
+   "Faillite": true,
+   "Ventes": 0,
+   "Depenses": 0,
+   "Flux": [
+    {
+     "De": "sa-ferme",
+     "A": "son-atelier",
+     "Produit": "ble",
+     "Quantite": 2297
+    },
+    {
+     "De": "son-atelier",
+     "A": "sa-boutique",
+     "Produit": "pain",
+     "Quantite": 230
+    }
+   ]
+  }
+ ],
+ "Villes": [
+  {
+   "Id": "port",
+   "Nom": "Le Port",
+   "Habitants": 15000,
+   "Routes": [
+    {
+     "Boutique": "ma-boutique",
+     "Distance": 1,
+     "Clients": 418,
+     "Ventes": 418,
+     "Part": 0.7965474982355852
+    },
+    {
+     "Boutique": "sa-boutique",
+     "Distance": 2,
+     "Clients": 0,
+     "Ventes": 0,
+     "Part": 0
+    }
+   ]
+  },
+  {
+   "Id": "phare",
+   "Nom": "Le Phare",
+   "Habitants": 8000,
+   "Routes": null
+  }
+ ],
+ "Journal": [
+  {
+   "jour": 1,
+   "texte": "Témoin : la partie commence."
+  },
+  {
+   "jour": 3,
+   "texte": "Atelier, Le Port : travail au ralenti, il manque des matières."
+  },
+  {
+   "jour": 7,
+   "texte": "Les Frères Corbin passe son pain de 8,00 écus à 7,76 écus (Boutique, Le Port)."
+  },
+  {
+   "jour": 9,
+   "texte": "Les Frères Corbin : faillite."
+  },
+  {
+   "jour": 10,
+   "texte": "Une ville sort de terre : Le Phare, 8000 habitants."
+  }
+ ]
+}

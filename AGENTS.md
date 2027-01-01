@@ -65,4 +65,4 @@ Source unique des règles pour les agents de code. CLAUDE.md ne fait que l'impor
 - Après `setMatrixAt` sur un maillage déjà montré, mettre `instanceMatrix.needsUpdate`, sinon rien ne bouge.
 - Une partie n'a qu'un serveur : le second s'arrête au démarrage. Pour essayer à côté, `-adresse 127.0.0.1:8099 -partie` et un autre fichier.
 - Une page reçoit seulement le plateau qu'elle regarde : ce qu'elle doit savoir d'une autre ville vient du résumé de `VueVille`.
-- `cartes/france.yaml` est écrit par `make carte-france` : changer l'outil, pas le fichier.
+- `cartes/france.yaml` et ses deux images sont écrits par `make carte-france` : changer l'outil, pas les fichiers.

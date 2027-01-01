@@ -71,7 +71,7 @@ func lancer(adresse, fichier, dossier string) (err error) {
 	arreter := horloge.Demarrer(monde, func(err error) { log.Print(err) })
 	defer func() { err = errors.Join(err, arreter(context.Background())) }()
 
-	serveur := &http.Server{Handler: api.Routes(monde, pages), ReadHeaderTimeout: 5 * time.Second,
+	serveur := &http.Server{Handler: api.Routes(monde, maps.Image, pages), ReadHeaderTimeout: 5 * time.Second,
 		BaseContext: func(net.Listener) context.Context { return ctx }} // l'arrêt coupe aussi le direct
 	fini := make(chan error, 1)
 	go func() { fini <- serveur.Serve(ecoute) }()

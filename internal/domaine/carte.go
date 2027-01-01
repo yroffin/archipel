@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 )
 
 const (
@@ -26,7 +27,21 @@ type Carte struct {
 	Liens       []Lien
 	// Fond est le contour des terres, dessiné sous les villes. Il ne compte dans aucune règle.
 	Fond []Contour
+	// Relief est nul si les terres sont plates. Lui non plus ne compte dans aucune règle.
+	Relief *Relief
 }
+
+// Relief est un décor posé sur les terres : deux images qui couvrent le même rectangle du plateau.
+type Relief struct {
+	// Altitudes est en gris : noir au niveau de la mer, blanc à Hauteur. Image est ce que l'on voit du ciel. Ce sont des noms de
+	// fichiers, à côté de celui de la map.
+	Altitudes, Image      string
+	Ouest, Nord, Est, Sud float64
+	Hauteur               float64
+}
+
+// HauteurMax garde les montagnes sous la caméra.
+const HauteurMax = 6
 
 // Contour est le tour d'une terre, sans répéter le premier point à la fin.
 type Contour []Place
@@ -138,6 +153,9 @@ func (k Carte) Verifier(c Catalogue) error {
 			faute("fond %d : un contour a au moins trois points", i+1)
 		}
 	}
+	if k.Relief != nil {
+		k.verifierRelief(faute)
+	}
 	villes, niveaux := 0, k.DeuxNiveaux()
 	for i, n := range k.Noeuds {
 		if n.Id == "" {
@@ -190,6 +208,29 @@ func (k Carte) Verifier(c Catalogue) error {
 		}
 	}
 	return errors.Join(fautes...)
+}
+
+func (k Carte) verifierRelief(faute func(string, ...any)) {
+	r := *k.Relief
+	if len(k.Fond) == 0 || !k.DeuxNiveaux() {
+		faute("relief : il lui faut un fond, et une map à deux niveaux")
+	}
+	for _, nom := range []string{r.Altitudes, r.Image} {
+		if !EstUneImage(nom) {
+			faute("relief : %q n'est pas un nom de fichier en .png ou .jpg", nom)
+		}
+	}
+	if !(r.Ouest < r.Est && r.Nord < r.Sud) {
+		faute("relief : le cadre s'écrit [ouest, nord, est, sud]")
+	}
+	if !(r.Hauteur > 0 && r.Hauteur <= HauteurMax) {
+		faute("relief : la hauteur va jusqu'à %d, et n'est pas nulle", HauteurMax)
+	}
+}
+
+// EstUneImage dit si ce nom est celui d'une image rangée à côté des maps, sans dossier.
+func EstUneImage(nom string) bool {
+	return !strings.ContainsAny(nom, `/\`) && len(nom) > 4 && (strings.HasSuffix(nom, ".png") || strings.HasSuffix(nom, ".jpg"))
 }
 
 func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)) {

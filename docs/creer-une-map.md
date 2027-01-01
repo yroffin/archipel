@@ -89,7 +89,23 @@ fond:
   - [[-40, -20], [30, -25], [35, 20], [-30, 25]]
 ```
 
-`cartes/france.yaml` est écrite par `make carte-france`, depuis des données ouvertes. Pour la régler, par exemple :
+- `relief` met ces terres en relief, sous une image. Il est facultatif, et demande un `fond` :
+
+```yaml
+relief: { altitudes: ma-map-altitudes.png, image: ma-map.jpg, cadre: [-45, -30, 40, 30], hauteur: 3 }
+```
+
+| Champ | |
+| --- | --- |
+| `altitudes` | une image en gris, à côté de la map : noir au niveau de la mer, blanc au sommet. L'altitude est le carré du gris : un gris moyen est au quart de la hauteur. Chaque pixel est un point du terrain, 500 de large suffisent |
+| `image` | ce que l'on voit du ciel, en `.jpg` ou `.png`. Ce qui dépasse du `fond` est coupé |
+| `cadre` | le rectangle que couvrent les deux images : `[ouest, nord, est, sud]`, dans les unités des positions |
+| `hauteur` | celle du blanc, jusqu'à 6 |
+
+Laisser le terrain plat à moins de 3 unités d'une ville, sinon son socle s'enfonce. Une image qui vient d'ailleurs a sa ligne dans
+`CREDITS.md`. Une partie en cours relit les images : les garder tant qu'elle dure.
+
+`cartes/france.yaml` est écrite par `make carte-france`, avec ses deux images, depuis des données ouvertes. Pour la régler, par exemple :
 `make carte-france ARGS="-villes 50 -ecart 50 -boutiques 8 -depart Lyon,Grenoble"`.
 
 ## Faire apparaître un nœud

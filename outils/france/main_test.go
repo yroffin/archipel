@@ -34,11 +34,11 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 	}
 	villes := choisir([]ville{commune("L'Île-d'Été", "75", 2_000_000, 2.35, 48.86), commune("Tours", "37", 140_000, 0.7, 47.4)}, 2, 60)
 	for _, boutiques := range []int{6, 10, len(quartiers)} {
-		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, []string{"Tours"}), "essai", produits)
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, []string{"Tours"}, "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}), "essai", produits)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !k.DeuxNiveaux() || len(k.Noeuds) != 2+2*3*boutiques || len(k.Fond) != 1 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
+		if !k.DeuxNiveaux() || len(k.Noeuds) != 2+2*3*boutiques || len(k.Fond) != 1 || k.Relief.Image != "essai-satellite.jpg" || k.Relief.Sud != 10 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
 			t.Errorf("%d boutiques : %d nœuds", boutiques, len(k.Noeuds))
 		}
 	}

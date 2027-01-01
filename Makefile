@@ -33,7 +33,7 @@ contrat: ## les types TypeScript de la page, depuis ceux du serveur
 temoin: ## garde une partie du format actuel, après l'avoir augmenté dans sqlite.go
 	ECRIRE_FORMAT=1 go test -count=1 -run ChaqueFormat ./internal/infrastructure/sqlite
 
-carte-france: ## réécrit cartes/france.yaml depuis les données ouvertes ; ARGS="-villes 50" pour la régler
+carte-france: ## réécrit cartes/france.yaml et ses deux images depuis les données ouvertes ; ARGS="-villes 50" pour la régler
 	go run ./outils/france $(ARGS)
 
 verifier: verifier-go verifier-web ## à faire passer avant chaque commit

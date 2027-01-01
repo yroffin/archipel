@@ -41,10 +41,39 @@ func (d Cartes) lire(dossier fs.FS, fichier string) application.CarteLue {
 	if err == nil {
 		var k domaine.Carte
 		if k, err = LireCarte(source, id, d.Produits); err == nil {
+			err = d.verifierImages(k)
+		}
+		if err == nil {
 			return application.CarteLue{Carte: k}
 		}
 	}
 	return application.CarteLue{Carte: domaine.Carte{Id: id, Nom: fichier}, Erreur: err}
+}
+
+func (d Cartes) verifierImages(k domaine.Carte) error {
+	if k.Relief == nil {
+		return nil
+	}
+	var fautes []error
+	for _, nom := range []string{k.Relief.Altitudes, k.Relief.Image} {
+		if _, err := d.Image(nom); err != nil {
+			fautes = append(fautes, fmt.Errorf("relief : l'image %s manque à côté de la map", nom))
+		}
+	}
+	return errors.Join(fautes...)
+}
+
+// Image donne une image rangée à côté des maps, celle du dernier dossier qui l'a. Rien d'autre ne peut être lu.
+func (d Cartes) Image(nom string) ([]byte, error) {
+	if !domaine.EstUneImage(nom) {
+		return nil, fs.ErrNotExist
+	}
+	for _, dossier := range slices.Backward(d.Dossiers) {
+		if image, err := fs.ReadFile(dossier, nom); err == nil {
+			return image, nil
+		}
+	}
+	return nil, fs.ErrNotExist
 }
 
 // LireCarte donne une map prête à jouer, ou dit ce qui ne va pas.
@@ -76,7 +105,13 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 			A        string `yaml:"a"`
 			Distance int    `yaml:"distance"`
 		} `yaml:"liens"`
-		Fond [][][2]float64 `yaml:"fond"`
+		Fond   [][][2]float64 `yaml:"fond"`
+		Relief *struct {
+			Altitudes string     `yaml:"altitudes"`
+			Image     string     `yaml:"image"`
+			Cadre     [4]float64 `yaml:"cadre"`
+			Hauteur   float64    `yaml:"hauteur"`
+		} `yaml:"relief"`
 	}
 	if err := decoder(source, &f); err != nil {
 		return domaine.Carte{}, err
@@ -107,6 +142,9 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 			tour = append(tour, domaine.Place{X: p[0], Z: p[1]})
 		}
 		k.Fond = append(k.Fond, tour)
+	}
+	if r := f.Relief; r != nil {
+		k.Relief = &domaine.Relief{Altitudes: r.Altitudes, Image: r.Image, Ouest: r.Cadre[0], Nord: r.Cadre[1], Est: r.Cadre[2], Sud: r.Cadre[3], Hauteur: r.Hauteur}
 	}
 	if err := errors.Join(append(fautes, k.Verifier(produits))...); err != nil {
 		return domaine.Carte{}, err

@@ -2,6 +2,8 @@
 package api
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -45,8 +47,8 @@ type DemandeVitesse struct {
 	Vitesse int `json:"vitesse"`
 }
 
-// Routes donne l'API et les pages.
-func Routes(monde *application.MondeVivant, pages fs.FS) http.Handler {
+// Routes donne l'API, les images des maps et les pages.
+func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, error), pages fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/direct", func(w http.ResponseWriter, r *http.Request) { direct(w, r, monde) })
 	mux.HandleFunc("POST /api/prix", recevoir(func(d DemandePrix) error { return monde.FixerPrix(d.Batiment, d.Prix) }))
@@ -58,6 +60,18 @@ func Routes(monde *application.MondeVivant, pages fs.FS) http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(monde.VoirCartes())
+	})
+	mux.HandleFunc("GET /api/images/{nom}", func(w http.ResponseWriter, r *http.Request) {
+		nom := r.PathValue("nom")
+		contenu, err := image(nom)
+		if err != nil {
+			refuser(w, http.StatusNotFound, "cette image n'existe pas")
+			return
+		}
+		// Le navigateur la garde, mais demande à chaque fois si elle a changé.
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("ETag", fmt.Sprintf(`"%x"`, sha256.Sum256(contenu)))
+		http.ServeContent(w, r, nom, time.Time{}, bytes.NewReader(contenu))
 	})
 	mux.Handle("GET /", http.FileServerFS(pages))
 	// Un autre site ouvert dans le même navigateur ne peut pas donner d'ordre.

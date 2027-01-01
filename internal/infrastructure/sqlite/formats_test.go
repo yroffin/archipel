@@ -42,6 +42,7 @@ liens:
   - { de: terrain, a: phare, distance: 1 }
 fond:
   - [[-20, -10], [20, -10], [0, 20]]
+relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20, 20], hauteur: 3 }
 `
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.

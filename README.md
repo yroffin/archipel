@@ -41,7 +41,7 @@ make verifier   # avant chaque commit
 make failles    # les failles connues des bibliothèques
 make mesurer    # le temps d'un jour de jeu
 make image      # le conteneur, comme la CI le construit
-make carte-france # réécrit la map de France, avec Internet
+make carte-france # réécrit la map de France et ses images, avec Internet
 ```
 
 `make installer` pose aussi le contrôle des secrets avant chaque commit. Il lui faut [pre-commit](https://pre-commit.com).

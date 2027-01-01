@@ -97,3 +97,27 @@ func BenchmarkJourneeFrance(b *testing.B) {
 	}
 	b.Fatal("la France manque")
 }
+
+func TestUnReliefSansSesImagesEstRefuse(t *testing.T) {
+	c, _ := Lire(config.Produits)
+	france, err := fs.ReadFile(cartes.Fichiers, "france.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seule := Cartes{Produits: c, Dossiers: []fs.FS{fstest.MapFS{"france.yaml": {Data: france}, "france-altitudes.png": {}}}}
+	if err := seule.Lister()[0].Erreur; err == nil || !strings.Contains(err.Error(), "france-satellite.jpg manque") || strings.Contains(err.Error(), "altitudes") {
+		t.Errorf("erreur : %v", err)
+	}
+}
+
+func TestSeulesLesImagesDesMapsSontDonnees(t *testing.T) {
+	d := Cartes{Dossiers: []fs.FS{fstest.MapFS{"a.png": {Data: []byte("jeu")}, "a.yaml": {}}, fstest.MapFS{"a.png": {Data: []byte("joueur")}, "b/c.png": {}}}}
+	if image, err := d.Image("a.png"); err != nil || string(image) != "joueur" {
+		t.Errorf("%q, %v : le dernier dossier passe devant", image, err)
+	}
+	for _, nom := range []string{"a.yaml", "b/c.png", "../a.png", "z.png", ""} {
+		if _, err := d.Image(nom); err == nil {
+			t.Errorf("donnée : %q", nom)
+		}
+	}
+}

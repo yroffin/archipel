@@ -29,11 +29,12 @@ func serveur(t *testing.T) *httptest.Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	monde, err := application.Reveiller(t.Context(), oubli{}, c, catalogue.Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}, func() uint64 { return 1 })
+	maps := catalogue.Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}
+	monde, err := application.Reveiller(t.Context(), oubli{}, c, maps, func() uint64 { return 1 })
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := httptest.NewServer(Routes(monde, fstest.MapFS{"index.html": {Data: []byte("le jeu")}}))
+	s := httptest.NewServer(Routes(monde, maps.Image, fstest.MapFS{"index.html": {Data: []byte("le jeu")}}))
 	t.Cleanup(s.Close)
 	return s
 }
@@ -102,6 +103,32 @@ func TestDemandesRefusees(t *testing.T) {
 	} {
 		if code := envoyer(t, s, cas.chemin, cas.corps, cas.origine); code != cas.code {
 			t.Errorf("%s %s : %d", cas.chemin, cas.corps, code)
+		}
+	}
+}
+
+func TestLesImagesDUneMap(t *testing.T) {
+	s := serveur(t)
+	demander := func(nom, connue string) *http.Response {
+		r, _ := http.NewRequestWithContext(t.Context(), "GET", s.URL+"/api/images/"+nom, nil)
+		r.Header.Set("If-None-Match", connue)
+		reponse, err := s.Client().Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reponse.Body.Close()
+		return reponse
+	}
+	image := demander("france-altitudes.png", "")
+	if image.StatusCode != http.StatusOK || image.Header.Get("Content-Type") != "image/png" {
+		t.Errorf("code %d, %s", image.StatusCode, image.Header.Get("Content-Type"))
+	}
+	if r := demander("france-altitudes.png", image.Header.Get("ETag")); r.StatusCode != http.StatusNotModified {
+		t.Errorf("image déjà reçue : code %d", r.StatusCode)
+	}
+	for _, nom := range []string{"france.yaml", "lune.png", "..%2Fmain.go"} {
+		if r := demander(nom, ""); r.StatusCode != http.StatusNotFound {
+			t.Errorf("%s : code %d", nom, r.StatusCode)
 		}
 	}
 }
