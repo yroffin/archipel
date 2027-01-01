@@ -127,6 +127,8 @@ export interface VueDetails {
   readonly etat: EtatBatiment
   readonly fait: number
   readonly capacite: number
+  readonly clients: number
+  readonly perdus: number
   readonly frais: number
   readonly ventes: number
   readonly depenses: number
@@ -146,6 +148,11 @@ export interface VueDetails {
 
 export type Regard = 'prix' | 'qualite'
 
+export interface VueRival {
+  readonly maison: string
+  readonly prix: number
+}
+
 export interface VueRayon {
   readonly id: string
   readonly produit: string
@@ -158,6 +165,7 @@ export interface VueRayon {
   readonly cout: number
   readonly demande: number
   readonly part: number
+  readonly rival: VueRival | null
 }
 
 export interface VueBatiment {
@@ -182,15 +190,18 @@ export interface VueMaison {
   readonly batiments: readonly VueBatiment[]
 }
 
+export interface VuePart {
+  readonly teinte: Teinte
+  readonly part: number
+}
+
 export interface VueBesoin {
   readonly produit: string
   readonly famille: Famille
   readonly quantite: number
-}
-
-export interface VuePart {
-  readonly teinte: Teinte
-  readonly part: number
+  readonly parts: readonly VuePart[]
+  readonly prix: number | null
+  readonly rival: number | null
 }
 
 export interface VueOffre {
@@ -231,6 +242,36 @@ export interface Evenement {
   readonly texte: string
 }
 
+export type Souci = 'rupture' | 'matiere' | 'taille' | 'trop'
+
+export interface VueAlerte {
+  readonly souci: Souci
+  readonly produit: string
+  readonly ville: string
+  readonly nomVille: string
+  readonly batiment: string
+  readonly nom: string
+  readonly fait: number
+  readonly voulu: number
+  readonly fournisseurs: number
+  readonly suffit: boolean
+  readonly touches: readonly string[]
+}
+
+export interface VueMaillon {
+  readonly nom: string
+  readonly genre: Genre
+  readonly batiments: readonly string[]
+  readonly etat: EtatBatiment
+  readonly fait: number
+  readonly vides: number
+}
+
+export interface VueChaine {
+  readonly nom: string
+  readonly maillons: readonly VueMaillon[]
+}
+
 export interface Etat {
   readonly partie: string
   readonly carte: string
@@ -250,6 +291,8 @@ export interface Etat {
   readonly journal: readonly Evenement[]
   readonly fabriques: readonly string[]
   readonly enRayon: readonly string[]
+  readonly alertes: readonly VueAlerte[]
+  readonly chaines: readonly VueChaine[]
 }
 
 export interface VueCarte {

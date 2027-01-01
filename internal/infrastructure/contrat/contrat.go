@@ -20,6 +20,7 @@ var echanges = []any{application.Etat{}, application.VueCarte{}, application.Vue
 var valeurs = map[reflect.Type]string{
 	reflect.TypeFor[domaine.Genre]():      mots(append(slices.Clone(domaine.Genres), domaine.CentreVille, domaine.Libre)),
 	reflect.TypeFor[application.Teinte](): mots(application.Teintes),
+	reflect.TypeFor[application.Souci]():  mots(application.Soucis),
 	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
 	reflect.TypeFor[domaine.Regard]():     mots(domaine.Regards),
 	reflect.TypeFor[domaine.Famille]():    mots(domaine.Familles),

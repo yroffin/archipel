@@ -16,6 +16,14 @@
   --c-halo: #fffaf0; /* autour des noms, dans la vue */
   --c-ombre: rgb(30 40 50 / 22%);
 
+  --c-cadre: #173a42; /* la colonne et la barre */
+  --c-cadre-leve: #24525c;
+  --c-sur-cadre: #f4efe2;
+  --c-sur-cadre-discret: #b3c8c9;
+  --c-perte: #ffb4a0; /* une perte, sur le cadre */
+  --c-fond-alerte: #fbe7df;
+  --c-fond-gene: #fbf0d8;
+
   /* Le plateau du graphe */
   --c-fond: #dfe9e6;
   --c-plateau: #e9efe9;

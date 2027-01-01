@@ -1,0 +1,29 @@
+import type { Ref } from 'react'
+import { Icone } from './Icones'
+import type { Navigation, Volet } from './navigation'
+
+interface Props {
+  navigation: Navigation
+  /** Le bouton à qui rendre le clavier quand sa page se ferme. */
+  dernier?: Ref<HTMLButtonElement>
+  onCarte: () => void
+  onProduits: () => void
+  onVolet: (volet: Volet) => void
+}
+
+/** La colonne de gauche : une page par bouton. Une page de plus y ajoute le sien. */
+export function Colonne({ navigation: { volet, produits }, dernier, onCarte, onProduits, onVolet }: Props) {
+  const bouton = (nom: 'carte' | 'produits' | Volet, titre: string, ouvert: boolean, onClick: () => void) => (
+    <button type="button" className={nom} aria-pressed={ouvert} ref={ouvert && nom !== 'carte' ? dernier : undefined} onClick={onClick}><Icone nom={nom} />{titre}</button>
+  )
+  return (
+    <nav className="colonne" aria-label="Les pages">
+      <h1 title="Pignon sur rue"><Icone nom="maison" /><span className="cache">Pignon sur rue</span></h1>
+      {bouton('carte', 'Carte', !produits && !volet, onCarte)}
+      {bouton('produits', 'Produits', produits && !volet, onProduits)}
+      {bouton('comptes', 'Comptes', volet === 'comptes', () => onVolet('comptes'))}
+      {bouton('journal', 'Journal', volet === 'journal', () => onVolet('journal'))}
+      {bouton('partie', 'Partie', volet === 'partie', () => onVolet('partie'))}
+    </nav>
+  )
+}

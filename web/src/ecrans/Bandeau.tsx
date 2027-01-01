@@ -1,45 +1,44 @@
-import type { Ref } from 'react'
 import type { Etat, VueMaison } from '../api/contrat'
-import { euros, pourcent } from '../textes'
+import { euros, gain, nombre, pourcent } from '../textes'
+import { Icone } from './Icones'
 
-/** Donnée à la construction (décision 0008). */
-const version = import.meta.env.VITE_APP_VERSION ?? 'dev'
+interface Props { etat: Etat; maison: VueMaison; onVitesse: (vitesse: number) => void; onCarte: () => void }
 
-interface Props {
-  etat: Etat
-  maison: VueMaison
-  /** La page des produits est ouverte. */
-  produits: boolean
-  boutonProduits?: Ref<HTMLButtonElement>
-  onVitesse: (vitesse: number) => void
-  onComptes: () => void
-  onProduits: () => void
-  onCartes: () => void
-}
+/** Ce que montre la petite courbe de la caisse, en jours. */
+const COURBE = 60
 
-export function Bandeau({ etat, maison, produits, boutonProduits, onVitesse, onComptes, onProduits, onCartes }: Props) {
-  const comptes = maison.comptes
+/** La barre du haut : où l'on est, l'argent, et le temps. */
+export function Bandeau({ etat, maison: { comptes }, onVitesse, onCarte }: Props) {
+  const ville = etat.ville && etat.villes.find((v) => v.id === etat.ville)?.nom
   return (
-    <header className="panneau bandeau">
-      <h1>Pignon sur rue <small className="discret">{version}</small></h1>
+    <header className="bandeau">
+      <p className="chemin">{ville ? <><button type="button" onClick={onCarte}>{etat.carte}</button> › <strong>{ville}</strong></> : <strong>{etat.carte}</strong>}</p>
       <dl>
-        <div><dt>Map</dt><dd>{etat.carte}</dd></div>
-        <div><dt>Jour</dt><dd>{etat.jour}</dd></div>
         {comptes && <>
-          <div><dt>Caisse</dt><dd className={comptes.tresorerie < 0 ? 'alerte' : ''}>{euros(comptes.tresorerie)}</dd></div>
-          {comptes.avantFaillite !== null && <div><dt>Avant la faillite</dt><dd className="alerte">il reste {euros(comptes.avantFaillite)}</dd></div>}
-          <div><dt>Résultat de la veille</dt><dd className={comptes.ventes < comptes.depenses ? 'alerte' : ''}>{euros(comptes.ventes - comptes.depenses)}</dd></div>
+          <div><dt>Caisse</dt><dd className={comptes.tresorerie < 0 ? 'perte' : ''}>{euros(comptes.tresorerie)}</dd></div>
+          <Courbe valeurs={comptes.bilan.caisses.slice(-COURBE)} />
+          {comptes.avantFaillite !== null && <div className="menace"><dt>Avant la faillite</dt><dd>il reste {euros(comptes.avantFaillite)}</dd></div>}
+          <div><dt>Résultat d’hier</dt><dd className={comptes.ventes < comptes.depenses ? 'perte' : ''}>{gain(comptes.ventes - comptes.depenses)}</dd></div>
           <div><dt>Réputation</dt><dd>{pourcent(comptes.reputation)}</dd></div>
         </>}
+        <div><dt>Jour</dt><dd>{nombre(etat.jour)}</dd></div>
       </dl>
-      <button type="button" onClick={onComptes}>Comptes</button>
-      <button type="button" ref={boutonProduits} aria-pressed={produits} onClick={onProduits}>Produits</button>
-      <button type="button" onClick={onCartes}>Nouvelle partie</button>
       <div className="vitesses" role="group" aria-label="Vitesse du temps">
         {etat.vitesses.map((v) => (
-          <button key={v} type="button" aria-pressed={v === etat.vitesse} disabled={etat.finie} onClick={() => onVitesse(v)}>{v === 0 ? 'Pause' : `×${v}`}</button>
+          <button key={v} type="button" aria-pressed={v === etat.vitesse} aria-label={v === 0 ? 'Pause' : undefined} disabled={etat.finie} onClick={() => onVitesse(v)}>{v === 0 ? <Icone nom="pause" /> : `×${v}`}</button>
         ))}
       </div>
     </header>
+  )
+}
+
+/** La tendance de la caisse, sans chiffres : les comptes les donnent. */
+function Courbe({ valeurs }: { valeurs: readonly number[] }) {
+  if (valeurs.length < 2) return null
+  const haut = Math.max(...valeurs), bas = Math.min(...valeurs)
+  return (
+    <svg className="tendance" viewBox={`0 0 ${valeurs.length - 1} 20`} preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={valeurs.map((v, i) => `${i},${(19 - 18 * (v - bas) / (haut - bas || 1)).toFixed(1)}`).join(' ')} />
+    </svg>
   )
 }

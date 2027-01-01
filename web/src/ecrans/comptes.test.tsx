@@ -17,8 +17,8 @@ it('donne une ligne par ville, ses pertes en alerte, et les investissements à p
   expect(html).toContain('Les 30 derniers jours')
   expect(html).toContain('<button type="button" class="lien">Lanterne</button>')
   expect(html).toContain('<td class="alerte">-12,00 €</td>')
-  expect(html).toMatch(/Toute la maison<\/td><td>600,00 €<\/td><td>312,00 €<\/td><td class="">288,00 €/)
-  expect(html).toMatch(/Terrains et travaux : <strong>12\s000,00 €/)
+  expect(html).toMatch(/Toute la maison<\/td><td>600 €<\/td><td>312 €<\/td><td class="">288 €/)
+  expect(html).toMatch(/Terrains et travaux : <strong>12\s000 €/)
 })
 it('trace un point par jour et montre le dernier', () => {
   const html = page(bilan)

@@ -1,31 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Famille } from '../api/contrat'
 import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
 import { Cartes } from './Cartes'
+import { Colonne } from './Colonne'
 import { Comptes } from './Comptes'
 import { Fiche } from './Fiche'
 import { FicheTerrain } from './FicheTerrain'
 import { FicheVille } from './FicheVille'
-import { Marche } from './Marche'
-import { Pays } from './Pays'
+import { Gauche } from './Gauche'
+import { Journal } from './Journal'
+import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte } from './navigation'
+import { Partie } from './Partie'
 import { Produits } from './Produits'
 
 export function Jeu() {
-  const [entree, setEntree] = useState('') // la ville où l'on est entré, vide sur la carte
+  const [navigation, naviguer] = useState(DEPART)
+  const { ville: entree, choisi, volet, produits, produit } = navigation
   const { etat, relie } = useDirect(entree)
-  const [choisi, setChoisi] = useState<string | null>(null)
-  const [menu, setMenu] = useState<'cartes' | 'comptes' | null>(null)
-  const [produits, setProduits] = useState(false) // la page des produits remplace la vue du commerce
-  const [produit, setProduit] = useState<string | null>(null)
+  const [cartes, setCartes] = useState(false) // le choix d'une nouvelle partie
   const [famille, setFamille] = useState<Famille | null>(null) // la même sur tous les écrans, et d'une ville à l'autre
-  const boutonProduits = useRef<HTMLButtonElement>(null)
   const [refus, setRefus] = useState('')
+  const bouton = useRef<HTMLButtonElement | null>(null) // celui de la page ouverte
   const surLaCarte = etat?.niveaux === 2 && etat.ville === ''
-  const aller = (ville: string) => { setProduits(false); setChoisi(null); setEntree(ville) }
-  const clic = useRef<(id: string | null) => void>(setChoisi)
-  useEffect(() => { clic.current = surLaCarte ? (id) => { if (id) aller(id) } : setChoisi })
+  const entrer = (ville: string, batiment?: string) => naviguer((n) => aller(n, ville, batiment))
+  const ouvrir = (id: string | null) => naviguer((n) => choisir(n, id))
+  const ouvrirProduit = useCallback((id: string | null) => naviguer((n) => choisirProduit(n, id)), []) // la vitrine se referait avec une autre
+  const clic = useRef<(id: string | null) => void>(ouvrir)
+  useEffect(() => { clic.current = surLaCarte ? (id) => id ? entrer(id) : ouvrir(null) : ouvrir })
   const toile = useRef<HTMLCanvasElement>(null)
   const vue = useRef<Vue | null>(null)
 
@@ -45,19 +48,16 @@ export function Jeu() {
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      if (menu) setMenu(null)
-      else if (produits) {
-        setProduits(false)
-        boutonProduits.current?.focus() // le clavier ne se perd pas avec la page
-      }
-      else if (choisi) setChoisi(null)
-      else setEntree('')
+      if (cartes) return setCartes(false)
+      if (volet || produits) bouton.current?.focus() // le clavier ne se perd pas avec la page
+      naviguer(echapper)
     }
     addEventListener('keydown', touche)
     return () => removeEventListener('keydown', touche)
-  }, [menu, choisi, produits])
+  }, [cartes, volet, produits])
 
   const donner = (ordre: Promise<void>) => { ordre.then(() => setRefus(''), (e: Error) => setRefus(e.message)) }
+  const fermerVolet = () => { bouton.current?.focus(); naviguer((n) => ({ ...n, volet: null })) }
   const joueur = etat?.maisons.find((m) => m.joueur)
   const maison = etat?.maisons.find((m) => m.batiments.some((b) => b.id === choisi))
   const batiment = maison?.batiments.find((b) => b.id === choisi)
@@ -66,15 +66,19 @@ export function Jeu() {
 
   return (
     <>
+      <Colonne navigation={navigation} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
       <canvas ref={toile} className="vue" hidden={produits} aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
-        <Bandeau etat={etat} maison={joueur} produits={produits} boutonProduits={boutonProduits} onProduits={() => setProduits(!produits)} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onComptes={() => setMenu('comptes')} onCartes={() => setMenu('cartes')} />
-        {produits ? <Produits etat={etat} choisi={produit} famille={famille} onChoisir={setProduit} onFamille={setFamille} /> : <>
-          {surLaCarte
-            ? <Pays villes={etat.villes} onEntrer={aller} />
-            : <Marche maisons={etat.maisons} villes={etat.villes} terrains={etat.terrains} famille={famille} onFamille={setFamille} choisi={choisi} onChoisir={setChoisi} onRetour={etat.ville ? () => aller('') : undefined} />}
+        <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
+        {produits
+          ? <Produits etat={etat} choisi={produit} famille={famille} couvert={volet !== null} onChoisir={ouvrirProduit} onFamille={setFamille} />
+          : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} />}
+        {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} onFermer={fermerVolet} onEntrer={entrer} />}
+        {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}
+        {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
+        {!volet && !produits && <>
           {maison && batiment && (
-            <Fiche key={batiment.id} maison={maison} batiment={batiment} onFermer={() => setChoisi(null)}
+            <Fiche key={batiment.id} maison={maison} batiment={batiment} alertes={etat.alertes} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
               onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
@@ -84,28 +88,23 @@ export function Jeu() {
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
           )}
           {terrain && (
-            <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => setChoisi(null)}
+            <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => ouvrir(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
           )}
-          {ville && <FicheVille ville={ville} famille={famille} onFamille={setFamille} onFermer={() => setChoisi(null)} />}
-          <section className="panneau journal">
-            <h2>Journal</h2>
-            <ul>{etat.journal.map((e, i) => <li key={etat.journal.length - i}><span className="discret">Jour {e.jour}</span> {e.texte}</li>)}</ul>
-          </section>
+          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onFermer={() => ouvrir(null)} />}
         </>}
       </>}
       {etat?.finie && (
         <div className="panneau message fin" role="alertdialog" aria-label="Fin de la partie">
           <h2>Votre maison a fait faillite</h2>
           <p>Elle aura tenu {etat.jour} jours.</p>
-          <button type="button" className="principal" onClick={() => setMenu('cartes')}>Nouvelle partie</button>
+          <button type="button" className="principal" onClick={() => setCartes(true)}>Nouvelle partie</button>
         </div>
       )}
-      {menu === 'comptes' && joueur?.comptes && <Comptes bilan={joueur.comptes.bilan} onFermer={() => setMenu(null)} onEntrer={(id) => { setMenu(null); aller(id) }} />}
-      {menu === 'cartes' && <Cartes onFermer={() => setMenu(null)} onChoisir={(carte) => { setMenu(null); aller(''); donner(ordres.recommencer({ carte })) }} />}
+      {cartes && <Cartes onFermer={() => setCartes(false)} onChoisir={(carte) => { setCartes(false); entrer(''); donner(ordres.recommencer({ carte })) }} />}
       {!relie && <p className="panneau message" role="status">Connexion au serveur du jeu…</p>}
       {relie && refus && <p className="panneau message alerte" role="alert">Refusé : {refus}.</p>}
-      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !menu && !produits && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
+      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !cartes && !produits && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
     </>
   )
 }

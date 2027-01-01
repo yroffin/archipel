@@ -1,4 +1,4 @@
-import type { EtatBatiment, Famille, Genre, Regard } from './api/contrat'
+import type { EtatBatiment, Famille, Genre, Regard, VueAlerte, VueMaillon } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -6,8 +6,45 @@ const taux = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionD
 
 export const nombre = (n: number) => entier.format(n)
 export const pourcent = (n: number) => taux.format(n)
-/** Un montant, au centime près, comme dans le journal. */
-export const euros = (centimes: number) => `${precis.format(centimes / 100)} €`
+/** Un montant, comme dans le journal : les centimes disparaissent à partir de 100 €. */
+export const euros = (centimes: number) => `${(Math.abs(centimes) < 10_000 ? precis : entier).format(centimes / 100)} €`
+/** Un résultat : un gain porte son signe, lui aussi. */
+export const gain = (centimes: number) => `${centimes > 0 ? '+ ' : ''}${euros(centimes)}`
+
+const pluriel = (n: number, mot: string) => `${nombre(n)} ${mot}${n > 1 ? 's' : ''}`
+/** « de pain », « d’argile » */
+const de = (nom: string) => /^[aeiouyàâéèêîôûœ]/i.test(nom) ? `d’${nom.toLocaleLowerCase('fr')}` : `de ${nom.toLocaleLowerCase('fr')}`
+/** « à Angers », « au Mans », « aux Sables » */
+export const a = (ville: string) => ville.startsWith('Le ') ? `au ${ville.slice(3)}` : ville.startsWith('Les ') ? `aux ${ville.slice(4)}` : `à ${ville}`
+/** « d’Angers », « du Mans », « des Sables » */
+export const du = (ville: string) => ville.startsWith('Le ') ? `du ${ville.slice(3)}` : ville.startsWith('Les ') ? `des ${ville.slice(4)}` : /^[aeiouyàâéèêîôû]/i.test(ville) ? `d’${ville}` : `de ${ville}`
+
+/** Un problème en cours : ce qui ne va pas, puis sa cause, chiffrée. */
+export function dire(alerte: VueAlerte): { titre: string; cause: string } {
+  const { souci, produit, nom, fait, voulu, fournisseurs, suffit } = alerte
+  switch (souci) {
+    case 'taille': return { titre: `${nom} trop petite`, cause: `${nombre(fait)} ventes par jour au plus, pour ${pluriel(voulu, 'client')}` }
+    case 'trop': return { titre: `Trop ${de(produit)}`, cause: `${nom} : ${nombre(fait)} en réserve, ${pluriel(voulu, 'vendu')} par jour` }
+  }
+  const titre = souci === 'rupture' ? `Plus ${de(produit)}` : `Manque ${de(produit)}`
+  if (fournisseurs === 0) return { titre, cause: `${nom} : aucun bâtiment relié n’en livre` }
+  const qui = fournisseurs > 1 ? `${nom} et ${pluriel(fournisseurs - 1, 'autre')}` : nom
+  return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${suffit ? '. Les réserves se remplissent' : ''}` }
+}
+
+/** Ce que dit un maillon d'une chaîne, en deux mots. */
+export function rythme({ genre, batiments, etat, fait, vides }: VueMaillon): string {
+  if (batiments.length === 0) return 'à ouvrir'
+  if (vides > 0) return `${nombre(vides)} vide${vides > 1 ? 's' : ''}`
+  switch (etat) {
+    case 'manque': return 'à court'
+    case 'sature': return batiments.length > 1 ? 'trop petites' : 'trop petite'
+    case 'plein': return genre === 'boutique' ? `${nombre(fait)} / j` : 'plein'
+    case 'arret': return 'fermé'
+    case 'vide': return 'vide'
+    case 'marche': return `${nombre(fait)} / j`
+  }
+}
 
 type Bati = Exclude<Genre, 'ville' | 'libre'>
 export const genres: Record<Genre, string> = { ferme: 'Ferme', extraction: 'Extraction', atelier: 'Atelier', boutique: 'Boutique', ville: 'Centre-ville', libre: 'Libre' }

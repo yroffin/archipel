@@ -46,10 +46,10 @@ extraction ou un atelier fait en un jour, et ce que tient un stock.
 Tout cela se règle dans `config/produits.yaml`.
 
 Ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou équipement. Sans elle, le fichier est refusé. Rien n'est encore
-de la famille équipement. Les fiches des villes, la liste des boutiques ouvertes et la page des produits se filtrent par famille. Le choix vaut pour
-ces trois écrans, et reste d'une ville à l'autre. Un bouton n'apparaît que si sa famille a quelque chose à montrer.
+de la famille équipement. Le marché d'une ville et la page des produits se filtrent par famille. Le choix vaut pour les deux, et reste d'une
+ville à l'autre. Un bouton n'apparaît que si sa famille a quelque chose à montrer.
 
-Le bouton « Produits » montre tout le catalogue sur trois gradins : ce qui vient du sol et des champs, ce qui se transforme encore, ce qui se
+La page « Produits » montre tout le catalogue sur trois gradins : ce qui vient du sol et des champs, ce qui se transforme encore, ce qui se
 vend. Le temps continue. Choisir un produit éclaire tout ce qu'il faut pour le faire, avec les quantités, et ouvre sa fiche : coût de revient,
 recette, et pour un produit vendu prix habituel, marge à ce prix et demande. Sa chaîne dit, étape par étape, ce que le joueur produit et le
 bâtiment à ouvrir pour le reste. Choisir une famille garde ses produits et tout ce qu'il faut pour les faire. Un gradin de plus de huit
@@ -99,15 +99,37 @@ La part de marché d'un rayon se compte sur les villes où mène sa boutique.
 La réputation est celle de la maison. Elle rejoint lentement la qualité vendue et baisse quand des clients repartent sans rien.
 
 ## La carte et les villes
-Sur une map à deux niveaux, la carte ne montre que les villes : un clic y entre, Échap ou « La carte » en sort. Le temps continue
+Sur une map à deux niveaux, la carte ne montre que les villes : un clic y entre, Échap ou le nom de la map, dans la barre, en sort. Le temps continue
 partout. Chaque ville a ses fermes, ses ateliers et ses boutiques, et rien ne circule d'une ville à l'autre. La caisse et la
 réputation d'une maison sont les mêmes partout. Un repère rouge signale une ville où des clients repartent de chez vous sans rien.
 Le relief et l'image satellite de la map de France sont un décor, comme les rues, les maisons, les champs et les bois autour des
 bâtiments d'une ville : rien de cela ne change le commerce.
 
+## Ce que montre l'écran
+La colonne mène à la carte, aux produits, aux comptes, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
+un seul volet à la fois : une fiche, les comptes, le journal ou la partie. Échap le ferme, et rend la fiche que l'on regardait.
+
+**À régler** nomme chaque problème en cours, le bâtiment en cause et deux chiffres. Un clic mène à ce bâtiment. Du plus grave au moins grave :
+- **Plus de…** : des clients sont repartis, le rayon est vide. La cause est ce que ses fournisseurs font en un jour, face à la demande ;
+- **Manque de…** : un atelier n'a pas eu assez d'un ingrédient ;
+- **Trop petite** : une boutique a plus de clients qu'elle ne peut en servir ;
+- **Trop de…** : la réserve d'un atelier est pleine, ses boutiques vendent moins qu'il ne fait.
+
+À gravité égale, ce qui manque le plus passe d'abord. Plusieurs boutiques privées du même produit dans une ville font une seule ligne. Une
+ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les deux premiers genres.
+
+**Vos chaînes**, dans une ville, suit chaque produit que le joueur y vend, de la matière à la boutique, avec l'état de chaque étape. Un bâtiment qui
+sert deux produits est dans les deux chaînes. **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
+
+**Le marché d'une ville** a une ligne par produit demandé : qui le vend, le prix du joueur et le plus bas des concurrents. Un clic sur la ligne
+montre les boutiques. Ce que personne ne vend est signalé.
+
+**Un prix** se règle face à deux repères : le coût de revient, et le concurrent le moins cher là où mène la boutique. Il ne change qu'avec le
+bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
+
 ## Les comptes
 Le résultat d'une journée est ce que les boutiques encaissent, moins les frais et la production. Un terrain ou des travaux sont un
-investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Le bouton « Comptes » montre les ventes, les dépenses et le
+investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. La page « Comptes » montre les ventes, les dépenses et le
 résultat de chaque ville sur 30 jours, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
 c'est la boutique qui vend. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.

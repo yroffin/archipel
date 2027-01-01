@@ -1,0 +1,30 @@
+import { expect, it } from 'vitest'
+import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte } from './navigation'
+
+const fiche = choisir(aller(DEPART, 'angers'), 'boutique')
+
+it('ouvre les comptes à la place de la fiche, et Échap la fait revenir', () => {
+  const comptes = basculer(fiche, 'comptes')
+  expect(comptes).toMatchObject({ volet: 'comptes', choisi: 'boutique' })
+  expect(echapper(comptes)).toEqual(fiche)
+  expect(basculer(comptes, 'comptes')).toEqual(fiche) // le même bouton les ferme
+  expect(basculer(comptes, 'journal').volet).toBe('journal')
+})
+it('ferme une chose à la fois avec Échap, de la dernière ouverte à la ville', () => {
+  let n = basculer(basculerProduits(fiche), 'journal')
+  const etapes = []
+  for (let i = 0; i < 5; i++) { n = echapper(n); etapes.push([n.produits, n.choisi, n.ville]) }
+  expect(etapes).toEqual([[true, 'boutique', 'angers'], [false, 'boutique', 'angers'], [false, null, 'angers'], [false, null, ''], [false, null, '']])
+})
+it('remplace un volet par la fiche que l’on choisit, et un clic dans le vide ne ferme que lui', () => {
+  const comptes = basculer(fiche, 'comptes')
+  expect(choisir(comptes, 'ferme')).toMatchObject({ volet: null, choisi: 'ferme' })
+  expect(choisir(comptes, null)).toEqual(fiche)
+  expect(choisir(fiche, null).choisi).toBeNull()
+  expect(choisirProduit(basculer({ ...fiche, produits: true, produit: 'pain' }, 'comptes'), null)).toMatchObject({ volet: null, produit: 'pain' })
+})
+it('mène d’un problème au bâtiment d’une autre ville, et du bouton Carte à la carte', () => {
+  expect(aller(basculer(fiche, 'comptes'), 'tours', 'fournil')).toMatchObject({ ville: 'tours', choisi: 'fournil', volet: null })
+  expect(versLaCarte(basculerProduits(fiche))).toEqual(fiche) // on revient où l'on était
+  expect(versLaCarte(fiche)).toMatchObject({ ville: '', choisi: null })
+})

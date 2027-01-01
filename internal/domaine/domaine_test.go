@@ -81,7 +81,7 @@ func TestPartsDeMarche(t *testing.T) {
 }
 
 func TestUnMontantSeLitEnEuros(t *testing.T) {
-	for montant, lu := range map[Centimes]string{800: "8,00 €", -1200: "-12,00 €", -5: "-0,05 €", 0: "0,00 €", 1_200_050: "12000,50 €"} {
+	for montant, lu := range map[Centimes]string{800: "8,00 €", -1200: "-12,00 €", -5: "-0,05 €", 0: "0,00 €", 9_950: "99,50 €", 9_999: "99,99 €", 10_000: "100 €", -10_050: "-101 €", 1_200_050: "12\u202f001 €", 123_456_789: "1\u202f234\u202f568 €"} {
 		if montant.String() != lu {
 			t.Errorf("%d centimes : « %s », attendu « %s »", int64(montant), montant, lu)
 		}

@@ -1,0 +1,84 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it } from 'vitest'
+import type { Etat, VueAlerte, VueBatiment, VueChaine, VueMaillon, VueMaison, VueVille } from '../api/contrat'
+import { dire, euros, rythme } from '../textes'
+import { ARegler, Chaines, Gauche } from './Gauche'
+import { chercher, Pays } from './Pays'
+
+const rien = () => {}
+const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'] }
+const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
+const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], ...plus })
+const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', niveau: 1, details: null, rayons: [] })
+const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [batiment('ferme', 'Ferme du Marché', 'ferme'), batiment('fournil', 'Fournil du Marché', 'atelier'), batiment('marche', 'Boutique du Marché', 'boutique'), batiment('gare', 'Boutique de la Gare', 'boutique')] }
+
+it('dit chaque problème avec sa cause et ses deux chiffres', () => {
+  const textes = (plus: Partial<VueAlerte>) => { const { titre, cause } = dire({ ...rupture, ...plus }); return lire(`${titre} | ${cause}`) }
+  expect(textes({})).toBe('Plus de pain | Fournil du Marché : 500 par jour, pour 758 demandés')
+  expect(textes({ fournisseurs: 3 })).toContain('Fournil du Marché et 2 autres : 500 par jour')
+  expect(textes({ fait: 800, suffit: true })).toMatch(/800 par jour, pour 758 demandés\. Les réserves se remplissent$/)
+  expect(textes({ fournisseurs: 0, nom: 'Boutique de la Gare' })).toBe('Plus de pain | Boutique de la Gare : aucun bâtiment relié n’en livre')
+  expect(textes({ souci: 'matiere', produit: 'Argile', nom: 'Carrière' })).toMatch(/^Manque d’argile \| Carrière : 500/)
+  expect(textes({ souci: 'taille', produit: '', nom: 'Boutique de la Gare', fait: 600 })).toBe('Boutique de la Gare trop petite | 600 ventes par jour au plus, pour 758 clients')
+  expect(textes({ souci: 'trop', produit: 'Fromage', nom: 'Fromagerie', fait: 1500, voulu: 186 })).toBe('Trop de fromage | Fromagerie : 1 500 en réserve, 186 vendus par jour')
+})
+it('montre les problèmes avec une forme en plus de la couleur, et la ville sur la carte seulement', () => {
+  const page = (alertes: VueAlerte[], carte: boolean) => renderToStaticMarkup(<ARegler alertes={alertes} carte={carte} onVoir={rien} />)
+  expect(page([rupture, { ...rupture, souci: 'trop' }], false)).toMatch(/forme grave" role="img" aria-label="Grave".*forme gene" role="img" aria-label="Gênant"/)
+  expect(page([rupture], false)).not.toContain('Angers')
+  expect(page([rupture, { ...rupture, nomVille: 'Le Mans' }], true)).toMatch(/Plus de pain à Angers<.*Plus de pain au Mans</)
+  expect(page([], true)).toContain('Rien à régler')
+  const sept = Array.from({ length: 7 }, (_, i) => ({ ...rupture, batiment: `f${i}` }))
+  expect(page(sept, true)).toMatch(/2 autres problèmes/)
+  expect(page(sept, true).match(/<li>/g)).toHaveLength(7)
+})
+
+const maillon = (plus: Partial<VueMaillon>): VueMaillon => ({ nom: 'Blé', genre: 'ferme', batiments: ['ferme'], etat: 'marche', fait: 1177, vides: 0, ...plus })
+it('dit l’état de chaque maillon', () => {
+  const dits = [maillon({}), maillon({ etat: 'plein' }), maillon({ etat: 'manque' }), maillon({ batiments: [], etat: 'marche' }), maillon({ etat: 'arret' }),
+    maillon({ genre: 'boutique', batiments: ['a', 'b'], etat: 'manque', vides: 2 }), maillon({ genre: 'boutique', vides: 1, etat: 'manque' }), maillon({ genre: 'boutique', etat: 'sature' })]
+  expect(dits.map(rythme).map(lire)).toEqual(['1 177 / j', 'plein', 'à court', 'à ouvrir', 'fermé', '2 vides', '1 vide', 'trop petite'])
+})
+it('suit chaque produit de la matière à la boutique, et montre deux fois un bâtiment partagé', () => {
+  const ble = maillon({ etat: 'plein' })
+  const chaines: VueChaine[] = ['Pain', 'Biscuit'].map((nom) => ({ nom, maillons: [ble, maillon({ nom, genre: 'atelier', batiments: nom === 'Pain' ? ['fournil'] : [] }), maillon({ nom: '', genre: 'boutique', batiments: ['marche', 'gare'] })] }))
+  const html = renderToStaticMarkup(<Chaines chaines={chaines} maison={maison} choisi="fournil" onChoisir={rien} />)
+  const boutons = [...html.matchAll(/<button type="button" class="maillon (\w+)"([^>]*)><span>([^<]+)<.*?<small>(?:<span[^>]*><\/span>)?([^<]+)</g)].map(([, etat, plus, nom, dit]) => `${nom} ${etat} ${lire(dit!)}${plus!.includes('disabled') ? ' !' : ''}`)
+  expect(boutons).toEqual(['Blé plein plein', 'Pain marche 1 177 / j', 'Boutiques marche 1 177 / j', 'Blé plein plein', 'Biscuit absent à ouvrir !', 'Boutiques marche 1 177 / j'])
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
+  expect(html.match(/aria-expanded="false"/g)).toHaveLength(2) // les boutiques sont deux : un clic en montre la liste
+})
+
+const etat: Etat = {
+  partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [], jour: 1, vitesse: 1, vitesses: [0, 1], finie: false,
+  maisons: [maison], villes: [ville('angers', 'Angers', { boutiques: 2 }), ville('lyon', 'Lyon')], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [],
+}
+const gauche = (e: Partial<Etat>) => lire(renderToStaticMarkup(<Gauche etat={{ ...etat, ...e }} choisi={null} onChoisir={rien} onEntrer={rien} />))
+it('donne un accès au clavier à tout ce que la ville contient', () => {
+  const terrain = { id: 't', nom: 'Terrain du Quai', genre: 'libre' as const, x: 0, z: 0, prix: 180000, peutPayer: true, usages: [], rayonsMax: 4, gisement: null }
+  const rival: VueMaison = { ...maison, id: 'r', nom: 'Régie', joueur: false, teinte: 'rival', batiments: [batiment('halles', 'Boutique des Halles', 'boutique')] }
+  const html = gauche({ ville: 'angers', villes: [ville('angers', 'Angers')], maisons: [maison, rival], terrains: [terrain, { ...terrain, id: 'u', nom: 'Terrain du Pont', prix: 300000 }], chaines: [{ nom: 'Pain', maillons: [maillon({})] }] })
+  expect(html).toMatch(/À régler ici.*Vos chaînes.*Blé.*Le marché d’Angers.*Terrains à vendre.*2, dès 1 800 €.*Terrain du Quai<\/button>.*Terrain du Pont<\/button>.*Chez les concurrents.*Boutique des Halles<\/button>/)
+  expect(html).not.toContain('Vos villes')
+})
+it('montre sur la carte vos villes et ce qu’elles rapportent, puis un champ pour les autres', () => {
+  const comptes = [{ id: 'angers', nom: 'Angers', ventes: 0, depenses: 0, resultat: 888300 }]
+  const angers = ville('angers', 'Angers', { boutiques: 2, parts: [{ teinte: 'joueur', part: 0.28 }] })
+  const html = lire(renderToStaticMarkup(<Pays villes={[ville('lyon', 'Lyon'), angers]} comptes={comptes} jours={30} onEntrer={rien} />))
+  expect(html).toMatch(/Vos villes.*Angers.*\+ 8 883 € en 30 jours.*28 % pour vous.*Aller ailleurs.*1 ville<.*type="search"/)
+  expect(html).not.toContain('Lyon')
+  expect(gauche({})).toMatch(/À régler<.*Vos villes/)
+})
+it('trouve une ville par son nom, sans accent ni majuscule', () => {
+  const villes = ['Le Mans', 'Orléans', 'Besançon', 'Clermont-Ferrand', 'La Rochelle', 'Lyon'].map((n) => ville(n, n))
+  const noms = (debut: string) => chercher(villes, debut).map((v) => v.nom)
+  expect(noms('besanc')).toEqual(['Besançon'])
+  expect(noms('ORLE')).toEqual(['Orléans'])
+  expect(noms('ferr')).toEqual(['Clermont-Ferrand'])
+  expect(noms('l')).toEqual(['Le Mans', 'La Rochelle', 'Lyon'])
+  expect(noms('mans')).toEqual(['Le Mans'])
+  expect(noms(' ')).toEqual([])
+})
+it('retire les centimes à partir de 100 €', () => {
+  expect([9950, 9999, 10000, 3237020, -120050, 0].map(euros).map(lire)).toEqual(['99,50 €', '99,99 €', '100 €', '32 370 €', '-1 201 €', '0,00 €'])
+})

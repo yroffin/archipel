@@ -1,27 +1,58 @@
-import type { VueVille } from '../api/contrat'
-import { nombre, pourcent } from '../textes'
+import { useState } from 'react'
+import type { VueCompteVille, VueVille } from '../api/contrat'
+import { gain, nombre, pourcent } from '../textes'
+import { Parts } from './Parts'
 
-/** La carte en liste : vos villes, puis les autres. Un clic entre dans la ville, comme sur la carte. */
-export function Pays({ villes, onEntrer }: { villes: readonly VueVille[]; onEntrer: (id: string) => void }) {
-  const groupes = [['Vos villes', villes.filter((v) => v.boutiques > 0)], ['Autres villes', villes.filter((v) => v.boutiques === 0)]] as const
+interface Props { villes: readonly VueVille[]; comptes: readonly VueCompteVille[]; jours: number; onEntrer: (id: string) => void }
+
+/** Vos villes sur la carte, avec ce qu'elles rapportent, puis un champ pour aller dans une autre. */
+export function Pays({ villes, comptes, jours, onEntrer }: Props) {
+  const compte = (v: VueVille) => comptes.find((c) => c.id === v.id)
+  const vous = villes.filter((v) => v.boutiques > 0 || compte(v))
+  const autres = villes.filter((v) => !vous.includes(v))
   return (
-    <section className="panneau gauche">
-      {groupes.map(([titre, liste]) => liste.length > 0 && (
-        <div key={titre} className="pays" role="group" aria-label={titre}>
-          <h2>{titre}</h2>
-          {liste.map((v) => (
+    <>
+      {vous.length > 0 && (
+        <section aria-label="Vos villes" className="pays">
+          <h3>Vos villes</h3>
+          {vous.map((v) => (
             <button key={v.id} type="button" onClick={() => onEntrer(v.id)}>
-              <span>{v.nom}</span>
-              <span className="discret">
-                {v.alertes > 0 && <strong className="alerte">{nombre(v.alertes)} {v.alertes > 1 ? 'alertes' : 'alerte'} </strong>}
-                {v.boutiques > 0 ? pourcent(partJoueur(v)) : `${nombre(v.terrains)} à vendre`}
-              </span>
+              <strong>{v.nom}</strong>
+              <Parts parts={v.parts} />
+              <span className="discret">{gain(compte(v)?.resultat ?? 0)} en {nombre(jours)} jour{jours > 1 ? 's' : ''}</span>
+              <span className="discret">{pourcent(v.parts.find((p) => p.teinte === 'joueur')?.part ?? 0)} pour vous</span>
             </button>
           ))}
-        </div>
-      ))}
-    </section>
+        </section>
+      )}
+      <Ailleurs villes={autres} onEntrer={onEntrer} />
+    </>
   )
 }
 
-const partJoueur = (v: VueVille) => v.parts.find((p) => p.teinte === 'joueur')?.part ?? 0
+const TROUVEES = 6
+const simple = (nom: string) => nom.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[-’']/g, ' ').toLowerCase().trim()
+
+/** Les villes dont un mot du nom commence ainsi, sans regarder les accents ni les majuscules. */
+export function chercher(villes: readonly VueVille[], debut: string): readonly VueVille[] {
+  const voulu = simple(debut)
+  return voulu ? villes.filter((v) => ` ${simple(v.nom)}`.includes(` ${voulu}`)).toSorted((a, b) => Number(simple(b.nom).startsWith(voulu)) - Number(simple(a.nom).startsWith(voulu))) : []
+}
+
+function Ailleurs({ villes, onEntrer }: { villes: readonly VueVille[]; onEntrer: (id: string) => void }) {
+  const [nom, setNom] = useState('')
+  const trouvees = chercher(villes, nom)
+  if (villes.length === 0) return null
+  return (
+    <section className="ailleurs">
+      <h3><label htmlFor="ville">Aller ailleurs</label> <span className="discret">{nombre(villes.length)} ville{villes.length > 1 ? 's' : ''}</span></h3>
+      <form onSubmit={(e) => { e.preventDefault(); if (trouvees[0]) onEntrer(trouvees[0].id) }}>
+        <input id="ville" type="search" autoComplete="off" placeholder="Nom d’une ville" value={nom} onChange={(e) => setNom(e.target.value)} />
+      </form>
+      <div role="status">{nom.trim() && trouvees.length === 0 && <p className="discret">Aucune ville de ce nom.</p>}</div>
+      <ul className="lieux">
+        {trouvees.slice(0, TROUVEES).map((v) => <li key={v.id}><button type="button" className="lien" onClick={() => onEntrer(v.id)}>{v.nom}</button> <span className="discret">{nombre(v.terrains)} à vendre</span></li>)}
+      </ul>
+    </section>
+  )
+}

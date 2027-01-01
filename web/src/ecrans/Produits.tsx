@@ -7,7 +7,8 @@ import { euros, nombre } from '../textes'
 import { Familles } from './Familles'
 import { FicheProduit } from './FicheProduit'
 
-interface Props { etat: Etat; choisi: string | null; famille: Famille | null; onChoisir: (id: string | null) => void; onFamille: (famille: Famille | null) => void }
+/** `couvert` : un volet est ouvert à la place de la fiche. */
+interface Props { etat: Etat; choisi: string | null; famille: Famille | null; couvert: boolean; onChoisir: (id: string | null) => void; onFamille: (famille: Famille | null) => void }
 
 /** La page des produits : elle demande le catalogue au serveur, une fois, puis le montre. */
 export function Produits(props: Props) {
@@ -29,7 +30,7 @@ export function deLaFamille(produits: readonly VueFicheProduit[], famille: Famil
   return produits.filter((p) => gardes.has(p.id))
 }
 
-function Gradins({ etat, choisi, famille, onChoisir, onFamille, produits: tous }: Props & { produits: readonly VueFicheProduit[] }) {
+function Gradins({ etat, choisi, famille, couvert, onChoisir, onFamille, produits: tous }: Props & { produits: readonly VueFicheProduit[] }) {
   const produits = useMemo(() => deLaFamille(tous, famille), [tous, famille])
   const places = useMemo(() => ranger(produits), [produits])
   const scene = useRef<HTMLDivElement>(null), etiquettes = useRef<HTMLDivElement>(null), libre = useRef<HTMLDivElement>(null)
@@ -49,9 +50,9 @@ function Gradins({ etat, choisi, famille, onChoisir, onFamille, produits: tous }
       </div>
       <div className="filtre"><Familles presentes={tous.flatMap((p) => p.vente?.famille ?? [])} choisie={famille} onChoisir={onFamille} /></div>
       <div ref={libre} className="libre" />
-      {produit
+      {!couvert && (produit
         ? <FicheProduit produit={produit} produits={produits} etat={etat} onChoisir={onChoisir} />
-        : <p className="panneau invite discret">Choisissez un produit pour voir sa chaîne.</p>}
+        : <p className="panneau invite discret">Choisissez un produit pour voir sa chaîne.</p>)}
       <p className="panneau legende">
         <span>{nombre(produits.length)} produits, de la matière au rayon</span>
         <span><i className="socle joueur" />Vous en produisez</span>

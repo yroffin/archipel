@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 )
 
 // Centimes compte l'argent, toujours en entiers. Un euro vaut 100 centimes.
@@ -17,7 +18,14 @@ func (c Centimes) String() string {
 	if c < 0 {
 		signe, c = "-", -c
 	}
-	return fmt.Sprintf("%s%d,%02d €", signe, c/100, c%100)
+	if c < Euros(100) {
+		return fmt.Sprintf("%s%d,%02d €", signe, c/100, c%100)
+	}
+	lu := strconv.Itoa(int((c + 50) / 100))
+	for i := len(lu) - 3; i > 0; i -= 3 {
+		lu = lu[:i] + "\u202f" + lu[i:] // l'espace fine que met aussi la page
+	}
+	return signe + lu + " €"
 }
 
 // Ingredient est ce qu'il faut pour fabriquer une unité.

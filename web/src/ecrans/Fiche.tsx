@@ -1,14 +1,19 @@
-import { useState } from 'react'
-import type { VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contrat'
-import { euros, explication, genres, nombre, pourcent, regards } from '../textes'
+import { type ReactNode, useState } from 'react'
+import type { VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contrat'
+import { dire, euros, explication, genres, nombre, pourcent } from '../textes'
 import { Confirmer } from './Confirmer'
+import { Reglage } from './Curseur'
 import { Devis } from './Devis'
 import { ListeDeProduits } from './Familles'
+import { Forme } from './Gauche'
 import { Gisement } from './Gisement'
+import { Onglets, Volet } from './Volet'
 
 interface Props {
   maison: VueMaison
   batiment: VueBatiment
+  /** Tous les problèmes en cours : la fiche montre ceux qui la touchent. */
+  alertes: readonly VueAlerte[]
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
   onRayon: (produit: string, ouvert: boolean) => void
@@ -16,50 +21,91 @@ interface Props {
   onLien: (de: string, a: string, ouvert: boolean) => void
   onPriorite: (atelier: string) => void
   onVendre: () => void
+  onChoisir: (id: string) => void
   onFermer: () => void
 }
 
-/** Tout ce que l'on sait d'un bâtiment, et ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onVendre, onFermer }: Props) {
-  const { details, rayons, genre } = batiment
+/** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
+export function Fiche({ maison, batiment, alertes, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onVendre, onChoisir, onFermer }: Props) {
+  const { id, details, rayons, genre, produit, niveau } = batiment
+  const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
+  if (!details) {
+    return (
+      <Volet nom="Bâtiment choisi" titre={batiment.nom} detail={detail} teinte={maison.teinte} onFermer={onFermer}>
+        {rayons.length > 0 && <Etals rayons={rayons} />}
+        <p className="discret">Ses stocks et ses comptes restent secrets.</p>
+      </Volet>
+    )
+  }
+  const boutique = genre === 'boutique'
   return (
-    <aside className="panneau fiche" aria-label="Bâtiment choisi">
-      <header>
-        <div>
-          <h2>{batiment.nom}</h2>
-          <p className="discret">{maison.nom} · {genres[genre]} · {batiment.produit} · niveau {batiment.niveau}</p>
-        </div>
-        <button type="button" onClick={onFermer}>Fermer</button>
-      </header>
-      {details && <p className={`etat ${details.etat}`}>{explication(genre, details.etat, details.manques)}{details.reprise > 0 && ` Réouverture le jour ${nombre(details.reprise)}.`}</p>}
-      {rayons.length > 0 && <Rayons rayons={rayons} stocks={details?.stocks} onPrix={onPrix} onRetirer={(produit) => onRayon(produit, false)} />}
-      <dl>
-        {details && <>
-          <dt>{genre === 'boutique' ? 'Vendu' : genre === 'extraction' ? 'Extrait' : 'Produit'} la veille</dt><dd>{nombre(details.fait)} / {nombre(details.capacite)}</dd>
-          {details.gisement && <Gisement gisement={details.gisement} rythme="au rythme actuel" />}
-          {genre !== 'boutique' && details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
-          <dt>Frais par jour</dt><dd>{euros(details.frais)}</dd>
-          <dt>Dépensé la veille</dt><dd>{euros(details.depenses)}</dd>
-          {genre === 'boutique' && <><dt>Encaissé la veille</dt><dd>{euros(details.ventes)}</dd></>}
-        </>}
-      </dl>
-      {!maison.joueur && <p className="discret">Ses stocks et ses comptes restent secrets.</p>}
-      {details && <>
-        {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
-        {details.liens.length > 0 && <Liens liens={details.liens} onLien={onLien} />}
-        {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
-        {details.produits.length > 0 && (genre === 'boutique'
-          ? <NouveauRayon produits={details.produits} onAjouter={(produit) => onRayon(produit, true)} />
-          : <AutreProduit details={details} onProduit={onProduit} />)}
-        <section>
-          <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
-            ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
-            : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}</Confirmer>
-        </section>
-      </>}
-    </aside>
+    <Volet nom="Bâtiment choisi" titre={batiment.nom} detail={detail} teinte={maison.teinte} onFermer={onFermer}>
+      <Causes id={id} genre={genre} details={details} alertes={alertes.filter((a) => a.batiment === id || a.touches.includes(id))} onChoisir={onChoisir} />
+      <Chiffres boutique={boutique} extraction={genre === 'extraction'} details={details} />
+      <Onglets nom="Ce bâtiment" onglets={[
+        boutique
+          ? { nom: 'Rayons', contenu: <>
+            <Rayons rayons={rayons} stocks={details.stocks} onPrix={onPrix} onRetirer={(p) => onRayon(p, false)} />
+            {details.produits.length > 0 && <NouveauRayon produits={details.produits} onAjouter={(p) => onRayon(p, true)} />}
+          </> }
+          : { nom: 'Production', contenu: <dl>
+            {details.gisement && <Gisement gisement={details.gisement} rythme="au rythme actuel" />}
+            {details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
+          </dl> },
+        { nom: 'Liens', contenu: <>
+          {details.liens.length > 0 ? <Liens liens={details.liens} onLien={onLien} /> : <p className="discret">Aucun de vos bâtiments de cette ville n’a besoin de lui, ni lui d’eux.</p>}
+          {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
+        </> },
+        { nom: 'Bâtiment', contenu: <>
+          <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>
+          {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
+          {!boutique && details.produits.length > 0 && <AutreProduit details={details} onProduit={onProduit} />}
+          <section>
+            <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
+              ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
+              : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}</Confirmer>
+          </section>
+        </> },
+      ]} />
+    </Volet>
   )
 }
+
+/** Pourquoi cela va mal. Un problème connu dit sa cause et mène à elle ; sinon, l'état du bâtiment l'explique. */
+function Causes({ id, genre, details: { etat, manques, reprise, perdus }, alertes, onChoisir }: { id: string; genre: VueBatiment['genre']; details: VueDetails; alertes: readonly VueAlerte[]; onChoisir: (id: string) => void }) {
+  if (alertes.length === 0) {
+    if (etat === 'marche') return null
+    return <p className={`etat ${etat}`}>{explication(genre, etat, manques)}{reprise > 0 && ` Réouverture le jour ${nombre(reprise)}.`}</p>
+  }
+  const grave = alertes.some((a) => a.souci !== 'trop')
+  return (
+    <div className={`etat ${grave ? 'manque' : 'plein'}`}>
+      {alertes.map((a) => {
+        const { titre, cause } = dire(a)
+        return (
+          <p key={`${a.souci} ${a.batiment} ${a.produit}`}>
+            <strong><Forme grave={a.souci === 'rupture' || a.souci === 'matiere'} />{titre}{a.souci === 'rupture' && ' en rayon'}</strong>
+            <span>{cause}.</span>
+            {a.batiment !== id && <button type="button" className="lien" onClick={() => onChoisir(a.batiment)}>Voir {a.nom}</button>}
+          </p>
+        )
+      })}
+      {perdus > 0 && <p>{perdus > 1 ? `${nombre(perdus)} clients sont repartis` : 'Un client est reparti'} sans rien hier.</p>}
+      {reprise > 0 && <p>Il est fermé, et rouvrira le jour {nombre(reprise)}.</p>}
+    </div>
+  )
+}
+
+/** Les trois chiffres qui disent si le bâtiment va bien. */
+function Chiffres({ boutique, extraction, details: { ventes, fait, clients, capacite, depenses, stocks } }: { boutique: boolean; extraction: boolean; details: VueDetails }) {
+  const sortie = stocks.at(-1)
+  const trois: [string, ReactNode][] = boutique
+    ? [['Encaissé hier', euros(ventes)], ['Clients servis', <Sur key="c" n={fait} total={clients} />], ['Capacité', pourcent(fait / capacite)]]
+    : [[extraction ? 'Extrait hier' : 'Produit hier', <Sur key="p" n={fait} total={capacite} />], ['En réserve', <Sur key="r" n={sortie?.quantite ?? 0} total={sortie?.place ?? 0} />], ['Dépensé hier', euros(depenses)]]
+  return <dl className="trois">{trois.map(([nom, valeur]) => <div key={nom}><dt>{nom}</dt><dd>{valeur}</dd></div>)}</dl>
+}
+
+const Sur = ({ n, total }: { n: number; total: number }) => <>{nombre(n)} <small>/ {nombre(total)}</small></>
 
 function Stock({ produit, quantite, place, qualite }: VueDetails['stocks'][number]) {
   return <><dt>{produit} en stock</dt><dd>{nombre(quantite)} / {nombre(place)}</dd><dt>Qualité : {produit.toLocaleLowerCase('fr')}</dt><dd>{pourcent(qualite)}</dd></>
@@ -80,7 +126,7 @@ function Travaux({ details: { prixAgrandir, peutPayer, devis }, onAgrandir }: { 
 function Liens({ liens, onLien }: { liens: VueDetails['liens']; onLien: Props['onLien'] }) {
   return (
     <section>
-      <h3>Liens</h3>
+      <h3>Livraisons</h3>
       <ul className="liens">
         {liens.map((l) => (
           <li key={`${l.de} ${l.a}`}>
@@ -138,45 +184,43 @@ function AutreProduit({ details: { produits, arret }, onProduit }: { details: Vu
   )
 }
 
-/** Un rayon par ligne. Chez le joueur, un clic choisit celui dont on règle le prix. Un rival ne montre pas ses stocks. */
-function Rayons({ rayons, stocks, onPrix, onRetirer }: { rayons: readonly VueRayon[]; stocks?: VueDetails['stocks']; onPrix: Props['onPrix']; onRetirer: (produit: string) => void }) {
-  const [choisi, setChoisi] = useState(rayons[0]?.id)
-  const rang = Math.max(0, rayons.findIndex((r) => r.id === choisi))
-  const rayon = rayons[rang]
+/** Ce que l'on voit des rayons d'un concurrent. */
+function Etals({ rayons }: { rayons: readonly VueRayon[] }) {
   return (
-    <>
-      <table className="offres rayons">
-        <thead><tr><th>Rayon</th><th>Prix</th><th>Clients</th><th>Part</th>{stocks && <th>Stock</th>}</tr></thead>
-        <tbody>
-          {rayons.map((r, i) => {
-            const vide = stocks && stocks[i]?.quantite === 0
-            return (
-              <tr key={r.id}>
-                <td>{stocks && rayons.length > 1 ? <button type="button" className="lien" aria-pressed={i === rang} onClick={() => setChoisi(r.id)}>{r.produit}</button> : r.produit}</td>
-                <td>{euros(r.prix)}</td><td>{nombre(r.demande)}</td><td>{pourcent(r.part)}</td>
-                {stocks && <td className={vide ? 'alerte' : ''}>{vide ? 'vide' : nombre(stocks[i]?.quantite ?? 0)}</td>}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      {stocks && rayon && <Reglage key={`${rayon.id} ${rayon.prix}`} rayon={rayon} stock={stocks[rang]} onPrix={(prix) => onPrix(rayon.id, prix)} />}
-      {stocks && rayon && rayons.length > 1 && <Confirmer key={rayon.id} libelle={`Retirer le rayon « ${rayon.produit.toLocaleLowerCase('fr')} »`} onOui={() => onRetirer(rayon.id)}>Son stock est perdu.</Confirmer>}
-    </>
+    <table className="offres">
+      <thead><tr><th>Rayon</th><th>Prix</th><th>Clients</th><th>Part</th></tr></thead>
+      <tbody>{rayons.map((r) => <tr key={r.id}><td>{r.produit}</td><td>{euros(r.prix)}</td><td>{nombre(r.demande)}</td><td>{pourcent(r.part)}</td></tr>)}</tbody>
+    </table>
   )
 }
 
-/** Le prix choisi ne part au serveur qu'avec le bouton. */
-function Reglage({ rayon, stock, onPrix }: { rayon: VueRayon; stock?: VueDetails['stocks'][number]; onPrix: (prix: number) => void }) {
-  const [choisi, setChoisi] = useState(rayon.prix)
+/** Vos rayons, un par ligne. Un clic choisit celui dont on règle le prix. */
+function Rayons({ rayons, stocks, onPrix, onRetirer }: { rayons: readonly VueRayon[]; stocks: VueDetails['stocks']; onPrix: Props['onPrix']; onRetirer: (produit: string) => void }) {
+  const [choisi, setChoisi] = useState(rayons[0]?.id)
+  const rang = Math.max(0, rayons.findIndex((r) => r.id === choisi))
   return (
-    <div className="prix">
-      <div><label htmlFor="prix">Votre prix : {rayon.produit.toLocaleLowerCase('fr')}</label><output htmlFor="prix">{euros(choisi)}</output></div>
-      <input id="prix" type="range" min={rayon.pas} max={rayon.prixMaximal} step={rayon.pas} value={choisi} onChange={(e) => setChoisi(Number(e.target.value))} />
-      <p className="discret">Coût de revient {euros(rayon.cout)}, prix habituel {euros(rayon.prixReference)}. {regards[rayon.regard]}</p>
-      {stock && <p className="discret">En stock : {nombre(stock.quantite)} / {nombre(stock.place)}, qualité {pourcent(stock.qualite)}.</p>}
-      {choisi < rayon.cout && <p className="alerte">À ce prix, vous vendez à perte.</p>}
-      <button type="button" className="principal" disabled={choisi === rayon.prix} onClick={() => onPrix(choisi)}>Afficher ce prix</button>
-    </div>
+    <ul className="rayons">
+      {rayons.map((r, i) => {
+        const { quantite = 0, place = 0, qualite = 0 } = stocks[i] ?? {}
+        return (
+          <li key={r.id}>
+            <div className="rayon">
+              {rayons.length > 1 ? <button type="button" className="lien" aria-expanded={i === rang} onClick={() => setChoisi(r.id)}>{r.produit}</button> : <strong>{r.produit}</strong>}
+              <dl>
+                <div><dt>Clients</dt><dd>{nombre(r.demande)}</dd></div>
+                <div><dt>Part</dt><dd>{pourcent(r.part)}</dd></div>
+                <div><dt>Prix</dt><dd>{euros(r.prix)}</dd></div>
+                <div className="reserve"><dt className={quantite === 0 ? 'alerte' : ''}>{quantite === 0 ? 'Stock vide' : `Stock ${nombre(quantite)} / ${nombre(place)}`}</dt><dd><span className="jauge"><i style={{ width: `${place ? 100 * quantite / place : 0}%` }} /></span></dd></div>
+              </dl>
+            </div>
+            {i === rang && <>
+              <Reglage key={`${r.id} ${r.prix}`} rayon={r} onPrix={(prix) => onPrix(r.id, prix)} />
+              {quantite > 0 && <p className="discret">Qualité en rayon : {pourcent(qualite)}.</p>}
+              {rayons.length > 1 && <Confirmer key={r.id} libelle={`Retirer le rayon « ${r.produit.toLocaleLowerCase('fr')} »`} onOui={() => onRetirer(r.id)}>Son stock est perdu.</Confirmer>}
+            </>}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

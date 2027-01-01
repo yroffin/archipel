@@ -32,6 +32,7 @@ Ce qui tranche en cas de doute :
 | 0004 | Extraire sable, argile et gaz, et en faire de la vaisselle et des carafes | moyenne | 0002, 0003 | fait |
 | 0016 | Voir les produits et leurs chaînes en 3D, et ce qu'il manque pour en vendre | moyenne | 0004 | fait |
 | 0005 | Croiser les chaînes : 32 produits dont 14 vendus, des matières partagées | grande | 0004, 0016 | fait |
+| 0017 | Voir d'un coup d'œil ce qui cloche, pourquoi, et où l'on gagne | grande | 0005, 0016 | fait |
 | **2. L'argent compte** | | | | |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0002, 0003, 0006 | à faire |
@@ -97,44 +98,60 @@ avec des erreurs claires.
 
 ## La comparaison avec les deux jeux
 
-Faite le 2027-01-01 sur `develop` (b0aed55), avant l'étape 0001. Un numéro renvoie à une étape du plan.
+Refaite le 2027-01-01 sur `develop` (0bbb414, version 0.9), après les étapes 0000 à 0004 et 0016. La première datait d'avant l'étape 0001.
+Un numéro renvoie à une étape du plan ; l'étape 0005 n'est pas comptée.
 
-| Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Choix |
+| Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
-| Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | une chaîne : blé, pain | 0002, 0004, 0005, 0011, 0012 |
-| Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un produit par boutique | 0002 |
+| Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 16 produits dont 7 vendus, deux transformations au plus | en partie ; suite en 0005, 0011, 0012 |
+| Matières du sol | des réserves qui s'épuisent | ressources infinies en option | sable, argile et gaz, des gisements qui se vident | acquis (0004) ; pétrole, fer et lithium en 0011 |
+| Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
+| Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
-| Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains à l'usage fixé par la map | 0003 |
-| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | non | 0010 |
-| Transport | non vérifié | camion, train, bateau, dirigeable, payés au trajet | gratuit, dans une seule ville | 0009 |
-| Rivaux | actifs, agressivité réglable | présents, mais peu gênants | baissent leurs prix, n'achètent rien | 0007 |
-| But | scénarios avec objectifs, et bac à sable | fabriquer un produit final, surtout un bac à sable | aucun, on s'arrête à la faillite | 0008 |
-| Comptes | rapports par produit, entreprise et ville | non vérifié | la veille seulement, pour toute la maison | 0001 |
-| Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | 0013 |
-| Emprunt | oui, à taux variable | oui, trois prêts au plus | non, mais 2 000 € de découvert | 0014 |
-| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | 0015 |
+| Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
+| Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville sur 30 jours, pour la maison sur un an ; par bâtiment, la veille | en partie (0001) ; rien par produit |
+| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix et agrandissent, n'achètent rien | en retard, 0007 |
+| But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | aucun, on s'arrête à la faillite | en retard, 0008 |
+| Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit, dans une seule ville | en retard, 0009 |
+| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | non | en retard, 0010 |
+| Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
+| Emprunt | oui, à taux variable | oui, trois prêts au plus | non, mais 2 000 € de découvert | en retard, 0014 |
+| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0015 |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
-| Contrats | non vérifié | oui, avec délai et pénalité | non | plus tard |
+| Contrats | un accord de prix, sans délai ni pénalité | oui, avec délai et pénalité | non | plus tard |
 | Événements | émeutes, maladies, découvertes | événements économiques | la météo des récoltes | plus tard |
 | Villes | réglages par ville | grandissent si elles sont bien servies | population fixe | plus tard |
-| Éditeur de map | oui | non vérifié | fichier YAML | acquis |
-| Pollution | non vérifié | oui | non | écarté |
+| Éditeur de map | oui | éditeur de scénarios : villes, ressources, commerces | fichier YAML | acquis, sans écran d'édition |
+| Pollution | absente du manuel | oui | non | écarté |
+
+Ce que l'on en retient :
+- **La première vague a comblé l'essentiel du retard pour produire.** Il y a de quoi choisir : quoi vendre, où construire, d'où vient la
+  matière. L'étape 0005 ajoute les matières que l'on se dispute.
+- **Le retard est maintenant dans ce qui résiste au joueur** : des rivaux qui s'étendent et un but à atteindre. C'est la deuxième vague, et
+  l'ordre du plan ne change pas.
+- **Un manque sans étape : le résultat par produit.** Les deux autres jeux le donnent. Avec 14 produits vendus, on voudra savoir lequel
+  rapporte. Il peut rejoindre l'étape 0006, à décider à son début.
 
 ## Ce que montrent les chiffres
-Mesuré le 2027-01-01 après l'étape 0002 (c5bb3ae), sur la map de France, graine 1, aux prix de départ.
+Mesuré le 2027-01-01 après l'étape 0016 (0bbb414), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.
 
-| Le joueur… | Résultat |
-| --- | --- |
-| ne fait rien pendant un an | 12 000 → 402 000 € |
-| passe tout au niveau 2 à partir du jour 60 | faillite au jour 64 |
-| achète la chaîne du vin le premier jour | faillite au jour 7 |
-| achète la chaîne de la brioche le premier jour | 132 000 € au jour 120, contre 122 000 € sans rien acheter |
-| achète la chaîne du vin au jour 30 | 102 000 € au jour 120 |
+| Le joueur… | Au jour 120 | Au bout d'un an |
+| --- | --- | --- |
+| ne fait rien | 123 000 € | 12 000 → 401 000 € |
+| ouvre la vaisselle le premier jour | 143 000 € | 482 000 € |
+| ouvre la carafe au jour 60 | 129 000 € | 508 000 € |
+| achète la chaîne du vin au jour 30 | 102 000 € | 373 000 € |
+| achète la chaîne du vin le premier jour | faillite au jour 8 | |
+| achète la chaîne de la brioche le premier jour | faillite au jour 9 | |
+| ouvre la carafe le premier jour | faillite au jour 7 | |
+| passe tout au niveau 2 au jour 60 | faillite au jour 61 | |
 
-- **L'attente est toujours récompensée** : la caisse est multipliée par 33 en un an, sans un seul ordre.
-- **Grandir est dangereux sans le dire** : remplir des réserves neuves coûte souvent plus que la caisse. Même sans rien acheter, elle passe de
-  12 000 à 6 400 € dans les quinze premiers jours. D'où l'avertissement ajouté à l'étape 0003.
-- **Les rivaux dorment sur leur argent** : 2,9 et 3,6 millions d'euros au bout d'un an, et 532 terrains toujours libres. C'est l'étape 0007.
+- **Attendre rapporte toujours beaucoup** : la caisse est multipliée par 33 en un an, sans un seul ordre. Mais un bon choix au bon moment
+  fait mieux, de 20 à 27 %.
+- **Grandir trop tôt ruine encore**, parce que remplir des réserves neuves coûte souvent plus que la caisse. Depuis l'étape 0003, la fiche
+  prévient avant l'achat. Même sans rien acheter, la caisse passe de 12 000 à 7 000 € dans les quinze premiers jours.
+- **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse. C'est l'étape 0006.
+- **Les rivaux dorment sur leur argent** : 1,5 et 2,2 millions d'euros au bout d'un an, et 653 terrains toujours à vendre. C'est l'étape 0007.
 
 Limite : une seule graine, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont nettes, les montants exacts ne
 le sont pas.
@@ -142,9 +159,12 @@ le sont pas.
 ## Sources
 - Capitalism Plus : [Wikipédia](https://en.wikipedia.org/wiki/Capitalism_(video_game)), [GOG](https://www.gog.com/en/game/capitalism_plus),
   [GameSpot](https://www.gamespot.com/pc/strategy/capitalismplus/review.html), et le
-  [manuel de Capitalism](https://discmaster.textfiles.com/file/22564/GAMBLERCD27B.BIN/Manual/cap.pdf), le jeu de 1995 qu'il prolonge.
+  [manuel de Capitalism](https://discmaster.textfiles.com/file/22564/GAMBLERCD27B.BIN/Manual/cap.pdf), le jeu de 1995 qu'il prolonge :
+  transport, réserves, guide des fabrications, accord de prix et rapports viennent de lui.
 - Rise of Industry : [Steam](https://store.steampowered.com/app/671440/Rise_of_Industry/),
   [Wikipédia](https://en.wikipedia.org/wiki/Rise_of_Industry), [PC Gamer](https://www.pcgamer.com/uk/rise-of-industry-review),
   [Wccftech](https://wccftech.com/review/rise-of-industry-business-before-pleasure/),
+  [Select Button](https://selectbutton.com/reviews/rise-of-industry-review) pour le budget, les modes et les rivaux,
+  les [notes de version](https://www.gogdb.org/product/1259329786/releasenotes) pour l'éditeur et les ressources infinies,
   [les commerces](https://riseofindustry.fandom.com/wiki/Shops) et un [guide](https://gridworksguides.com/guides/rise-of-industry-build-guide.html).
 - « Non vérifié » veut dire que ces pages n'en parlent pas assez, pas que la fonction n'existe pas.

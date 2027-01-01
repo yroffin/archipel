@@ -1,0 +1,344 @@
+package application
+
+import (
+	"cmp"
+	"slices"
+
+	"github.com/yroffin/archipel/internal/domaine"
+)
+
+// Souci est ce qui cloche chez le joueur.
+type Souci string
+
+const (
+	Rupture Souci = "rupture" // des clients repartent sans rien : le rayon est vide
+	Matiere Souci = "matiere" // un atelier s'arrête, faute d'un ingrédient
+	Taille  Souci = "taille"  // une boutique a plus de clients qu'elle ne peut en servir
+	Trop    Souci = "trop"    // un atelier fait plus que ses boutiques ne vendent
+)
+
+// Soucis les donne tous, le plus grave d'abord.
+var Soucis = []Souci{Rupture, Matiere, Taille, Trop}
+
+// VueAlerte est un problème en cours, avec sa cause et deux chiffres. Elle se lit dans l'état du jour : rien n'en est gardé (décision 0017).
+type VueAlerte struct {
+	Souci    Souci  `json:"souci"`
+	Produit  string `json:"produit"`  // le nom de celui qui manque, ou qui est de trop ; vide pour une question de taille
+	Ville    string `json:"ville"`    // vide sur une map à un niveau
+	NomVille string `json:"nomVille"` // celui de la ville
+	Batiment string `json:"batiment"` // l'id de celui qui est en cause
+	Nom      string `json:"nom"`      // son nom
+	// Fait et Voulu sont ce qui est produit en un jour et ce qui est demandé. Quand il y en a trop : ce qui attend en réserve et ce qui se
+	// vend en un jour.
+	Fait  int `json:"fait"`
+	Voulu int `json:"voulu"`
+	// Fournisseurs est le nombre de bâtiments reliés qui font ce produit : les chiffres les comptent tous. À 0, personne n'en livre.
+	Fournisseurs int  `json:"fournisseurs"`
+	Suffit       bool `json:"suffit"` // ils en font assez : les réserves se remplissent
+	// Touches donne les bâtiments qui en souffrent, sans celui qui est en cause.
+	Touches []string `json:"touches"`
+}
+
+// VueChaine suit un produit vendu dans une ville, de la matière à la boutique. Sans nom, elle réunit ce qui ne sert à aucune autre.
+type VueChaine struct {
+	Nom      string       `json:"nom"`
+	Maillons []VueMaillon `json:"maillons"`
+}
+
+// VueMaillon réunit les bâtiments du joueur qui font la même chose dans une ville.
+type VueMaillon struct {
+	Nom       string        `json:"nom"` // celui du produit ; vide pour les boutiques
+	Genre     domaine.Genre `json:"genre"`
+	Batiments []string      `json:"batiments"` // vide s'il reste à ouvrir
+	Etat      domaine.Etat  `json:"etat"`      // le pire des leurs ; pour des boutiques, celui de ce rayon
+	Fait      int           `json:"fait"`      // produit ou vendu la veille
+	Vides     int           `json:"vides"`     // les rayons vides
+}
+
+// quartier est ce que le joueur a dans une ville, ou partout sur une map à un niveau.
+type quartier struct {
+	id, nom   string
+	batiments []*domaine.Batiment
+}
+
+// quartiers range les bâtiments du joueur par ville, dans l'ordre de la map. Une ville choisie les limite à elle.
+func (v *MondeVivant) quartiers(pl plateau) []quartier {
+	joueur, ou := v.joueur(), map[string]string{}
+	for _, n := range v.monde.Carte.Noeuds {
+		ou[n.Id] = n.Ville
+	}
+	var tous []quartier
+	for _, ville := range append([]domaine.Ville{{}}, v.monde.Villes...) {
+		if pl.ville != "" && ville.Id != pl.ville {
+			continue
+		}
+		q := quartier{id: ville.Id, nom: ville.Nom}
+		for i := range joueur.Batiments {
+			if b := &joueur.Batiments[i]; ou[b.Id] == ville.Id {
+				q.batiments = append(q.batiments, b)
+			}
+		}
+		if len(q.batiments) > 0 {
+			tous = append(tous, q)
+		}
+	}
+	return tous
+}
+
+// voirAlertes donne ce qui cloche, le plus grave d'abord. La carte ne garde que ce qui fait perdre des clients ou arrête un atelier.
+func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
+	type pesee struct {
+		VueAlerte
+		perte int
+	}
+	var tout []pesee
+	liens := v.monde.LiensOuverts()
+	for _, q := range v.quartiers(pl) {
+		g := reseau{v.catalogue, q.batiments, liens}
+		ajouter := func(a VueAlerte, perte int) {
+			a.Ville, a.NomVille = q.id, q.nom
+			tout = append(tout, pesee{a, perte})
+		}
+		rompus := map[string]bool{}
+		for _, p := range v.catalogue.Produits {
+			var rayons, ateliers []*domaine.Batiment
+			perdus := 0
+			for _, b := range q.batiments {
+				if r := rayon(b, p.Id); r != nil && r.EnRupture() {
+					rayons = append(rayons, b)
+					perdus += r.Demande - r.Fait
+				}
+				if slices.Contains(b.Manquants(v.catalogue), p.Id) {
+					ateliers = append(ateliers, b)
+				}
+			}
+			if len(rayons) > 0 {
+				rompus[p.Id] = true
+				ajouter(g.expliquer(Rupture, p, rayons), perdus)
+			}
+			if len(ateliers) > 0 {
+				a := g.expliquer(Matiere, p, ateliers)
+				ajouter(a, a.Voulu-a.Fait)
+			}
+		}
+		if pl.niveaux == 2 && pl.ville == "" {
+			continue
+		}
+		for _, b := range q.batiments {
+			p, _ := v.catalogue.Produit(b.Produit)
+			switch {
+			case b.Etat == domaine.Sature:
+				voulu := clients(b)
+				ajouter(VueAlerte{Souci: Taille, Batiment: b.Id, Nom: b.Nom, Fait: b.Capacite(v.catalogue), Voulu: voulu, Touches: []string{}}, voulu-b.Fait)
+			case b.Genre == domaine.Atelier && b.Etat == domaine.Plein && p.Besoin > 0 && !rompus[p.Id]:
+				vendus := 0
+				for _, a := range g.clients([]*domaine.Batiment{b}, p.Id) {
+					if r := rayon(a, p.Id); r != nil {
+						vendus += r.Fait
+					}
+				}
+				ajouter(VueAlerte{Souci: Trop, Produit: p.Nom, Batiment: b.Id, Nom: b.Nom, Fait: b.Sortie.Quantite, Voulu: vendus, Touches: []string{}}, 0)
+			}
+		}
+	}
+	slices.SortStableFunc(tout, func(a, b pesee) int {
+		return cmp.Or(cmp.Compare(slices.Index(Soucis, a.Souci), slices.Index(Soucis, b.Souci)), cmp.Compare(b.perte, a.perte))
+	})
+	alertes := []VueAlerte{}
+	for _, a := range tout {
+		alertes = append(alertes, a.VueAlerte)
+	}
+	return alertes
+}
+
+// reseau relie les bâtiments d'un quartier.
+type reseau struct {
+	catalogue domaine.Catalogue
+	batiments []*domaine.Batiment
+	liens     []domaine.Lien
+}
+
+// fournisseurs donne ceux qui livrent ce produit à l'un de ces bâtiments.
+func (g reseau) fournisseurs(a []*domaine.Batiment, produit string) []*domaine.Batiment {
+	return g.garder(func(b *domaine.Batiment) bool {
+		return b.Sortie.Produit == produit && slices.ContainsFunc(a, func(x *domaine.Batiment) bool { return slices.ContainsFunc(g.liens, lie(b, x)) })
+	})
+}
+
+// clients donne ceux que l'un de ces bâtiments livre en ce produit.
+func (g reseau) clients(de []*domaine.Batiment, produit string) []*domaine.Batiment {
+	return g.garder(func(b *domaine.Batiment) bool {
+		return b.Recoit(produit) && slices.ContainsFunc(de, func(x *domaine.Batiment) bool { return slices.ContainsFunc(g.liens, lie(x, b)) })
+	})
+}
+
+func (g reseau) garder(si func(*domaine.Batiment) bool) []*domaine.Batiment {
+	var gardes []*domaine.Batiment
+	for _, b := range g.batiments {
+		if si(b) {
+			gardes = append(gardes, b)
+		}
+	}
+	return gardes
+}
+
+func lie(de, a *domaine.Batiment) func(domaine.Lien) bool {
+	return func(l domaine.Lien) bool { return l.De == de.Id && l.A == a.Id }
+}
+
+// expliquer cherche qui n'en livre pas assez à ces bâtiments. De plusieurs fournisseurs, il nomme celui qui travaille le moins.
+func (g reseau) expliquer(souci Souci, p domaine.Produit, touches []*domaine.Batiment) VueAlerte {
+	a := VueAlerte{Souci: souci, Produit: p.Nom, Batiment: touches[0].Id, Nom: touches[0].Nom, Touches: []string{}}
+	fournisseurs, demandeurs := g.fournisseurs(touches, p.Id), touches
+	if a.Fournisseurs = len(fournisseurs); a.Fournisseurs > 0 {
+		demandeurs = g.clients(fournisseurs, p.Id)
+		lent := slices.MinFunc(fournisseurs, func(x, y *domaine.Batiment) int {
+			return cmp.Compare(x.Fait*y.Capacite(g.catalogue), y.Fait*x.Capacite(g.catalogue))
+		})
+		a.Batiment, a.Nom = lent.Id, lent.Nom
+	}
+	for _, b := range fournisseurs {
+		a.Fait += b.Fait
+	}
+	for _, b := range demandeurs {
+		a.Voulu += g.besoin(b, p.Id)
+	}
+	a.Suffit = a.Fournisseurs > 0 && a.Fait >= a.Voulu
+	for _, b := range touches {
+		if b.Id != a.Batiment {
+			a.Touches = append(a.Touches, b.Id)
+		}
+	}
+	return a
+}
+
+// besoin est ce qu'un bâtiment demande d'un produit en un jour : ses clients de la veille, ou de quoi travailler à plein.
+func (g reseau) besoin(b *domaine.Batiment, produit string) int {
+	if r := rayon(b, produit); r != nil {
+		return r.Demande
+	}
+	if b.Etat == domaine.Arret {
+		return 0
+	}
+	p, _ := g.catalogue.Produit(b.Produit)
+	for _, i := range p.Recette {
+		if i.Produit == produit {
+			return i.Quantite * b.Capacite(g.catalogue)
+		}
+	}
+	return 0
+}
+
+func rayon(b *domaine.Batiment, produit string) *domaine.Rayon {
+	for i := range b.Rayons {
+		if b.Rayons[i].Produit == produit {
+			return &b.Rayons[i]
+		}
+	}
+	return nil
+}
+
+// clients compte ceux qui sont venus la veille dans une boutique.
+func clients(b *domaine.Batiment) int {
+	n := 0
+	for _, r := range b.Rayons {
+		n += r.Demande
+	}
+	return n
+}
+
+// pires range les états, le plus grave d'abord.
+var pires = []domaine.Etat{domaine.Manque, domaine.Sature, domaine.Vide, domaine.Arret, domaine.Plein, domaine.Marche}
+
+// voirChaines donne, sur le plateau d'une ville, une chaîne par produit que le joueur y vend ou y fabrique pour le vendre. Chacun de ses
+// bâtiments y est au moins une fois.
+func (v *MondeVivant) voirChaines(pl plateau) []VueChaine {
+	chaines := []VueChaine{}
+	if pl.niveaux == 2 && pl.ville == "" {
+		return chaines
+	}
+	for _, q := range v.quartiers(pl) {
+		ranges := map[string]bool{}
+		for _, p := range v.catalogue.Produits {
+			if p.Besoin == 0 || !slices.ContainsFunc(q.batiments, func(b *domaine.Batiment) bool { return b.Produit == p.Id || rayon(b, p.Id) != nil }) {
+				continue
+			}
+			c, utiles := VueChaine{Nom: p.Nom}, v.recettes(p.Id)
+			for _, etape := range v.catalogue.Produits {
+				if utiles[etape.Id] {
+					ranges[etape.Id] = true
+					c.Maillons = append(c.Maillons, v.maillon(q, etape))
+				}
+			}
+			c.Maillons = append(c.Maillons, boutiques(q, p.Id))
+			chaines = append(chaines, c)
+		}
+		reste := VueChaine{}
+		for _, p := range v.catalogue.Produits {
+			if m := v.maillon(q, p); !ranges[p.Id] && len(m.Batiments) > 0 {
+				reste.Maillons = append(reste.Maillons, m)
+			}
+		}
+		if len(reste.Maillons) > 0 {
+			chaines = append(chaines, reste)
+		}
+	}
+	return chaines
+}
+
+// recettes donne un produit et tout ce qu'il faut pour le faire, jusqu'aux matières.
+func (v *MondeVivant) recettes(produit string) map[string]bool {
+	tous := map[string]bool{produit: true}
+	for _, p := range slices.Backward(v.catalogue.Produits) { // un ingrédient vient avant ce qui l'utilise
+		if tous[p.Id] {
+			for _, i := range p.Recette {
+				tous[i.Produit] = true
+			}
+		}
+	}
+	return tous
+}
+
+// maillon réunit ceux qui font ce produit.
+func (v *MondeVivant) maillon(q quartier, p domaine.Produit) VueMaillon {
+	m := VueMaillon{Nom: p.Nom, Genre: domaine.Ferme, Batiments: []string{}, Etat: domaine.Marche}
+	for _, g := range domaine.Genres {
+		if g != domaine.Boutique && v.catalogue.PeutFaire(g, p.Id) {
+			m.Genre = g
+		}
+	}
+	for _, b := range q.batiments {
+		if b.Produit == p.Id && b.Genre != domaine.Boutique {
+			m.ajouter(b.Id, b.Etat, b.Fait)
+		}
+	}
+	return m
+}
+
+// boutiques réunit celles qui vendent ce produit. Leur état est celui de ce rayon : un autre, vide, ne le change pas.
+func boutiques(q quartier, produit string) VueMaillon {
+	m := VueMaillon{Genre: domaine.Boutique, Batiments: []string{}, Etat: domaine.Marche}
+	for _, b := range q.batiments {
+		r := rayon(b, produit)
+		if r == nil {
+			continue
+		}
+		etat := domaine.Marche
+		if r.EnRupture() {
+			etat = domaine.Manque
+			m.Vides++
+		} else if b.Etat == domaine.Sature {
+			etat = domaine.Sature
+		}
+		m.ajouter(b.Id, etat, r.Fait)
+	}
+	return m
+}
+
+func (m *VueMaillon) ajouter(id string, etat domaine.Etat, fait int) {
+	m.Batiments = append(m.Batiments, id)
+	m.Fait += fait
+	if slices.Index(pires, etat) < slices.Index(pires, m.Etat) {
+		m.Etat = etat
+	}
+}

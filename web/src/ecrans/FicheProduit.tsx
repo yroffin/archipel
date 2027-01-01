@@ -1,6 +1,7 @@
 import type { Etat, VueFicheProduit } from '../api/contrat'
 import { chaine } from '../rendu/rangement'
 import { euros, nombre, regards } from '../textes'
+import { Volet } from './Volet'
 
 interface Props {
   produit: VueFicheProduit
@@ -22,11 +23,7 @@ export function FicheProduit({ produit, produits, etat, onChoisir }: Props) {
   const eclaires = chaine(produits, produit.id)
   const nature = vente ? 'Produit vendu' : recette.length ? 'À transformer' : 'Matière'
   return (
-    <aside className="panneau fiche" aria-label={nom}>
-      <header>
-        <div><h2>{nom}</h2><p className="discret">{nature} · {batiment.toLocaleLowerCase('fr')}</p></div>
-        <button type="button" onClick={() => onChoisir(null)}>Fermer</button>
-      </header>
+    <Volet nom={nom} titre={nom} detail={`${nature} · ${batiment.toLocaleLowerCase('fr')}`} onFermer={() => onChoisir(null)}>
       <dl className="montants">
         <div><dt>Coût de revient</dt><dd>{euros(cout)}</dd></div>
         {vente && <>
@@ -61,6 +58,6 @@ export function FicheProduit({ produit, produits, etat, onChoisir }: Props) {
           <p className="discret">{regards[vente.regard]}</p>
         </section>
       )}
-    </aside>
+    </Volet>
   )
 }

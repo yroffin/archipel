@@ -5,6 +5,7 @@ import { euros, genres, nombre } from '../textes'
 import { Devis } from './Devis'
 import { ListeDeProduits, parFamille } from './Familles'
 import { Gisement } from './Gisement'
+import { Volet } from './Volet'
 
 interface Props { terrain: VueTerrain; onConstruire: (genre: Genre, produits: readonly string[]) => void; onFermer: () => void }
 
@@ -17,14 +18,7 @@ export function FicheTerrain({ terrain: t, onConstruire, onFermer }: Props) {
   const devis = useDevis(t, choix.genre, choix.produits, usage?.devis)
   if (!usage) return null
   return (
-    <aside className="panneau fiche" aria-label="Terrain choisi">
-      <header>
-        <div>
-          <h2>{t.nom}</h2>
-          <p className="discret">{libre ? 'Terrain libre à vendre : à vous de choisir' : `Terrain à vendre · ${genres[usage.genre]} · ${usage.nom}`}</p>
-        </div>
-        <button type="button" onClick={onFermer}>Fermer</button>
-      </header>
+    <Volet nom="Terrain choisi" titre={t.nom} detail={libre ? 'Terrain libre à vendre : à vous de choisir' : `Terrain à vendre · ${genres[usage.genre]} · ${usage.nom}`} onFermer={onFermer}>
       {libre && <>
         <div className="choix" role="group" aria-label="Genre du bâtiment">
           {[...new Set(t.usages.map((u) => u.genre))].map((g) => (
@@ -46,7 +40,7 @@ export function FicheTerrain({ terrain: t, onConstruire, onFermer }: Props) {
         {!t.peutPayer && <p className="discret">La caisse ne suffit pas encore.</p>}
       </div>
       <p className="discret">Il ouvre aussitôt, sans stock, et se relie seul à vos bâtiments de la ville.</p>
-    </aside>
+    </Volet>
   )
 }
 

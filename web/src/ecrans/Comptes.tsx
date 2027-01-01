@@ -1,6 +1,7 @@
 import type { VueBilan } from '../api/contrat'
 import { euros, nombre } from '../textes'
 import { Courbes } from './Courbes'
+import { Volet } from './Volet'
 
 interface Props { bilan: VueBilan; onEntrer: (ville: string) => void; onFermer: () => void }
 
@@ -8,8 +9,7 @@ interface Props { bilan: VueBilan; onEntrer: (ville: string) => void; onFermer: 
 export function Comptes({ bilan, onEntrer, onFermer }: Props) {
   const { jours, villes, total, investi, caisses } = bilan
   return (
-    <section className="panneau comptes" role="dialog" aria-label="Comptes">
-      <header><h2>Comptes</h2><button type="button" onClick={onFermer}>Fermer</button></header>
+    <Volet nom="Comptes" titre="Comptes" detail="Où se gagne l’argent, et la tendance" onFermer={onFermer}>
       {caisses.length === 0 ? <p>Les comptes commencent au prochain jour.</p> : <>
         <table className="offres">
           <caption className="discret">{jours > 1 ? `Les ${nombre(jours)} derniers jours` : 'Le dernier jour'}</caption>
@@ -27,7 +27,7 @@ export function Comptes({ bilan, onEntrer, onFermer }: Props) {
         <Courbes bilan={bilan} />
       </>}
       {investi !== 0 && <p>{investi > 0 ? 'Terrains et travaux' : 'Reventes, moins les terrains et travaux'} : <strong>{euros(Math.abs(investi))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
-    </section>
+    </Volet>
   )
 }
 

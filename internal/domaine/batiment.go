@@ -177,18 +177,27 @@ func (b Batiment) Recoit(produit string) bool {
 		slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit })
 }
 
-// Manques nomme les ingrédients qui ont arrêté un atelier la veille : ceux dont il ne reste pas de quoi faire une unité de plus.
-func (b Batiment) Manques(c Catalogue) []string {
-	var noms []string
+// Manquants donne les ingrédients qui ont arrêté un atelier la veille : ceux dont il ne reste pas de quoi faire une unité de plus.
+func (b Batiment) Manquants(c Catalogue) []string {
+	var ids []string
 	if b.Genre != Atelier || b.Etat != Manque {
-		return noms
+		return ids
 	}
 	p, _ := c.Produit(b.Produit)
 	for i, besoin := range p.Recette {
 		if b.Entrees[i].Quantite < besoin.Quantite {
-			ingredient, _ := c.Produit(besoin.Produit)
-			noms = append(noms, ingredient.Nom)
+			ids = append(ids, besoin.Produit)
 		}
+	}
+	return ids
+}
+
+// Manques les nomme.
+func (b Batiment) Manques(c Catalogue) []string {
+	var noms []string
+	for _, id := range b.Manquants(c) {
+		ingredient, _ := c.Produit(id)
+		noms = append(noms, ingredient.Nom)
 	}
 	return noms
 }
