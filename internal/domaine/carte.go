@@ -15,6 +15,8 @@ const (
 	maisonsMax = 4
 	// CentreVille est le genre des nœuds où vivent les clients.
 	CentreVille Genre = "ville"
+	// Libre est le genre d'un terrain dont le joueur choisit l'usage.
+	Libre Genre = "libre"
 )
 
 // Carte décrit une map : tout le graphe, avec ce qui n'y apparaîtra que plus tard. Elle ne change jamais en cours de partie.
@@ -243,7 +245,24 @@ func EstUneImage(nom string) bool {
 	return !strings.ContainsAny(nom, `/\`) && len(nom) > 4 && (strings.HasSuffix(nom, ".png") || strings.HasSuffix(nom, ".jpg"))
 }
 
+// verifierLibre : un terrain libre ne dit que son prix, et la ville où vendrait une boutique construite là.
+func (k Carte) verifierLibre(n Noeud, faute func(string, ...any)) {
+	if n.AVendre <= 0 {
+		faute("terrain libre %s : il faut un prix a_vendre", n.Id)
+	}
+	if n.Maison != "" || n.Produit != "" || len(n.Produits) > 0 || n.Niveau != 0 || n.Habitants != 0 {
+		faute("terrain libre %s : ni maison, ni produit, ni niveau, ni habitants", n.Id)
+	}
+	if !slices.ContainsFunc(k.Liens, func(l Lien) bool { return l.De == n.Id }) {
+		faute("terrain libre %s : il faut un lien vers une ville, pour la boutique qu'on peut y construire", n.Id)
+	}
+}
+
 func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)) {
+	if n.Genre == Libre {
+		k.verifierLibre(n, faute)
+		return
+	}
 	p, connu := c.Produit(n.Produit)
 	switch {
 	case n.Genre == Boutique:
@@ -251,7 +270,7 @@ func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)
 	case len(n.Produits) > 0:
 		faute("nœud %s : seule une boutique a des produits, au pluriel", n.Id)
 	case !slices.Contains(Genres, n.Genre):
-		faute("nœud %s : le genre %q n'existe pas (ferme, atelier, boutique ou ville)", n.Id, n.Genre)
+		faute("nœud %s : le genre %q n'existe pas (ferme, atelier, boutique, ville ou libre)", n.Id, n.Genre)
 	case !connu:
 		faute("nœud %s : le produit %q n'existe pas", n.Id, n.Produit)
 	case n.Genre == Ferme && len(p.Recette) > 0:
@@ -304,13 +323,16 @@ func (k Carte) verifierLien(c Catalogue, l Lien) error {
 		return errors.New("les deux nœuds ne sont pas dans la même ville")
 	}
 	if a.Genre == CentreVille {
-		if de.Genre != Boutique {
+		if de.Genre != Boutique && de.Genre != Libre {
 			return errors.New("seule une boutique mène à une ville")
 		}
 		if l.Distance < 1 {
 			return errors.New("il faut une distance, d'au moins 1")
 		}
 		return nil
+	}
+	if de.Genre == Libre || a.Genre == Libre {
+		return errors.New("un terrain libre se relie seul aux autres bâtiments")
 	}
 	if l.Distance != 0 {
 		return errors.New("la distance ne sert que vers une ville")
@@ -421,11 +443,11 @@ func (k Carte) compter() map[couronne]*rangs {
 	return tous
 }
 
-// ranger place un bâtiment dans sa ville : les boutiques près du centre, puis les ateliers, puis les fermes. Trois couronnes
+// ranger place un bâtiment dans sa ville : les boutiques près du centre, puis les ateliers, les fermes et les terrains libres. Des couronnes
 // de même taille mettent chaque chaîne sur un rayon. Le premier bâtiment de chaque couronne est au plus près du joueur.
 func (k Carte) ranger(n *Noeud, tous map[couronne]*rangs) {
 	rayon := 0.0
-	for _, g := range []Genre{Boutique, Atelier, Ferme} {
+	for _, g := range []Genre{Boutique, Atelier, Ferme, Libre} {
 		if r := tous[couronne{n.Ville, g}]; r != nil {
 			// Deux voisins restent à un peu plus que l'écart minimal.
 			rayon = max(rayon+7, 1.1*EcartMinimal/(2*math.Sin(math.Pi/float64(max(2, r.total)))))

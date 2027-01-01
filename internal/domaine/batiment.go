@@ -22,16 +22,24 @@ const (
 	Manque Etat = "manque" // il manque de quoi produire ou vendre
 	Plein  Etat = "plein"  // le stock bloque la production
 	Sature Etat = "sature" // plus de clients que la boutique peut en servir
+	Arret  Etat = "arret"  // il change de produit
 )
 
 // Etats les donne tous.
-var Etats = []Etat{Marche, Manque, Plein, Sature}
+var Etats = []Etat{Marche, Manque, Plein, Sature, Arret}
 
 // RayonsMax est le nombre de produits qu'une boutique peut vendre.
 const RayonsMax = 4
 
 // joursDeStock est ce que chaque stock peut contenir, en journées de travail.
 const joursDeStock = 3
+
+const (
+	// JoursDArret est ce que dure un changement de produit.
+	JoursDArret = 10
+	// joursDeRemplissage est le temps laissé à des réserves neuves pour se remplir. Ensuite, un vide vient d'autre chose.
+	joursDeRemplissage = 10
+)
 
 // Stock est une quantité d'un produit, de qualité moyenne connue, de 0 à 1.
 type Stock struct {
@@ -78,6 +86,9 @@ type Batiment struct {
 	Depenses Centimes
 	// Alerte est le jour du dernier incident raconté dans le journal.
 	Alerte int
+	// Reprise est le jour où il a été construit, agrandi ou transformé pour la dernière fois, 0 s'il est du début. Quand il change de
+	// produit, c'est celui où il rouvrira.
+	Reprise int
 }
 
 // Capacite est ce qu'il peut produire ou vendre en un jour. Un gros produit en demande plus ; une vente reste une vente.
@@ -113,6 +124,29 @@ func (b Batiment) PlaceEntree(c Catalogue, produit string) int {
 		}
 	}
 	return 0
+}
+
+// Remplissage est ce que coûtera, au plus, de remplir ses réserves : la place qui reste, au coût de revient.
+func (b Batiment) Remplissage(c Catalogue) Centimes {
+	var total Centimes
+	compter := func(s Stock, place int) { total += Centimes(max(0, place-s.Quantite)) * c.Cout(s.Produit) }
+	for _, s := range b.Entrees {
+		compter(s, b.PlaceEntree(c, s.Produit))
+	}
+	for _, r := range b.Rayons {
+		compter(r.Stock, b.PlaceRayon(c, r.Produit))
+	}
+	if b.Sortie.Produit != "" {
+		compter(b.Sortie, b.PlaceSortie(c))
+	}
+	return total
+}
+
+// RemplissageDesTravaux est ce que les réserves coûteront de plus au niveau suivant.
+func (b Batiment) RemplissageDesTravaux(c Catalogue) Centimes {
+	apres := b
+	apres.Niveau++
+	return apres.Remplissage(c) - b.Remplissage(c)
 }
 
 // reserve donne le stock où arrive un produit, et sa place. Il est nul si le bâtiment n'en a pas besoin.

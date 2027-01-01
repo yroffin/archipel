@@ -100,6 +100,15 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/travaux", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/recommencer", `{"carte":"lune"}`, "", http.StatusConflict},
 		{"/api/achat", `{"noeud":"port-sauge"}`, "", http.StatusConflict},
+		{"/api/construction", `{"noeud":"boutique-lanterne","genre":"ferme","produit":"pain"}`, "", http.StatusConflict},
+		{"/api/lien", `{"de":"joueur-boutique","a":"joueur-ferme","ouvert":true}`, "", http.StatusConflict},
+		{"/api/lien", `{"de":"joueur-ferme","a":"joueur-atelier","ouvert":false}`, "", http.StatusNoContent},
+		{"/api/produit", `{"batiment":"joueur-ferme","produit":"pain"}`, "", http.StatusConflict},
+		{"/api/produit", `{"batiment":"joueur-ferme","produit":"lait"}`, "", http.StatusNoContent},
+		{"/api/rayon", `{"batiment":"joueur-boutique","produit":"pain","ouvert":false}`, "", http.StatusConflict},
+		{"/api/rayon", `{"batiment":"joueur-boutique","produit":"vin","ouvert":true}`, "", http.StatusNoContent},
+		{"/api/vente", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
+		{"/api/vente", `{"batiment":"joueur-ferme"}`, "", http.StatusNoContent},
 		{"/api/recommencer", `{"carte":"deux-rives"}`, "https://ailleurs.example", http.StatusForbidden},
 	} {
 		if code := envoyer(t, s, cas.chemin, cas.corps, cas.origine); code != cas.code {

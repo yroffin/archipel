@@ -1,8 +1,8 @@
 # 0006 : agrandir au bon moment rapporte
 
 ## Pourquoi
-Agrandir multiplie les frais par le niveau, alors que les clients n'augmentent pas. Sur la France, tout passer au niveau 2 divise par deux
-la caisse après un an. Le joueur n'a aucun moyen de le prévoir avant de payer.
+Agrandir multiplie les frais par le niveau et agrandit les réserves à remplir, alors que les clients n'augmentent pas. Sur la France, un
+joueur qui passe tout au niveau 2 à partir du jour 60 fait faillite au jour 64.
 
 ## Ce qui change
 - Un grand bâtiment coûte moins cher par unité : chaque niveau ajoute 60 % des frais du niveau 1, au lieu de 100 %.
@@ -17,4 +17,5 @@ la caisse après un an. Le joueur n'a aucun moyen de le prévoir avant de payer.
 - [ ] Quand la France tourne un an sans ordre du joueur, alors aucun concurrent ne fait faillite.
 
 ## Hors sujet
-Réduire un bâtiment. Changer les frais du niveau 1 : à +50 %, un des deux rivaux fait faillite et l'autre reste seul.
+Réduire un bâtiment. Changer les frais du niveau 1 : essayé à +50 % avant les cinq chaînes, un des deux rivaux faisait
+faillite et l'autre restait seul.

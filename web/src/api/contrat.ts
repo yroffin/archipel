@@ -25,19 +25,32 @@ export interface VueCadre {
   readonly rayon: number
 }
 
-export type Genre = 'ferme' | 'atelier' | 'boutique' | 'ville'
+export type Genre = 'ferme' | 'atelier' | 'boutique' | 'ville' | 'libre'
+
+export interface VueDevis {
+  readonly remplissage: number
+  readonly attente: number
+  readonly risque: boolean
+}
+
+export interface VueUsage {
+  readonly genre: Genre
+  readonly produit: string
+  readonly nom: string
+  readonly capacite: number
+  readonly frais: number
+  readonly devis: VueDevis
+}
 
 export interface VueTerrain {
   readonly id: string
   readonly nom: string
   readonly genre: Genre
-  readonly produit: string
   readonly x: number
   readonly z: number
   readonly prix: number
   readonly peutPayer: boolean
-  readonly capacite: number
-  readonly frais: number
+  readonly usages: readonly VueUsage[]
 }
 
 export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3'
@@ -65,16 +78,31 @@ export interface VueComptes {
   readonly ventes: number
   readonly depenses: number
   readonly reputation: number
+  readonly avantFaillite: number | null
   readonly bilan: VueBilan
 }
 
-export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature'
+export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret'
 
 export interface VueStock {
   readonly produit: string
   readonly quantite: number
   readonly place: number
   readonly qualite: number
+}
+
+export interface VueProduit {
+  readonly id: string
+  readonly nom: string
+}
+
+export interface VueLiaison {
+  readonly de: string
+  readonly a: string
+  readonly autre: string
+  readonly arrive: boolean
+  readonly produit: string
+  readonly ouverte: boolean
 }
 
 export interface VueDetails {
@@ -87,6 +115,12 @@ export interface VueDetails {
   readonly stocks: readonly VueStock[]
   readonly prixAgrandir: number | null
   readonly peutPayer: boolean
+  readonly devis: VueDevis | null
+  readonly arret: number
+  readonly reprise: number
+  readonly revente: number
+  readonly produits: readonly VueProduit[]
+  readonly liens: readonly VueLiaison[]
 }
 
 export type Regard = 'prix' | 'qualite'
@@ -204,6 +238,18 @@ export interface DemandeAchat {
   readonly noeud: string
 }
 
+export interface DemandeConstruction {
+  readonly noeud: string
+  readonly genre: Genre
+  readonly produit: string
+}
+
+export interface DemandeLien {
+  readonly de: string
+  readonly a: string
+  readonly ouvert: boolean
+}
+
 export interface DemandePartie {
   readonly carte: string
 }
@@ -214,7 +260,22 @@ export interface DemandePrix {
   readonly prix: number
 }
 
+export interface DemandeProduit {
+  readonly batiment: string
+  readonly produit: string
+}
+
+export interface DemandeRayon {
+  readonly batiment: string
+  readonly produit: string
+  readonly ouvert: boolean
+}
+
 export interface DemandeTravaux {
+  readonly batiment: string
+}
+
+export interface DemandeVente {
   readonly batiment: string
 }
 

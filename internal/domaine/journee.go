@@ -23,19 +23,29 @@ func Journee(c Catalogue, avant Monde) Monde {
 	}
 	m.Jour++
 	m.apparaitre(c)
+	liens := m.LiensOuverts()
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		a.Ventes, a.Depenses = 0, 0
 		for j := range a.Batiments {
-			a.Batiments[j].Ventes, a.Batiments[j].Depenses = 0, 0
+			b := &a.Batiments[j]
+			b.Ventes, b.Depenses = 0, 0
+			if b.Etat == Arret && m.Jour >= b.Reprise {
+				b.Etat = Marche
+				m.noter("%s rouvre.", m.situer(b.Id))
+			}
 		}
 		if a.Faillite {
 			continue
 		}
-		a.livrer(c, m.Carte.Liens)
+		a.livrer(c, liens)
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			a.depenser(b, b.Frais(c))
+			if b.Etat == Arret {
+				b.Fait = 0
+				continue
+			}
 			switch b.Genre {
 			case Ferme:
 				var meteo float64
@@ -67,7 +77,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 	return m
 }
 
-// livrer fait suivre aux produits les liens de la map. Quand une sortie a plusieurs liens, chacun reçoit une part égale, puis
+// livrer fait suivre aux produits les liens ouverts. Un bâtiment à l'arrêt ne reçoit rien. Quand une sortie a plusieurs liens, chacun reçoit une part égale, puis
 // ce que les autres n'ont pas pu prendre.
 func (a *Maison) livrer(c Catalogue, liens []Lien) {
 	a.Flux = nil // un nouveau : l'ancien appartient au monde de la veille
@@ -89,7 +99,7 @@ func (a *Maison) livrer(c Catalogue, liens []Lien) {
 		debut := len(a.Flux)
 		for _, j := range arrivees {
 			vers := &a.Batiments[j]
-			if s, place := vers.reserve(c, b.Sortie.Produit); s != nil {
+			if s, place := vers.reserve(c, b.Sortie.Produit); s != nil && vers.Etat != Arret {
 				places = append(places, s)
 				libres = append(libres, max(0, place-s.Quantite))
 				a.Flux = append(a.Flux, Flux{De: b.Id, A: vers.Id, Produit: s.Produit})
@@ -153,7 +163,7 @@ func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64) {
 func (m *Monde) alerter(c Catalogue, a *Maison) {
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
-		if b.Etat == Marche || b.Etat == Plein || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
+		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
 			continue
 		}
 		b.Alerte = m.Jour

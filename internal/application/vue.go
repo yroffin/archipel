@@ -63,14 +63,45 @@ type VueCadre struct {
 type VueTerrain struct {
 	Id        string           `json:"id"`
 	Nom       string           `json:"nom"`
-	Genre     domaine.Genre    `json:"genre"`
-	Produit   string           `json:"produit"`
+	Genre     domaine.Genre    `json:"genre"` // « libre » si le joueur choisit
 	X         float64          `json:"x"`
 	Z         float64          `json:"z"`
 	Prix      domaine.Centimes `json:"prix"`
 	PeutPayer bool             `json:"peutPayer"`
-	Capacite  int              `json:"capacite"`
-	Frais     domaine.Centimes `json:"frais"`
+	Usages    []VueUsage       `json:"usages"` // ce que l'on peut y construire : un seul, sauf s'il est libre
+}
+
+// VueUsage est un bâtiment que l'on peut construire.
+type VueUsage struct {
+	Genre    domaine.Genre    `json:"genre"`
+	Produit  string           `json:"produit"` // son id
+	Nom      string           `json:"nom"`     // celui du produit
+	Capacite int              `json:"capacite"`
+	Frais    domaine.Centimes `json:"frais"`
+	Devis    VueDevis         `json:"devis"`
+}
+
+// VueDevis dit ce qu'un terrain ou des travaux coûteront après l'achat.
+type VueDevis struct {
+	Remplissage domaine.Centimes `json:"remplissage"` // ses réserves neuves, au plus
+	Attente     domaine.Centimes `json:"attente"`     // celles des bâtiments neufs, encore à remplir
+	Risque      bool             `json:"risque"`      // la caisse ne suffit pas à tout
+}
+
+// VueProduit est un produit que l'on peut choisir.
+type VueProduit struct {
+	Id  string `json:"id"`
+	Nom string `json:"nom"`
+}
+
+// VueLiaison est un lien possible avec un autre bâtiment du joueur, ouvert ou coupé.
+type VueLiaison struct {
+	De      string `json:"de"`
+	A       string `json:"a"`
+	Autre   string `json:"autre"`  // le nom du bâtiment à l'autre bout
+	Arrive  bool   `json:"arrive"` // le produit vient de l'autre
+	Produit string `json:"produit"`
+	Ouverte bool   `json:"ouverte"`
 }
 
 // VueCarte est une map que l'on peut choisir.
@@ -168,7 +199,9 @@ type VueComptes struct {
 	Ventes     domaine.Centimes `json:"ventes"`
 	Depenses   domaine.Centimes `json:"depenses"`
 	Reputation float64          `json:"reputation"`
-	Bilan      VueBilan         `json:"bilan"`
+	// AvantFaillite est ce que l'on peut encore perdre, nul tant que la caisse n'est pas négative.
+	AvantFaillite *domaine.Centimes `json:"avantFaillite"`
+	Bilan         VueBilan          `json:"bilan"`
 }
 
 // VueBilan montre où se gagne l'argent, et si la tendance est bonne. Il est vide le premier jour.
@@ -176,7 +209,7 @@ type VueBilan struct {
 	Jours   int              `json:"jours"`   // ce que couvrent les comptes par ville
 	Villes  []VueCompteVille `json:"villes"`  // dans l'ordre de la map
 	Total   VueCompteVille   `json:"total"`   // toute la maison, sur les mêmes jours
-	Investi domaine.Centimes `json:"investi"` // terrains et travaux sur ces jours, hors du résultat
+	Investi domaine.Centimes `json:"investi"` // terrains et travaux sur ces jours, moins les reventes, hors du résultat
 	// Les courbes : une valeur par jour, à partir de PremierJour.
 	PremierJour int                `json:"premierJour"`
 	Caisses     []domaine.Centimes `json:"caisses"`
@@ -218,6 +251,12 @@ type VueDetails struct {
 	Stocks       []VueStock        `json:"stocks"`
 	PrixAgrandir *domaine.Centimes `json:"prixAgrandir"` // nul au niveau maximal
 	PeutPayer    bool              `json:"peutPayer"`
+	Devis        *VueDevis         `json:"devis"`    // celui des travaux, nul au niveau maximal
+	Arret        int               `json:"arret"`    // les jours de fermeture d'un changement de produit
+	Reprise      int               `json:"reprise"`  // le jour où il rouvre, 0 s'il n'est pas à l'arrêt
+	Revente      domaine.Centimes  `json:"revente"`  // ce que rend sa vente
+	Produits     []VueProduit      `json:"produits"` // ce qu'il peut faire d'autre, ou mettre en rayon de plus
+	Liens        []VueLiaison      `json:"liens"`
 }
 
 // VueStock est une ligne de stock.
@@ -301,10 +340,24 @@ func (v *MondeVivant) voir(ville string) Etat {
 	return e
 }
 
+// deviser dit si la caisse du joueur suffit à un prix, à ce qu'il faudra remplir ensuite, et à ce qui attend déjà.
+func deviser(m domaine.Maison, prix, remplissage, attente domaine.Centimes) VueDevis {
+	return VueDevis{Remplissage: remplissage, Attente: attente, Risque: m.Risque(prix + remplissage + attente)}
+}
+
 func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
+	var liaisons []domaine.Liaison
+	var attente domaine.Centimes
 	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite}
 	if m.Joueur {
 		vue.Comptes = &VueComptes{Tresorerie: m.Tresorerie, Ventes: m.Ventes, Depenses: m.Depenses, Reputation: m.Reputation, Bilan: v.voirBilan(m)}
+		if reste, menacee := m.AvantFaillite(); menacee {
+			vue.Comptes.AvantFaillite = &reste
+		}
+		attente = v.monde.ResteARemplir(v.catalogue, m)
+		if pl.niveaux == 1 || pl.ville != "" {
+			liaisons = v.monde.Liaisons(pl.ville)
+		}
 	}
 	vue.Batiments = []VueBatiment{} // un concurrent peut arriver plus tard
 	for _, b := range m.Batiments {
@@ -314,7 +367,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		}
 		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: v.nommer(b.Produit), Niveau: b.Niveau, Rayons: []VueRayon{}}
 		if m.Joueur {
-			vb.Details = v.voirDetails(m, b)
+			vb.Details = v.voirDetails(m, b, attente, liaisons)
 		}
 		if b.Genre == domaine.Boutique {
 			var produits []string
@@ -341,10 +394,34 @@ func (v *MondeVivant) nommer(produits ...string) string {
 	return strings.Join(noms, ", ")
 }
 
-func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment) *VueDetails {
-	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue), Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{}}
+func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison) *VueDetails {
+	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue), Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
+		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}}
 	if prix, possible := b.PrixAgrandir(v.catalogue); possible {
-		d.PrixAgrandir, d.PeutPayer = &prix, m.Tresorerie >= prix
+		devis := deviser(m, prix, b.RemplissageDesTravaux(v.catalogue), attente)
+		d.PrixAgrandir, d.PeutPayer, d.Devis = &prix, m.Tresorerie >= prix, &devis
+	}
+	if b.Etat == domaine.Arret {
+		d.Reprise = b.Reprise
+	}
+	if len(b.Rayons) < domaine.RayonsMax {
+		for _, p := range v.catalogue.Produits {
+			if p.Id != b.Produit && !slices.ContainsFunc(b.Rayons, func(r domaine.Rayon) bool { return r.Produit == p.Id }) && v.catalogue.PeutFaire(b.Genre, p.Id) {
+				d.Produits = append(d.Produits, VueProduit{Id: p.Id, Nom: p.Nom})
+			}
+		}
+	}
+	for _, l := range liaisons {
+		if l.De != b.Id && l.A != b.Id {
+			continue
+		}
+		vue := VueLiaison{De: l.De, A: l.A, Arrive: l.A == b.Id, Produit: v.nommer(l.Produit), Ouverte: l.Ouverte}
+		autre := l.A
+		if vue.Arrive {
+			autre = l.De
+		}
+		vue.Autre = batiment(m, autre).Nom
+		d.Liens = append(d.Liens, vue)
 	}
 	stock := func(s domaine.Stock, place int) {
 		p, _ := v.catalogue.Produit(s.Produit)
@@ -437,7 +514,7 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 				}
 			}
 		}
-		for _, n := range v.monde.Terrains() {
+		for _, n := range v.monde.Terrains(v.catalogue) {
 			terrains[n.Ville]++
 		}
 	}
@@ -498,9 +575,9 @@ func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]compto
 
 // voirLiens donne toutes les arêtes, même celles où rien n'a encore circulé.
 func (v *MondeVivant) voirLiens(pl plateau) []VueLien {
-	liens := []VueLien{}
+	liens, ouverts := []VueLien{}, v.monde.LiensOuverts()
 	for _, m := range v.monde.Maisons {
-		for _, l := range v.monde.Carte.Liens {
+		for _, l := range ouverts {
 			if !pl.montre(l.De) || !pl.montre(l.A) {
 				continue
 			}
@@ -573,26 +650,44 @@ func (v *MondeVivant) cadre(pl plateau) VueCadre {
 
 func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 	terrains := []VueTerrain{}
-	var caisse domaine.Centimes
+	var joueur domaine.Maison
 	for _, m := range v.monde.Maisons {
 		if m.Joueur {
-			caisse = m.Tresorerie
+			joueur = m
 		}
 	}
-	for _, n := range v.monde.Terrains() {
+	attente := v.monde.ResteARemplir(v.catalogue, joueur)
+	for _, n := range v.monde.Terrains(v.catalogue) {
 		ou, ici := pl.places[n.Id]
 		if !ici {
 			continue
 		}
-		produits := []string{n.Produit}
-		if n.Genre == domaine.Boutique {
-			produits = n.EnRayon()
+		vue := VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, X: ou.X, Z: ou.Z, Prix: n.AVendre, PeutPayer: joueur.Tresorerie >= n.AVendre}
+		for _, choix := range v.usages(n) {
+			futur := domaine.NouveauBatiment(v.catalogue, choix, false)
+			vue.Usages = append(vue.Usages, VueUsage{Genre: choix.Genre, Produit: choix.Produit, Nom: v.nommer(choix.EnRayon()...),
+				Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue),
+				Devis: deviser(joueur, n.AVendre, futur.Remplissage(v.catalogue), attente)})
 		}
-		futur := domaine.Batiment{Genre: n.Genre, Produit: n.Produit, Niveau: max(1, n.Niveau)}
-		terrains = append(terrains, VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, Produit: v.nommer(produits...), X: ou.X, Z: ou.Z,
-			Prix: n.AVendre, PeutPayer: caisse >= n.AVendre, Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue)})
+		terrains = append(terrains, vue)
 	}
 	return terrains
+}
+
+// usages donne ce que l'on peut construire sur un terrain : tout s'il est libre, sinon ce que dit la map.
+func (v *MondeVivant) usages(n domaine.Noeud) []domaine.Noeud {
+	if n.Genre != domaine.Libre {
+		return []domaine.Noeud{n}
+	}
+	var tous []domaine.Noeud
+	for _, g := range domaine.Genres {
+		for _, p := range v.catalogue.Produits {
+			if v.catalogue.PeutFaire(g, p.Id) {
+				tous = append(tous, n.Choisir(g, p.Id))
+			}
+		}
+	}
+	return tous
 }
 
 // VoirCartes donne les maps à choisir, et les erreurs des fichiers qui en ont.

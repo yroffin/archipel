@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandePartie, DemandePrix, DemandeTravaux, DemandeVitesse, Etat, VueCarte } from './contrat'
+import type { DemandeAchat, DemandeConstruction, DemandeLien, DemandePartie, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -28,6 +28,11 @@ export const ordres = {
   travaux: (demande: DemandeTravaux) => envoyer('travaux', demande),
   vitesse: (demande: DemandeVitesse) => envoyer('vitesse', demande),
   achat: (demande: DemandeAchat) => envoyer('achat', demande),
+  construction: (demande: DemandeConstruction) => envoyer('construction', demande),
+  lien: (demande: DemandeLien) => envoyer('lien', demande),
+  produit: (demande: DemandeProduit) => envoyer('produit', demande),
+  rayon: (demande: DemandeRayon) => envoyer('rayon', demande),
+  vente: (demande: DemandeVente) => envoyer('vente', demande),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
 }
 

@@ -87,7 +87,7 @@ export class Vue {
       noeud.montrer(t)
       noeud.choisir(t.id === choisi)
     })
-    accorder(this.#batiments, this.#noeuds, batiments, ({ b }) => b.id, ({ b, maison }) => new NoeudBatiment(b, maison.teinte, neuf), (noeud, { b, maison }) => {
+    accorder(this.#batiments, this.#noeuds, batiments, ({ b }) => `${b.id} ${b.genre}`, ({ b, maison }) => new NoeudBatiment(b, maison.teinte, neuf), (noeud, { b, maison }) => {
       lieux.set(b.id, b)
       noeud.montrer(b, this.#vitesse > 0 && !maison.faillite)
       noeud.choisir(b.id === choisi)
@@ -145,7 +145,7 @@ export class Vue {
   #decorer(etat: Etat): void {
     const vue = plateau(etat)
     if (!vue) return
-    const construit = JSON.stringify([vue.noeuds.map(({ x, z }) => [x, z]), vue.fermes.length, vue.liens.length])
+    const construit = JSON.stringify([vue.noeuds.map(({ x, z }) => [x, z]), vue.fermes.length, etat.liens.map(({ de, a }) => [de, a])])
     if (construit === this.#construit) return
     this.#retirerDecor()
     this.#construit = construit

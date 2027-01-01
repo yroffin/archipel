@@ -1,8 +1,8 @@
 # 0007 : affronter des rivaux qui s'étendent
 
 ## Pourquoi
-Les concurrents ne savent que changer leurs prix et agrandir. Après un an sur la France, chacun garde environ 12 millions d'euros, et les
-471 terrains sont toujours libres. Le joueur s'enrichit sans rien faire.
+Les concurrents ne savent que changer leurs prix et agrandir. Après un an sur la France, chacun garde environ 3 millions d'euros, et les
+532 terrains sont toujours libres. Le joueur s'enrichit sans rien faire.
 
 ## Ce qui change
 - Un concurrent achète des terrains, au même prix que le joueur. Un terrain vendu n'est plus disponible.

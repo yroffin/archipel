@@ -16,6 +16,7 @@ export function Bandeau({ etat, maison, onVitesse, onComptes, onCartes }: Props)
         <div><dt>Jour</dt><dd>{etat.jour}</dd></div>
         {comptes && <>
           <div><dt>Caisse</dt><dd className={comptes.tresorerie < 0 ? 'alerte' : ''}>{euros(comptes.tresorerie)}</dd></div>
+          {comptes.avantFaillite !== null && <div><dt>Avant la faillite</dt><dd className="alerte">il reste {euros(comptes.avantFaillite)}</dd></div>}
           <div><dt>Résultat de la veille</dt><dd className={comptes.ventes < comptes.depenses ? 'alerte' : ''}>{euros(comptes.ventes - comptes.depenses)}</dd></div>
           <div><dt>Réputation</dt><dd>{pourcent(comptes.reputation)}</dd></div>
         </>}

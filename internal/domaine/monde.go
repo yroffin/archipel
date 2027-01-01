@@ -57,6 +57,10 @@ type Monde struct {
 	Maisons []Maison
 	Villes  []Ville
 	Journal []Evenement // le plus récent à la fin
+	// Ce que le joueur a changé au graphe de la map (décision 0013).
+	Liens    []Lien   // ceux qui se sont ouverts en plus
+	Coupes   []Lien   // ceux qu'il a coupés, de la map ou de Liens
+	Revendus []string // ses bâtiments du début qu'il a vendus : leur terrain est à vendre
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.
@@ -84,23 +88,33 @@ func (m Monde) Presents() map[string]bool {
 	return la
 }
 
-// Terrains donne les nœuds que le joueur peut acheter aujourd'hui.
-func (m Monde) Terrains() []Noeud {
+// Terrains donne les nœuds que le joueur peut acheter aujourd'hui, chacun avec son prix.
+func (m Monde) Terrains(c Catalogue) []Noeud {
 	var terrains []Noeud
 	la := m.Presents()
 	for _, n := range m.Carte.Noeuds {
-		if n.AVendre > 0 && n.Apparait <= m.Jour && !la[n.Id] {
+		enVente := (n.AVendre > 0 && n.Apparait <= m.Jour) || slices.Contains(m.Revendus, n.Id)
+		if enVente && !la[n.Id] {
+			n.AVendre = prixDuTerrain(c, n)
 			terrains = append(terrains, n)
 		}
 	}
 	return terrains
 }
 
+// prixDuTerrain est celui de la map, ou celui du genre pour un bâtiment du début.
+func prixDuTerrain(c Catalogue, n Noeud) Centimes {
+	if n.AVendre > 0 {
+		return n.AVendre
+	}
+	return c.Fiche(n.Genre).Terrain
+}
+
 // apparaitre fait entrer dans la partie les nœuds dont le jour est venu.
 func (m *Monde) apparaitre(c Catalogue) {
 	la, neuf := m.Presents(), false
 	for _, n := range m.Carte.Noeuds {
-		if n.Apparait > m.Jour || la[n.Id] {
+		if n.Apparait > m.Jour || la[n.Id] || slices.Contains(m.Revendus, n.Id) {
 			continue
 		}
 		if n.AVendre > 0 {
@@ -135,20 +149,31 @@ func (m *Monde) poser(c Catalogue, n Noeud, maison string) bool {
 		if a.Faillite {
 			return false
 		}
-		a.Batiments = append(a.Batiments, nouveauBatiment(c, n, m.Jour == 1))
+		a.Batiments = append(a.Batiments, NouveauBatiment(c, n, m.Jour == 1))
 	}
 	return true
 }
 
 // ouvrirRoutes complète les routes des villes avec les liens dont les deux bouts sont maintenant là.
 func (m *Monde) ouvrirRoutes() {
-	la := m.Presents()
+	boutiques := map[string]*Batiment{}
+	for i := range m.Maisons {
+		for j := range m.Maisons[i].Batiments {
+			if b := &m.Maisons[i].Batiments[j]; b.Genre == Boutique {
+				boutiques[b.Id] = b
+			}
+		}
+	}
 	for i := range m.Villes {
 		v := &m.Villes[i]
 		for _, l := range m.Carte.Liens {
-			if l.A == v.Id && la[l.De] && !slices.ContainsFunc(v.Routes, func(r Route) bool { return r.Boutique == l.De }) {
-				for _, produit := range m.Carte.Noeud(l.De).EnRayon() {
-					v.Routes = append(v.Routes, Route{Boutique: l.De, Produit: produit, Distance: l.Distance})
+			b := boutiques[l.De]
+			if l.A != v.Id || b == nil {
+				continue
+			}
+			for _, r := range b.Rayons {
+				if !slices.ContainsFunc(v.Routes, func(x Route) bool { return x.Boutique == b.Id && x.Produit == r.Produit }) {
+					v.Routes = append(v.Routes, Route{Boutique: b.Id, Produit: r.Produit, Distance: l.Distance})
 				}
 			}
 		}
@@ -175,25 +200,40 @@ func (n Noeud) titre() string {
 // situer donne le nom d'un nœud pour le journal, avec sa ville quand la map en a plusieurs plateaux.
 func (m *Monde) situer(id string) string {
 	n := m.Carte.Noeud(id)
-	if n.Ville == "" {
-		return n.titre()
+	nom := n.titre()
+	if b := m.batiment(id); b != nil {
+		nom = b.Nom // le joueur a pu choisir ce qu'il a construit ici
 	}
-	return n.titre() + ", " + m.Carte.Noeud(n.Ville).Nom
+	if n.Ville == "" {
+		return nom
+	}
+	return nom + ", " + m.Carte.Noeud(n.Ville).Nom
+}
+
+func (m *Monde) batiment(id string) *Batiment {
+	for i := range m.Maisons {
+		for j := range m.Maisons[i].Batiments {
+			if b := &m.Maisons[i].Batiments[j]; b.Id == id {
+				return b
+			}
+		}
+	}
+	return nil
 }
 
 // Titre est le nom à montrer.
 func (n Noeud) Titre() string { return n.titre() }
 
-var titres = map[Genre]string{Ferme: "Ferme", Atelier: "Atelier", Boutique: "Boutique"}
+var titres = map[Genre]string{Ferme: "Ferme", Atelier: "Atelier", Boutique: "Boutique", Libre: "Terrain libre"}
 
-// nouveauBatiment ouvre vide, sauf au début de la partie où il a une journée d'avance.
-func nouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
+// NouveauBatiment ouvre vide. Avec de l'avance, il a déjà une journée de stock.
+func NouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
 	b := Batiment{Id: n.Id, Nom: n.titre(), Genre: n.Genre, Niveau: max(1, n.Niveau), Etat: Marche}
 	if n.Genre == Boutique {
 		produits := n.EnRayon()
 		for _, produit := range produits {
 			p, _ := c.Produit(produit)
-			r := Rayon{Stock: Stock{Produit: p.Id}, Prix: p.PrixReference}
+			r := nouveauRayon(p)
 			if avance {
 				r.ajouter(p.parTaille(b.Capacite(c)*5/6/len(produits)), 0.5)
 			}
@@ -202,15 +242,25 @@ func nouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
 		return b
 	}
 	p, _ := c.Produit(n.Produit)
-	b.Produit, b.Sortie = p.Id, Stock{Produit: p.Id}
-	for _, i := range p.Recette {
-		s := Stock{Produit: i.Produit}
-		if avance {
-			s.ajouter(i.Quantite*b.Capacite(c), 0.5)
+	b.equiper(p)
+	if avance {
+		for i := range b.Entrees {
+			b.Entrees[i].ajouter(p.Recette[i].Quantite*b.Capacite(c), 0.5)
 		}
-		b.Entrees = append(b.Entrees, s)
 	}
 	return b
+}
+
+func nouveauRayon(p Produit) Rayon {
+	return Rayon{Stock: Stock{Produit: p.Id}, Prix: p.PrixReference}
+}
+
+// equiper prépare une ferme ou un atelier pour un produit, avec des réserves vides.
+func (b *Batiment) equiper(p Produit) {
+	b.Produit, b.Sortie, b.Entrees = p.Id, Stock{Produit: p.Id}, nil
+	for _, i := range p.Recette {
+		b.Entrees = append(b.Entrees, Stock{Produit: i.Produit})
+	}
 }
 
 // Reprendre met sur une map une partie enregistrée avant que les maps existent. Les deux ont les mêmes bâtiments de départ.
@@ -247,6 +297,7 @@ func (m Monde) Finie() bool {
 // Copie donne un monde que l'on peut changer sans toucher à celui-ci.
 func (m Monde) Copie() Monde {
 	m.Journal = slices.Clone(m.Journal)
+	m.Liens, m.Coupes, m.Revendus = slices.Clone(m.Liens), slices.Clone(m.Coupes), slices.Clone(m.Revendus)
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)
 	for i := range m.Maisons {

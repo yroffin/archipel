@@ -15,6 +15,14 @@ var (
 	ErrArgent    = errors.New("la caisse ne suffit pas")
 	ErrTerrain   = errors.New("ce terrain n'est pas à vendre")
 	ErrNiveauMax = errors.New("ce bâtiment est déjà à sa taille maximale")
+	ErrUsage     = errors.New("ce bâtiment ne peut pas faire ce produit")
+	ErrLibre     = errors.New("il faut choisir ce que l'on construit sur un terrain libre")
+	ErrFixe      = errors.New("l'usage de ce terrain est fixé")
+	ErrDeja      = errors.New("ce bâtiment a déjà ce produit")
+	ErrRayonsMax = errors.New("une boutique a quatre rayons au plus")
+	ErrRayonSeul = errors.New("une boutique garde au moins un rayon")
+	ErrRayon     = errors.New("ce produit n'est pas dans cette boutique")
+	ErrLien      = errors.New("ces deux bâtiments ne peuvent pas être reliés")
 )
 
 // PrixMaximal est le plus haut prix permis, en nombre de fois le prix de référence.
@@ -51,32 +59,190 @@ func Agrandir(c Catalogue, avant Monde, id string) (Monde, error) {
 		}
 		a.payer(prix)
 		b.Niveau++
+		b.Reprise = max(b.Reprise, m.Jour)
 		m.noter("Travaux : %s passe au niveau %d.", m.situer(b.Id), b.Niveau)
 		return nil
 	})
 }
 
-// Acheter construit un bâtiment du joueur sur un terrain à vendre. Il ouvre aussitôt, sans stock.
+// Acheter construit un bâtiment du joueur sur un terrain dont la map fixe l'usage. Il ouvre aussitôt, sans stock.
 func Acheter(c Catalogue, avant Monde, id string) (Monde, error) {
+	return construire(c, avant, id, func(n Noeud) (Noeud, error) {
+		if n.Genre == Libre {
+			return n, ErrLibre
+		}
+		return n, nil
+	})
+}
+
+// Construire fait de même sur un terrain libre, pour le genre et le produit choisis.
+func Construire(c Catalogue, avant Monde, id string, genre Genre, produit string) (Monde, error) {
+	return construire(c, avant, id, func(n Noeud) (Noeud, error) {
+		if n.Genre != Libre {
+			return n, ErrFixe
+		}
+		if !c.PeutFaire(genre, produit) {
+			return n, ErrUsage
+		}
+		return n.Choisir(genre, produit), nil
+	})
+}
+
+// Choisir donne son usage à un terrain libre. « Terrain du Canal » devient « Atelier du Canal ».
+func (n Noeud) Choisir(genre Genre, produit string) Noeud {
+	n.Genre, n.Produit = genre, produit
+	if suite, oui := strings.CutPrefix(n.Nom, "Terrain "); oui {
+		n.Nom = titres[genre] + " " + suite
+	} else if n.Nom != "" {
+		n.Nom = titres[genre] + ", " + n.Nom
+	}
+	return n
+}
+
+func construire(c Catalogue, avant Monde, id string, usage func(Noeud) (Noeud, error)) (Monde, error) {
 	if avant.Finie() {
 		return avant, ErrFinie
 	}
-	for _, n := range avant.Terrains() {
-		if n.Id != id {
-			continue
-		}
-		m := avant.Copie()
-		a := m.maison(m.Carte.joueur())
-		if a.Tresorerie < n.AVendre {
-			return avant, ErrArgent
-		}
-		a.payer(n.AVendre)
-		m.poser(c, n, a.Id)
-		m.ouvrirRoutes()
-		m.noter("Vous ouvrez : %s.", m.situer(n.Id))
-		return m, nil
+	terrains := avant.Terrains(c)
+	i := slices.IndexFunc(terrains, func(n Noeud) bool { return n.Id == id })
+	if i < 0 {
+		return avant, ErrTerrain
 	}
-	return avant, ErrTerrain
+	n, err := usage(terrains[i])
+	if err != nil {
+		return avant, err
+	}
+	m := avant.Copie()
+	a := m.maison(m.Carte.joueur())
+	if a.Tresorerie < n.AVendre {
+		return avant, ErrArgent
+	}
+	a.payer(n.AVendre)
+	m.poser(c, n, a.Id)
+	m.batiment(id).Reprise = m.Jour
+	m.ouvrirRoutes()
+	m.relier(id)
+	m.noter("Vous ouvrez : %s.", m.situer(id))
+	return m, nil
+}
+
+// PrixDeRevente est la moitié de ce qu'un bâtiment a coûté : son terrain, et les travaux faits depuis.
+func (m Monde) PrixDeRevente(c Catalogue, b Batiment) Centimes {
+	n := m.Carte.Noeud(b.Id)
+	cout := prixDuTerrain(c, n)
+	for niveau := max(1, n.Niveau); niveau < b.Niveau; niveau++ {
+		travaux, _ := Batiment{Genre: b.Genre, Niveau: niveau}.PrixAgrandir(c)
+		cout += travaux
+	}
+	return cout / 2
+}
+
+// Revendre ferme un bâtiment du joueur et perd son stock. Son terrain revient en vente, avec l'usage que lui donne la map.
+func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
+	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
+		prix := m.PrixDeRevente(c, *b)
+		a.payer(-prix)
+		m.noter("Vous vendez : %s, pour %v.", m.situer(id), prix)
+		if m.Carte.Noeud(id).AVendre == 0 && !slices.Contains(m.Revendus, id) {
+			m.Revendus = append(m.Revendus, id)
+		}
+		a.Batiments = slices.DeleteFunc(a.Batiments, func(x Batiment) bool { return x.Id == id })
+		for i := range m.Villes {
+			v := &m.Villes[i]
+			v.Routes = slices.DeleteFunc(v.Routes, func(r Route) bool { return r.Boutique == id })
+		}
+		touche := func(l Lien) bool { return l.De == id || l.A == id }
+		m.Liens, m.Coupes = slices.DeleteFunc(m.Liens, touche), slices.DeleteFunc(m.Coupes, touche)
+		a.oublierFlux(id)
+		return nil
+	})
+}
+
+// ChangerProduit transforme une ferme ou un atelier du joueur. Il perd son stock et s'arrête JoursDArret jours.
+func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error) {
+	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
+		if b.Genre == Boutique || !c.PeutFaire(b.Genre, produit) {
+			return ErrUsage
+		}
+		if b.Produit == produit {
+			return ErrDeja
+		}
+		p, _ := c.Produit(produit)
+		b.equiper(p)
+		b.Etat, b.Fait, b.Reprise = Arret, 0, m.Jour+JoursDArret+1
+		a.oublierFlux(id)
+		m.relier(id)
+		m.noter("%s passe au produit « %s » et ferme %d jours.", m.situer(id), minuscule(p.Nom), JoursDArret)
+		return nil
+	})
+}
+
+// AjouterRayon met un produit de plus en vente dans une boutique du joueur, au prix habituel.
+func AjouterRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
+	return agir(avant, id, func(m *Monde, _ *Maison, b *Batiment) error {
+		switch {
+		case b.Genre != Boutique || !c.PeutFaire(Boutique, produit):
+			return ErrUsage
+		case b.Recoit(produit):
+			return ErrDeja
+		case len(b.Rayons) >= RayonsMax:
+			return ErrRayonsMax
+		}
+		p, _ := c.Produit(produit)
+		b.Rayons = append(b.Rayons, nouveauRayon(p))
+		b.Reprise = max(b.Reprise, m.Jour)
+		m.ouvrirRoutes()
+		m.relier(id)
+		m.noter("%s : un rayon de plus, %s.", m.situer(id), minuscule(p.Nom))
+		return nil
+	})
+}
+
+// RetirerRayon enlève un produit d'une boutique du joueur. Son stock est perdu.
+func RetirerRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
+	return agir(avant, id, func(m *Monde, _ *Maison, b *Batiment) error {
+		i := slices.IndexFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit })
+		if i < 0 {
+			return ErrRayon
+		}
+		if len(b.Rayons) == 1 {
+			return ErrRayonSeul
+		}
+		b.Rayons = slices.Delete(b.Rayons, i, i+1)
+		for j := range m.Villes {
+			v := &m.Villes[j]
+			v.Routes = slices.DeleteFunc(v.Routes, func(r Route) bool { return r.Boutique == id && r.Produit == produit })
+		}
+		p, _ := c.Produit(produit)
+		m.noter("%s : plus de rayon %s.", m.situer(id), minuscule(p.Nom))
+		return nil
+	})
+}
+
+// Relier rétablit ou coupe un lien entre deux bâtiments du joueur.
+func Relier(avant Monde, de, a string, ouvert bool) (Monde, error) {
+	return agir(avant, de, func(m *Monde, _ *Maison, _ *Batiment) error {
+		possibles := m.Liaisons(m.Carte.Noeud(de).Ville)
+		i := slices.IndexFunc(possibles, func(l Liaison) bool { return l.De == de && l.A == a })
+		if i < 0 {
+			return ErrLien
+		}
+		l := possibles[i]
+		if l.Ouverte == ouvert {
+			return nil
+		}
+		if !ouvert {
+			m.Coupes = append(m.Coupes, l.Lien)
+			m.noter("Lien coupé : de %s à %s.", m.situer(de), m.situer(a))
+			return nil
+		}
+		m.Coupes = slices.DeleteFunc(m.Coupes, func(x Lien) bool { return x == l.Lien })
+		if !slices.Contains(m.Carte.Liens, l.Lien) && !slices.Contains(m.Liens, l.Lien) {
+			m.Liens = append(m.Liens, l.Lien)
+		}
+		m.noter("Lien ouvert : de %s à %s.", m.situer(de), m.situer(a))
+		return nil
+	})
 }
 
 // agir rend le monde d'avant, intact, quand l'ordre est refusé.

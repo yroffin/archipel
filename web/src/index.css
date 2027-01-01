@@ -10,7 +10,7 @@ h2 { font-size: 18px; }
 .chiffres, dd, td, output { font-variant-numeric: tabular-nums; }
 .alerte { color: var(--c-alerte); }
 
-button { min-height: 36px; padding: 0 12px; font: inherit; font-weight: 600; color: var(--c-texte); background: var(--c-releve); border: 1px solid var(--c-bord); border-radius: 8px; cursor: pointer; }
+button, select { min-height: 36px; padding: 0 12px; font: inherit; font-weight: 600; color: var(--c-texte); background: var(--c-releve); border: 1px solid var(--c-bord); border-radius: 8px; cursor: pointer; }
 button:hover:enabled { border-color: var(--c-accent); }
 button:disabled { cursor: default; opacity: 0.55; }
 button[aria-pressed='true'], button.principal:enabled { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-sur-accent); }
@@ -65,6 +65,15 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .etat.manque { border-color: var(--c-manque); }
 .etat.plein { border-color: var(--c-plein); }
 .etat.sature { border-color: var(--c-sature); }
+.etat.arret { border-color: var(--c-arret); }
+.fiche h3 { margin: 0; font-size: 14px; }
+.fiche section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 12px; border-top: 1px solid var(--c-bord); }
+.choix { display: flex; gap: 6px; }
+.choix > * { flex: 1 1 0; min-width: 0; }
+.confirmer { display: grid; gap: 8px; padding: 10px; border-radius: 8px; background: var(--c-releve); }
+.liens { list-style: none; display: grid; gap: 2px; }
+.liens label { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
+.liens input { width: 18px; height: 18px; flex: none; accent-color: var(--c-accent); }
 .prix { display: grid; gap: 4px; }
 .prix > div { display: flex; justify-content: space-between; align-items: baseline; }
 .prix output { font-size: 20px; font-weight: 700; }

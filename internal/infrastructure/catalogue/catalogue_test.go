@@ -11,6 +11,7 @@ import (
 
 	"github.com/yroffin/archipel/cartes"
 	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/application"
 	"github.com/yroffin/archipel/internal/domaine"
 )
 
@@ -33,8 +34,8 @@ func TestFichiersRefuses(t *testing.T) {
 }
 
 func TestBatimentsRefuses(t *testing.T) {
-	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5 }\n"
-	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, travaux: 3000, niveau_max: 5 }\n"
+	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
+	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
 	if _, err := Lire(config.Produits, []byte(bon+boutique)); err != nil {
 		t.Fatal(err)
 	}
@@ -42,6 +43,7 @@ func TestBatimentsRefuses(t *testing.T) {
 		"il manque le genre \"boutique\"": bon,
 		"ne peut pas être négatif":        bon + strings.Replace(boutique, "30,", "-30,", 1),
 		"boutique : il faut une capacit":  bon + strings.Replace(boutique, "600", "0", 1),
+		"boutique : il faut un prix de t": bon + strings.Replace(boutique, ", terrain: 2000", "", 1),
 		"déclaré deux fois":               bon + boutique + boutique,
 		"\"moulin\" n'existe pas":         bon + boutique + strings.Replace(boutique, "boutique", "moulin", 1),
 		"batiments.yaml : yaml":           bon + "  - { gnere: boutique }",
@@ -81,6 +83,51 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 		return
 	}
 	t.Fatal("la France manque")
+}
+
+// Acheter toute la chaîne du vin le premier jour ruine le joueur en une semaine : il doit en être prévenu avant de finir. Chaque ville
+// a aussi des terrains libres.
+func TestLaChaineDuVinPrevientSurLaFrance(t *testing.T) {
+	c, err := Lire(config.Produits, config.Batiments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lues := Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}.Lister()
+	k := lues[slices.IndexFunc(lues, func(l application.CarteLue) bool { return l.Carte.Id == "france" })].Carte
+	m := domaine.NouveauMonde(c, k, 1)
+	libres := map[string]int{}
+	var chai string // la fin des id de sa chaîne
+	for _, n := range m.Terrains(c) {
+		if n.Genre == domaine.Libre {
+			libres[n.Ville]++
+		}
+		if n.Ville == "tours" && n.Produit == "vin" && n.Genre == domaine.Atelier {
+			chai = n.Id[strings.LastIndex(n.Id, "-"):]
+		}
+	}
+	for _, v := range m.Villes {
+		if libres[v.Id] < 3 {
+			t.Errorf("%s : %d terrains libres", v.Nom, libres[v.Id])
+		}
+	}
+	achats, prevenu := 0, false
+	for _, n := range m.Terrains(c) {
+		if n.Ville != "tours" || n.Genre == domaine.Libre || !strings.HasSuffix(n.Id, chai) {
+			continue
+		}
+		a := m.Maisons[0]
+		prevenu = a.Risque(n.AVendre + domaine.NouveauBatiment(c, n, false).Remplissage(c) + m.ResteARemplir(c, a))
+		if m, err = domaine.Acheter(c, m, n.Id); err != nil {
+			t.Fatal(err)
+		}
+		achats++
+	}
+	for range 10 {
+		m = domaine.Journee(c, m)
+	}
+	if achats != 3 || !prevenu || !m.Finie() {
+		t.Errorf("%d achats, prévenu : %v, ruiné : %v", achats, prevenu, m.Finie())
+	}
 }
 
 func TestLesMapsDuJeuSontJouables(t *testing.T) {

@@ -28,7 +28,7 @@ Ce qui tranche en cas de doute :
 | **1. Des chaînes variées** | | | | |
 | 0001 | Voir quelle ville et quel bâtiment rapportent ou perdent | petite | 0000 | fait |
 | 0002 | Vendre plusieurs produits par boutique, avec de nouvelles chaînes | grande | 0001 | fait |
-| 0003 | Choisir ce que l'on construit, changer de produit, revendre | moyenne | 0002 | à faire |
+| 0003 | Choisir ce que l'on construit, changer de produit, revendre | moyenne | 0002 | fait |
 | 0004 | Extraire sable, argile et gaz, et en faire de la vaisselle et des carafes | moyenne | 0002, 0003 | à faire |
 | 0005 | Croiser les chaînes : 32 produits dont 14 vendus, des matières partagées | grande | 0004 | à faire |
 | **2. L'argent compte** | | | | |
@@ -53,12 +53,12 @@ bourse posée sur une économie trop facile ne servirait à rien.
 avant de continuer : la suite peut changer.
 
 ## Les chaînes de produits
-Le jeu n'a qu'une chaîne aujourd'hui : blé → pain. Elle grandit en cinq paliers, jusqu'à 50 produits en comptant tout, de
+Le jeu est parti d'une seule chaîne : blé → pain. Elle grandit en cinq paliers, jusqu'à 50 produits en comptant tout, de
 la matière à l'objet vendu. Chaque palier a une raison nouvelle de choisir. L'arbre complet est dans [`CHAINES.md`](CHAINES.md).
 
 | Palier | Étape | Produits | dont vendus | Ce qui s'ajoute | Ce que cela change |
 | --- | --- | --- | --- | --- | --- |
-| Aujourd'hui | | 2 | 1 | pain | |
+| Au départ | | 2 | 1 | pain | |
 | Varier | 0002 | 10 | 5 | fromage, brioche, vin, manteau | quoi mettre en rayon |
 | Extraire | 0004 | 16 | 7 | sable, argile, gaz : vaisselle, carafe | où se trouve la matière, et combien il en reste |
 | Croiser | 0005 | 32 | 14 | confiture, biscuit, soupe, meuble, fauteuil, chaussures, livre | à qui donner une matière rare |
@@ -90,14 +90,13 @@ avec des erreurs claires.
 - La conduite de chaque véhicule, et le multijoueur.
 
 ## À surveiller partout
-- Un jour de jeu doit rester sous 10 ms, et il en prenait déjà 6 avant ce plan. Avec 22 produits vendus au catalogue, dont
-  21 que personne ne fabrique encore, il en prend déjà 9. Il faut accélérer la recherche des boutiques dès l'étape 0002.
+- Un jour de jeu doit rester sous 10 ms. Il en prend 2 depuis l'étape 0002, même avec 22 produits vendus au catalogue.
 - Presque toutes les étapes changent `Monde` : nouveau `format`, conversion, puis `make temoin`.
 - Les montants des demandes sont des propositions de départ, à régler en jouant.
 
 ## La comparaison avec les deux jeux
 
-Faite le 2027-01-01 sur `develop` (b0aed55). Un numéro renvoie à une étape du plan.
+Faite le 2027-01-01 sur `develop` (b0aed55), avant l'étape 0001. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Choix |
 | --- | --- | --- | --- | --- |
@@ -111,7 +110,7 @@ Faite le 2027-01-01 sur `develop` (b0aed55). Un numéro renvoie à une étape du
 | But | scénarios avec objectifs, et bac à sable | fabriquer un produit final, surtout un bac à sable | aucun, on s'arrête à la faillite | 0008 |
 | Comptes | rapports par produit, entreprise et ville | non vérifié | la veille seulement, pour toute la maison | 0001 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | 0013 |
-| Emprunt | oui, à taux variable | oui, trois prêts au plus | non, mais 10 000 € de découvert | 0014 |
+| Emprunt | oui, à taux variable | oui, trois prêts au plus | non, mais 2 000 € de découvert | 0014 |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | 0015 |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats | non vérifié | oui, avec délai et pénalité | non | plus tard |
@@ -121,21 +120,23 @@ Faite le 2027-01-01 sur `develop` (b0aed55). Un numéro renvoie à une étape du
 | Pollution | non vérifié | oui | non | écarté |
 
 ## Ce que montrent les chiffres
-Mesuré sur la map de France, graine 1, prix de départ à 8 € sauf mention contraire.
+Mesuré le 2027-01-01 après l'étape 0002 (c5bb3ae), sur la map de France, graine 1, aux prix de départ.
 
-| Le joueur… | Caisse après un an |
+| Le joueur… | Résultat |
 | --- | --- |
-| ne fait rien | 60 000 → 1 350 000 € |
-| passe tout au niveau 2, sans toucher aux prix | 617 000 € |
-| passe tout au niveau 2, avec le pain à 7 € | faillite au jour 19 |
+| ne fait rien pendant un an | 12 000 → 402 000 € |
+| passe tout au niveau 2 à partir du jour 60 | faillite au jour 64 |
+| achète la chaîne du vin le premier jour | faillite au jour 7 |
+| achète la chaîne de la brioche le premier jour | 132 000 € au jour 120, contre 122 000 € sans rien acheter |
+| achète la chaîne du vin au jour 30 | 102 000 € au jour 120 |
 
-- **L'attente est récompensée** : ne rien faire rapporte plus du double d'un agrandissement général.
-- **Agrandir est un piège** : les frais montent avec la taille, alors que c'est la demande qui manque, pas la capacité.
-- **Les rivaux dorment sur leur argent** : environ 12 millions d'euros chacun au bout d'un an, et 471 terrains toujours libres.
-- **Augmenter les frais ne suffit pas** : à +50 %, le joueur passif gagne toujours 1,7 million. Brumeval fait faillite et Vantour reste
-  seul, avec 141 millions. C'est aux rivaux de mettre la pression, d'où l'étape 0007.
+- **L'attente est toujours récompensée** : la caisse est multipliée par 33 en un an, sans un seul ordre.
+- **Grandir est dangereux sans le dire** : remplir des réserves neuves coûte souvent plus que la caisse. Même sans rien acheter, elle passe de
+  12 000 à 6 400 € dans les quinze premiers jours. D'où l'avertissement ajouté à l'étape 0003.
+- **Les rivaux dorment sur leur argent** : 2,9 et 3,6 millions d'euros au bout d'un an, et 532 terrains toujours libres. C'est l'étape 0007.
 
-Limite : une seule graine, et un joueur robot très simple qui dépense toute sa caisse en travaux. Les tendances sont nettes, les montants exacts ne le sont pas.
+Limite : une seule graine, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont nettes, les montants exacts ne
+le sont pas.
 
 ## Sources
 - Capitalism Plus : [Wikipédia](https://en.wikipedia.org/wiki/Capitalism_(video_game)), [GOG](https://www.gog.com/en/game/capitalism_plus),

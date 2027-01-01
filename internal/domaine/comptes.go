@@ -16,7 +16,7 @@ type JourDeCompte struct {
 	Caisse   Centimes // le soir
 	Ventes   Centimes
 	Depenses Centimes
-	Investi  Centimes        // achats de terrains et travaux depuis la veille au soir, hors des dépenses
+	Investi  Centimes        // terrains et travaux depuis la veille au soir, moins les reventes, hors des dépenses
 	Villes   []CompteDeVille // vide au-delà de JoursDuBilan
 }
 
@@ -44,10 +44,29 @@ func (a *Maison) encaisser(b *Batiment, montant Centimes) {
 	b.Ventes += montant
 }
 
-// payer règle un terrain ou des travaux : un investissement, pas une dépense de la journée.
+// payer règle un terrain ou des travaux : un investissement, pas une dépense de la journée. Une revente est un montant négatif.
 func (a *Maison) payer(montant Centimes) {
 	a.Tresorerie -= montant
 	a.Investi += montant
+}
+
+// AvantFaillite est ce que la maison peut encore perdre. Elle ne compte que quand la caisse est négative.
+func (a Maison) AvantFaillite() (reste Centimes, menacee bool) {
+	return max(0, a.Tresorerie+Euros(decouvertPermis)), a.Tresorerie < 0
+}
+
+// Risque dit si la caisse ne suffit pas à payer tout ce montant. C'est un avertissement : il n'interdit rien.
+func (a Maison) Risque(montant Centimes) bool { return montant > a.Tresorerie }
+
+// ResteARemplir est ce que coûteront encore les réserves des bâtiments construits, agrandis ou transformés depuis peu.
+func (m Monde) ResteARemplir(c Catalogue, a Maison) Centimes {
+	var total Centimes
+	for _, b := range a.Batiments {
+		if b.Reprise > 0 && m.Jour-b.Reprise < joursDeRemplissage {
+			total += b.Remplissage(c)
+		}
+	}
+	return total
 }
 
 // compter clôt la journée. Seul le joueur garde un historique : personne ne lit celui des autres.

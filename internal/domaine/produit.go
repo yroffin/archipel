@@ -72,13 +72,15 @@ type Catalogue struct {
 	Batiments []Fiche // une par genre
 }
 
-// Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Tous sauf NiveauMax sont multipliés par le niveau.
+// Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Capacite, Frais et Travaux sont multipliés par le niveau.
 type Fiche struct {
 	Genre     Genre
 	Capacite  int
 	Frais     Centimes // par jour
 	Travaux   Centimes // pour passer au niveau suivant
 	NiveauMax int
+	// Terrain est le prix d'un terrain avec son bâtiment, pour ceux du début : la map ne leur en donne pas.
+	Terrain Centimes
 }
 
 // Fiche donne celle d'un genre. Verifier garantit que chacun a la sienne.
@@ -99,6 +101,21 @@ func (c Catalogue) Produit(id string) (Produit, bool) {
 		}
 	}
 	return Produit{}, false
+}
+
+// PeutFaire dit si un genre de bâtiment peut produire, ou vendre pour une boutique, ce produit.
+func (c Catalogue) PeutFaire(g Genre, produit string) bool {
+	p, connu := c.Produit(produit)
+	switch g {
+	case Ferme:
+		return connu && len(p.Recette) == 0
+	case Atelier:
+		return connu && len(p.Recette) > 0
+	case Boutique:
+		return connu && p.Besoin > 0
+	default:
+		return false
+	}
 }
 
 // Cout donne ce que coûte une unité, ingrédients compris. Verifier garantit que la recherche se termine.
@@ -159,6 +176,9 @@ func (c Catalogue) verifierBatiments() error {
 		}
 		if f.Frais < 0 || f.Travaux < 0 {
 			fautes = append(fautes, fmt.Errorf("%s : un montant ne peut pas être négatif", f.Genre))
+		}
+		if f.Terrain <= 0 {
+			fautes = append(fautes, fmt.Errorf("%s : il faut un prix de terrain", f.Genre))
 		}
 		if f.Capacite <= 0 || f.NiveauMax < 1 {
 			fautes = append(fautes, fmt.Errorf("%s : il faut une capacité et un niveau_max d'au moins 1", f.Genre))

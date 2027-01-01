@@ -1,0 +1,1251 @@
+{
+ "Carte": {
+  "Id": "temoin",
+  "Nom": "Témoin",
+  "Description": "",
+  "Maisons": [
+   {
+    "Id": "moi",
+    "Nom": "Ma maison",
+    "Joueur": true,
+    "Tresorerie": 2000000
+   },
+   {
+    "Id": "rival",
+    "Nom": "Les Frères Corbin",
+    "Joueur": false,
+    "Tresorerie": 400000
+   }
+  ],
+  "Noeuds": [
+   {
+    "Id": "port",
+    "Nom": "Le Port",
+    "Genre": "ville",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "",
+    "Habitants": 15000,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -10,
+     "Z": 0
+    }
+   },
+   {
+    "Id": "ma-ferme",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "moi",
+    "Produit": "ble",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 1.285879139104719e-15,
+     "Z": 21
+    }
+   },
+   {
+    "Id": "mon-atelier",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "moi",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 8.57252759403146e-16,
+     "Z": 14
+    }
+   },
+   {
+    "Id": "ma-boutique",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "moi",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 0,
+     "Z": 9
+    }
+   },
+   {
+    "Id": "mon-etable",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "moi",
+    "Produit": "lait",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -21,
+     "Z": 2.571758278209438e-15
+    }
+   },
+   {
+    "Id": "quai",
+    "Nom": "Terrain du Quai",
+    "Genre": "libre",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 240000,
+    "Place": {
+     "X": 1.714505518806292e-15,
+     "Z": 28
+    }
+   },
+   {
+    "Id": "sa-ferme",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "rival",
+    "Produit": "ble",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 2,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -3.857637417314157e-15,
+     "Z": -21
+    }
+   },
+   {
+    "Id": "son-atelier",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "rival",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 2,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -12.124355652982143,
+     "Z": -6.9999999999999964
+    }
+   },
+   {
+    "Id": "sa-boutique",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "rival",
+    "Produit": "",
+    "Produits": [
+     "pain",
+     "fromage"
+    ],
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": -1.285879139104719e-15,
+     "Z": -7
+    }
+   },
+   {
+    "Id": "son-lait",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "rival",
+    "Produit": "lait",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 21,
+     "Z": -5.143516556418876e-15
+    }
+   },
+   {
+    "Id": "sa-fromagerie",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "rival",
+    "Produit": "fromage",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Place": {
+     "X": 12.124355652982137,
+     "Z": -7.000000000000006
+    }
+   },
+   {
+    "Id": "phare",
+    "Nom": "Le Phare",
+    "Genre": "ville",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "",
+    "Habitants": 8000,
+    "Niveau": 0,
+    "Apparait": 10,
+    "AVendre": 0,
+    "Place": {
+     "X": 10,
+     "Z": 0
+    }
+   },
+   {
+    "Id": "terrain",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "phare",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 60,
+    "AVendre": 240000,
+    "Place": {
+     "X": 4.28626379701573e-16,
+     "Z": 7
+    }
+   }
+  ],
+  "Liens": [
+   {
+    "De": "ma-ferme",
+    "A": "mon-atelier",
+    "Distance": 0
+   },
+   {
+    "De": "mon-atelier",
+    "A": "ma-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "ma-boutique",
+    "A": "port",
+    "Distance": 1
+   },
+   {
+    "De": "quai",
+    "A": "port",
+    "Distance": 1
+   },
+   {
+    "De": "sa-ferme",
+    "A": "son-atelier",
+    "Distance": 0
+   },
+   {
+    "De": "son-atelier",
+    "A": "sa-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "son-lait",
+    "A": "sa-fromagerie",
+    "Distance": 0
+   },
+   {
+    "De": "sa-fromagerie",
+    "A": "sa-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "sa-boutique",
+    "A": "port",
+    "Distance": 2
+   },
+   {
+    "De": "terrain",
+    "A": "phare",
+    "Distance": 1
+   }
+  ],
+  "Fond": [
+   [
+    {
+     "X": -20,
+     "Z": -10
+    },
+    {
+     "X": 20,
+     "Z": -10
+    },
+    {
+     "X": 0,
+     "Z": 20
+    }
+   ]
+  ],
+  "Relief": {
+   "Altitudes": "temoin-relief.png",
+   "Image": "temoin.jpg",
+   "Ouest": -20,
+   "Nord": -10,
+   "Est": 20,
+   "Sud": 20,
+   "Hauteur": 3
+  }
+ },
+ "Graine": 7,
+ "Jour": 41,
+ "Hasard": 3812040369151004269,
+ "Maisons": [
+  {
+   "Id": "moi",
+   "Nom": "Ma maison",
+   "Joueur": true,
+   "Tresorerie": 1978020,
+   "Reputation": 0.3637852026447883,
+   "Batiments": [
+    {
+     "Id": "ma-ferme",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 943,
+      "Qualite": 0.5
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 943,
+     "Ventes": 0,
+     "Depenses": 39720,
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "mon-atelier",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 507,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 1406,
+      "Qualite": 0.5
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 500,
+     "Ventes": 0,
+     "Depenses": 14000,
+     "Alerte": 3,
+     "Reprise": 0
+    },
+    {
+     "Id": "ma-boutique",
+     "Nom": "Boutique",
+     "Genre": "boutique",
+     "Produit": "",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Rayons": [
+      {
+       "Produit": "pain",
+       "Quantite": 482,
+       "Qualite": 0.5,
+       "Prix": 160,
+       "Demande": 418,
+       "Fait": 418,
+       "Part": 0.7961904761904762
+      },
+      {
+       "Produit": "brioche",
+       "Quantite": 328,
+       "Qualite": 0.5,
+       "Prix": 280,
+       "Demande": 96,
+       "Fait": 96,
+       "Part": 0.8
+      }
+     ],
+     "Etat": "marche",
+     "Fait": 514,
+     "Ventes": 93760,
+     "Depenses": 3000,
+     "Alerte": 15,
+     "Reprise": 7
+    },
+    {
+     "Id": "quai",
+     "Nom": "Atelier du Quai",
+     "Genre": "atelier",
+     "Produit": "fromage",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "lait",
+       "Quantite": 0,
+       "Qualite": 0
+      }
+     ],
+     "Sortie": {
+      "Produit": "fromage",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Rayons": null,
+     "Etat": "arret",
+     "Fait": 0,
+     "Ventes": 0,
+     "Depenses": 4000,
+     "Alerte": 0,
+     "Reprise": 47
+    }
+   ],
+   "Faillite": false,
+   "Ventes": 93760,
+   "Depenses": 60720,
+   "Investi": 0,
+   "Historique": [
+    {
+     "Jour": 2,
+     "Caisse": 1933400,
+     "Ventes": 40960,
+     "Depenses": 107560,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 3,
+     "Caisse": 1859560,
+     "Ventes": 39840,
+     "Depenses": 113680,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 4,
+     "Caisse": 1786100,
+     "Ventes": 39360,
+     "Depenses": 112820,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 5,
+     "Caisse": 1739120,
+     "Ventes": 39040,
+     "Depenses": 86020,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 6,
+     "Caisse": 1738160,
+     "Ventes": 66080,
+     "Depenses": 67040,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 7,
+     "Caisse": 1408820,
+     "Ventes": 66080,
+     "Depenses": 155420,
+     "Investi": 240000,
+     "Villes": null
+    },
+    {
+     "Jour": 8,
+     "Caisse": 1363160,
+     "Ventes": 92840,
+     "Depenses": 138500,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 9,
+     "Caisse": 1339820,
+     "Ventes": 92840,
+     "Depenses": 116180,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 10,
+     "Caisse": 1311540,
+     "Ventes": 92840,
+     "Depenses": 121120,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 11,
+     "Caisse": 1295380,
+     "Ventes": 92840,
+     "Depenses": 109000,
+     "Investi": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 12,
+     "Caisse": 1278660,
+     "Ventes": 92840,
+     "Depenses": 109560,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 92840,
+       "Depenses": 109560
+      }
+     ]
+    },
+    {
+     "Jour": 13,
+     "Caisse": 1281630,
+     "Ventes": 92840,
+     "Depenses": 89870,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 92840,
+       "Depenses": 89870
+      }
+     ]
+    },
+    {
+     "Jour": 14,
+     "Caisse": 1305120,
+     "Ventes": 93000,
+     "Depenses": 69510,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93000,
+       "Depenses": 69510
+      }
+     ]
+    },
+    {
+     "Jour": 15,
+     "Caisse": 1320550,
+     "Ventes": 89320,
+     "Depenses": 73890,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 89320,
+       "Depenses": 73890
+      }
+     ]
+    },
+    {
+     "Jour": 16,
+     "Caisse": 1339700,
+     "Ventes": 87080,
+     "Depenses": 67930,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 87080,
+       "Depenses": 67930
+      }
+     ]
+    },
+    {
+     "Jour": 17,
+     "Caisse": 1364550,
+     "Ventes": 93000,
+     "Depenses": 68150,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93000,
+       "Depenses": 68150
+      }
+     ]
+    },
+    {
+     "Jour": 18,
+     "Caisse": 1381920,
+     "Ventes": 93000,
+     "Depenses": 75630,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93000,
+       "Depenses": 75630
+      }
+     ]
+    },
+    {
+     "Jour": 19,
+     "Caisse": 1398730,
+     "Ventes": 89960,
+     "Depenses": 73150,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 89960,
+       "Depenses": 73150
+      }
+     ]
+    },
+    {
+     "Jour": 20,
+     "Caisse": 1425080,
+     "Ventes": 93000,
+     "Depenses": 66650,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93000,
+       "Depenses": 66650
+      }
+     ]
+    },
+    {
+     "Jour": 21,
+     "Caisse": 1444930,
+     "Ventes": 93000,
+     "Depenses": 73150,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93000,
+       "Depenses": 73150
+      }
+     ]
+    },
+    {
+     "Jour": 22,
+     "Caisse": 1457800,
+     "Ventes": 93000,
+     "Depenses": 80130,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93000,
+       "Depenses": 80130
+      }
+     ]
+    },
+    {
+     "Jour": 23,
+     "Caisse": 1472790,
+     "Ventes": 93160,
+     "Depenses": 78170,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 78170
+      }
+     ]
+    },
+    {
+     "Jour": 24,
+     "Caisse": 1497500,
+     "Ventes": 93160,
+     "Depenses": 68450,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 68450
+      }
+     ]
+    },
+    {
+     "Jour": 25,
+     "Caisse": 1516590,
+     "Ventes": 93160,
+     "Depenses": 74070,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 74070
+      }
+     ]
+    },
+    {
+     "Jour": 26,
+     "Caisse": 1535000,
+     "Ventes": 93160,
+     "Depenses": 74750,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 74750
+      }
+     ]
+    },
+    {
+     "Jour": 27,
+     "Caisse": 1551590,
+     "Ventes": 93160,
+     "Depenses": 76570,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 76570
+      }
+     ]
+    },
+    {
+     "Jour": 28,
+     "Caisse": 1571620,
+     "Ventes": 93160,
+     "Depenses": 73130,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 73130
+      }
+     ]
+    },
+    {
+     "Jour": 29,
+     "Caisse": 1583670,
+     "Ventes": 93160,
+     "Depenses": 81110,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93160,
+       "Depenses": 81110
+      }
+     ]
+    },
+    {
+     "Jour": 30,
+     "Caisse": 1602140,
+     "Ventes": 93320,
+     "Depenses": 74850,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 74850
+      }
+     ]
+    },
+    {
+     "Jour": 31,
+     "Caisse": 1615290,
+     "Ventes": 93320,
+     "Depenses": 80170,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 80170
+      }
+     ]
+    },
+    {
+     "Jour": 32,
+     "Caisse": 1723140,
+     "Ventes": 93320,
+     "Depenses": 75470,
+     "Investi": -90000,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 75470
+      }
+     ]
+    },
+    {
+     "Jour": 33,
+     "Caisse": 1741470,
+     "Ventes": 93320,
+     "Depenses": 74990,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 74990
+      }
+     ]
+    },
+    {
+     "Jour": 34,
+     "Caisse": 1769240,
+     "Ventes": 93320,
+     "Depenses": 65550,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 65550
+      }
+     ]
+    },
+    {
+     "Jour": 35,
+     "Caisse": 1802410,
+     "Ventes": 93320,
+     "Depenses": 60150,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 60150
+      }
+     ]
+    },
+    {
+     "Jour": 36,
+     "Caisse": 1827580,
+     "Ventes": 93320,
+     "Depenses": 68150,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 68150
+      }
+     ]
+    },
+    {
+     "Jour": 37,
+     "Caisse": 1858300,
+     "Ventes": 93320,
+     "Depenses": 62600,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93320,
+       "Depenses": 62600
+      }
+     ]
+    },
+    {
+     "Jour": 38,
+     "Caisse": 1886300,
+     "Ventes": 93480,
+     "Depenses": 65480,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93480,
+       "Depenses": 65480
+      }
+     ]
+    },
+    {
+     "Jour": 39,
+     "Caisse": 1909740,
+     "Ventes": 93480,
+     "Depenses": 70040,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93480,
+       "Depenses": 70040
+      }
+     ]
+    },
+    {
+     "Jour": 40,
+     "Caisse": 1944980,
+     "Ventes": 93760,
+     "Depenses": 58520,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93760,
+       "Depenses": 58520
+      }
+     ]
+    },
+    {
+     "Jour": 41,
+     "Caisse": 1978020,
+     "Ventes": 93760,
+     "Depenses": 60720,
+     "Investi": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 93760,
+       "Depenses": 60720
+      }
+     ]
+    }
+   ],
+   "Flux": [
+    {
+     "De": "ma-ferme",
+     "A": "mon-atelier",
+     "Produit": "ble",
+     "Quantite": 888
+    },
+    {
+     "De": "mon-atelier",
+     "A": "ma-boutique",
+     "Produit": "pain",
+     "Quantite": 418
+    }
+   ]
+  },
+  {
+   "Id": "rival",
+   "Nom": "Les Frères Corbin",
+   "Joueur": false,
+   "Tresorerie": -248320,
+   "Reputation": 0.30892388363288664,
+   "Batiments": [
+    {
+     "Id": "sa-ferme",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 2,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 2291,
+      "Qualite": 0.6
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 2291,
+     "Ventes": 0,
+     "Depenses": 0,
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "son-atelier",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 2,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 0,
+       "Qualite": 0.6
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 2718,
+      "Qualite": 0.597569748599928
+     },
+     "Rayons": null,
+     "Etat": "manque",
+     "Fait": 988,
+     "Ventes": 0,
+     "Depenses": 0,
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "sa-boutique",
+     "Nom": "Boutique",
+     "Genre": "boutique",
+     "Produit": "",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0
+     },
+     "Rayons": [
+      {
+       "Produit": "pain",
+       "Quantite": 685,
+       "Qualite": 0.561157501500495,
+       "Prix": 160,
+       "Demande": 0,
+       "Fait": 215,
+       "Part": 0.4095238095238095
+      },
+      {
+       "Produit": "fromage",
+       "Quantite": 811,
+       "Qualite": 0.5,
+       "Prix": 340,
+       "Demande": 0,
+       "Fait": 89,
+       "Part": 0.7416666666666667
+      }
+     ],
+     "Etat": "marche",
+     "Fait": 304,
+     "Ventes": 0,
+     "Depenses": 0,
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "son-lait",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "lait",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "lait",
+      "Quantite": 1019,
+      "Qualite": 0.5
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 1019,
+     "Ventes": 0,
+     "Depenses": 0,
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "sa-fromagerie",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "fromage",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "lait",
+       "Quantite": 183,
+       "Qualite": 0.5
+      }
+     ],
+     "Sortie": {
+      "Produit": "fromage",
+      "Quantite": 1065,
+      "Qualite": 0.5
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 500,
+     "Ventes": 0,
+     "Depenses": 0,
+     "Alerte": 0,
+     "Reprise": 0
+    }
+   ],
+   "Faillite": true,
+   "Ventes": 0,
+   "Depenses": 0,
+   "Investi": 0,
+   "Historique": null,
+   "Flux": [
+    {
+     "De": "sa-ferme",
+     "A": "son-atelier",
+     "Produit": "ble",
+     "Quantite": 1682
+    },
+    {
+     "De": "son-atelier",
+     "A": "sa-boutique",
+     "Produit": "pain",
+     "Quantite": 212
+    },
+    {
+     "De": "son-lait",
+     "A": "sa-fromagerie",
+     "Produit": "lait",
+     "Quantite": 1183
+    },
+    {
+     "De": "sa-fromagerie",
+     "A": "sa-boutique",
+     "Produit": "fromage",
+     "Quantite": 89
+    }
+   ]
+  }
+ ],
+ "Villes": [
+  {
+   "Id": "port",
+   "Nom": "Le Port",
+   "Habitants": 15000,
+   "Routes": [
+    {
+     "Boutique": "ma-boutique",
+     "Produit": "pain",
+     "Distance": 1,
+     "Clients": 418,
+     "Ventes": 418,
+     "Part": 0.7961509923623917
+    },
+    {
+     "Boutique": "sa-boutique",
+     "Produit": "pain",
+     "Distance": 2,
+     "Clients": 0,
+     "Ventes": 0,
+     "Part": 0
+    },
+    {
+     "Boutique": "sa-boutique",
+     "Produit": "fromage",
+     "Distance": 2,
+     "Clients": 0,
+     "Ventes": 0,
+     "Part": 0
+    },
+    {
+     "Boutique": "ma-boutique",
+     "Produit": "brioche",
+     "Distance": 1,
+     "Clients": 96,
+     "Ventes": 96,
+     "Part": 0.7961509923623917
+    }
+   ]
+  },
+  {
+   "Id": "phare",
+   "Nom": "Le Phare",
+   "Habitants": 8000,
+   "Routes": null
+  }
+ ],
+ "Journal": [
+  {
+   "jour": 1,
+   "texte": "Témoin : la partie commence."
+  },
+  {
+   "jour": 3,
+   "texte": "Atelier, Le Port : travail au ralenti, il manque des matières."
+  },
+  {
+   "jour": 5,
+   "texte": "Les Frères Corbin : faillite."
+  },
+  {
+   "jour": 6,
+   "texte": "Vous ouvrez : Atelier du Quai, Le Port."
+  },
+  {
+   "jour": 7,
+   "texte": "Boutique, Le Port : un rayon de plus, brioche."
+  },
+  {
+   "jour": 10,
+   "texte": "Une ville sort de terre : Le Phare, 8000 habitants."
+  },
+  {
+   "jour": 15,
+   "texte": "Boutique, Le Port : rupture (pain), des clients repartent sans rien."
+  },
+  {
+   "jour": 26,
+   "texte": "Lien coupé : de Ferme, Le Port à Atelier du Quai, Le Port."
+  },
+  {
+   "jour": 31,
+   "texte": "Vous vendez : Ferme, Le Port, pour 900,00 €."
+  },
+  {
+   "jour": 36,
+   "texte": "Atelier du Quai, Le Port passe au produit « fromage » et ferme 10 jours."
+  }
+ ],
+ "Liens": [
+  {
+   "De": "ma-ferme",
+   "A": "quai",
+   "Distance": 0
+  },
+  {
+   "De": "quai",
+   "A": "ma-boutique",
+   "Distance": 0
+  }
+ ],
+ "Coupes": [
+  {
+   "De": "ma-ferme",
+   "A": "quai",
+   "Distance": 0
+  }
+ ],
+ "Revendus": [
+  "mon-etable"
+ ]
+}

@@ -1,17 +1,23 @@
 import { useState } from 'react'
 import type { VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contrat'
 import { euros, explication, genres, nombre, pourcent, regards } from '../textes'
+import { Confirmer } from './Confirmer'
+import { Devis } from './Devis'
 
 interface Props {
   maison: VueMaison
   batiment: VueBatiment
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
+  onRayon: (produit: string, ouvert: boolean) => void
+  onProduit: (produit: string) => void
+  onLien: (de: string, a: string, ouvert: boolean) => void
+  onVendre: () => void
   onFermer: () => void
 }
 
 /** Tout ce que l'on sait d'un bâtiment, et ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, onPrix, onAgrandir, onFermer }: Props) {
+export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit, onLien, onVendre, onFermer }: Props) {
   const { details, rayons, genre } = batiment
   return (
     <aside className="panneau fiche" aria-label="Bâtiment choisi">
@@ -22,8 +28,8 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onFermer }: Props)
         </div>
         <button type="button" onClick={onFermer}>Fermer</button>
       </header>
-      {details && <p className={`etat ${details.etat}`}>{explication(genre, details.etat)}</p>}
-      {rayons.length > 0 && <Rayons rayons={rayons} stocks={details?.stocks} onPrix={onPrix} />}
+      {details && <p className={`etat ${details.etat}`}>{explication(genre, details.etat)}{details.reprise > 0 && ` Réouverture le jour ${nombre(details.reprise)}.`}</p>}
+      {rayons.length > 0 && <Rayons rayons={rayons} stocks={details?.stocks} onPrix={onPrix} onRetirer={(produit) => onRayon(produit, false)} />}
       <dl>
         {details && <>
           <dt>{genre === 'boutique' ? 'Vendu' : 'Produit'} la veille</dt><dd>{nombre(details.fait)} / {nombre(details.capacite)}</dd>
@@ -34,7 +40,16 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onFermer }: Props)
         </>}
       </dl>
       {!maison.joueur && <p className="discret">Ses stocks et ses comptes restent secrets.</p>}
-      {details && <Travaux details={details} onAgrandir={onAgrandir} />}
+      {details && <>
+        <Travaux details={details} onAgrandir={onAgrandir} />
+        {details.liens.length > 0 && <Liens liens={details.liens} onLien={onLien} />}
+        {details.produits.length > 0 && (genre === 'boutique'
+          ? <NouveauRayon produits={details.produits} onAjouter={(produit) => onRayon(produit, true)} />
+          : <AutreProduit details={details} onProduit={onProduit} />)}
+        <section>
+          <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>Le bâtiment ferme, son stock est perdu et son terrain revient en vente.</Confirmer>
+        </section>
+      </>}
     </aside>
   )
 }
@@ -43,18 +58,75 @@ function Stock({ produit, quantite, place, qualite }: VueDetails['stocks'][numbe
   return <><dt>{produit} en stock</dt><dd>{nombre(quantite)} / {nombre(place)}</dd><dt>Qualité : {produit.toLocaleLowerCase('fr')}</dt><dd>{pourcent(qualite)}</dd></>
 }
 
-function Travaux({ details: { prixAgrandir, peutPayer }, onAgrandir }: { details: VueDetails; onAgrandir: () => void }) {
+function Travaux({ details: { prixAgrandir, peutPayer, devis }, onAgrandir }: { details: VueDetails; onAgrandir: () => void }) {
   if (prixAgrandir === null) return <p className="discret">Taille maximale atteinte.</p>
   return (
-    <div>
+    <section>
       <button type="button" className="principal" disabled={!peutPayer} onClick={onAgrandir}>Agrandir pour {euros(prixAgrandir)}</button>
       {!peutPayer && <p className="discret">La caisse ne suffit pas encore.</p>}
-    </div>
+      {devis && <Devis devis={devis} />}
+    </section>
+  )
+}
+
+/** Les liens possibles avec vos autres bâtiments. Une case décochée coupe le lien. */
+function Liens({ liens, onLien }: { liens: VueDetails['liens']; onLien: Props['onLien'] }) {
+  return (
+    <section>
+      <h3>Liens</h3>
+      <ul className="liens">
+        {liens.map((l) => (
+          <li key={`${l.de} ${l.a}`}>
+            <label>
+              <input type="checkbox" checked={l.ouverte} onChange={() => onLien(l.de, l.a, !l.ouverte)} />
+              <span>{l.produit} {l.arrive ? 'depuis' : 'vers'} {l.autre}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Un produit à choisir dans une liste. Celui choisi peut en sortir, s'il vient d'être pris. */
+function ListeDeProduits({ nom, produits, choisi, onChoisir }: { nom: string; produits: VueDetails['produits']; choisi: string | undefined; onChoisir: (id: string) => void }) {
+  return (
+    <select aria-label={nom} value={choisi} onChange={(e) => onChoisir(e.target.value)}>
+      {produits.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
+    </select>
+  )
+}
+
+function NouveauRayon({ produits, onAjouter }: { produits: VueDetails['produits']; onAjouter: (produit: string) => void }) {
+  const [voulu, setVoulu] = useState('')
+  const choisi = produits.find((p) => p.id === voulu) ?? produits[0]
+  return (
+    <section>
+      <h3>Ajouter un rayon</h3>
+      <div className="choix">
+        <ListeDeProduits nom="Produit du nouveau rayon" produits={produits} choisi={choisi?.id} onChoisir={setVoulu} />
+        <button type="button" onClick={() => choisi && onAjouter(choisi.id)}>Ajouter</button>
+      </div>
+      <p className="discret">Les rayons se partagent la réserve.</p>
+    </section>
+  )
+}
+
+function AutreProduit({ details: { produits, arret }, onProduit }: { details: VueDetails; onProduit: Props['onProduit'] }) {
+  const [voulu, setVoulu] = useState('')
+  const choisi = produits.find((p) => p.id === voulu) ?? produits[0]
+  if (!choisi) return null
+  return (
+    <section>
+      <h3>Changer de produit</h3>
+      <ListeDeProduits nom="Nouveau produit" produits={produits} choisi={choisi.id} onChoisir={setVoulu} />
+      <Confirmer key={choisi.id} libelle={`Passer au produit « ${choisi.nom.toLocaleLowerCase('fr')} »`} onOui={() => onProduit(choisi.id)}>Il ferme {nombre(arret)} jours et perd son stock. Ses frais continuent.</Confirmer>
+    </section>
   )
 }
 
 /** Un rayon par ligne. Chez le joueur, un clic choisit celui dont on règle le prix. Un rival ne montre pas ses stocks. */
-function Rayons({ rayons, stocks, onPrix }: { rayons: readonly VueRayon[]; stocks?: VueDetails['stocks']; onPrix: Props['onPrix'] }) {
+function Rayons({ rayons, stocks, onPrix, onRetirer }: { rayons: readonly VueRayon[]; stocks?: VueDetails['stocks']; onPrix: Props['onPrix']; onRetirer: (produit: string) => void }) {
   const [choisi, setChoisi] = useState(rayons[0]?.id)
   const rang = Math.max(0, rayons.findIndex((r) => r.id === choisi))
   const rayon = rayons[rang]
@@ -76,6 +148,7 @@ function Rayons({ rayons, stocks, onPrix }: { rayons: readonly VueRayon[]; stock
         </tbody>
       </table>
       {stocks && rayon && <Reglage key={`${rayon.id} ${rayon.prix}`} rayon={rayon} stock={stocks[rang]} onPrix={(prix) => onPrix(rayon.id, prix)} />}
+      {stocks && rayon && rayons.length > 1 && <Confirmer key={rayon.id} libelle={`Retirer le rayon « ${rayon.produit.toLocaleLowerCase('fr')} »`} onOui={() => onRetirer(rayon.id)}>Son stock est perdu.</Confirmer>}
     </>
   )
 }

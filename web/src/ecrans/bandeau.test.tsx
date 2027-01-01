@@ -9,8 +9,8 @@ const etat: Etat = {
 }
 const bilan: VueBilan = { jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
-const page = (chiffres: Omit<VueComptes, 'bilan'>) => {
-  const comptes = { ...chiffres, bilan }
+const page = (chiffres: Omit<VueComptes, 'bilan' | 'avantFaillite'>, avantFaillite: number | null = null) => {
+  const comptes = { ...chiffres, avantFaillite, bilan }
   const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes, batiments: [] }
   return renderToStaticMarkup(<Bandeau etat={etat} maison={maison} onVitesse={rien} onComptes={rien} onCartes={rien} />)
 }
@@ -22,4 +22,8 @@ it('montre la caisse et les pertes en euros, au centime près', () => {
   const html = page({ tresorerie: 800, ventes: 0, depenses: 1200, reputation: 0.5 })
   expect(html).toContain('>8,00 €<')
   expect(html).toContain('>-12,00 €<')
+})
+it('dit ce qui reste avant la faillite quand la caisse est négative', () => {
+  expect(page({ tresorerie: -50000, ventes: 0, depenses: 0, reputation: 0.5 }, 150000)).toMatch(/Avant la faillite.*il reste 1\s500,00 €/)
+  expect(page({ tresorerie: 50000, ventes: 0, depenses: 0, reputation: 0.5 })).not.toContain('faillite')
 })

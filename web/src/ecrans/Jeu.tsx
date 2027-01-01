@@ -60,9 +60,16 @@ export function Jeu() {
         {maison && batiment && (
           <Fiche key={batiment.id} maison={maison} batiment={batiment} onFermer={() => setChoisi(null)}
             onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
-            onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))} />
+            onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
+            onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
+            onProduit={(produit) => donner(ordres.produit({ batiment: batiment.id, produit }))}
+            onLien={(de, a, ouvert) => donner(ordres.lien({ de, a, ouvert }))}
+            onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
         )}
-        {terrain && <FicheTerrain terrain={terrain} onFermer={() => setChoisi(null)} onAcheter={() => donner(ordres.achat({ noeud: terrain.id }))} />}
+        {terrain && (
+          <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => setChoisi(null)}
+            onConstruire={({ genre, produit }) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produit }) : ordres.achat({ noeud: terrain.id }))} />
+        )}
         {ville && <FicheVille ville={ville} onFermer={() => setChoisi(null)} />}
         <section className="panneau journal">
           <h2>Journal</h2>

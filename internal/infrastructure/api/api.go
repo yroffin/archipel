@@ -33,9 +33,41 @@ type DemandeTravaux struct {
 	Batiment string `json:"batiment"`
 }
 
-// DemandeAchat construit sur un terrain à vendre.
+// DemandeAchat construit sur un terrain dont la map fixe l'usage.
 type DemandeAchat struct {
 	Noeud string `json:"noeud"`
+}
+
+// DemandeConstruction construit ce que le joueur a choisi sur un terrain libre.
+type DemandeConstruction struct {
+	Noeud   string        `json:"noeud"`
+	Genre   domaine.Genre `json:"genre"`
+	Produit string        `json:"produit"`
+}
+
+// DemandeLien rétablit ou coupe un lien entre deux bâtiments.
+type DemandeLien struct {
+	De     string `json:"de"`
+	A      string `json:"a"`
+	Ouvert bool   `json:"ouvert"`
+}
+
+// DemandeProduit change ce que fait une ferme ou un atelier.
+type DemandeProduit struct {
+	Batiment string `json:"batiment"`
+	Produit  string `json:"produit"`
+}
+
+// DemandeRayon ajoute ou retire un produit dans une boutique.
+type DemandeRayon struct {
+	Batiment string `json:"batiment"`
+	Produit  string `json:"produit"`
+	Ouvert   bool   `json:"ouvert"`
+}
+
+// DemandeVente revend un bâtiment.
+type DemandeVente struct {
+	Batiment string `json:"batiment"`
 }
 
 // DemandePartie commence une partie sur une map.
@@ -57,6 +89,11 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/vitesse", recevoir(func(d DemandeVitesse) error { return monde.ChangerVitesse(d.Vitesse) }))
 	mux.HandleFunc("POST /api/recommencer", recevoir(func(d DemandePartie) error { return monde.Recommencer(d.Carte) }))
 	mux.HandleFunc("POST /api/achat", recevoir(func(d DemandeAchat) error { return monde.Acheter(d.Noeud) }))
+	mux.HandleFunc("POST /api/construction", recevoir(func(d DemandeConstruction) error { return monde.Construire(d.Noeud, d.Genre, d.Produit) }))
+	mux.HandleFunc("POST /api/lien", recevoir(func(d DemandeLien) error { return monde.Relier(d.De, d.A, d.Ouvert) }))
+	mux.HandleFunc("POST /api/produit", recevoir(func(d DemandeProduit) error { return monde.ChangerProduit(d.Batiment, d.Produit) }))
+	mux.HandleFunc("POST /api/rayon", recevoir(func(d DemandeRayon) error { return monde.ChangerRayon(d.Batiment, d.Produit, d.Ouvert) }))
+	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
 	mux.HandleFunc("GET /api/cartes", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -13,9 +14,9 @@ var essai = domaine.Catalogue{Produits: []domaine.Produit{
 	{Id: "ble", Nom: "Blé", Travail: 200},
 	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix},
 }, Batiments: []domaine.Fiche{
-	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, Travaux: 1_200_000, NiveauMax: 5},
-	{Genre: domaine.Atelier, Capacite: 500, Frais: 20_000, Travaux: 1_800_000, NiveauMax: 5},
-	{Genre: domaine.Boutique, Capacite: 600, Frais: 15_000, Travaux: 1_500_000, NiveauMax: 5},
+	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, Travaux: 1_200_000, NiveauMax: 5, Terrain: 400_000},
+	{Genre: domaine.Atelier, Capacite: 500, Frais: 20_000, Travaux: 1_800_000, NiveauMax: 5, Terrain: 600_000},
+	{Genre: domaine.Boutique, Capacite: 600, Frais: 15_000, Travaux: 1_500_000, NiveauMax: 5, Terrain: 500_000},
 }}
 
 type maps []CarteLue
@@ -290,5 +291,102 @@ func TestLeBilanDitOuSeGagneLArgent(t *testing.T) {
 		if rival := v.voir("").Maisons[1]; rival.Comptes != nil {
 			t.Errorf("les comptes du rival sont visibles : %+v", rival.Comptes)
 		}
+	}
+}
+
+// enVille est l'essai à deux niveaux, avec un terrain libre.
+func enVille() domaine.Carte {
+	k := essais[0].Carte
+	k.Id, k.Noeuds = "ville", append(slices.Clone(k.Noeuds), domaine.Noeud{Id: "quai", Genre: domaine.Libre, Nom: "Terrain du Quai", AVendre: 600_000})
+	k.Liens = append(slices.Clone(k.Liens), domaine.Lien{De: "quai", A: "v", Distance: 1})
+	for i := range k.Noeuds {
+		if k.Noeuds[i].Place = nil; k.Noeuds[i].Genre != domaine.CentreVille {
+			k.Noeuds[i].Ville = "v"
+		}
+	}
+	return k.Disposer()
+}
+
+func TestUnTerrainLibreMontreTousSesUsages(t *testing.T) {
+	if err := enVille().Verifier(essai); err != nil {
+		t.Fatal(err)
+	}
+	v := ouvrir(t, &memoire{monde: domaine.NouveauMonde(essai, enVille(), 1), plein: true})
+	terrains := v.voir("v").Terrains
+	if len(terrains) != 2 || len(terrains[0].Usages) != 1 || terrains[0].Usages[0].Nom != "Pain" || terrains[1].Genre != domaine.Libre {
+		t.Fatalf("%+v", terrains)
+	}
+	usages := terrains[1].Usages
+	if len(usages) != 3 || usages[0].Genre != domaine.Ferme || usages[0].Produit != "ble" || usages[1].Genre != domaine.Atelier || usages[2].Genre != domaine.Boutique || usages[2].Nom != "Pain" {
+		t.Fatalf("%+v", usages)
+	}
+	if err := v.Construire("quai", domaine.Atelier, "pain"); err != nil {
+		t.Fatal(err)
+	}
+	e := v.voir("v")
+	if b := e.Maisons[0].Batiments[3]; b.Nom != "Atelier du Quai" || len(b.Details.Liens) != 2 || !b.Details.Liens[0].Arrive || b.Details.Liens[0].Autre != "Ferme" || b.Details.Revente != 300_000 || len(e.Liens) != 8 {
+		t.Errorf("%+v, %d liens", b.Details, len(e.Liens))
+	}
+	if err := v.Relier("quai", "joueur-boutique", false); err != nil {
+		t.Fatal(err)
+	}
+	if e = v.voir("v"); len(e.Liens) != 7 || e.Maisons[0].Batiments[3].Details.Liens[1].Ouverte {
+		t.Errorf("le lien coupé est encore là : %+v", e.Liens)
+	}
+}
+
+func TestLeDevisPrevientSansInterdire(t *testing.T) {
+	v := ouvrir(t, &memoire{monde: domaine.NouveauMonde(essai, enVille(), 1), plein: true})
+	v.monde.Jour = 2 // le premier jour, un bâtiment a une journée d'avance
+	caisse := func(c domaine.Centimes) { v.monde.Maisons[0].Tresorerie = c }
+	usage := func() VueTerrain { return v.voir("v").Terrains[0] }
+	const prix, remplissage = 500_000, 1800 * 500 // la boutique, et trois jours de pains
+	caisse(prix + remplissage)
+	if u := usage(); u.Usages[0].Devis != (VueDevis{Remplissage: remplissage}) {
+		t.Errorf("la caisse suffit tout juste : %+v", u)
+	}
+	caisse(prix + remplissage - 1)
+	if u := usage(); !u.Usages[0].Devis.Risque || !u.PeutPayer {
+		t.Errorf("il manque un centime : %+v", u)
+	}
+	if d := v.voir("v").Maisons[0].Batiments[0].Details; d.Devis.Remplissage != 600_000 || !d.Devis.Risque {
+		t.Errorf("les travaux de la ferme : %+v", d.Devis)
+	}
+	if err := v.Acheter("terrain"); err != nil {
+		t.Fatalf("l'achat est interdit : %v", err)
+	}
+	// Ce qui reste à remplir compte pour l'achat suivant : trois petits achats peuvent ruiner comme un grand.
+	caisse(600_000 + 600_000 + remplissage - 1)
+	if d := usage().Usages[0].Devis; d.Remplissage != 600_000 || d.Attente != remplissage || !d.Risque {
+		t.Errorf("une ferme de plus : %+v", d)
+	}
+}
+
+func TestLeBandeauSaitCeQuiResteAvantLaFaillite(t *testing.T) {
+	v := ouvrir(t, &memoire{})
+	if c := v.voir("").Maisons[0].Comptes; c.AvantFaillite != nil {
+		t.Errorf("%v", *c.AvantFaillite)
+	}
+	v.monde.Maisons[0].Tresorerie = -50_000
+	if c := v.voir("").Maisons[0].Comptes; c.AvantFaillite == nil || *c.AvantFaillite != 150_000 {
+		t.Errorf("%+v", c)
+	}
+}
+
+func TestUnBatimentALArretDitQuandIlRouvre(t *testing.T) {
+	c := essai
+	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "lait", Nom: "Lait", Travail: 200})
+	v, err := Reveiller(t.Context(), &memoire{}, c, essais, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := v.voir("").Maisons[0].Batiments[0].Details; d.Reprise != 0 || len(d.Produits) != 1 || d.Produits[0].Id != "lait" {
+		t.Errorf("%+v", d)
+	}
+	if err := v.ChangerProduit("joueur-ferme", "lait"); err != nil {
+		t.Fatal(err)
+	}
+	if e := v.voir(""); e.Maisons[0].Batiments[0].Details.Reprise != 12 || e.Maisons[0].Batiments[0].Details.Etat != domaine.Arret || len(e.Liens) != 5 {
+		t.Errorf("%+v, %d liens", e.Maisons[0].Batiments[0].Details, len(e.Liens))
 	}
 }

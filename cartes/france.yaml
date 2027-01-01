@@ -3,7 +3,7 @@
 # Contour : Natural Earth, domaine public. Altitudes : IGN, Licence Ouverte. Image : Sentinel-2 2016 par EOX, CC-BY 4.0.
 # Les habitants du jeu ne sont pas les vrais : les écarts entre villes sont réduits pour que chacune fasse vivre 10 boutiques.
 nom: France
-description: 40 villes, 10 boutiques dans chacune. Vous commencez à Tours, Angers et Le Mans ; ailleurs, des terrains sont à vendre.
+description: 40 villes, 9 boutiques dans chacune. Vous commencez à Tours, Angers et Le Mans. Partout, des terrains sont à vendre, et certains attendent votre idée.
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 12000 }
@@ -43,9 +43,9 @@ noeuds:
   - { id: paris-ble-9, ville: paris, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: paris-pain-9, ville: paris, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: paris-boutique-9, ville: paris, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: paris-lait-10, ville: paris, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: paris-fromage-10, ville: paris, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: paris-boutique-10, ville: paris, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: paris-libre-1, ville: paris, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: paris-libre-2, ville: paris, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: paris-libre-3, ville: paris, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Marseille, 886040 habitants en réalité
   - { id: marseille, genre: ville, nom: "Marseille", habitants: 153000, position: [27.6, 44.8] }
@@ -79,10 +79,10 @@ noeuds:
   - { id: marseille-ble-9, ville: marseille, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: marseille-pain-9, ville: marseille, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: marseille-boutique-9, ville: marseille, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: marseille-ble-10, ville: marseille, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: marseille-lait-10, ville: marseille, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: marseille-brioche-10, ville: marseille, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: marseille-boutique-10, ville: marseille, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: marseille-libre-1, ville: marseille, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: marseille-libre-2, ville: marseille, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: marseille-libre-3, ville: marseille, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: marseille-libre-4, ville: marseille, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Lyon, 519127 habitants en réalité
   - { id: lyon, genre: ville, nom: "Lyon", habitants: 117000, position: [22.4, 10.3] }
@@ -116,9 +116,9 @@ noeuds:
   - { id: lyon-ble-9, ville: lyon, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: lyon-pain-9, ville: lyon, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: lyon-boutique-9, ville: lyon, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: lyon-raisin-10, ville: lyon, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: lyon-vin-10, ville: lyon, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: lyon-boutique-10, ville: lyon, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: lyon-libre-1, ville: lyon, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: lyon-libre-2, ville: lyon, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: lyon-libre-3, ville: lyon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Toulouse, 514819 habitants en réalité
   - { id: toulouse, genre: ville, nom: "Toulouse", habitants: 117000, position: [-10.2, 40.3] }
@@ -152,10 +152,10 @@ noeuds:
   - { id: toulouse-ble-9, ville: toulouse, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: toulouse-pain-9, ville: toulouse, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: toulouse-boutique-9, ville: toulouse, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: toulouse-laine-10, ville: toulouse, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: toulouse-drap-10, ville: toulouse, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: toulouse-manteau-10, ville: toulouse, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: toulouse-boutique-10, ville: toulouse, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: toulouse-libre-1, ville: toulouse, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: toulouse-libre-2, ville: toulouse, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: toulouse-libre-3, ville: toulouse, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: toulouse-libre-4, ville: toulouse, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Nice, 357737 habitants en réalité
   - { id: nice, genre: ville, nom: "Nice", habitants: 97000, position: [45.5, 38.9] }
@@ -189,9 +189,9 @@ noeuds:
   - { id: nice-ble-9, ville: nice, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: nice-pain-9, ville: nice, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: nice-boutique-9, ville: nice, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: nice-lait-10, ville: nice, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: nice-fromage-10, ville: nice, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: nice-boutique-10, ville: nice, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: nice-libre-1, ville: nice, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: nice-libre-2, ville: nice, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: nice-libre-3, ville: nice, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Nantes, 327734 habitants en réalité
   - { id: nantes, genre: ville, nom: "Nantes", habitants: 93000, position: [-38.9, -10.3] }
@@ -225,10 +225,10 @@ noeuds:
   - { id: nantes-ble-9, ville: nantes, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: nantes-pain-9, ville: nantes, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: nantes-boutique-9, ville: nantes, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: nantes-ble-10, ville: nantes, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: nantes-lait-10, ville: nantes, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: nantes-brioche-10, ville: nantes, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: nantes-boutique-10, ville: nantes, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: nantes-libre-1, ville: nantes, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: nantes-libre-2, ville: nantes, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: nantes-libre-3, ville: nantes, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: nantes-libre-4, ville: nantes, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Montpellier, 310240 habitants en réalité
   - { id: montpellier, genre: ville, nom: "Montpellier", habitants: 91000, position: [13.2, 40.2] }
@@ -262,9 +262,9 @@ noeuds:
   - { id: montpellier-ble-9, ville: montpellier, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: montpellier-pain-9, ville: montpellier, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: montpellier-boutique-9, ville: montpellier, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: montpellier-raisin-10, ville: montpellier, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: montpellier-vin-10, ville: montpellier, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: montpellier-boutique-10, ville: montpellier, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: montpellier-libre-1, ville: montpellier, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: montpellier-libre-2, ville: montpellier, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: montpellier-libre-3, ville: montpellier, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Strasbourg, 293771 habitants en réalité
   - { id: strasbourg, genre: ville, nom: "Strasbourg", habitants: 88000, position: [50.4, -28.8] }
@@ -298,10 +298,10 @@ noeuds:
   - { id: strasbourg-ble-9, ville: strasbourg, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: strasbourg-pain-9, ville: strasbourg, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: strasbourg-boutique-9, ville: strasbourg, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: strasbourg-laine-10, ville: strasbourg, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: strasbourg-drap-10, ville: strasbourg, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: strasbourg-manteau-10, ville: strasbourg, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: strasbourg-boutique-10, ville: strasbourg, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: strasbourg-libre-1, ville: strasbourg, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: strasbourg-libre-2, ville: strasbourg, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: strasbourg-libre-3, ville: strasbourg, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: strasbourg-libre-4, ville: strasbourg, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Bordeaux, 267991 habitants en réalité
   - { id: bordeaux, genre: ville, nom: "Bordeaux", habitants: 84000, position: [-29.5, 22.8] }
@@ -335,9 +335,9 @@ noeuds:
   - { id: bordeaux-ble-9, ville: bordeaux, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: bordeaux-pain-9, ville: bordeaux, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: bordeaux-boutique-9, ville: bordeaux, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: bordeaux-lait-10, ville: bordeaux, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: bordeaux-fromage-10, ville: bordeaux, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: bordeaux-boutique-10, ville: bordeaux, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: bordeaux-libre-1, ville: bordeaux, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: bordeaux-libre-2, ville: bordeaux, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: bordeaux-libre-3, ville: bordeaux, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Lille, 238246 habitants en réalité
   - { id: lille, genre: ville, nom: "Lille", habitants: 79000, position: [5.2, -57.5] }
@@ -371,10 +371,10 @@ noeuds:
   - { id: lille-ble-9, ville: lille, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: lille-pain-9, ville: lille, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: lille-boutique-9, ville: lille, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: lille-ble-10, ville: lille, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: lille-lait-10, ville: lille, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: lille-brioche-10, ville: lille, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: lille-boutique-10, ville: lille, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: lille-libre-1, ville: lille, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: lille-libre-2, ville: lille, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: lille-libre-3, ville: lille, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: lille-libre-4, ville: lille, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Rennes, 230890 habitants en réalité
   - { id: rennes, genre: ville, nom: "Rennes", habitants: 78000, position: [-40.1, -22.5] }
@@ -408,9 +408,9 @@ noeuds:
   - { id: rennes-ble-9, ville: rennes, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: rennes-pain-9, ville: rennes, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: rennes-boutique-9, ville: rennes, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: rennes-raisin-10, ville: rennes, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: rennes-vin-10, ville: rennes, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: rennes-boutique-10, ville: rennes, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: rennes-libre-1, ville: rennes, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: rennes-libre-2, ville: rennes, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: rennes-libre-3, ville: rennes, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Reims, 177674 habitants en réalité
   - { id: reims, genre: ville, nom: "Reims", habitants: 69000, position: [14.9, -38.3] }
@@ -444,10 +444,10 @@ noeuds:
   - { id: reims-ble-9, ville: reims, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: reims-pain-9, ville: reims, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: reims-boutique-9, ville: reims, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: reims-laine-10, ville: reims, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: reims-drap-10, ville: reims, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: reims-manteau-10, ville: reims, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: reims-boutique-10, ville: reims, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: reims-libre-1, ville: reims, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: reims-libre-2, ville: reims, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: reims-libre-3, ville: reims, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: reims-libre-4, ville: reims, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Le Havre, 166687 habitants en réalité
   - { id: le-havre, genre: ville, nom: "Le Havre", habitants: 66000, position: [-22.7, -41.7] }
@@ -481,9 +481,9 @@ noeuds:
   - { id: le-havre-ble-9, ville: le-havre, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: le-havre-pain-9, ville: le-havre, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: le-havre-boutique-9, ville: le-havre, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: le-havre-lait-10, ville: le-havre, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: le-havre-fromage-10, ville: le-havre, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: le-havre-boutique-10, ville: le-havre, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: le-havre-libre-1, ville: le-havre, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: le-havre-libre-2, ville: le-havre, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: le-havre-libre-3, ville: le-havre, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Dijon, 161830 habitants en réalité
   - { id: dijon, genre: ville, nom: "Dijon", habitants: 65000, position: [24.3, -11.6] }
@@ -517,10 +517,10 @@ noeuds:
   - { id: dijon-ble-9, ville: dijon, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: dijon-pain-9, ville: dijon, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: dijon-boutique-9, ville: dijon, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: dijon-ble-10, ville: dijon, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: dijon-lait-10, ville: dijon, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: dijon-brioche-10, ville: dijon, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: dijon-boutique-10, ville: dijon, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: dijon-libre-1, ville: dijon, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: dijon-libre-2, ville: dijon, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: dijon-libre-3, ville: dijon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: dijon-libre-4, ville: dijon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Angers, 159022 habitants en réalité
   - { id: angers, genre: ville, nom: "Angers", habitants: 65000, position: [-29.3, -13.7] }
@@ -555,10 +555,10 @@ noeuds:
   - { id: angers-raisin-9, ville: angers, genre: ferme, nom: Vigne de la Fontaine, produit: raisin, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: angers-vin-9, ville: angers, genre: atelier, nom: Chai de la Fontaine, produit: vin, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: angers-boutique-9, ville: angers, genre: boutique, nom: Boutique de la Fontaine, produit: vin, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: angers-laine-10, ville: angers, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: angers-drap-10, ville: angers, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: angers-manteau-10, ville: angers, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: angers-boutique-10, ville: angers, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: angers-libre-1, ville: angers, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: angers-libre-2, ville: angers, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: angers-libre-3, ville: angers, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: angers-libre-4, ville: angers, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Grenoble, 156140 habitants en réalité
   - { id: grenoble, genre: ville, nom: "Grenoble", habitants: 64000, position: [30.8, 18.3] }
@@ -592,10 +592,10 @@ noeuds:
   - { id: grenoble-ble-9, ville: grenoble, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: grenoble-pain-9, ville: grenoble, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: grenoble-boutique-9, ville: grenoble, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: grenoble-laine-10, ville: grenoble, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: grenoble-drap-10, ville: grenoble, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: grenoble-manteau-10, ville: grenoble, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: grenoble-boutique-10, ville: grenoble, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: grenoble-libre-1, ville: grenoble, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: grenoble-libre-2, ville: grenoble, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: grenoble-libre-3, ville: grenoble, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: grenoble-libre-4, ville: grenoble, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Clermont-Ferrand, 146351 habitants en réalité
   - { id: clermont-ferrand, genre: ville, nom: "Clermont-Ferrand", habitants: 62000, position: [5.9, 9.9] }
@@ -629,9 +629,9 @@ noeuds:
   - { id: clermont-ferrand-ble-9, ville: clermont-ferrand, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: clermont-ferrand-pain-9, ville: clermont-ferrand, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: clermont-ferrand-boutique-9, ville: clermont-ferrand, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: clermont-ferrand-lait-10, ville: clermont-ferrand, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: clermont-ferrand-fromage-10, ville: clermont-ferrand, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: clermont-ferrand-boutique-10, ville: clermont-ferrand, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: clermont-ferrand-libre-1, ville: clermont-ferrand, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: clermont-ferrand-libre-2, ville: clermont-ferrand, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: clermont-ferrand-libre-3, ville: clermont-ferrand, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Le Mans, 146249 habitants en réalité
   - { id: le-mans, genre: ville, nom: "Le Mans", habitants: 62000, position: [-22.1, -20.6] }
@@ -666,10 +666,10 @@ noeuds:
   - { id: le-mans-raisin-9, ville: le-mans, genre: ferme, nom: Vigne de la Fontaine, produit: raisin, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: le-mans-vin-9, ville: le-mans, genre: atelier, nom: Chai de la Fontaine, produit: vin, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: le-mans-boutique-9, ville: le-mans, genre: boutique, nom: Boutique de la Fontaine, produit: vin, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: le-mans-laine-10, ville: le-mans, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: le-mans-drap-10, ville: le-mans, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: le-mans-manteau-10, ville: le-mans, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: le-mans-boutique-10, ville: le-mans, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: le-mans-libre-1, ville: le-mans, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: le-mans-libre-2, ville: le-mans, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: le-mans-libre-3, ville: le-mans, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: le-mans-libre-4, ville: le-mans, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Brest, 142346 habitants en réalité
   - { id: brest, genre: ville, nom: "Brest", habitants: 61000, position: [-67.0, -26.6] }
@@ -703,9 +703,9 @@ noeuds:
   - { id: brest-ble-9, ville: brest, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: brest-pain-9, ville: brest, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: brest-boutique-9, ville: brest, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: brest-raisin-10, ville: brest, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: brest-vin-10, ville: brest, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: brest-boutique-10, ville: brest, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: brest-libre-1, ville: brest, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: brest-libre-2, ville: brest, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: brest-libre-3, ville: brest, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Tours, 139259 habitants en réalité
   - { id: tours, genre: ville, nom: "Tours", habitants: 61000, position: [-17.3, -12.4] }
@@ -738,10 +738,10 @@ noeuds:
   - { id: tours-raisin-9, ville: tours, genre: ferme, nom: Vigne de la Fontaine, produit: raisin, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: tours-vin-9, ville: tours, genre: atelier, nom: Chai de la Fontaine, produit: vin, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: tours-boutique-9, ville: tours, genre: boutique, nom: Boutique de la Fontaine, produit: vin, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: tours-laine-10, ville: tours, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: tours-drap-10, ville: tours, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: tours-manteau-10, ville: tours, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: tours-boutique-10, ville: tours, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: tours-libre-1, ville: tours, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: tours-libre-2, ville: tours, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: tours-libre-3, ville: tours, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: tours-libre-4, ville: tours, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Amiens, 136449 habitants en réalité
   - { id: amiens, genre: ville, nom: "Amiens", habitants: 60000, position: [-2.1, -47.3] }
@@ -775,9 +775,9 @@ noeuds:
   - { id: amiens-ble-9, ville: amiens, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: amiens-pain-9, ville: amiens, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: amiens-boutique-9, ville: amiens, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: amiens-lait-10, ville: amiens, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: amiens-fromage-10, ville: amiens, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: amiens-boutique-10, ville: amiens, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: amiens-libre-1, ville: amiens, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: amiens-libre-2, ville: amiens, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: amiens-libre-3, ville: amiens, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Annecy, 132117 habitants en réalité
   - { id: annecy, genre: ville, nom: "Annecy", habitants: 59000, position: [34.7, 8.3] }
@@ -811,10 +811,10 @@ noeuds:
   - { id: annecy-ble-9, ville: annecy, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: annecy-pain-9, ville: annecy, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: annecy-boutique-9, ville: annecy, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: annecy-ble-10, ville: annecy, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: annecy-lait-10, ville: annecy, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: annecy-brioche-10, ville: annecy, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: annecy-boutique-10, ville: annecy, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: annecy-libre-1, ville: annecy, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: annecy-libre-2, ville: annecy, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: annecy-libre-3, ville: annecy, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: annecy-libre-4, ville: annecy, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Limoges, 129937 habitants en réalité
   - { id: limoges, genre: ville, nom: "Limoges", habitants: 59000, position: [-12.2, 8.9] }
@@ -848,9 +848,9 @@ noeuds:
   - { id: limoges-ble-9, ville: limoges, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: limoges-pain-9, ville: limoges, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: limoges-boutique-9, ville: limoges, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: limoges-raisin-10, ville: limoges, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: limoges-vin-10, ville: limoges, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: limoges-boutique-10, ville: limoges, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: limoges-libre-1, ville: limoges, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: limoges-libre-2, ville: limoges, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: limoges-libre-3, ville: limoges, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Metz, 122572 habitants en réalité
   - { id: metz, genre: ville, nom: "Metz", habitants: 57000, position: [35.4, -36.2] }
@@ -884,10 +884,10 @@ noeuds:
   - { id: metz-ble-9, ville: metz, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: metz-pain-9, ville: metz, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: metz-boutique-9, ville: metz, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: metz-laine-10, ville: metz, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: metz-drap-10, ville: metz, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: metz-manteau-10, ville: metz, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: metz-boutique-10, ville: metz, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: metz-libre-1, ville: metz, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: metz-libre-2, ville: metz, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: metz-libre-3, ville: metz, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: metz-libre-4, ville: metz, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Perpignan, 121616 habitants en réalité
   - { id: perpignan, genre: ville, nom: "Perpignan", habitants: 57000, position: [3.9, 52.9] }
@@ -921,9 +921,9 @@ noeuds:
   - { id: perpignan-ble-9, ville: perpignan, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: perpignan-pain-9, ville: perpignan, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: perpignan-boutique-9, ville: perpignan, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: perpignan-lait-10, ville: perpignan, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: perpignan-fromage-10, ville: perpignan, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: perpignan-boutique-10, ville: perpignan, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: perpignan-libre-1, ville: perpignan, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: perpignan-libre-2, ville: perpignan, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: perpignan-libre-3, ville: perpignan, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Besançon, 118489 habitants en réalité
   - { id: besancon, genre: ville, nom: "Besançon", habitants: 56000, position: [33.6, -10.6] }
@@ -957,10 +957,10 @@ noeuds:
   - { id: besancon-ble-9, ville: besancon, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: besancon-pain-9, ville: besancon, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: besancon-boutique-9, ville: besancon, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: besancon-ble-10, ville: besancon, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: besancon-lait-10, ville: besancon, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: besancon-brioche-10, ville: besancon, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: besancon-boutique-10, ville: besancon, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: besancon-libre-1, ville: besancon, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: besancon-libre-2, ville: besancon, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: besancon-libre-3, ville: besancon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: besancon-libre-4, ville: besancon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Rouen, 117662 habitants en réalité
   - { id: rouen, genre: ville, nom: "Rouen", habitants: 56000, position: [-13.5, -40.9] }
@@ -994,9 +994,9 @@ noeuds:
   - { id: rouen-ble-9, ville: rouen, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: rouen-pain-9, ville: rouen, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: rouen-boutique-9, ville: rouen, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: rouen-raisin-10, ville: rouen, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: rouen-vin-10, ville: rouen, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: rouen-boutique-10, ville: rouen, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: rouen-libre-1, ville: rouen, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: rouen-libre-2, ville: rouen, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: rouen-libre-3, ville: rouen, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Orléans, 116357 habitants en réalité
   - { id: orleans, genre: ville, nom: "Orléans", habitants: 55000, position: [-5.6, -19.1] }
@@ -1030,10 +1030,10 @@ noeuds:
   - { id: orleans-ble-9, ville: orleans, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: orleans-pain-9, ville: orleans, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: orleans-boutique-9, ville: orleans, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: orleans-laine-10, ville: orleans, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: orleans-drap-10, ville: orleans, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: orleans-manteau-10, ville: orleans, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: orleans-boutique-10, ville: orleans, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: orleans-libre-1, ville: orleans, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: orleans-libre-2, ville: orleans, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: orleans-libre-3, ville: orleans, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: orleans-libre-4, ville: orleans, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Mulhouse, 104978 habitants en réalité
   - { id: mulhouse, genre: ville, nom: "Mulhouse", habitants: 53000, position: [46.2, -17.4] }
@@ -1067,9 +1067,9 @@ noeuds:
   - { id: mulhouse-ble-9, ville: mulhouse, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: mulhouse-pain-9, ville: mulhouse, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: mulhouse-boutique-9, ville: mulhouse, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: mulhouse-lait-10, ville: mulhouse, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: mulhouse-fromage-10, ville: mulhouse, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: mulhouse-boutique-10, ville: mulhouse, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: mulhouse-libre-1, ville: mulhouse, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: mulhouse-libre-2, ville: mulhouse, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: mulhouse-libre-3, ville: mulhouse, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Avignon, 92188 habitants en réalité
   - { id: avignon, genre: ville, nom: "Avignon", habitants: 49000, position: [22.3, 35.6] }
@@ -1103,10 +1103,10 @@ noeuds:
   - { id: avignon-ble-9, ville: avignon, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: avignon-pain-9, ville: avignon, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: avignon-boutique-9, ville: avignon, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: avignon-ble-10, ville: avignon, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: avignon-lait-10, ville: avignon, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: avignon-brioche-10, ville: avignon, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: avignon-boutique-10, ville: avignon, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: avignon-libre-1, ville: avignon, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: avignon-libre-2, ville: avignon, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: avignon-libre-3, ville: avignon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: avignon-libre-4, ville: avignon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Poitiers, 89916 habitants en réalité
   - { id: poitiers, genre: ville, nom: "Poitiers", habitants: 49000, position: [-20.4, -1.2] }
@@ -1140,9 +1140,9 @@ noeuds:
   - { id: poitiers-ble-9, ville: poitiers, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: poitiers-pain-9, ville: poitiers, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: poitiers-boutique-9, ville: poitiers, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: poitiers-raisin-10, ville: poitiers, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: poitiers-vin-10, ville: poitiers, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: poitiers-boutique-10, ville: poitiers, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: poitiers-libre-1, ville: poitiers, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: poitiers-libre-2, ville: poitiers, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: poitiers-libre-3, ville: poitiers, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Dunkerque, 86263 habitants en réalité
   - { id: dunkerque, genre: ville, nom: "Dunkerque", habitants: 48000, position: [-1.5, -62.9] }
@@ -1176,10 +1176,10 @@ noeuds:
   - { id: dunkerque-ble-9, ville: dunkerque, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: dunkerque-pain-9, ville: dunkerque, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: dunkerque-boutique-9, ville: dunkerque, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: dunkerque-laine-10, ville: dunkerque, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: dunkerque-drap-10, ville: dunkerque, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: dunkerque-manteau-10, ville: dunkerque, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: dunkerque-boutique-10, ville: dunkerque, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: dunkerque-libre-1, ville: dunkerque, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: dunkerque-libre-2, ville: dunkerque, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: dunkerque-libre-3, ville: dunkerque, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: dunkerque-libre-4, ville: dunkerque, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Pau, 80441 habitants en réalité
   - { id: pau, genre: ville, nom: "Pau", habitants: 46000, position: [-27.2, 44.2] }
@@ -1213,9 +1213,9 @@ noeuds:
   - { id: pau-ble-9, ville: pau, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: pau-pain-9, ville: pau, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: pau-boutique-9, ville: pau, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: pau-lait-10, ville: pau, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: pau-fromage-10, ville: pau, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: pau-boutique-10, ville: pau, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: pau-libre-1, ville: pau, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: pau-libre-2, ville: pau, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: pau-libre-3, ville: pau, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # La Rochelle, 79851 habitants en réalité
   - { id: la-rochelle, genre: ville, nom: "La Rochelle", habitants: 46000, position: [-35.2, 4.7] }
@@ -1249,10 +1249,10 @@ noeuds:
   - { id: la-rochelle-ble-9, ville: la-rochelle, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: la-rochelle-pain-9, ville: la-rochelle, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: la-rochelle-boutique-9, ville: la-rochelle, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: la-rochelle-ble-10, ville: la-rochelle, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: la-rochelle-lait-10, ville: la-rochelle, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: la-rochelle-brioche-10, ville: la-rochelle, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: la-rochelle-boutique-10, ville: la-rochelle, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: la-rochelle-libre-1, ville: la-rochelle, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: la-rochelle-libre-2, ville: la-rochelle, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: la-rochelle-libre-3, ville: la-rochelle, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: la-rochelle-libre-4, ville: la-rochelle, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Cherbourg-en-Cotentin, 78258 habitants en réalité
   - { id: cherbourg-en-cotentin, genre: ville, nom: "Cherbourg-en-Cotentin", habitants: 46000, position: [-39.6, -43.5] }
@@ -1286,9 +1286,9 @@ noeuds:
   - { id: cherbourg-en-cotentin-ble-9, ville: cherbourg-en-cotentin, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: cherbourg-en-cotentin-pain-9, ville: cherbourg-en-cotentin, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: cherbourg-en-cotentin-boutique-9, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: cherbourg-en-cotentin-raisin-10, ville: cherbourg-en-cotentin, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: cherbourg-en-cotentin-vin-10, ville: cherbourg-en-cotentin, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: cherbourg-en-cotentin-boutique-10, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: cherbourg-en-cotentin-libre-1, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: cherbourg-en-cotentin-libre-2, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: cherbourg-en-cotentin-libre-3, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Ajaccio, 76320 habitants en réalité
   - { id: ajaccio, genre: ville, nom: "Ajaccio", habitants: 45000, position: [59.4, 63.7] }
@@ -1322,10 +1322,10 @@ noeuds:
   - { id: ajaccio-ble-9, ville: ajaccio, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: ajaccio-pain-9, ville: ajaccio, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: ajaccio-boutique-9, ville: ajaccio, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: ajaccio-laine-10, ville: ajaccio, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: ajaccio-drap-10, ville: ajaccio, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: ajaccio-manteau-10, ville: ajaccio, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: ajaccio-boutique-10, ville: ajaccio, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: ajaccio-libre-1, ville: ajaccio, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: ajaccio-libre-2, ville: ajaccio, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: ajaccio-libre-3, ville: ajaccio, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: ajaccio-libre-4, ville: ajaccio, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Valence, 64458 habitants en réalité
   - { id: valence, genre: ville, nom: "Valence", habitants: 41000, position: [23.1, 21.9] }
@@ -1359,9 +1359,9 @@ noeuds:
   - { id: valence-ble-9, ville: valence, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: valence-pain-9, ville: valence, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: valence-boutique-9, ville: valence, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: valence-lait-10, ville: valence, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: valence-fromage-10, ville: valence, genre: atelier, nom: Fromagerie du Beffroi, produit: fromage, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: valence-boutique-10, ville: valence, genre: boutique, nom: Boutique du Beffroi, produit: fromage, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: valence-libre-1, ville: valence, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: valence-libre-2, ville: valence, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: valence-libre-3, ville: valence, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Bourges, 64186 habitants en réalité
   - { id: bourges, genre: ville, nom: "Bourges", habitants: 41000, position: [-1.0, -8.0] }
@@ -1395,10 +1395,10 @@ noeuds:
   - { id: bourges-ble-9, ville: bourges, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: bourges-pain-9, ville: bourges, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: bourges-boutique-9, ville: bourges, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: bourges-ble-10, ville: bourges, genre: ferme, nom: Ferme du Beffroi, produit: ble, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: bourges-lait-10, ville: bourges, genre: ferme, nom: Étable du Beffroi, produit: lait, a_vendre: 1800, position: [11.1, 20.2] }
-  - { id: bourges-brioche-10, ville: bourges, genre: atelier, nom: Pâtisserie du Beffroi, produit: brioche, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: bourges-boutique-10, ville: bourges, genre: boutique, nom: Boutique du Beffroi, produit: brioche, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: bourges-libre-1, ville: bourges, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: bourges-libre-2, ville: bourges, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: bourges-libre-3, ville: bourges, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: bourges-libre-4, ville: bourges, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
   # Troyes, 62088 habitants en réalité
   - { id: troyes, genre: ville, nom: "Troyes", habitants: 41000, position: [15.1, -24.9] }
@@ -1432,9 +1432,9 @@ noeuds:
   - { id: troyes-ble-9, ville: troyes, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: troyes-pain-9, ville: troyes, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: troyes-boutique-9, ville: troyes, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: troyes-raisin-10, ville: troyes, genre: ferme, nom: Vigne du Beffroi, produit: raisin, a_vendre: 1800, position: [13.5, 18.5] }
-  - { id: troyes-vin-10, ville: troyes, genre: atelier, nom: Chai du Beffroi, produit: vin, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: troyes-boutique-10, ville: troyes, genre: boutique, nom: Boutique du Beffroi, produit: vin, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: troyes-libre-1, ville: troyes, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: troyes-libre-2, ville: troyes, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: troyes-libre-3, ville: troyes, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
 
   # Lorient, 58329 habitants en réalité
   - { id: lorient, genre: ville, nom: "Lorient", habitants: 39000, position: [-56.3, -17.4] }
@@ -1468,10 +1468,10 @@ noeuds:
   - { id: lorient-ble-9, ville: lorient, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: lorient-pain-9, ville: lorient, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: lorient-boutique-9, ville: lorient, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
-  - { id: lorient-laine-10, ville: lorient, genre: ferme, nom: Bergerie du Beffroi, produit: laine, a_vendre: 1800, position: [15.8, 16.8] }
-  - { id: lorient-drap-10, ville: lorient, genre: atelier, nom: Filature du Beffroi, produit: drap, a_vendre: 2800, position: [11.1, 20.2] }
-  - { id: lorient-manteau-10, ville: lorient, genre: atelier, nom: Confection du Beffroi, produit: manteau, a_vendre: 2800, position: [9.3, 12.9] }
-  - { id: lorient-boutique-10, ville: lorient, genre: boutique, nom: Boutique du Beffroi, produit: manteau, a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: lorient-libre-1, ville: lorient, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
+  - { id: lorient-libre-2, ville: lorient, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
+  - { id: lorient-libre-3, ville: lorient, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: lorient-libre-4, ville: lorient, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
 
 liens:
   - { de: paris-boutique-1, a: paris, distance: 1 }
@@ -1483,7 +1483,9 @@ liens:
   - { de: paris-boutique-7, a: paris, distance: 1 }
   - { de: paris-boutique-8, a: paris, distance: 1 }
   - { de: paris-boutique-9, a: paris, distance: 1 }
-  - { de: paris-boutique-10, a: paris, distance: 1 }
+  - { de: paris-libre-1, a: paris, distance: 1 }
+  - { de: paris-libre-2, a: paris, distance: 1 }
+  - { de: paris-libre-3, a: paris, distance: 1 }
   - { de: paris-ble-1, a: paris-pain-1 }
   - { de: paris-pain-1, a: paris-boutique-1 }
   - { de: paris-pain-1, a: paris-boutique-3 }
@@ -1517,8 +1519,6 @@ liens:
   - { de: paris-manteau-8, a: paris-boutique-8 }
   - { de: paris-ble-9, a: paris-pain-9 }
   - { de: paris-pain-9, a: paris-boutique-9 }
-  - { de: paris-lait-10, a: paris-fromage-10 }
-  - { de: paris-fromage-10, a: paris-boutique-10 }
   - { de: marseille-boutique-1, a: marseille, distance: 1 }
   - { de: marseille-boutique-2, a: marseille, distance: 1 }
   - { de: marseille-boutique-3, a: marseille, distance: 1 }
@@ -1528,7 +1528,10 @@ liens:
   - { de: marseille-boutique-7, a: marseille, distance: 1 }
   - { de: marseille-boutique-8, a: marseille, distance: 1 }
   - { de: marseille-boutique-9, a: marseille, distance: 1 }
-  - { de: marseille-boutique-10, a: marseille, distance: 1 }
+  - { de: marseille-libre-1, a: marseille, distance: 1 }
+  - { de: marseille-libre-2, a: marseille, distance: 1 }
+  - { de: marseille-libre-3, a: marseille, distance: 1 }
+  - { de: marseille-libre-4, a: marseille, distance: 1 }
   - { de: marseille-ble-1, a: marseille-pain-1 }
   - { de: marseille-pain-1, a: marseille-boutique-1 }
   - { de: marseille-pain-1, a: marseille-boutique-3 }
@@ -1562,9 +1565,6 @@ liens:
   - { de: marseille-fromage-8, a: marseille-boutique-8 }
   - { de: marseille-ble-9, a: marseille-pain-9 }
   - { de: marseille-pain-9, a: marseille-boutique-9 }
-  - { de: marseille-ble-10, a: marseille-brioche-10 }
-  - { de: marseille-lait-10, a: marseille-brioche-10 }
-  - { de: marseille-brioche-10, a: marseille-boutique-10 }
   - { de: lyon-boutique-1, a: lyon, distance: 1 }
   - { de: lyon-boutique-2, a: lyon, distance: 1 }
   - { de: lyon-boutique-3, a: lyon, distance: 1 }
@@ -1574,7 +1574,9 @@ liens:
   - { de: lyon-boutique-7, a: lyon, distance: 1 }
   - { de: lyon-boutique-8, a: lyon, distance: 1 }
   - { de: lyon-boutique-9, a: lyon, distance: 1 }
-  - { de: lyon-boutique-10, a: lyon, distance: 1 }
+  - { de: lyon-libre-1, a: lyon, distance: 1 }
+  - { de: lyon-libre-2, a: lyon, distance: 1 }
+  - { de: lyon-libre-3, a: lyon, distance: 1 }
   - { de: lyon-ble-1, a: lyon-pain-1 }
   - { de: lyon-pain-1, a: lyon-boutique-1 }
   - { de: lyon-pain-1, a: lyon-boutique-3 }
@@ -1608,8 +1610,6 @@ liens:
   - { de: lyon-brioche-8, a: lyon-boutique-8 }
   - { de: lyon-ble-9, a: lyon-pain-9 }
   - { de: lyon-pain-9, a: lyon-boutique-9 }
-  - { de: lyon-raisin-10, a: lyon-vin-10 }
-  - { de: lyon-vin-10, a: lyon-boutique-10 }
   - { de: toulouse-boutique-1, a: toulouse, distance: 1 }
   - { de: toulouse-boutique-2, a: toulouse, distance: 1 }
   - { de: toulouse-boutique-3, a: toulouse, distance: 1 }
@@ -1619,7 +1619,10 @@ liens:
   - { de: toulouse-boutique-7, a: toulouse, distance: 1 }
   - { de: toulouse-boutique-8, a: toulouse, distance: 1 }
   - { de: toulouse-boutique-9, a: toulouse, distance: 1 }
-  - { de: toulouse-boutique-10, a: toulouse, distance: 1 }
+  - { de: toulouse-libre-1, a: toulouse, distance: 1 }
+  - { de: toulouse-libre-2, a: toulouse, distance: 1 }
+  - { de: toulouse-libre-3, a: toulouse, distance: 1 }
+  - { de: toulouse-libre-4, a: toulouse, distance: 1 }
   - { de: toulouse-ble-1, a: toulouse-pain-1 }
   - { de: toulouse-pain-1, a: toulouse-boutique-1 }
   - { de: toulouse-pain-1, a: toulouse-boutique-3 }
@@ -1653,9 +1656,6 @@ liens:
   - { de: toulouse-vin-8, a: toulouse-boutique-8 }
   - { de: toulouse-ble-9, a: toulouse-pain-9 }
   - { de: toulouse-pain-9, a: toulouse-boutique-9 }
-  - { de: toulouse-laine-10, a: toulouse-drap-10 }
-  - { de: toulouse-drap-10, a: toulouse-manteau-10 }
-  - { de: toulouse-manteau-10, a: toulouse-boutique-10 }
   - { de: nice-boutique-1, a: nice, distance: 1 }
   - { de: nice-boutique-2, a: nice, distance: 1 }
   - { de: nice-boutique-3, a: nice, distance: 1 }
@@ -1665,7 +1665,9 @@ liens:
   - { de: nice-boutique-7, a: nice, distance: 1 }
   - { de: nice-boutique-8, a: nice, distance: 1 }
   - { de: nice-boutique-9, a: nice, distance: 1 }
-  - { de: nice-boutique-10, a: nice, distance: 1 }
+  - { de: nice-libre-1, a: nice, distance: 1 }
+  - { de: nice-libre-2, a: nice, distance: 1 }
+  - { de: nice-libre-3, a: nice, distance: 1 }
   - { de: nice-ble-1, a: nice-pain-1 }
   - { de: nice-pain-1, a: nice-boutique-1 }
   - { de: nice-pain-1, a: nice-boutique-3 }
@@ -1699,8 +1701,6 @@ liens:
   - { de: nice-manteau-8, a: nice-boutique-8 }
   - { de: nice-ble-9, a: nice-pain-9 }
   - { de: nice-pain-9, a: nice-boutique-9 }
-  - { de: nice-lait-10, a: nice-fromage-10 }
-  - { de: nice-fromage-10, a: nice-boutique-10 }
   - { de: nantes-boutique-1, a: nantes, distance: 1 }
   - { de: nantes-boutique-2, a: nantes, distance: 1 }
   - { de: nantes-boutique-3, a: nantes, distance: 1 }
@@ -1710,7 +1710,10 @@ liens:
   - { de: nantes-boutique-7, a: nantes, distance: 1 }
   - { de: nantes-boutique-8, a: nantes, distance: 1 }
   - { de: nantes-boutique-9, a: nantes, distance: 1 }
-  - { de: nantes-boutique-10, a: nantes, distance: 1 }
+  - { de: nantes-libre-1, a: nantes, distance: 1 }
+  - { de: nantes-libre-2, a: nantes, distance: 1 }
+  - { de: nantes-libre-3, a: nantes, distance: 1 }
+  - { de: nantes-libre-4, a: nantes, distance: 1 }
   - { de: nantes-ble-1, a: nantes-pain-1 }
   - { de: nantes-pain-1, a: nantes-boutique-1 }
   - { de: nantes-pain-1, a: nantes-boutique-3 }
@@ -1744,9 +1747,6 @@ liens:
   - { de: nantes-fromage-8, a: nantes-boutique-8 }
   - { de: nantes-ble-9, a: nantes-pain-9 }
   - { de: nantes-pain-9, a: nantes-boutique-9 }
-  - { de: nantes-ble-10, a: nantes-brioche-10 }
-  - { de: nantes-lait-10, a: nantes-brioche-10 }
-  - { de: nantes-brioche-10, a: nantes-boutique-10 }
   - { de: montpellier-boutique-1, a: montpellier, distance: 1 }
   - { de: montpellier-boutique-2, a: montpellier, distance: 1 }
   - { de: montpellier-boutique-3, a: montpellier, distance: 1 }
@@ -1756,7 +1756,9 @@ liens:
   - { de: montpellier-boutique-7, a: montpellier, distance: 1 }
   - { de: montpellier-boutique-8, a: montpellier, distance: 1 }
   - { de: montpellier-boutique-9, a: montpellier, distance: 1 }
-  - { de: montpellier-boutique-10, a: montpellier, distance: 1 }
+  - { de: montpellier-libre-1, a: montpellier, distance: 1 }
+  - { de: montpellier-libre-2, a: montpellier, distance: 1 }
+  - { de: montpellier-libre-3, a: montpellier, distance: 1 }
   - { de: montpellier-ble-1, a: montpellier-pain-1 }
   - { de: montpellier-pain-1, a: montpellier-boutique-1 }
   - { de: montpellier-pain-1, a: montpellier-boutique-3 }
@@ -1790,8 +1792,6 @@ liens:
   - { de: montpellier-brioche-8, a: montpellier-boutique-8 }
   - { de: montpellier-ble-9, a: montpellier-pain-9 }
   - { de: montpellier-pain-9, a: montpellier-boutique-9 }
-  - { de: montpellier-raisin-10, a: montpellier-vin-10 }
-  - { de: montpellier-vin-10, a: montpellier-boutique-10 }
   - { de: strasbourg-boutique-1, a: strasbourg, distance: 1 }
   - { de: strasbourg-boutique-2, a: strasbourg, distance: 1 }
   - { de: strasbourg-boutique-3, a: strasbourg, distance: 1 }
@@ -1801,7 +1801,10 @@ liens:
   - { de: strasbourg-boutique-7, a: strasbourg, distance: 1 }
   - { de: strasbourg-boutique-8, a: strasbourg, distance: 1 }
   - { de: strasbourg-boutique-9, a: strasbourg, distance: 1 }
-  - { de: strasbourg-boutique-10, a: strasbourg, distance: 1 }
+  - { de: strasbourg-libre-1, a: strasbourg, distance: 1 }
+  - { de: strasbourg-libre-2, a: strasbourg, distance: 1 }
+  - { de: strasbourg-libre-3, a: strasbourg, distance: 1 }
+  - { de: strasbourg-libre-4, a: strasbourg, distance: 1 }
   - { de: strasbourg-ble-1, a: strasbourg-pain-1 }
   - { de: strasbourg-pain-1, a: strasbourg-boutique-1 }
   - { de: strasbourg-pain-1, a: strasbourg-boutique-3 }
@@ -1835,9 +1838,6 @@ liens:
   - { de: strasbourg-vin-8, a: strasbourg-boutique-8 }
   - { de: strasbourg-ble-9, a: strasbourg-pain-9 }
   - { de: strasbourg-pain-9, a: strasbourg-boutique-9 }
-  - { de: strasbourg-laine-10, a: strasbourg-drap-10 }
-  - { de: strasbourg-drap-10, a: strasbourg-manteau-10 }
-  - { de: strasbourg-manteau-10, a: strasbourg-boutique-10 }
   - { de: bordeaux-boutique-1, a: bordeaux, distance: 1 }
   - { de: bordeaux-boutique-2, a: bordeaux, distance: 1 }
   - { de: bordeaux-boutique-3, a: bordeaux, distance: 1 }
@@ -1847,7 +1847,9 @@ liens:
   - { de: bordeaux-boutique-7, a: bordeaux, distance: 1 }
   - { de: bordeaux-boutique-8, a: bordeaux, distance: 1 }
   - { de: bordeaux-boutique-9, a: bordeaux, distance: 1 }
-  - { de: bordeaux-boutique-10, a: bordeaux, distance: 1 }
+  - { de: bordeaux-libre-1, a: bordeaux, distance: 1 }
+  - { de: bordeaux-libre-2, a: bordeaux, distance: 1 }
+  - { de: bordeaux-libre-3, a: bordeaux, distance: 1 }
   - { de: bordeaux-ble-1, a: bordeaux-pain-1 }
   - { de: bordeaux-pain-1, a: bordeaux-boutique-1 }
   - { de: bordeaux-pain-1, a: bordeaux-boutique-3 }
@@ -1881,8 +1883,6 @@ liens:
   - { de: bordeaux-manteau-8, a: bordeaux-boutique-8 }
   - { de: bordeaux-ble-9, a: bordeaux-pain-9 }
   - { de: bordeaux-pain-9, a: bordeaux-boutique-9 }
-  - { de: bordeaux-lait-10, a: bordeaux-fromage-10 }
-  - { de: bordeaux-fromage-10, a: bordeaux-boutique-10 }
   - { de: lille-boutique-1, a: lille, distance: 1 }
   - { de: lille-boutique-2, a: lille, distance: 1 }
   - { de: lille-boutique-3, a: lille, distance: 1 }
@@ -1892,7 +1892,10 @@ liens:
   - { de: lille-boutique-7, a: lille, distance: 1 }
   - { de: lille-boutique-8, a: lille, distance: 1 }
   - { de: lille-boutique-9, a: lille, distance: 1 }
-  - { de: lille-boutique-10, a: lille, distance: 1 }
+  - { de: lille-libre-1, a: lille, distance: 1 }
+  - { de: lille-libre-2, a: lille, distance: 1 }
+  - { de: lille-libre-3, a: lille, distance: 1 }
+  - { de: lille-libre-4, a: lille, distance: 1 }
   - { de: lille-ble-1, a: lille-pain-1 }
   - { de: lille-pain-1, a: lille-boutique-1 }
   - { de: lille-pain-1, a: lille-boutique-3 }
@@ -1926,9 +1929,6 @@ liens:
   - { de: lille-fromage-8, a: lille-boutique-8 }
   - { de: lille-ble-9, a: lille-pain-9 }
   - { de: lille-pain-9, a: lille-boutique-9 }
-  - { de: lille-ble-10, a: lille-brioche-10 }
-  - { de: lille-lait-10, a: lille-brioche-10 }
-  - { de: lille-brioche-10, a: lille-boutique-10 }
   - { de: rennes-boutique-1, a: rennes, distance: 1 }
   - { de: rennes-boutique-2, a: rennes, distance: 1 }
   - { de: rennes-boutique-3, a: rennes, distance: 1 }
@@ -1938,7 +1938,9 @@ liens:
   - { de: rennes-boutique-7, a: rennes, distance: 1 }
   - { de: rennes-boutique-8, a: rennes, distance: 1 }
   - { de: rennes-boutique-9, a: rennes, distance: 1 }
-  - { de: rennes-boutique-10, a: rennes, distance: 1 }
+  - { de: rennes-libre-1, a: rennes, distance: 1 }
+  - { de: rennes-libre-2, a: rennes, distance: 1 }
+  - { de: rennes-libre-3, a: rennes, distance: 1 }
   - { de: rennes-ble-1, a: rennes-pain-1 }
   - { de: rennes-pain-1, a: rennes-boutique-1 }
   - { de: rennes-pain-1, a: rennes-boutique-3 }
@@ -1972,8 +1974,6 @@ liens:
   - { de: rennes-brioche-8, a: rennes-boutique-8 }
   - { de: rennes-ble-9, a: rennes-pain-9 }
   - { de: rennes-pain-9, a: rennes-boutique-9 }
-  - { de: rennes-raisin-10, a: rennes-vin-10 }
-  - { de: rennes-vin-10, a: rennes-boutique-10 }
   - { de: reims-boutique-1, a: reims, distance: 1 }
   - { de: reims-boutique-2, a: reims, distance: 1 }
   - { de: reims-boutique-3, a: reims, distance: 1 }
@@ -1983,7 +1983,10 @@ liens:
   - { de: reims-boutique-7, a: reims, distance: 1 }
   - { de: reims-boutique-8, a: reims, distance: 1 }
   - { de: reims-boutique-9, a: reims, distance: 1 }
-  - { de: reims-boutique-10, a: reims, distance: 1 }
+  - { de: reims-libre-1, a: reims, distance: 1 }
+  - { de: reims-libre-2, a: reims, distance: 1 }
+  - { de: reims-libre-3, a: reims, distance: 1 }
+  - { de: reims-libre-4, a: reims, distance: 1 }
   - { de: reims-ble-1, a: reims-pain-1 }
   - { de: reims-pain-1, a: reims-boutique-1 }
   - { de: reims-pain-1, a: reims-boutique-3 }
@@ -2017,9 +2020,6 @@ liens:
   - { de: reims-vin-8, a: reims-boutique-8 }
   - { de: reims-ble-9, a: reims-pain-9 }
   - { de: reims-pain-9, a: reims-boutique-9 }
-  - { de: reims-laine-10, a: reims-drap-10 }
-  - { de: reims-drap-10, a: reims-manteau-10 }
-  - { de: reims-manteau-10, a: reims-boutique-10 }
   - { de: le-havre-boutique-1, a: le-havre, distance: 1 }
   - { de: le-havre-boutique-2, a: le-havre, distance: 1 }
   - { de: le-havre-boutique-3, a: le-havre, distance: 1 }
@@ -2029,7 +2029,9 @@ liens:
   - { de: le-havre-boutique-7, a: le-havre, distance: 1 }
   - { de: le-havre-boutique-8, a: le-havre, distance: 1 }
   - { de: le-havre-boutique-9, a: le-havre, distance: 1 }
-  - { de: le-havre-boutique-10, a: le-havre, distance: 1 }
+  - { de: le-havre-libre-1, a: le-havre, distance: 1 }
+  - { de: le-havre-libre-2, a: le-havre, distance: 1 }
+  - { de: le-havre-libre-3, a: le-havre, distance: 1 }
   - { de: le-havre-ble-1, a: le-havre-pain-1 }
   - { de: le-havre-pain-1, a: le-havre-boutique-1 }
   - { de: le-havre-pain-1, a: le-havre-boutique-3 }
@@ -2063,8 +2065,6 @@ liens:
   - { de: le-havre-manteau-8, a: le-havre-boutique-8 }
   - { de: le-havre-ble-9, a: le-havre-pain-9 }
   - { de: le-havre-pain-9, a: le-havre-boutique-9 }
-  - { de: le-havre-lait-10, a: le-havre-fromage-10 }
-  - { de: le-havre-fromage-10, a: le-havre-boutique-10 }
   - { de: dijon-boutique-1, a: dijon, distance: 1 }
   - { de: dijon-boutique-2, a: dijon, distance: 1 }
   - { de: dijon-boutique-3, a: dijon, distance: 1 }
@@ -2074,7 +2074,10 @@ liens:
   - { de: dijon-boutique-7, a: dijon, distance: 1 }
   - { de: dijon-boutique-8, a: dijon, distance: 1 }
   - { de: dijon-boutique-9, a: dijon, distance: 1 }
-  - { de: dijon-boutique-10, a: dijon, distance: 1 }
+  - { de: dijon-libre-1, a: dijon, distance: 1 }
+  - { de: dijon-libre-2, a: dijon, distance: 1 }
+  - { de: dijon-libre-3, a: dijon, distance: 1 }
+  - { de: dijon-libre-4, a: dijon, distance: 1 }
   - { de: dijon-ble-1, a: dijon-pain-1 }
   - { de: dijon-pain-1, a: dijon-boutique-1 }
   - { de: dijon-pain-1, a: dijon-boutique-3 }
@@ -2108,9 +2111,6 @@ liens:
   - { de: dijon-fromage-8, a: dijon-boutique-8 }
   - { de: dijon-ble-9, a: dijon-pain-9 }
   - { de: dijon-pain-9, a: dijon-boutique-9 }
-  - { de: dijon-ble-10, a: dijon-brioche-10 }
-  - { de: dijon-lait-10, a: dijon-brioche-10 }
-  - { de: dijon-brioche-10, a: dijon-boutique-10 }
   - { de: angers-boutique-1, a: angers, distance: 1 }
   - { de: angers-boutique-2, a: angers, distance: 1 }
   - { de: angers-boutique-3, a: angers, distance: 1 }
@@ -2120,7 +2120,10 @@ liens:
   - { de: angers-boutique-7, a: angers, distance: 1 }
   - { de: angers-boutique-8, a: angers, distance: 1 }
   - { de: angers-boutique-9, a: angers, distance: 1 }
-  - { de: angers-boutique-10, a: angers, distance: 1 }
+  - { de: angers-libre-1, a: angers, distance: 1 }
+  - { de: angers-libre-2, a: angers, distance: 1 }
+  - { de: angers-libre-3, a: angers, distance: 1 }
+  - { de: angers-libre-4, a: angers, distance: 1 }
   - { de: angers-ble-1, a: angers-pain-1 }
   - { de: angers-pain-1, a: angers-boutique-1 }
   - { de: angers-pain-1, a: angers-boutique-2 }
@@ -2155,9 +2158,6 @@ liens:
   - { de: angers-brioche-8, a: angers-boutique-8 }
   - { de: angers-raisin-9, a: angers-vin-9 }
   - { de: angers-vin-9, a: angers-boutique-9 }
-  - { de: angers-laine-10, a: angers-drap-10 }
-  - { de: angers-drap-10, a: angers-manteau-10 }
-  - { de: angers-manteau-10, a: angers-boutique-10 }
   - { de: grenoble-boutique-1, a: grenoble, distance: 1 }
   - { de: grenoble-boutique-2, a: grenoble, distance: 1 }
   - { de: grenoble-boutique-3, a: grenoble, distance: 1 }
@@ -2167,7 +2167,10 @@ liens:
   - { de: grenoble-boutique-7, a: grenoble, distance: 1 }
   - { de: grenoble-boutique-8, a: grenoble, distance: 1 }
   - { de: grenoble-boutique-9, a: grenoble, distance: 1 }
-  - { de: grenoble-boutique-10, a: grenoble, distance: 1 }
+  - { de: grenoble-libre-1, a: grenoble, distance: 1 }
+  - { de: grenoble-libre-2, a: grenoble, distance: 1 }
+  - { de: grenoble-libre-3, a: grenoble, distance: 1 }
+  - { de: grenoble-libre-4, a: grenoble, distance: 1 }
   - { de: grenoble-ble-1, a: grenoble-pain-1 }
   - { de: grenoble-pain-1, a: grenoble-boutique-1 }
   - { de: grenoble-pain-1, a: grenoble-boutique-3 }
@@ -2201,9 +2204,6 @@ liens:
   - { de: grenoble-vin-8, a: grenoble-boutique-8 }
   - { de: grenoble-ble-9, a: grenoble-pain-9 }
   - { de: grenoble-pain-9, a: grenoble-boutique-9 }
-  - { de: grenoble-laine-10, a: grenoble-drap-10 }
-  - { de: grenoble-drap-10, a: grenoble-manteau-10 }
-  - { de: grenoble-manteau-10, a: grenoble-boutique-10 }
   - { de: clermont-ferrand-boutique-1, a: clermont-ferrand, distance: 1 }
   - { de: clermont-ferrand-boutique-2, a: clermont-ferrand, distance: 1 }
   - { de: clermont-ferrand-boutique-3, a: clermont-ferrand, distance: 1 }
@@ -2213,7 +2213,9 @@ liens:
   - { de: clermont-ferrand-boutique-7, a: clermont-ferrand, distance: 1 }
   - { de: clermont-ferrand-boutique-8, a: clermont-ferrand, distance: 1 }
   - { de: clermont-ferrand-boutique-9, a: clermont-ferrand, distance: 1 }
-  - { de: clermont-ferrand-boutique-10, a: clermont-ferrand, distance: 1 }
+  - { de: clermont-ferrand-libre-1, a: clermont-ferrand, distance: 1 }
+  - { de: clermont-ferrand-libre-2, a: clermont-ferrand, distance: 1 }
+  - { de: clermont-ferrand-libre-3, a: clermont-ferrand, distance: 1 }
   - { de: clermont-ferrand-ble-1, a: clermont-ferrand-pain-1 }
   - { de: clermont-ferrand-pain-1, a: clermont-ferrand-boutique-1 }
   - { de: clermont-ferrand-pain-1, a: clermont-ferrand-boutique-3 }
@@ -2247,8 +2249,6 @@ liens:
   - { de: clermont-ferrand-manteau-8, a: clermont-ferrand-boutique-8 }
   - { de: clermont-ferrand-ble-9, a: clermont-ferrand-pain-9 }
   - { de: clermont-ferrand-pain-9, a: clermont-ferrand-boutique-9 }
-  - { de: clermont-ferrand-lait-10, a: clermont-ferrand-fromage-10 }
-  - { de: clermont-ferrand-fromage-10, a: clermont-ferrand-boutique-10 }
   - { de: le-mans-boutique-1, a: le-mans, distance: 1 }
   - { de: le-mans-boutique-2, a: le-mans, distance: 1 }
   - { de: le-mans-boutique-3, a: le-mans, distance: 1 }
@@ -2258,7 +2258,10 @@ liens:
   - { de: le-mans-boutique-7, a: le-mans, distance: 1 }
   - { de: le-mans-boutique-8, a: le-mans, distance: 1 }
   - { de: le-mans-boutique-9, a: le-mans, distance: 1 }
-  - { de: le-mans-boutique-10, a: le-mans, distance: 1 }
+  - { de: le-mans-libre-1, a: le-mans, distance: 1 }
+  - { de: le-mans-libre-2, a: le-mans, distance: 1 }
+  - { de: le-mans-libre-3, a: le-mans, distance: 1 }
+  - { de: le-mans-libre-4, a: le-mans, distance: 1 }
   - { de: le-mans-ble-1, a: le-mans-pain-1 }
   - { de: le-mans-pain-1, a: le-mans-boutique-1 }
   - { de: le-mans-pain-1, a: le-mans-boutique-2 }
@@ -2293,9 +2296,6 @@ liens:
   - { de: le-mans-brioche-8, a: le-mans-boutique-8 }
   - { de: le-mans-raisin-9, a: le-mans-vin-9 }
   - { de: le-mans-vin-9, a: le-mans-boutique-9 }
-  - { de: le-mans-laine-10, a: le-mans-drap-10 }
-  - { de: le-mans-drap-10, a: le-mans-manteau-10 }
-  - { de: le-mans-manteau-10, a: le-mans-boutique-10 }
   - { de: brest-boutique-1, a: brest, distance: 1 }
   - { de: brest-boutique-2, a: brest, distance: 1 }
   - { de: brest-boutique-3, a: brest, distance: 1 }
@@ -2305,7 +2305,9 @@ liens:
   - { de: brest-boutique-7, a: brest, distance: 1 }
   - { de: brest-boutique-8, a: brest, distance: 1 }
   - { de: brest-boutique-9, a: brest, distance: 1 }
-  - { de: brest-boutique-10, a: brest, distance: 1 }
+  - { de: brest-libre-1, a: brest, distance: 1 }
+  - { de: brest-libre-2, a: brest, distance: 1 }
+  - { de: brest-libre-3, a: brest, distance: 1 }
   - { de: brest-ble-1, a: brest-pain-1 }
   - { de: brest-pain-1, a: brest-boutique-1 }
   - { de: brest-pain-1, a: brest-boutique-3 }
@@ -2339,8 +2341,6 @@ liens:
   - { de: brest-brioche-8, a: brest-boutique-8 }
   - { de: brest-ble-9, a: brest-pain-9 }
   - { de: brest-pain-9, a: brest-boutique-9 }
-  - { de: brest-raisin-10, a: brest-vin-10 }
-  - { de: brest-vin-10, a: brest-boutique-10 }
   - { de: tours-boutique-1, a: tours, distance: 1 }
   - { de: tours-boutique-2, a: tours, distance: 1 }
   - { de: tours-boutique-3, a: tours, distance: 1 }
@@ -2350,7 +2350,10 @@ liens:
   - { de: tours-boutique-7, a: tours, distance: 1 }
   - { de: tours-boutique-8, a: tours, distance: 1 }
   - { de: tours-boutique-9, a: tours, distance: 1 }
-  - { de: tours-boutique-10, a: tours, distance: 1 }
+  - { de: tours-libre-1, a: tours, distance: 1 }
+  - { de: tours-libre-2, a: tours, distance: 1 }
+  - { de: tours-libre-3, a: tours, distance: 1 }
+  - { de: tours-libre-4, a: tours, distance: 1 }
   - { de: tours-ble-1, a: tours-pain-1 }
   - { de: tours-pain-1, a: tours-boutique-1 }
   - { de: tours-pain-1, a: tours-boutique-2 }
@@ -2383,9 +2386,6 @@ liens:
   - { de: tours-brioche-8, a: tours-boutique-8 }
   - { de: tours-raisin-9, a: tours-vin-9 }
   - { de: tours-vin-9, a: tours-boutique-9 }
-  - { de: tours-laine-10, a: tours-drap-10 }
-  - { de: tours-drap-10, a: tours-manteau-10 }
-  - { de: tours-manteau-10, a: tours-boutique-10 }
   - { de: amiens-boutique-1, a: amiens, distance: 1 }
   - { de: amiens-boutique-2, a: amiens, distance: 1 }
   - { de: amiens-boutique-3, a: amiens, distance: 1 }
@@ -2395,7 +2395,9 @@ liens:
   - { de: amiens-boutique-7, a: amiens, distance: 1 }
   - { de: amiens-boutique-8, a: amiens, distance: 1 }
   - { de: amiens-boutique-9, a: amiens, distance: 1 }
-  - { de: amiens-boutique-10, a: amiens, distance: 1 }
+  - { de: amiens-libre-1, a: amiens, distance: 1 }
+  - { de: amiens-libre-2, a: amiens, distance: 1 }
+  - { de: amiens-libre-3, a: amiens, distance: 1 }
   - { de: amiens-ble-1, a: amiens-pain-1 }
   - { de: amiens-pain-1, a: amiens-boutique-1 }
   - { de: amiens-pain-1, a: amiens-boutique-3 }
@@ -2429,8 +2431,6 @@ liens:
   - { de: amiens-manteau-8, a: amiens-boutique-8 }
   - { de: amiens-ble-9, a: amiens-pain-9 }
   - { de: amiens-pain-9, a: amiens-boutique-9 }
-  - { de: amiens-lait-10, a: amiens-fromage-10 }
-  - { de: amiens-fromage-10, a: amiens-boutique-10 }
   - { de: annecy-boutique-1, a: annecy, distance: 1 }
   - { de: annecy-boutique-2, a: annecy, distance: 1 }
   - { de: annecy-boutique-3, a: annecy, distance: 1 }
@@ -2440,7 +2440,10 @@ liens:
   - { de: annecy-boutique-7, a: annecy, distance: 1 }
   - { de: annecy-boutique-8, a: annecy, distance: 1 }
   - { de: annecy-boutique-9, a: annecy, distance: 1 }
-  - { de: annecy-boutique-10, a: annecy, distance: 1 }
+  - { de: annecy-libre-1, a: annecy, distance: 1 }
+  - { de: annecy-libre-2, a: annecy, distance: 1 }
+  - { de: annecy-libre-3, a: annecy, distance: 1 }
+  - { de: annecy-libre-4, a: annecy, distance: 1 }
   - { de: annecy-ble-1, a: annecy-pain-1 }
   - { de: annecy-pain-1, a: annecy-boutique-1 }
   - { de: annecy-pain-1, a: annecy-boutique-3 }
@@ -2474,9 +2477,6 @@ liens:
   - { de: annecy-fromage-8, a: annecy-boutique-8 }
   - { de: annecy-ble-9, a: annecy-pain-9 }
   - { de: annecy-pain-9, a: annecy-boutique-9 }
-  - { de: annecy-ble-10, a: annecy-brioche-10 }
-  - { de: annecy-lait-10, a: annecy-brioche-10 }
-  - { de: annecy-brioche-10, a: annecy-boutique-10 }
   - { de: limoges-boutique-1, a: limoges, distance: 1 }
   - { de: limoges-boutique-2, a: limoges, distance: 1 }
   - { de: limoges-boutique-3, a: limoges, distance: 1 }
@@ -2486,7 +2486,9 @@ liens:
   - { de: limoges-boutique-7, a: limoges, distance: 1 }
   - { de: limoges-boutique-8, a: limoges, distance: 1 }
   - { de: limoges-boutique-9, a: limoges, distance: 1 }
-  - { de: limoges-boutique-10, a: limoges, distance: 1 }
+  - { de: limoges-libre-1, a: limoges, distance: 1 }
+  - { de: limoges-libre-2, a: limoges, distance: 1 }
+  - { de: limoges-libre-3, a: limoges, distance: 1 }
   - { de: limoges-ble-1, a: limoges-pain-1 }
   - { de: limoges-pain-1, a: limoges-boutique-1 }
   - { de: limoges-pain-1, a: limoges-boutique-3 }
@@ -2520,8 +2522,6 @@ liens:
   - { de: limoges-brioche-8, a: limoges-boutique-8 }
   - { de: limoges-ble-9, a: limoges-pain-9 }
   - { de: limoges-pain-9, a: limoges-boutique-9 }
-  - { de: limoges-raisin-10, a: limoges-vin-10 }
-  - { de: limoges-vin-10, a: limoges-boutique-10 }
   - { de: metz-boutique-1, a: metz, distance: 1 }
   - { de: metz-boutique-2, a: metz, distance: 1 }
   - { de: metz-boutique-3, a: metz, distance: 1 }
@@ -2531,7 +2531,10 @@ liens:
   - { de: metz-boutique-7, a: metz, distance: 1 }
   - { de: metz-boutique-8, a: metz, distance: 1 }
   - { de: metz-boutique-9, a: metz, distance: 1 }
-  - { de: metz-boutique-10, a: metz, distance: 1 }
+  - { de: metz-libre-1, a: metz, distance: 1 }
+  - { de: metz-libre-2, a: metz, distance: 1 }
+  - { de: metz-libre-3, a: metz, distance: 1 }
+  - { de: metz-libre-4, a: metz, distance: 1 }
   - { de: metz-ble-1, a: metz-pain-1 }
   - { de: metz-pain-1, a: metz-boutique-1 }
   - { de: metz-pain-1, a: metz-boutique-3 }
@@ -2565,9 +2568,6 @@ liens:
   - { de: metz-vin-8, a: metz-boutique-8 }
   - { de: metz-ble-9, a: metz-pain-9 }
   - { de: metz-pain-9, a: metz-boutique-9 }
-  - { de: metz-laine-10, a: metz-drap-10 }
-  - { de: metz-drap-10, a: metz-manteau-10 }
-  - { de: metz-manteau-10, a: metz-boutique-10 }
   - { de: perpignan-boutique-1, a: perpignan, distance: 1 }
   - { de: perpignan-boutique-2, a: perpignan, distance: 1 }
   - { de: perpignan-boutique-3, a: perpignan, distance: 1 }
@@ -2577,7 +2577,9 @@ liens:
   - { de: perpignan-boutique-7, a: perpignan, distance: 1 }
   - { de: perpignan-boutique-8, a: perpignan, distance: 1 }
   - { de: perpignan-boutique-9, a: perpignan, distance: 1 }
-  - { de: perpignan-boutique-10, a: perpignan, distance: 1 }
+  - { de: perpignan-libre-1, a: perpignan, distance: 1 }
+  - { de: perpignan-libre-2, a: perpignan, distance: 1 }
+  - { de: perpignan-libre-3, a: perpignan, distance: 1 }
   - { de: perpignan-ble-1, a: perpignan-pain-1 }
   - { de: perpignan-pain-1, a: perpignan-boutique-1 }
   - { de: perpignan-pain-1, a: perpignan-boutique-3 }
@@ -2611,8 +2613,6 @@ liens:
   - { de: perpignan-manteau-8, a: perpignan-boutique-8 }
   - { de: perpignan-ble-9, a: perpignan-pain-9 }
   - { de: perpignan-pain-9, a: perpignan-boutique-9 }
-  - { de: perpignan-lait-10, a: perpignan-fromage-10 }
-  - { de: perpignan-fromage-10, a: perpignan-boutique-10 }
   - { de: besancon-boutique-1, a: besancon, distance: 1 }
   - { de: besancon-boutique-2, a: besancon, distance: 1 }
   - { de: besancon-boutique-3, a: besancon, distance: 1 }
@@ -2622,7 +2622,10 @@ liens:
   - { de: besancon-boutique-7, a: besancon, distance: 1 }
   - { de: besancon-boutique-8, a: besancon, distance: 1 }
   - { de: besancon-boutique-9, a: besancon, distance: 1 }
-  - { de: besancon-boutique-10, a: besancon, distance: 1 }
+  - { de: besancon-libre-1, a: besancon, distance: 1 }
+  - { de: besancon-libre-2, a: besancon, distance: 1 }
+  - { de: besancon-libre-3, a: besancon, distance: 1 }
+  - { de: besancon-libre-4, a: besancon, distance: 1 }
   - { de: besancon-ble-1, a: besancon-pain-1 }
   - { de: besancon-pain-1, a: besancon-boutique-1 }
   - { de: besancon-pain-1, a: besancon-boutique-3 }
@@ -2656,9 +2659,6 @@ liens:
   - { de: besancon-fromage-8, a: besancon-boutique-8 }
   - { de: besancon-ble-9, a: besancon-pain-9 }
   - { de: besancon-pain-9, a: besancon-boutique-9 }
-  - { de: besancon-ble-10, a: besancon-brioche-10 }
-  - { de: besancon-lait-10, a: besancon-brioche-10 }
-  - { de: besancon-brioche-10, a: besancon-boutique-10 }
   - { de: rouen-boutique-1, a: rouen, distance: 1 }
   - { de: rouen-boutique-2, a: rouen, distance: 1 }
   - { de: rouen-boutique-3, a: rouen, distance: 1 }
@@ -2668,7 +2668,9 @@ liens:
   - { de: rouen-boutique-7, a: rouen, distance: 1 }
   - { de: rouen-boutique-8, a: rouen, distance: 1 }
   - { de: rouen-boutique-9, a: rouen, distance: 1 }
-  - { de: rouen-boutique-10, a: rouen, distance: 1 }
+  - { de: rouen-libre-1, a: rouen, distance: 1 }
+  - { de: rouen-libre-2, a: rouen, distance: 1 }
+  - { de: rouen-libre-3, a: rouen, distance: 1 }
   - { de: rouen-ble-1, a: rouen-pain-1 }
   - { de: rouen-pain-1, a: rouen-boutique-1 }
   - { de: rouen-pain-1, a: rouen-boutique-3 }
@@ -2702,8 +2704,6 @@ liens:
   - { de: rouen-brioche-8, a: rouen-boutique-8 }
   - { de: rouen-ble-9, a: rouen-pain-9 }
   - { de: rouen-pain-9, a: rouen-boutique-9 }
-  - { de: rouen-raisin-10, a: rouen-vin-10 }
-  - { de: rouen-vin-10, a: rouen-boutique-10 }
   - { de: orleans-boutique-1, a: orleans, distance: 1 }
   - { de: orleans-boutique-2, a: orleans, distance: 1 }
   - { de: orleans-boutique-3, a: orleans, distance: 1 }
@@ -2713,7 +2713,10 @@ liens:
   - { de: orleans-boutique-7, a: orleans, distance: 1 }
   - { de: orleans-boutique-8, a: orleans, distance: 1 }
   - { de: orleans-boutique-9, a: orleans, distance: 1 }
-  - { de: orleans-boutique-10, a: orleans, distance: 1 }
+  - { de: orleans-libre-1, a: orleans, distance: 1 }
+  - { de: orleans-libre-2, a: orleans, distance: 1 }
+  - { de: orleans-libre-3, a: orleans, distance: 1 }
+  - { de: orleans-libre-4, a: orleans, distance: 1 }
   - { de: orleans-ble-1, a: orleans-pain-1 }
   - { de: orleans-pain-1, a: orleans-boutique-1 }
   - { de: orleans-pain-1, a: orleans-boutique-3 }
@@ -2747,9 +2750,6 @@ liens:
   - { de: orleans-vin-8, a: orleans-boutique-8 }
   - { de: orleans-ble-9, a: orleans-pain-9 }
   - { de: orleans-pain-9, a: orleans-boutique-9 }
-  - { de: orleans-laine-10, a: orleans-drap-10 }
-  - { de: orleans-drap-10, a: orleans-manteau-10 }
-  - { de: orleans-manteau-10, a: orleans-boutique-10 }
   - { de: mulhouse-boutique-1, a: mulhouse, distance: 1 }
   - { de: mulhouse-boutique-2, a: mulhouse, distance: 1 }
   - { de: mulhouse-boutique-3, a: mulhouse, distance: 1 }
@@ -2759,7 +2759,9 @@ liens:
   - { de: mulhouse-boutique-7, a: mulhouse, distance: 1 }
   - { de: mulhouse-boutique-8, a: mulhouse, distance: 1 }
   - { de: mulhouse-boutique-9, a: mulhouse, distance: 1 }
-  - { de: mulhouse-boutique-10, a: mulhouse, distance: 1 }
+  - { de: mulhouse-libre-1, a: mulhouse, distance: 1 }
+  - { de: mulhouse-libre-2, a: mulhouse, distance: 1 }
+  - { de: mulhouse-libre-3, a: mulhouse, distance: 1 }
   - { de: mulhouse-ble-1, a: mulhouse-pain-1 }
   - { de: mulhouse-pain-1, a: mulhouse-boutique-1 }
   - { de: mulhouse-pain-1, a: mulhouse-boutique-3 }
@@ -2793,8 +2795,6 @@ liens:
   - { de: mulhouse-manteau-8, a: mulhouse-boutique-8 }
   - { de: mulhouse-ble-9, a: mulhouse-pain-9 }
   - { de: mulhouse-pain-9, a: mulhouse-boutique-9 }
-  - { de: mulhouse-lait-10, a: mulhouse-fromage-10 }
-  - { de: mulhouse-fromage-10, a: mulhouse-boutique-10 }
   - { de: avignon-boutique-1, a: avignon, distance: 1 }
   - { de: avignon-boutique-2, a: avignon, distance: 1 }
   - { de: avignon-boutique-3, a: avignon, distance: 1 }
@@ -2804,7 +2804,10 @@ liens:
   - { de: avignon-boutique-7, a: avignon, distance: 1 }
   - { de: avignon-boutique-8, a: avignon, distance: 1 }
   - { de: avignon-boutique-9, a: avignon, distance: 1 }
-  - { de: avignon-boutique-10, a: avignon, distance: 1 }
+  - { de: avignon-libre-1, a: avignon, distance: 1 }
+  - { de: avignon-libre-2, a: avignon, distance: 1 }
+  - { de: avignon-libre-3, a: avignon, distance: 1 }
+  - { de: avignon-libre-4, a: avignon, distance: 1 }
   - { de: avignon-ble-1, a: avignon-pain-1 }
   - { de: avignon-pain-1, a: avignon-boutique-1 }
   - { de: avignon-pain-1, a: avignon-boutique-3 }
@@ -2838,9 +2841,6 @@ liens:
   - { de: avignon-fromage-8, a: avignon-boutique-8 }
   - { de: avignon-ble-9, a: avignon-pain-9 }
   - { de: avignon-pain-9, a: avignon-boutique-9 }
-  - { de: avignon-ble-10, a: avignon-brioche-10 }
-  - { de: avignon-lait-10, a: avignon-brioche-10 }
-  - { de: avignon-brioche-10, a: avignon-boutique-10 }
   - { de: poitiers-boutique-1, a: poitiers, distance: 1 }
   - { de: poitiers-boutique-2, a: poitiers, distance: 1 }
   - { de: poitiers-boutique-3, a: poitiers, distance: 1 }
@@ -2850,7 +2850,9 @@ liens:
   - { de: poitiers-boutique-7, a: poitiers, distance: 1 }
   - { de: poitiers-boutique-8, a: poitiers, distance: 1 }
   - { de: poitiers-boutique-9, a: poitiers, distance: 1 }
-  - { de: poitiers-boutique-10, a: poitiers, distance: 1 }
+  - { de: poitiers-libre-1, a: poitiers, distance: 1 }
+  - { de: poitiers-libre-2, a: poitiers, distance: 1 }
+  - { de: poitiers-libre-3, a: poitiers, distance: 1 }
   - { de: poitiers-ble-1, a: poitiers-pain-1 }
   - { de: poitiers-pain-1, a: poitiers-boutique-1 }
   - { de: poitiers-pain-1, a: poitiers-boutique-3 }
@@ -2884,8 +2886,6 @@ liens:
   - { de: poitiers-brioche-8, a: poitiers-boutique-8 }
   - { de: poitiers-ble-9, a: poitiers-pain-9 }
   - { de: poitiers-pain-9, a: poitiers-boutique-9 }
-  - { de: poitiers-raisin-10, a: poitiers-vin-10 }
-  - { de: poitiers-vin-10, a: poitiers-boutique-10 }
   - { de: dunkerque-boutique-1, a: dunkerque, distance: 1 }
   - { de: dunkerque-boutique-2, a: dunkerque, distance: 1 }
   - { de: dunkerque-boutique-3, a: dunkerque, distance: 1 }
@@ -2895,7 +2895,10 @@ liens:
   - { de: dunkerque-boutique-7, a: dunkerque, distance: 1 }
   - { de: dunkerque-boutique-8, a: dunkerque, distance: 1 }
   - { de: dunkerque-boutique-9, a: dunkerque, distance: 1 }
-  - { de: dunkerque-boutique-10, a: dunkerque, distance: 1 }
+  - { de: dunkerque-libre-1, a: dunkerque, distance: 1 }
+  - { de: dunkerque-libre-2, a: dunkerque, distance: 1 }
+  - { de: dunkerque-libre-3, a: dunkerque, distance: 1 }
+  - { de: dunkerque-libre-4, a: dunkerque, distance: 1 }
   - { de: dunkerque-ble-1, a: dunkerque-pain-1 }
   - { de: dunkerque-pain-1, a: dunkerque-boutique-1 }
   - { de: dunkerque-pain-1, a: dunkerque-boutique-3 }
@@ -2929,9 +2932,6 @@ liens:
   - { de: dunkerque-vin-8, a: dunkerque-boutique-8 }
   - { de: dunkerque-ble-9, a: dunkerque-pain-9 }
   - { de: dunkerque-pain-9, a: dunkerque-boutique-9 }
-  - { de: dunkerque-laine-10, a: dunkerque-drap-10 }
-  - { de: dunkerque-drap-10, a: dunkerque-manteau-10 }
-  - { de: dunkerque-manteau-10, a: dunkerque-boutique-10 }
   - { de: pau-boutique-1, a: pau, distance: 1 }
   - { de: pau-boutique-2, a: pau, distance: 1 }
   - { de: pau-boutique-3, a: pau, distance: 1 }
@@ -2941,7 +2941,9 @@ liens:
   - { de: pau-boutique-7, a: pau, distance: 1 }
   - { de: pau-boutique-8, a: pau, distance: 1 }
   - { de: pau-boutique-9, a: pau, distance: 1 }
-  - { de: pau-boutique-10, a: pau, distance: 1 }
+  - { de: pau-libre-1, a: pau, distance: 1 }
+  - { de: pau-libre-2, a: pau, distance: 1 }
+  - { de: pau-libre-3, a: pau, distance: 1 }
   - { de: pau-ble-1, a: pau-pain-1 }
   - { de: pau-pain-1, a: pau-boutique-1 }
   - { de: pau-pain-1, a: pau-boutique-3 }
@@ -2975,8 +2977,6 @@ liens:
   - { de: pau-manteau-8, a: pau-boutique-8 }
   - { de: pau-ble-9, a: pau-pain-9 }
   - { de: pau-pain-9, a: pau-boutique-9 }
-  - { de: pau-lait-10, a: pau-fromage-10 }
-  - { de: pau-fromage-10, a: pau-boutique-10 }
   - { de: la-rochelle-boutique-1, a: la-rochelle, distance: 1 }
   - { de: la-rochelle-boutique-2, a: la-rochelle, distance: 1 }
   - { de: la-rochelle-boutique-3, a: la-rochelle, distance: 1 }
@@ -2986,7 +2986,10 @@ liens:
   - { de: la-rochelle-boutique-7, a: la-rochelle, distance: 1 }
   - { de: la-rochelle-boutique-8, a: la-rochelle, distance: 1 }
   - { de: la-rochelle-boutique-9, a: la-rochelle, distance: 1 }
-  - { de: la-rochelle-boutique-10, a: la-rochelle, distance: 1 }
+  - { de: la-rochelle-libre-1, a: la-rochelle, distance: 1 }
+  - { de: la-rochelle-libre-2, a: la-rochelle, distance: 1 }
+  - { de: la-rochelle-libre-3, a: la-rochelle, distance: 1 }
+  - { de: la-rochelle-libre-4, a: la-rochelle, distance: 1 }
   - { de: la-rochelle-ble-1, a: la-rochelle-pain-1 }
   - { de: la-rochelle-pain-1, a: la-rochelle-boutique-1 }
   - { de: la-rochelle-pain-1, a: la-rochelle-boutique-3 }
@@ -3020,9 +3023,6 @@ liens:
   - { de: la-rochelle-fromage-8, a: la-rochelle-boutique-8 }
   - { de: la-rochelle-ble-9, a: la-rochelle-pain-9 }
   - { de: la-rochelle-pain-9, a: la-rochelle-boutique-9 }
-  - { de: la-rochelle-ble-10, a: la-rochelle-brioche-10 }
-  - { de: la-rochelle-lait-10, a: la-rochelle-brioche-10 }
-  - { de: la-rochelle-brioche-10, a: la-rochelle-boutique-10 }
   - { de: cherbourg-en-cotentin-boutique-1, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-boutique-2, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-boutique-3, a: cherbourg-en-cotentin, distance: 1 }
@@ -3032,7 +3032,9 @@ liens:
   - { de: cherbourg-en-cotentin-boutique-7, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-boutique-8, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-boutique-9, a: cherbourg-en-cotentin, distance: 1 }
-  - { de: cherbourg-en-cotentin-boutique-10, a: cherbourg-en-cotentin, distance: 1 }
+  - { de: cherbourg-en-cotentin-libre-1, a: cherbourg-en-cotentin, distance: 1 }
+  - { de: cherbourg-en-cotentin-libre-2, a: cherbourg-en-cotentin, distance: 1 }
+  - { de: cherbourg-en-cotentin-libre-3, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-ble-1, a: cherbourg-en-cotentin-pain-1 }
   - { de: cherbourg-en-cotentin-pain-1, a: cherbourg-en-cotentin-boutique-1 }
   - { de: cherbourg-en-cotentin-pain-1, a: cherbourg-en-cotentin-boutique-3 }
@@ -3066,8 +3068,6 @@ liens:
   - { de: cherbourg-en-cotentin-brioche-8, a: cherbourg-en-cotentin-boutique-8 }
   - { de: cherbourg-en-cotentin-ble-9, a: cherbourg-en-cotentin-pain-9 }
   - { de: cherbourg-en-cotentin-pain-9, a: cherbourg-en-cotentin-boutique-9 }
-  - { de: cherbourg-en-cotentin-raisin-10, a: cherbourg-en-cotentin-vin-10 }
-  - { de: cherbourg-en-cotentin-vin-10, a: cherbourg-en-cotentin-boutique-10 }
   - { de: ajaccio-boutique-1, a: ajaccio, distance: 1 }
   - { de: ajaccio-boutique-2, a: ajaccio, distance: 1 }
   - { de: ajaccio-boutique-3, a: ajaccio, distance: 1 }
@@ -3077,7 +3077,10 @@ liens:
   - { de: ajaccio-boutique-7, a: ajaccio, distance: 1 }
   - { de: ajaccio-boutique-8, a: ajaccio, distance: 1 }
   - { de: ajaccio-boutique-9, a: ajaccio, distance: 1 }
-  - { de: ajaccio-boutique-10, a: ajaccio, distance: 1 }
+  - { de: ajaccio-libre-1, a: ajaccio, distance: 1 }
+  - { de: ajaccio-libre-2, a: ajaccio, distance: 1 }
+  - { de: ajaccio-libre-3, a: ajaccio, distance: 1 }
+  - { de: ajaccio-libre-4, a: ajaccio, distance: 1 }
   - { de: ajaccio-ble-1, a: ajaccio-pain-1 }
   - { de: ajaccio-pain-1, a: ajaccio-boutique-1 }
   - { de: ajaccio-pain-1, a: ajaccio-boutique-3 }
@@ -3111,9 +3114,6 @@ liens:
   - { de: ajaccio-vin-8, a: ajaccio-boutique-8 }
   - { de: ajaccio-ble-9, a: ajaccio-pain-9 }
   - { de: ajaccio-pain-9, a: ajaccio-boutique-9 }
-  - { de: ajaccio-laine-10, a: ajaccio-drap-10 }
-  - { de: ajaccio-drap-10, a: ajaccio-manteau-10 }
-  - { de: ajaccio-manteau-10, a: ajaccio-boutique-10 }
   - { de: valence-boutique-1, a: valence, distance: 1 }
   - { de: valence-boutique-2, a: valence, distance: 1 }
   - { de: valence-boutique-3, a: valence, distance: 1 }
@@ -3123,7 +3123,9 @@ liens:
   - { de: valence-boutique-7, a: valence, distance: 1 }
   - { de: valence-boutique-8, a: valence, distance: 1 }
   - { de: valence-boutique-9, a: valence, distance: 1 }
-  - { de: valence-boutique-10, a: valence, distance: 1 }
+  - { de: valence-libre-1, a: valence, distance: 1 }
+  - { de: valence-libre-2, a: valence, distance: 1 }
+  - { de: valence-libre-3, a: valence, distance: 1 }
   - { de: valence-ble-1, a: valence-pain-1 }
   - { de: valence-pain-1, a: valence-boutique-1 }
   - { de: valence-pain-1, a: valence-boutique-3 }
@@ -3157,8 +3159,6 @@ liens:
   - { de: valence-manteau-8, a: valence-boutique-8 }
   - { de: valence-ble-9, a: valence-pain-9 }
   - { de: valence-pain-9, a: valence-boutique-9 }
-  - { de: valence-lait-10, a: valence-fromage-10 }
-  - { de: valence-fromage-10, a: valence-boutique-10 }
   - { de: bourges-boutique-1, a: bourges, distance: 1 }
   - { de: bourges-boutique-2, a: bourges, distance: 1 }
   - { de: bourges-boutique-3, a: bourges, distance: 1 }
@@ -3168,7 +3168,10 @@ liens:
   - { de: bourges-boutique-7, a: bourges, distance: 1 }
   - { de: bourges-boutique-8, a: bourges, distance: 1 }
   - { de: bourges-boutique-9, a: bourges, distance: 1 }
-  - { de: bourges-boutique-10, a: bourges, distance: 1 }
+  - { de: bourges-libre-1, a: bourges, distance: 1 }
+  - { de: bourges-libre-2, a: bourges, distance: 1 }
+  - { de: bourges-libre-3, a: bourges, distance: 1 }
+  - { de: bourges-libre-4, a: bourges, distance: 1 }
   - { de: bourges-ble-1, a: bourges-pain-1 }
   - { de: bourges-pain-1, a: bourges-boutique-1 }
   - { de: bourges-pain-1, a: bourges-boutique-3 }
@@ -3202,9 +3205,6 @@ liens:
   - { de: bourges-fromage-8, a: bourges-boutique-8 }
   - { de: bourges-ble-9, a: bourges-pain-9 }
   - { de: bourges-pain-9, a: bourges-boutique-9 }
-  - { de: bourges-ble-10, a: bourges-brioche-10 }
-  - { de: bourges-lait-10, a: bourges-brioche-10 }
-  - { de: bourges-brioche-10, a: bourges-boutique-10 }
   - { de: troyes-boutique-1, a: troyes, distance: 1 }
   - { de: troyes-boutique-2, a: troyes, distance: 1 }
   - { de: troyes-boutique-3, a: troyes, distance: 1 }
@@ -3214,7 +3214,9 @@ liens:
   - { de: troyes-boutique-7, a: troyes, distance: 1 }
   - { de: troyes-boutique-8, a: troyes, distance: 1 }
   - { de: troyes-boutique-9, a: troyes, distance: 1 }
-  - { de: troyes-boutique-10, a: troyes, distance: 1 }
+  - { de: troyes-libre-1, a: troyes, distance: 1 }
+  - { de: troyes-libre-2, a: troyes, distance: 1 }
+  - { de: troyes-libre-3, a: troyes, distance: 1 }
   - { de: troyes-ble-1, a: troyes-pain-1 }
   - { de: troyes-pain-1, a: troyes-boutique-1 }
   - { de: troyes-pain-1, a: troyes-boutique-3 }
@@ -3248,8 +3250,6 @@ liens:
   - { de: troyes-brioche-8, a: troyes-boutique-8 }
   - { de: troyes-ble-9, a: troyes-pain-9 }
   - { de: troyes-pain-9, a: troyes-boutique-9 }
-  - { de: troyes-raisin-10, a: troyes-vin-10 }
-  - { de: troyes-vin-10, a: troyes-boutique-10 }
   - { de: lorient-boutique-1, a: lorient, distance: 1 }
   - { de: lorient-boutique-2, a: lorient, distance: 1 }
   - { de: lorient-boutique-3, a: lorient, distance: 1 }
@@ -3259,7 +3259,10 @@ liens:
   - { de: lorient-boutique-7, a: lorient, distance: 1 }
   - { de: lorient-boutique-8, a: lorient, distance: 1 }
   - { de: lorient-boutique-9, a: lorient, distance: 1 }
-  - { de: lorient-boutique-10, a: lorient, distance: 1 }
+  - { de: lorient-libre-1, a: lorient, distance: 1 }
+  - { de: lorient-libre-2, a: lorient, distance: 1 }
+  - { de: lorient-libre-3, a: lorient, distance: 1 }
+  - { de: lorient-libre-4, a: lorient, distance: 1 }
   - { de: lorient-ble-1, a: lorient-pain-1 }
   - { de: lorient-pain-1, a: lorient-boutique-1 }
   - { de: lorient-pain-1, a: lorient-boutique-3 }
@@ -3293,9 +3296,6 @@ liens:
   - { de: lorient-vin-8, a: lorient-boutique-8 }
   - { de: lorient-ble-9, a: lorient-pain-9 }
   - { de: lorient-pain-9, a: lorient-boutique-9 }
-  - { de: lorient-laine-10, a: lorient-drap-10 }
-  - { de: lorient-drap-10, a: lorient-manteau-10 }
-  - { de: lorient-manteau-10, a: lorient-boutique-10 }
 
 fond:
   - [[66.8, 51.4], [66.6, 53.4], [67.3, 54.9], [67.5, 60.8], [66.1, 63.6], [66.0, 66.3], [65.8, 67.1], [65.4, 67.8], [64.7, 70.1], [64.0, 71.2], [61.2, 69.3], [60.4, 68.3], [61.1, 67.2], [61.2, 66.8], [59.5, 65.9], [59.6, 65.3], [59.9, 64.4], [59.8, 63.6], [58.6, 63.6], [58.6, 63.2], [59.4, 62.0], [59.4, 61.3], [58.8, 61.0], [58.3, 60.4], [58.1, 59.6], [58.5, 59.0], [59.1, 58.7], [58.7, 57.8], [58.1, 57.6], [58.8, 56.7], [59.5, 55.0], [60.5, 54.1], [62.7, 53.4], [63.6, 52.4], [64.1, 52.5], [65.0, 52.9], [65.2, 52.7], [65.5, 51.9], [65.3, 51.3], [65.4, 49.5], [65.7, 48.5], [66.2, 48.4], [66.7, 49.0], [66.8, 50.6]]

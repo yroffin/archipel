@@ -47,6 +47,9 @@ const (
 // quartiers nomme les chaînes d'une ville.
 var quartiers = []string{"du Marché", "de la Gare", "des Halles", "du Pont", "du Parc", "du Théâtre", "des Remparts", "du Lavoir", "de la Fontaine", "du Beffroi", "du Canal", "des Tanneurs"}
 
+// lieuxDits nomme les terrains libres d'une ville : il en faut autant que la plus longue chaîne a de bâtiments.
+var lieuxDits = []string{"du Moulin", "de l'Écluse", "du Verger", "de la Colline"}
+
 type ville struct {
 	Nom         string `json:"nom"`
 	Code        string `json:"code"`
@@ -61,7 +64,7 @@ type ville struct {
 func main() {
 	nombre := flag.Int("villes", 40, "nombre de villes")
 	ecart := flag.Float64("ecart", 60, "distance minimale entre deux villes, en km")
-	boutiques := flag.Int("boutiques", 10, "boutiques par ville, terrains à vendre compris")
+	boutiques := flag.Int("boutiques", 10, "chaînes par ville, chacune avec sa boutique ; la dernière laisse la place à des terrains libres")
 	depart := flag.String("depart", "Tours,Angers,Le Mans", "villes où commence le joueur")
 	sortie := flag.String("sortie", "cartes/france.yaml", "fichier à écrire")
 	flag.Parse()
@@ -258,7 +261,8 @@ type quartierDeVille struct {
 	maison  string // vide pour des terrains à vendre
 	niveau  int
 	rayons  []string
-	magasin int // le niveau de la boutique
+	magasin int  // le niveau de la boutique
+	libre   bool // ses terrains n'ont pas d'usage : le joueur choisit
 }
 
 func (q quartierDeVille) maillons() []maillon { return append([]maillon{q.dernier}, q.derriere...) }
@@ -272,11 +276,12 @@ func (q quartierDeVille) proprietaire() string {
 }
 
 // prix de départ des terrains, en euros.
-var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400}
+var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "libre": 2400}
 
 // partager donne les chaînes d'une ville : celles du joueur, puis celles des concurrents, puis les terrains. Les deux concurrents
 // vendent les mêmes produits et se disputent les clients. Dans ses villes de départ, le joueur a du pain et du fromage face à un
-// concurrent pour chacun, et peut acheter le reste. Ailleurs, les terrains offrent d'abord ce que personne ne vend.
+// concurrent pour chacun, et peut acheter le reste. Ailleurs, les terrains offrent d'abord ce que personne ne vend. La
+// dernière chaîne à vendre de chaque ville devient des terrains libres, aux mêmes places.
 func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue) []quartierDeVille {
 	tourner := func(l ...chaine) []chaine { return append(l[rang%len(l):], l[:rang%len(l)]...) }
 	joueur, terrains := 0, 4
@@ -327,6 +332,7 @@ func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue)
 	for _, ch := range aVendre {
 		q = append(q, quartierDeVille{chaine: ch, niveau: 1, magasin: 1, rayons: []string{ch.dernier.produit}})
 	}
+	q[len(q)-1].libre = true
 	return q
 }
 
@@ -352,6 +358,22 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		de := func(quoi string, i int) string { return fmt.Sprintf("%s-%s-%d", id, quoi, i+1) }
 		for i, q := range tous {
 			parMaison[q.maison] += q.niveau
+			if q.libre {
+				lieu := 0
+				poser := func(couronne, rang, cote int) {
+					x, z := placer(i, len(tous), couronne, rang, cote)
+					ident := fmt.Sprintf("%s-libre-%d", id, lieu+1)
+					fmt.Fprintf(&noeuds, "  - { id: %s, ville: %s, genre: libre, nom: %q, a_vendre: %d, position: [%.1f, %.1f] }\n", ident, id, "Terrain "+lieuxDits[lieu], prix["libre"], x, z)
+					fmt.Fprintf(&liens, "  - { de: %s, a: %s, distance: 1 }\n", ident, id)
+					lieu++
+				}
+				poser(0, 0, 1)
+				poser(1, 0, 1)
+				for j := range q.derriere {
+					poser(2, j, len(q.derriere))
+				}
+				continue
+			}
 			poser := func(ident, genre, nom, produit string, niveau, couronne, rang, cote int) {
 				fin := "maison: " + q.maison
 				if q.maison == "" {
@@ -378,7 +400,7 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		// fermes du joueur mènent aussi aux terrains : le blé et le lait du départ servent à la brioche.
 		for i, q := range tous {
 			for j, vers := range tous {
-				if q.proprietaire() != vers.proprietaire() {
+				if q.libre || vers.libre || q.proprietaire() != vers.proprietaire() {
 					continue
 				}
 				for _, m := range q.maillons() {
@@ -402,14 +424,14 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 # Contour : Natural Earth, domaine public. Altitudes : IGN, Licence Ouverte. Image : Sentinel-2 2016 par EOX, CC-BY 4.0.
 # Les habitants du jeu ne sont pas les vrais : les écarts entre villes sont réduits pour que chacune fasse vivre %d boutiques.
 nom: France
-description: %d villes, %d boutiques dans chacune. Vous commencez à %s ; ailleurs, des terrains sont à vendre.
+description: %d villes, %d boutiques dans chacune. Vous commencez à %s. Partout, des terrains sont à vendre, et certains attendent votre idée.
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: %d }
   - { id: brumeval, nom: Régie Brumeval, tresorerie: %d }
   - { id: vantour, nom: Comptoir Vantour, tresorerie: %d }
 
-noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques, enumerer(depart), parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
+noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
 	f.Write(noeuds.Bytes())
 	f.WriteString("\nliens:\n")
 	f.Write(liens.Bytes())

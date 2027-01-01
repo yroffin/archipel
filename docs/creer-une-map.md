@@ -61,7 +61,7 @@ plus chère en demande davantage.
 | Champ | |
 | --- | --- |
 | `id` | un nom court et unique |
-| `genre` | `ferme`, `atelier`, `boutique` ou `ville` |
+| `genre` | `ferme`, `atelier`, `boutique`, `ville`, ou `libre` pour un terrain dont le joueur choisit l'usage |
 | `nom` | facultatif, sauf pour une ville |
 | `maison` | à qui est le bâtiment ; pas pour une ville ni un terrain à vendre |
 | `produit` | ce qu'il produit ou vend : un id de `config/produits.yaml` |
@@ -116,6 +116,16 @@ Laisser le terrain plat à moins de 3 unités d'une ville, sinon son socle s'enf
   d'un nouveau concurrent, nœud par nœud.
 - **Par achat** : `a_vendre: 3000` en fait un terrain, que le joueur peut construire pour 3 000 euros. Avec `apparait`, il est
   en vente à partir de ce jour.
+  Le joueur peut aussi revendre ses bâtiments : le terrain revient en vente tel que la map le décrit.
+- **Au choix du joueur** : un terrain `libre` n'a ni `produit`, ni `niveau`, ni `maison`. Il lui faut un prix, et un lien avec sa
+  `distance` vers au moins une ville, qui servira si le joueur y construit une boutique. Aucun autre lien : il se relie seul. Un nom qui
+  commence par « Terrain » suit le choix : « Terrain du Canal » devient « Atelier du Canal ».
+
+```yaml
+  - { id: canal, genre: libre, nom: Terrain du Canal, a_vendre: 2400 }
+  # et dans les liens :
+  - { de: canal, a: port, distance: 1 }
+```
 
 Sur une map à deux niveaux, un bâtiment n'apparaît pas avant sa ville. Ses liens s'ouvrent quand les deux bouts sont là.
 

@@ -14,9 +14,9 @@ var essai = Catalogue{Produits: []Produit{
 	{Id: "ble", Nom: "Blé", Travail: Euros(2)},
 	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
 }, Batiments: []Fiche{
-	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), Travaux: Euros(12_000), NiveauMax: 5},
-	{Genre: Atelier, Capacite: 500, Frais: Euros(200), Travaux: Euros(18_000), NiveauMax: 5},
-	{Genre: Boutique, Capacite: 600, Frais: Euros(150), Travaux: Euros(15_000), NiveauMax: 5},
+	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), Travaux: Euros(12_000), NiveauMax: 5, Terrain: Euros(4_000)},
+	{Genre: Atelier, Capacite: 500, Frais: Euros(200), Travaux: Euros(18_000), NiveauMax: 5, Terrain: Euros(6_000)},
+	{Genre: Boutique, Capacite: 600, Frais: Euros(150), Travaux: Euros(15_000), NiveauMax: 5, Terrain: Euros(5_000)},
 }}
 
 // carte a deux villes, une chaîne par maison, une seconde boutique à acheter le jour 3 et une ville le jour 10.
@@ -313,8 +313,8 @@ func TestAcheterUnTerrain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n.Maisons[0].Tresorerie != caisse-Euros(5_000) || len(n.Terrains()) != 0 || len(m.Terrains()) != 1 {
-		t.Errorf("caisse %v, terrains %v", n.Maisons[0].Tresorerie, n.Terrains())
+	if n.Maisons[0].Tresorerie != caisse-Euros(5_000) || len(n.Terrains(essai)) != 0 || len(m.Terrains(essai)) != 1 {
+		t.Errorf("caisse %v, terrains %v", n.Maisons[0].Tresorerie, n.Terrains(essai))
 	}
 	if _, err := Acheter(essai, n, "terrain"); !errors.Is(err, ErrTerrain) {
 		t.Errorf("acheté deux fois : %v", err)

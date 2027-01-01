@@ -26,7 +26,7 @@ export function Comptes({ bilan, onEntrer, onFermer }: Props) {
         </table>
         <Courbes bilan={bilan} />
       </>}
-      {investi > 0 && <p>Terrains et travaux : <strong>{euros(investi)}</strong> <span className="discret">comptés à part du résultat.</span></p>}
+      {investi !== 0 && <p>{investi > 0 ? 'Terrains et travaux' : 'Reventes, moins les terrains et travaux'} : <strong>{euros(Math.abs(investi))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
     </section>
   )
 }

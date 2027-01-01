@@ -58,14 +58,32 @@ bâtiments d'une ville : rien de cela ne change le commerce.
 
 ## Les comptes
 Le résultat d'une journée est ce que les boutiques encaissent, moins les frais et la production. Un terrain ou des travaux sont un
-investissement : ils sortent de la caisse, mais sont comptés à part. Le bouton « Comptes » montre les ventes, les dépenses et le
+investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Le bouton « Comptes » montre les ventes, les dépenses et le
 résultat de chaque ville sur 30 jours, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
 c'est la boutique qui vend. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
 
 ## Les terrains
-Un terrain à vendre apparaît à la date écrite dans la map. Le joueur y construit en un clic, si sa caisse suffit : le bâtiment
-ouvre aussitôt, sans stock. Les concurrents n'achètent pas de terrain : leurs nœuds arrivent à une date fixe.
+Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
+sans stock. La map fixe l'usage de certains terrains. Les autres sont libres : le joueur choisit le genre, puis le produit, au même prix.
+Les concurrents n'achètent pas de terrain : leurs nœuds arrivent à une date fixe.
+
+Un bâtiment neuf remplit d'abord ses réserves, et cela coûte souvent plus que le terrain. Avant d'acheter ou d'agrandir, la fiche dit ce que
+ce remplissage coûtera au plus : la place libre, au coût de revient. Elle y ajoute ce qui manque encore aux bâtiments construits, agrandis
+ou transformés depuis moins de 10 jours. Si la caisse n'y suffit pas, elle prévient, sans interdire. Quand la caisse est négative, le
+bandeau dit combien il reste avant la faillite.
+
+## Changer d'avis
+- **Les liens** : un bâtiment que le joueur construit se relie seul aux siens, dans la même ville, quand l'un a besoin de l'autre. Sa fiche
+  montre tous ses liens possibles, et chacun se coupe ou se rétablit. Un lien coupé ne livre rien dès le lendemain. Il le reste tant que
+  les deux bâtiments existent, même si l'un change de produit.
+- **Le produit** : une ferme ou un atelier peut en changer, sans changer de genre. Il perd son stock et ferme 10 jours, pendant lesquels
+  il ne reçoit rien et paie ses frais.
+- **Les rayons** : une boutique en ajoute ou en retire un sans fermer, et en garde de un à quatre. Un nouveau rayon est au prix habituel.
+  Le stock d'un rayon retiré est perdu.
+- **Vendre** : un bâtiment se revend la moitié de ce qu'il a coûté, terrain et travaux. Son stock est perdu, et son terrain revient en
+  vente au même prix, avec l'usage que lui donne la map. Un bâtiment du début vaut le prix de son genre : 1 800 euros pour une ferme,
+  2 800 pour un atelier, 2 400 pour une boutique.
 
 ## Les concurrents
 Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas
@@ -74,4 +92,4 @@ changements de prix face au joueur. S'il ne suit pas la demande, il monte le pri
 et sa caisse suffisante, il agrandit son bâtiment le plus petit.
 
 Sur la France, les deux concurrents vendent les mêmes produits dans une même ville. Le pain est partout, les autres changent d'une ville à
-l'autre, et les terrains offrent d'abord ce que personne n'y vend.
+l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois ou quatre terrains libres.

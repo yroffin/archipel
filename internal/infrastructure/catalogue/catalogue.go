@@ -35,6 +35,7 @@ type fichierBatiments struct {
 		Frais     float64 `yaml:"frais"`
 		Travaux   float64 `yaml:"travaux"`
 		NiveauMax int     `yaml:"niveau_max"`
+		Terrain   float64 `yaml:"terrain"`
 	} `yaml:"batiments"`
 }
 
@@ -61,7 +62,7 @@ func Lire(produits, batiments []byte) (domaine.Catalogue, error) {
 		c.Produits = append(c.Produits, produit)
 	}
 	for _, f := range b.Batiments {
-		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax})
+		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax, Terrain: centimes(f.Terrain)})
 	}
 	return c, c.Verifier()
 }

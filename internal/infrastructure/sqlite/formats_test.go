@@ -21,13 +21,15 @@ import (
 const mapTemoin = `
 nom: Témoin
 maisons:
-  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 4000 }
+  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
   - { id: rival, nom: Les Frères Corbin, tresorerie: 4000 }
 noeuds:
   - { id: port, genre: ville, nom: Le Port, habitants: 15000, position: [-10, 0] }
   - { id: ma-ferme, ville: port, genre: ferme, maison: moi, produit: ble }
   - { id: mon-atelier, ville: port, genre: atelier, maison: moi, produit: pain }
   - { id: ma-boutique, ville: port, genre: boutique, maison: moi, produit: pain, position: [0, 9] }
+  - { id: mon-etable, ville: port, genre: ferme, maison: moi, produit: lait }
+  - { id: quai, ville: port, genre: libre, nom: Terrain du Quai, a_vendre: 2400 }
   - { id: sa-ferme, ville: port, genre: ferme, maison: rival, produit: ble, niveau: 2 }
   - { id: son-atelier, ville: port, genre: atelier, maison: rival, produit: pain, niveau: 2 }
   - { id: sa-boutique, ville: port, genre: boutique, maison: rival, produits: [pain, fromage] }
@@ -39,6 +41,7 @@ liens:
   - { de: ma-ferme, a: mon-atelier }
   - { de: mon-atelier, a: ma-boutique }
   - { de: ma-boutique, a: port, distance: 1 }
+  - { de: quai, a: port, distance: 1 }
   - { de: sa-ferme, a: son-atelier }
   - { de: son-atelier, a: sa-boutique }
   - { de: son-lait, a: sa-fromagerie }
@@ -92,6 +95,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					}
 				}
 				Journal []domaine.Evenement
+				Coupes  []domaine.Lien
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -140,6 +144,14 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					}
 				}
 			}
+			for _, l := range avant.Coupes {
+				if slices.ContainsFunc(e.Liens, func(x application.VueLien) bool { return x.De == l.De && x.A == l.A }) {
+					t.Errorf("le lien coupé %v s'est rouvert", l)
+				}
+			}
+			if forme >= 8 && len(avant.Coupes) == 0 {
+				t.Error("le témoin n'a pas de lien coupé")
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -169,7 +181,23 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 		t.Fatal(err)
 	}
 	m := domaine.NouveauMonde(c, k, 7)
-	for range 40 {
+	// Le joueur se sert de tout ce qui change le graphe.
+	for jour := range 40 {
+		switch jour {
+		case 5:
+			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, "brioche")
+		case 6:
+			m, err = domaine.AjouterRayon(c, m, "ma-boutique", "brioche")
+		case 25:
+			m, err = domaine.Relier(m, "ma-ferme", "quai", false)
+		case 30:
+			m, err = domaine.Revendre(c, m, "mon-etable")
+		case 35:
+			m, err = domaine.ChangerProduit(c, m, "quai", "fromage")
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
 		m = domaine.Journee(c, m)
 	}
 	texte, err := json.MarshalIndent(m, "", " ")

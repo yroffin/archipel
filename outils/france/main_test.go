@@ -42,14 +42,19 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 		if !k.DeuxNiveaux() || len(k.Fond) != 1 || k.Relief.Image != "essai-satellite.jpg" || k.Relief.Sud != 10 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
 			t.Errorf("%d boutiques : %+v", boutiques, k.Relief)
 		}
-		parVille := map[string]int{}
+		parVille, libres := map[string]int{}, map[string]int{}
 		for _, n := range k.Noeuds {
 			if n.Genre == domaine.Boutique {
 				parVille[n.Ville]++
 			}
+			if n.Genre == domaine.Libre {
+				libres[n.Ville]++
+			}
 		}
-		if parVille["tours"] != boutiques || parVille["l-ile-d-ete"] != boutiques {
-			t.Errorf("%d boutiques demandées : %v", boutiques, parVille)
+		for _, ville := range []string{"tours", "l-ile-d-ete"} { // une chaîne sur les boutiques demandées laisse ses places libres
+			if parVille[ville] != boutiques-1 || libres[ville] < 3 {
+				t.Errorf("%d chaînes demandées à %s : %d boutiques et %d terrains libres", boutiques, ville, parVille[ville], libres[ville])
+			}
 		}
 	}
 }
@@ -67,6 +72,9 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 			tous := partager(rang, 60_000, 10, chezSoi, c)
 			for _, q := range tous {
 				fabrique[q.proprietaire()+q.dernier.produit] = true
+				if q.libre {
+					continue
+				}
 				if q.maison == "" {
 					terrains[q.dernier.produit]++
 				} else if q.maison != "joueur" {

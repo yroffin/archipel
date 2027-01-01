@@ -174,9 +174,43 @@ func (v *MondeVivant) Agrandir(batiment string) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Agrandir(v.catalogue, m, batiment) })
 }
 
-// Acheter construit sur un terrain à vendre.
+// Acheter construit sur un terrain dont la map fixe l'usage.
 func (v *MondeVivant) Acheter(noeud string) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Acheter(v.catalogue, m, noeud) })
+}
+
+// Construire fait de même sur un terrain libre.
+func (v *MondeVivant) Construire(noeud string, genre domaine.Genre, produit string) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
+		return domaine.Construire(v.catalogue, m, noeud, genre, produit)
+	})
+}
+
+// Relier rétablit ou coupe un lien entre deux bâtiments du joueur.
+func (v *MondeVivant) Relier(de, a string, ouvert bool) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Relier(m, de, a, ouvert) })
+}
+
+// ChangerProduit transforme une ferme ou un atelier du joueur.
+func (v *MondeVivant) ChangerProduit(batiment, produit string) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
+		return domaine.ChangerProduit(v.catalogue, m, batiment, produit)
+	})
+}
+
+// ChangerRayon ajoute ou retire un produit dans une boutique du joueur.
+func (v *MondeVivant) ChangerRayon(batiment, produit string, ouvert bool) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
+		if ouvert {
+			return domaine.AjouterRayon(v.catalogue, m, batiment, produit)
+		}
+		return domaine.RetirerRayon(v.catalogue, m, batiment, produit)
+	})
+}
+
+// Revendre vend un bâtiment du joueur.
+func (v *MondeVivant) Revendre(batiment string) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Revendre(v.catalogue, m, batiment) })
 }
 
 func (v *MondeVivant) carte(id string) (domaine.Carte, error) {
