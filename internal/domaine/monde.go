@@ -65,11 +65,14 @@ type Monde struct {
 	Priorites []Lien
 	// Gisements est ce qui est sorti du sol (décision 0014). Il manque celui dont rien n'est sorti, et celui qui est sans fin.
 	Gisements []Gisement
+	// Sort est un hasard à part de celui de la météo, et Aleas les événements annoncés ou en cours (décision 0018).
+	Sort  uint64
+	Aleas []Alea
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.
 func NouveauMonde(c Catalogue, k Carte, graine uint64) Monde {
-	m := Monde{Jour: 1, Graine: graine, Hasard: graine, Carte: k}
+	m := Monde{Jour: 1, Graine: graine, Hasard: graine, Sort: sortDepart(graine), Carte: k}
 	for _, a := range k.Maisons {
 		m.Maisons = append(m.Maisons, Maison{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: a.Tresorerie, Reputation: reputationDepart})
 	}
@@ -305,6 +308,7 @@ func (m Monde) Copie() Monde {
 	m.Liens, m.Coupes, m.Revendus = slices.Clone(m.Liens), slices.Clone(m.Coupes), slices.Clone(m.Revendus)
 	m.Priorites = slices.Clone(m.Priorites)
 	m.Gisements = slices.Clone(m.Gisements)
+	m.Aleas = slices.Clone(m.Aleas)
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)
 	for i := range m.Maisons {

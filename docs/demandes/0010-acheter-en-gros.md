@@ -19,4 +19,4 @@ rival, ou se réserver sa production pour l'étouffer : c'est à la fois du comm
 - [ ] Quand le coût de revient d'une boutique est affiché, alors il compte le prix vraiment payé.
 
 ## Hors sujet
-Les contrats à durée fixe, la négociation, et l'achat entre villes, même si 0009 est livrée.
+Le contrat avec un producteur indépendant et l'importation (0020), la négociation, et l'achat entre villes, même si 0009 est livrée.

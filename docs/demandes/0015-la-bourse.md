@@ -18,7 +18,7 @@ bourse est une façon de gagner à part entière, et aussi un danger.
 - [ ] Quand une maison émet des actions, alors sa caisse monte et la part des autres baisse.
 - [ ] Quand un dividende est versé, alors chaque actionnaire reçoit sa part, et aucun centime n'est perdu ni créé.
 - [ ] Quand le joueur absorbe un rival, alors tous les bâtiments et les liens sont à lui dès le lendemain.
-- [ ] Quand un rival dépasse 50 % du joueur, alors la partie est perdue, et le bilan dit par qui.
+- [ ] Quand un rival dépasse 50 % du joueur, alors la partie est perdue, et un message dit par qui.
 - [ ] Quand une maison fait faillite, alors ses actions ne valent plus rien.
 - [ ] Quand une partie d'avant cette fiche est reprise, alors chaque fondateur possède toute sa maison.
 
@@ -26,5 +26,6 @@ bourse est une façon de gagner à part entière, et aussi un danger.
 La vente à découvert, les obligations, et un rival qui en absorbe un autre.
 
 ## À trancher avant de coder
+- Les rivaux n'ont pas encore de caractère (0007). D'ici là, ils achètent tous des actions selon la même règle prudente.
 - Le cours s'appuie sur des comptes que le jeu garde secrets. Une maison cotée publierait un résultat par trimestre : c'est une décision.
 - Perdre sa maison par rachat est sévère. Une map pourrait fermer la bourse, comme elle choisit déjà ses maisons.

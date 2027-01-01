@@ -1,4 +1,4 @@
-import type { EtatBatiment, Famille, Genre, Regard, VueAlerte, VueMaillon } from './api/contrat'
+import type { EtatBatiment, Famille, Genre, Regard, VueAlea, VueAlerte, VueMaillon } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -32,6 +32,23 @@ export function dire(alerte: VueAlerte): { titre: string; cause: string } {
   return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${suffit ? '. Les réserves se remplissent' : ''}` }
 }
 
+/** Un événement : son nom, ce qu'il change, et jusqu'à quand. */
+export function raconter({ sorte, nomVille, famille, produit, effet, debut, fin, commence, jours }: VueAlea, carte: boolean): { titre: string; effet: string; quand: string } {
+  const noms = { foire: 'Foire', mode: `Mode : ${produit.toLocaleLowerCase('fr')}`, canicule: 'Canicule', panne: 'Panne' }
+  const ecart = `${nombre(Math.abs(effet))} % de ${effet < 0 ? 'moins' : 'plus'}`
+  const demande = effet === 100 ? 'la demande double' : `la demande ${effet < 0 ? 'baisse' : 'monte'} de ${nombre(Math.abs(effet))} %`
+  return {
+    titre: `${noms[sorte]}${carte && nomVille ? ` ${a(nomVille)}` : ''}`,
+    effet: {
+      foire: `${famille ? familles[famille] : ''} : ${demande}`,
+      mode: `Partout, ${demande}`,
+      canicule: `Les fermes récoltent ${ecart}`,
+      panne: effet === -100 ? 'Les extractions sont arrêtées' : `Les extractions sortent ${ecart}`,
+    }[sorte],
+    quand: commence ? `jusqu’au jour ${nombre(fin)}${jours > 0 ? ` (encore ${pluriel(jours, 'jour')})` : ' (dernier jour)'}` : `du jour ${nombre(debut)} au jour ${nombre(fin)} (dans ${pluriel(jours, 'jour')})`,
+  }
+}
+
 /** Ce que dit un maillon d'une chaîne, en deux mots. */
 export function rythme({ genre, batiments, etat, fait, vides }: VueMaillon): string {
   if (batiments.length === 0) return 'à ouvrir'
@@ -42,6 +59,7 @@ export function rythme({ genre, batiments, etat, fait, vides }: VueMaillon): str
     case 'plein': return genre === 'boutique' ? `${nombre(fait)} / j` : 'plein'
     case 'arret': return 'fermé'
     case 'vide': return 'vide'
+    case 'panne': return 'en panne'
     case 'marche': return `${nombre(fait)} / j`
   }
 }
@@ -55,7 +73,7 @@ export const familles: Record<Famille, string> = { alimentation: 'Alimentation',
 /** Ce que les clients d'un produit regardent. */
 export const regards: Record<Regard, string> = { prix: 'Ses clients regardent surtout le prix.', qualite: 'Ses clients regardent surtout la qualité.' }
 
-const etats: Record<Bati, Record<Exclude<EtatBatiment, 'vide'>, string>> = {
+const etats: Record<Bati, Record<Exclude<EtatBatiment, 'vide' | 'panne'>, string>> = {
   ferme: { marche: 'La récolte suit son cours.', manque: 'La récolte manque.', plein: 'Les greniers sont pleins : l’atelier n’absorbe pas toute la récolte.', sature: 'La ferme est débordée.', arret: 'La ferme est fermée : elle change de produit.' },
   extraction: { marche: 'L’extraction suit son cours, quel que soit le temps.', manque: 'Il n’y a rien à extraire.', plein: 'Les réserves sont pleines : l’atelier n’absorbe pas tout ce qui sort.', sature: 'Le site est débordé.', arret: 'Le site est fermé.' },
   atelier: { marche: 'Les fours tournent à plein.', manque: 'Il manque des matières.', plein: 'Les réserves sont pleines : la boutique ne vend pas assez.', sature: 'L’atelier est débordé.', arret: 'L’atelier est fermé : il change de produit.' },
@@ -64,6 +82,7 @@ const etats: Record<Bati, Record<Exclude<EtatBatiment, 'vide'>, string>> = {
 /** L'état d'un bâtiment. Un atelier arrêté dit quelles matières lui manquent. */
 export function explication(genre: Genre, etat: EtatBatiment, manques: readonly string[] = []): string {
   if (etat === 'vide') return 'Le gisement est vide : le site est fermé et ne coûte plus rien.'
+  if (etat === 'panne') return `Un événement arrête ${genre === 'extraction' ? 'le site' : 'le travail'}. Ses frais continuent${genre === 'extraction' ? ', mais son gisement ne baisse pas' : ''}.`
   return manques.length ? `Il manque des matières : ${manques.join(', ').toLocaleLowerCase('fr')}.` : etats[genre as Bati][etat]
 }
 

@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import type { Etat, VueAlerte, VueChaine, VueMaison, VueTerrain, VueVille } from '../api/contrat'
 import { a, dire, du, euros, genres, nombre, rythme } from '../textes'
+import { Evenements } from './Evenements'
 import { Icone } from './Icones'
 import { Pays } from './Pays'
 
@@ -28,6 +29,7 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
         <button type="button" className="fermer" aria-expanded aria-label="Replier" title="Replier" onClick={() => setReplie(true)}><Icone nom="replier" /></button>
       </header>
       <ARegler alertes={etat.alertes} carte={carte} onVoir={(x) => carte ? onEntrer(x.ville, x.batiment) : onChoisir(x.batiment)} />
+      <Evenements evenements={etat.evenements} ville={etat.ville} carte={carte} onVoir={(ville) => carte ? onEntrer(ville, ville) : onChoisir(ville)} />
       {carte
         ? <Pays villes={etat.villes} comptes={joueur?.comptes?.bilan.villes ?? []} jours={joueur?.comptes?.bilan.jours ?? 0} onEntrer={onEntrer} />
         : <>
@@ -76,7 +78,7 @@ export function Forme({ grave }: { grave: boolean }) {
   return <span className={`forme ${grave ? 'grave' : 'gene'}`} role="img" aria-label={grave ? 'Grave' : 'Gênant'} />
 }
 
-const ennuis = { manque: true, sature: true, vide: true, arret: false, plein: false, marche: null } as const
+const ennuis = { manque: true, sature: true, vide: true, panne: true, arret: false, plein: false, marche: null } as const
 
 /** Une ligne par produit vendu, de la matière à la boutique. Un maillon ouvre son bâtiment, ou la liste s'ils sont plusieurs. */
 export function Chaines({ chaines, maison, choisi, onChoisir }: { chaines: readonly VueChaine[]; maison: VueMaison; choisi: string | null; onChoisir: (id: string) => void }) {

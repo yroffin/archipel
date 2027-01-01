@@ -34,6 +34,8 @@ type Etat struct {
 	// Ce qui cloche chez lui, sur ce plateau ou dans toutes ses villes, et ses chaînes, vides sur la carte à deux niveaux.
 	Alertes []VueAlerte `json:"alertes"`
 	Chaines []VueChaine `json:"chaines"`
+	// Evenements sont ceux qui touchent ce plateau, annoncés ou en cours, le plus proche d'abord. La carte les a tous.
+	Evenements []VueAlea `json:"evenements"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -142,6 +144,7 @@ type VueBesoin struct {
 	Produit  string          `json:"produit"`
 	Famille  domaine.Famille `json:"famille"`
 	Quantite int             `json:"quantite"`
+	Habituel int             `json:"habituel"` // sans foire ni mode
 	// Qui le vend, et au prix le plus bas de chacun. Vide ou nul sur la carte à deux niveaux.
 	Parts []VuePart         `json:"parts"`
 	Prix  *domaine.Centimes `json:"prix"`  // le vôtre, nul si vous n'en vendez pas ici
@@ -161,6 +164,8 @@ type VueVille struct {
 	Alertes   int         `json:"alertes"`   // ses boutiques où des clients repartent sans rien
 	Terrains  int         `json:"terrains"`  // à vendre dans cette ville
 	Offres    []VueOffre  `json:"offres"`    // vide sur la carte à deux niveaux
+	// Evenement est celui de cette ville, annoncé ou en cours, nul s'il n'y en a pas.
+	Evenement *domaine.Sorte `json:"evenement"`
 }
 
 // VuePart est la part des clients d'une ville que sert une maison.
@@ -285,7 +290,7 @@ type VueDetails struct {
 	PeutPayer    bool              `json:"peutPayer"`
 	Devis        *VueDevis         `json:"devis"`    // celui des travaux, nul au niveau maximal
 	Arret        int               `json:"arret"`    // les jours de fermeture d'un changement de produit
-	Reprise      int               `json:"reprise"`  // le jour où il rouvre, 0 s'il n'est pas à l'arrêt
+	Reprise      int               `json:"reprise"`  // le jour où il rouvre, 0 s'il n'est ni à l'arrêt ni en panne
 	Revente      domaine.Centimes  `json:"revente"`  // ce que rend sa vente
 	Produits     []VueProduit      `json:"produits"` // ce qu'il peut faire d'autre, ou mettre en rayon de plus
 	Liens        []VueLiaison      `json:"liens"`
@@ -382,6 +387,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Liens = v.voirLiens(p)
 	e.Fabriques, e.EnRayon = v.voirFabriques()
 	e.Alertes, e.Chaines = v.voirAlertes(p), v.voirChaines(p)
+	e.Evenements = v.voirAleas(p)
 	return e
 }
 
@@ -496,6 +502,9 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 	}
 	if b.Etat == domaine.Arret {
 		d.Reprise = b.Reprise
+	}
+	if b.Etat == domaine.Panne {
+		d.Reprise = v.monde.Retour(b)
 	}
 	if b.Genre != domaine.Extraction && len(b.Rayons) < domaine.RayonsMax {
 		for _, p := range v.catalogue.Produits {
@@ -658,14 +667,19 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 
 func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]comptoir) VueVille {
 	vue := VueVille{Id: ville.Id, Nom: ville.Nom, Habitants: ville.Habitants, Besoins: []VueBesoin{}, Parts: []VuePart{}, Offres: []VueOffre{}}
+	for _, a := range v.monde.Aleas {
+		if a.Ville == ville.Id {
+			vue.Evenement = &a.Sorte
+		}
+	}
 	clients, servi := map[string]int{}, 0 // servi : ce que veut la ville des produits que quelqu'un y vend
 	vues := map[string]bool{}
 	for _, p := range v.catalogue.Produits {
-		besoin, vendu := ville.Besoin(p), false
+		besoin, vendu := v.monde.Demande(ville, p), false
 		if besoin == 0 {
 			continue
 		}
-		ici := VueBesoin{Produit: p.Nom, Famille: p.Famille, Quantite: besoin, Parts: []VuePart{}}
+		ici := VueBesoin{Produit: p.Nom, Famille: p.Famille, Quantite: besoin, Habituel: ville.Besoin(p), Parts: []VuePart{}}
 		parts := map[string]float64{}
 		for _, r := range ville.Routes {
 			c, existe := comptoirs[r.Boutique]

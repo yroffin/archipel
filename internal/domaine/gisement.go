@@ -37,8 +37,8 @@ func JoursRestants(reste, parJour int) (jours int, connu bool) {
 }
 
 // extraire sort du sol ce que permettent la place et le gisement. Le temps qu'il fait n'y change rien.
-func (m *Monde) extraire(c Catalogue, a *Maison, b *Batiment) {
-	voulu := b.Capacite(c)
+func (m *Monde) extraire(c Catalogue, a *Maison, b *Batiment, rendement int) {
+	voulu := b.Capacite(c) * rendement / 100
 	b.Etat = Marche
 	if place := b.PlaceSortie(c) - b.Sortie.Quantite; place < voulu {
 		voulu, b.Etat = place, Plein

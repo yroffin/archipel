@@ -61,6 +61,8 @@ const RAYON = 2.3
 const SOCLE = new CylinderGeometry(RAYON, RAYON + 0.15, 0.4, 6)
 const SOCLE_VILLE = new CylinderGeometry(RAYON + 0.3, RAYON + 0.45, 0.4, 48)
 const REPERE = new OctahedronGeometry(0.34)
+const MAT = new CylinderGeometry(0.1, 0.1, 5.6, 5)
+const FANION = new ConeGeometry(0.75, 2, 4).rotateZ(-Math.PI / 2).scale(1, 1, 0.2)
 const BOUFFEE = new IcosahedronGeometry(0.3, 0)
 const DESSUS = 0.2
 /** La durée d'une apparition, en secondes. */
@@ -151,10 +153,12 @@ export class NoeudBatiment extends Noeud {
 }
 
 /** Un centre-ville. La couronne de son socle montre qui sert ses clients : vous, le rival, ou personne. Le repère signale un
-    ennui chez vous. */
+    ennui chez vous, et le fanion un événement, annoncé ou en cours. */
 export class NoeudVille extends Noeud {
   readonly #couronne = new Group()
   readonly #repere = new Mesh(REPERE, matiere('manque'))
+  readonly #drapeau = new Group()
+  readonly #toile = new MeshBasicMaterial({ color: couleur('evenement') })
   readonly #surLaCarte: boolean
   #parts = ''
 
@@ -164,10 +168,16 @@ export class NoeudVille extends Noeud {
     this.#couronne.position.y = DESSUS + 0.02
     this.#repere.position.y = 5
     this.#repere.scale.setScalar(1.6)
-    this.groupe.add(this.#couronne, this.#repere)
+    const fanion = new Mesh(FANION, this.#toile)
+    fanion.position.set(1, 2.1, 0)
+    this.#drapeau.add(new Mesh(MAT, matiere('porte')), fanion)
+    this.#drapeau.position.set(1.4, 2.8, 0)
+    this.groupe.add(this.#couronne, this.#repere, this.#drapeau)
     this.#surLaCarte = surLaCarte
     if (surLaCarte) {
       this.corps.scale.setScalar(1.2)
+      this.#drapeau.scale.setScalar(1.9)
+      this.#drapeau.position.y *= 1.9
       this.etiquette.fixer()
     }
   }
@@ -176,6 +186,7 @@ export class NoeudVille extends Noeud {
     const joueur = ville.parts.find((p) => p.teinte === 'joueur')?.part ?? 0
     this.etiquette.ecrire(ville.nom, this.#surLaCarte ? '' : ville.boutiques ? `${pourcent(joueur)} pour vous` : `${nombre(ville.habitants)} hab.`)
     this.#repere.visible = ville.alertes > 0
+    this.#drapeau.visible = ville.evenement !== null
     const parts = ville.parts.map((p) => `${p.teinte}${p.part.toFixed(2)}`).join()
     if (parts === this.#parts) return
     this.#parts = parts
@@ -200,6 +211,7 @@ export class NoeudVille extends Noeud {
 
   override liberer(): void {
     this.#vider()
+    this.#toile.dispose()
     super.liberer()
   }
 }

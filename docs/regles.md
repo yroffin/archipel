@@ -1,8 +1,9 @@
 # Les règles du jeu aujourd'hui
 
 ## Une journée
-1. Les nœuds de la map prévus ce jour apparaissent. Puis les stocks suivent les liens, dans la limite de la place : trois
-   jours de travail. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un atelier à livrer d'abord.
+1. Les nœuds de la map prévus ce jour apparaissent, et les événements du jour commencent ou finissent. Puis les stocks suivent les liens,
+   dans la limite de la place : trois jours de travail. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
+   atelier à livrer d'abord.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
@@ -55,6 +56,24 @@ recette, et pour un produit vendu prix habituel, marge à ce prix et demande. Sa
 bâtiment à ouvrir pour le reste. Choisir une famille garde ses produits et tout ce qu'il faut pour les faire. Un gradin de plus de huit
 produits les range sur deux rangs, en quinconce. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne
 compte plus.
+
+## Les événements
+| Événement | Où | Effet | Durée | Annoncé |
+| --- | --- | --- | --- | --- |
+| Foire | une ville | la demande d'une famille double | 10 jours | 7 jours avant |
+| Mode | partout | la demande d'un produit monte de 50 % | 30 jours | le jour même |
+| Canicule | une ville | les fermes récoltent 40 % de moins | 15 jours | 3 jours avant |
+| Panne | une ville | les extractions sont arrêtées | 5 jours | le jour même |
+
+Il en arrive un tous les 15 jours environ, sur toute la map. Une ville n'en a qu'un à la fois, même annoncé, et il n'y a qu'une mode à la fois.
+Une mode et une foire se cumulent : la demande triple. Une foire ou une mode porte sur ce qui se vend déjà, et une canicule ou une panne arrive là où il y a des
+fermes ou des extractions. Toutes les maisons sont touchées de la même façon, et les concurrents ne préparent rien à l'avance.
+
+Pendant une panne, une extraction paie ses frais, mais son gisement ne baisse pas. Sa fiche dit quand elle reprend. À la fin d'un événement,
+tout revient comme avant. Sur une map à un niveau, une canicule ou une panne touche tous les bâtiments.
+
+Le journal les annonce, un fanion marque la ville, et le panneau de gauche dit ce qui change et jusqu'à quand. Un clic mène à la ville, dont le
+marché montre la demande habituelle et celle du jour. Tout cela se règle dans `config/evenements.yaml`.
 
 ## Les bâtiments, au niveau 1
 | Bâtiment | Capacité par jour | Frais par jour | Agrandir |

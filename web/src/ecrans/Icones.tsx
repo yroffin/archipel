@@ -6,6 +6,7 @@ const traits = {
   comptes: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
   journal: 'M4 4h13v16H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7.5 8h6M7.5 12h6M7.5 16h4',
   partie: 'M4 7h16M4 12h16M4 17h16',
+  evenement: 'M6 21V4h12l-3 4 3 4H6',
   pause: 'M9 6v12M15 6v12',
   fermer: 'M6 6l12 12M18 6 6 18',
   replier: 'M14 6l-6 6 6 6',

@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -248,7 +248,7 @@ func clients(b *domaine.Batiment) int {
 }
 
 // pires range les états, le plus grave d'abord.
-var pires = []domaine.Etat{domaine.Manque, domaine.Sature, domaine.Vide, domaine.Arret, domaine.Plein, domaine.Marche}
+var pires = []domaine.Etat{domaine.Manque, domaine.Sature, domaine.Vide, domaine.Panne, domaine.Arret, domaine.Plein, domaine.Marche}
 
 // voirChaines donne, sur le plateau d'une ville, une chaîne par produit que le joueur y vend ou y fabrique pour le vendre. Chacun de ses
 // bâtiments y est au moins une fois.

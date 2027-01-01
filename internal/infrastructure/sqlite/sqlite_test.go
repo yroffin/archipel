@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"io/fs"
+	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -22,7 +23,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,5 +90,29 @@ func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
 				t.Errorf("%d devient %d, attendu %d", avant, c, apres)
 			}
 		}
+	}
+}
+
+// Une partie commencée avant les événements reçoit leur hasard, sans que sa météo change.
+func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	if err != nil {
+		t.Fatal(err)
+	}
+	texte, err := os.ReadFile("testdata/monde-format-10.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := ouvrir(t, filepath.Join(t.TempDir(), "partie.db"))
+	defer d.Fermer()
+	if _, err := d.base.ExecContext(t.Context(), "INSERT INTO partie (id, format, monde) VALUES (1, 10, ?)", string(texte)); err != nil {
+		t.Fatal(err)
+	}
+	m, _, err := d.Charger(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if neuve := domaine.NouveauMonde(c, m.Carte, m.Graine); m.Sort != neuve.Sort || m.Sort == 0 || len(m.Aleas) != 0 {
+		t.Errorf("sort %d au lieu de %d, événements %+v", m.Sort, neuve.Sort, m.Aleas)
 	}
 }

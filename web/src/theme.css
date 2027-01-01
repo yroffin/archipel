@@ -23,6 +23,7 @@
   --c-perte: #ffb4a0; /* une perte, sur le cadre */
   --c-fond-alerte: #fbe7df;
   --c-fond-gene: #fbf0d8;
+  --c-fond-evenement: #e6edf7;
 
   /* Le plateau du graphe */
   --c-fond: #dfe9e6;
@@ -119,4 +120,6 @@
   --c-sature: #7a4fb0;
   --c-arret: #6f7a86;
   --c-vide: #4a4640;
+  --c-panne: #8c5a3c;
+  --c-evenement: #2466c4; /* le fanion d'une ville, et les bandeaux d'un événement */
 }

@@ -26,7 +26,8 @@ func Journee(c Catalogue, avant Monde) Monde {
 	}
 	m.Jour++
 	m.apparaitre(c)
-	liens := m.LiensOuverts()
+	m.changerLeSort(c)
+	liens, villes := m.LiensOuverts(), m.villesTouchees()
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		a.Ventes, a.Depenses = 0, 0
@@ -53,9 +54,17 @@ func Journee(c Catalogue, avant Monde) Monde {
 			case Ferme:
 				var meteo float64
 				meteo, m.Hasard = Tirer(m.Hasard)
-				a.recolter(c, b, pireRecolte+(meilleurRecolte-pireRecolte)*meteo)
+				if rendement := m.rendement(b, villes); rendement > 0 {
+					a.recolter(c, b, pireRecolte+(meilleurRecolte-pireRecolte)*meteo, rendement)
+				} else {
+					b.Etat, b.Fait = Panne, 0
+				}
 			case Extraction:
-				m.extraire(c, a, b)
+				if rendement := m.rendement(b, villes); rendement > 0 {
+					m.extraire(c, a, b, rendement)
+				} else {
+					b.Etat, b.Fait = Panne, 0
+				}
 			case Atelier:
 				a.fabriquer(c, b)
 			}
@@ -142,8 +151,8 @@ func (a *Maison) livrer(c Catalogue, liens, priorites []Lien) {
 	}
 }
 
-func (a *Maison) recolter(c Catalogue, b *Batiment, meteo float64) {
-	voulu := int(float64(b.Capacite(c)) * meteo)
+func (a *Maison) recolter(c Catalogue, b *Batiment, meteo float64, rendement int) {
+	voulu := int(float64(b.Capacite(c))*meteo) * rendement / 100
 	place := b.PlaceSortie(c) - b.Sortie.Quantite
 	b.Etat = Marche
 	if place < voulu {
@@ -184,7 +193,7 @@ func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64) {
 func (m *Monde) alerter(c Catalogue, a *Maison) {
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
-		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || b.Etat == Vide || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
+		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || b.Etat == Vide || b.Etat == Panne || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
 			continue
 		}
 		b.Alerte = m.Jour

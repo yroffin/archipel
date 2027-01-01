@@ -7,7 +7,7 @@ import { DEPART, type Navigation } from './navigation'
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [],
-  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [],
+  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [],
 }
 const bilan: VueBilan = { jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
@@ -27,7 +27,7 @@ it('porte le nom du jeu, et mène à chaque page', () => {
 })
 it('dit où l’on est, et ramène à la carte', () => {
   const ici = (e: Partial<Etat>) => renderToStaticMarkup(<Bandeau etat={{ ...etat, ...e }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />)
-  const angers = { id: 'angers', nom: 'Angers', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [] }
+  const angers = { id: 'angers', nom: 'Angers', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [], evenement: null }
   expect(ici({ ville: 'angers', villes: [angers] })).toMatch(/<button type="button">France<\/button> › <strong>Angers</)
   expect(ici({})).toMatch(/<strong>France<\/strong><\/p>/)
 })

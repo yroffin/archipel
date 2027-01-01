@@ -12,3 +12,8 @@ var Produits []byte
 //
 //go:embed batiments.yaml
 var Batiments []byte
+
+// Evenements dit ce qui peut arriver, et à quel rythme.
+//
+//go:embed evenements.yaml
+var Evenements []byte

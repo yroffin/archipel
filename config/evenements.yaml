@@ -1,0 +1,32 @@
+# Ce qui dérange les habitudes de temps en temps. Une partie en cours garde les dates et l'effet des événements déjà annoncés.
+#   sorte       foire, canicule et panne touchent une ville ; une mode, toute la map
+#   annonce     jours entre l'annonce et le début, 0 pour le jour même
+#   duree       en jours
+#   Une foire et une mode changent ce que veulent les clients :
+#     familles    celles qui peuvent y avoir droit. Le sort n'en retient que ce qui se vend déjà
+#     demande     en pourcentage de la demande habituelle
+#   Une canicule et une panne changent ce que font les bâtiments :
+#     genre       ferme ou extraction
+#     production  en pourcentage de ce qu'ils feraient ; 0 les arrête
+intervalle: 15 # jours entre deux événements, en moyenne, sur toute la map
+evenements:
+  - sorte: foire
+    annonce: 7
+    duree: 10
+    familles: [alimentation, maison, habillement, loisirs, equipement]
+    demande: 200
+  - sorte: mode
+    annonce: 0
+    duree: 30
+    familles: [alimentation, maison, habillement, loisirs, equipement]
+    demande: 150
+  - sorte: canicule
+    annonce: 3
+    duree: 15
+    genre: ferme
+    production: 60
+  - sorte: panne
+    annonce: 0
+    duree: 5
+    genre: extraction
+    production: 0

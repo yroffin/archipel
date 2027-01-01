@@ -16,11 +16,10 @@ Chaque ville vit seule, et la carte de France ne sert qu'à passer de l'une à l
 - [ ] Quand la place manque à l'arrivée, alors l'envoi du jour est réduit d'autant, et le joueur ne paie que ce qui part.
 - [ ] Quand une ville a un bonus sur le raisin, alors sa récolte monte, et pas celle des autres produits.
 - [ ] Quand la caisse ne couvre pas le transport, alors rien ne part et le journal le dit.
-- [ ] Quand un rival y gagne sur le coût livré, alors il peut ouvrir une route, aux mêmes conditions.
 - [ ] Après `make mesurer` sur la France, alors un jour prend moins de 10 ms.
 
 ## Hors sujet
-Choisir un véhicule, acheter des camions, tracer la route, les entrepôts.
+Les routes ouvertes par un rival : elles viennent avec 0007. Choisir un véhicule, acheter des camions, tracer la route, les entrepôts.
 
 ## À trancher avant de coder
 « Un lien reste dans sa ville » (décision 0005) devient faux. Il faut une décision qui le remplace, et qui donne une distance aux villes

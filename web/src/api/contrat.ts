@@ -92,7 +92,7 @@ export interface VueComptes {
   readonly bilan: VueBilan
 }
 
-export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret' | 'vide'
+export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret' | 'vide' | 'panne'
 
 export interface VueStock {
   readonly produit: string
@@ -199,6 +199,7 @@ export interface VueBesoin {
   readonly produit: string
   readonly famille: Famille
   readonly quantite: number
+  readonly habituel: number
   readonly parts: readonly VuePart[]
   readonly prix: number | null
   readonly rival: number | null
@@ -215,6 +216,8 @@ export interface VueOffre {
   readonly part: number
 }
 
+export type Sorte = 'foire' | 'mode' | 'canicule' | 'panne'
+
 export interface VueVille {
   readonly id: string
   readonly nom: string
@@ -227,6 +230,7 @@ export interface VueVille {
   readonly alertes: number
   readonly terrains: number
   readonly offres: readonly VueOffre[]
+  readonly evenement: Sorte | null
 }
 
 export interface VueLien {
@@ -272,6 +276,20 @@ export interface VueChaine {
   readonly maillons: readonly VueMaillon[]
 }
 
+export interface VueAlea {
+  readonly sorte: Sorte
+  readonly ville: string
+  readonly nomVille: string
+  readonly famille: Famille | null
+  readonly produit: string
+  readonly genre: Genre | null
+  readonly effet: number
+  readonly debut: number
+  readonly fin: number
+  readonly commence: boolean
+  readonly jours: number
+}
+
 export interface Etat {
   readonly partie: string
   readonly carte: string
@@ -293,6 +311,7 @@ export interface Etat {
   readonly enRayon: readonly string[]
   readonly alertes: readonly VueAlerte[]
   readonly chaines: readonly VueChaine[]
+  readonly evenements: readonly VueAlea[]
 }
 
 export interface VueCarte {

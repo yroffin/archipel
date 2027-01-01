@@ -59,7 +59,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,6 +105,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Gisements []domaine.Gisement
 				// L'atelier livré d'abord.
 				Priorites []domaine.Lien
+				// Ce qui est annoncé ou en cours.
+				Aleas []domaine.Alea
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -190,6 +192,9 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if forme >= 9 && len(avant.Gisements) < 2 {
 				t.Error("le témoin n'a pas de gisement entamé")
 			}
+			if forme >= 11 && (len(avant.Aleas) == 0 || len(e.Evenements) != len(avant.Aleas)) {
+				t.Errorf("%d événements repris sur %d", len(e.Evenements), len(avant.Aleas))
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -218,6 +223,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	c.Intervalle = 5 // il y en a toujours un d'annoncé ou en cours
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
 	for jour := range 40 {

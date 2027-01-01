@@ -25,10 +25,11 @@ const (
 	Sature Etat = "sature" // plus de clients que la boutique peut en servir
 	Arret  Etat = "arret"  // il change de produit
 	Vide   Etat = "vide"   // son gisement est épuisé : il est fermé pour de bon
+	Panne  Etat = "panne"  // un événement l'arrête
 )
 
 // Etats les donne tous.
-var Etats = []Etat{Marche, Manque, Plein, Sature, Arret, Vide}
+var Etats = []Etat{Marche, Manque, Plein, Sature, Arret, Vide, Panne}
 
 // RayonsMax est le nombre de produits qu'une boutique peut vendre.
 const RayonsMax = 4

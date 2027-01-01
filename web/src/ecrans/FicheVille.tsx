@@ -1,12 +1,14 @@
 import { Fragment, useState } from 'react'
-import type { Famille, VueBesoin, VueMaison, VueOffre, VueVille } from '../api/contrat'
+import type { Famille, VueAlea, VueBesoin, VueMaison, VueOffre, VueVille } from '../api/contrat'
 import { du, euros, nombre, pourcent } from '../textes'
+import { Bandeaux } from './Evenements'
 import { Familles } from './Familles'
 import { Parts } from './Parts'
 import { Volet } from './Volet'
 
 interface Props {
   ville: VueVille
+  evenements: readonly VueAlea[]
   maisons: readonly Pick<VueMaison, 'id' | 'nom' | 'teinte' | 'joueur'>[]
   famille: Famille | null
   onFamille: (famille: Famille | null) => void
@@ -15,12 +17,13 @@ interface Props {
 }
 
 /** Le marché d'une ville : une ligne par produit. Un clic sur une ligne montre ses boutiques. */
-export function FicheVille({ ville, maisons, famille, onFamille, onChoisir, onFermer }: Props) {
+export function FicheVille({ ville, evenements, maisons, famille, onFamille, onChoisir, onFermer }: Props) {
   const [ouvert, setOuvert] = useState('')
   const besoins = ville.besoins.filter((b) => !famille || b.famille === famille)
   const part = ville.parts.find((p) => p.teinte === 'joueur')?.part ?? 0
   return (
     <Volet nom="Centre-ville choisi" titre={`Le marché ${du(ville.nom)}`} detail={`${nombre(ville.habitants)} habitants, ${pourcent(part)} pour vous`} onFermer={onFermer}>
+      <Bandeaux evenements={evenements.filter((e) => e.ville === ville.id || e.ville === '')} />
       <Familles presentes={ville.besoins.map((b) => b.famille)} choisie={famille} onChoisir={onFamille} />
       <table className="tableau">
         <thead><tr><th>Produit</th><th>Qui le vend</th><th>Vous</th><th>Rival, au mieux</th></tr></thead>
@@ -42,11 +45,11 @@ export function FicheVille({ ville, maisons, famille, onFamille, onChoisir, onFe
   )
 }
 
-function Ligne({ besoin: { produit, quantite, parts, prix, rival }, ouverte, onOuvrir }: { besoin: VueBesoin; ouverte: boolean; onOuvrir: () => void }) {
+function Ligne({ besoin: { produit, quantite, habituel, parts, prix, rival }, ouverte, onOuvrir }: { besoin: VueBesoin; ouverte: boolean; onOuvrir: () => void }) {
   const vendu = parts.length > 0
   return (
     <tr>
-      <td>{vendu ? <button type="button" className="lien" aria-expanded={ouverte} onClick={onOuvrir}>{produit}</button> : <strong>{produit}</strong>}<small>{nombre(quantite)} / jour</small></td>
+      <td>{vendu ? <button type="button" className="lien" aria-expanded={ouverte} onClick={onOuvrir}>{produit}</button> : <strong>{produit}</strong>}<small>{quantite === habituel ? `${nombre(quantite)} / jour` : <><span className="cache">D’habitude </span>{nombre(habituel)}<span aria-hidden="true"> → </span><span className="cache"> par jour, aujourd’hui </span><span className="change">{nombre(quantite)}</span></>}</small></td>
       <td>{vendu ? <Parts parts={parts} /> : <span className="libre-ici">Personne : à prendre</span>}</td>
       <td>{prix === null ? '–' : euros(prix)}</td>
       <td>{rival === null ? '–' : euros(rival)}</td>

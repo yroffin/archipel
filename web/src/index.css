@@ -161,6 +161,10 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .deplier { left: calc(var(--colonne) + 10px); top: calc(var(--barre) + 10px); display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; }
 .alertes { list-style: none; }
 .gauche > .alertes { padding: 0; }
+.evenements .alertes { margin: 0 -14px -10px; }
+.evenements .alertes > li > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; padding: 8px 14px; }
+.evenements .alertes .discret { grid-column: 2; }
+.evenements .icone { width: 14px; height: 14px; margin-right: 5px; align-self: center; color: var(--c-evenement); }
 .alertes li + li { border-top: 1px solid var(--c-bord); }
 .alertes button { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: baseline; padding: 8px 14px; text-align: left; background: none; border-color: transparent; border-radius: 0; }
 .alertes button:hover { background: var(--c-releve); }
@@ -177,6 +181,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .maillon.sature { border-bottom-color: var(--c-sature); }
 .maillon.arret { border-bottom-color: var(--c-arret); }
 .maillon.vide { border-bottom-color: var(--c-vide); }
+.maillon.panne { border-bottom-color: var(--c-panne); }
 .maillon.absent { background: none; border: 1px dashed var(--c-discret); opacity: 1; color: var(--c-discret); }
 .maillon[aria-pressed='true'] { background: var(--c-releve); color: inherit; border-color: var(--c-choisi); box-shadow: 0 0 0 1px var(--c-choisi); }
 .vers { color: var(--c-discret); }
@@ -218,6 +223,10 @@ details[open] > summary { margin-bottom: 6px; }
 .etat.manque, .etat.sature { border-color: var(--c-manque); background: var(--c-fond-alerte); }
 .etat.plein { border-color: var(--c-plein); background: var(--c-fond-gene); }
 .etat.vide { border-color: var(--c-vide); }
+.etat.panne { border-color: var(--c-panne); background: var(--c-fond-alerte); }
+.etat.evenement { border-color: var(--c-evenement); background: var(--c-fond-evenement); }
+.etat + .evenement { border-top: 1px solid var(--c-panneau); }
+.etat .icone { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; color: var(--c-evenement); }
 .etat p + p { margin-top: 6px; }
 .etat strong, .etat span:not(.forme) { display: block; }
 .volet .trois { grid-template-columns: repeat(3, auto); gap: 0; }
@@ -264,6 +273,8 @@ details[open] > summary { margin-bottom: 6px; }
 .tableau > tbody > tr > td:nth-child(2) { width: 34%; }
 .tableau > tbody > tr:not(.detail) > td:first-child .lien { display: block; min-height: 0; }
 .tableau > tbody > tr:not(.detail) > td:first-child .lien::after { content: ''; position: absolute; inset: 0; } /* toute la ligne se clique */
+.tableau small .change { font-weight: 700; color: var(--c-evenement); }
+.tableau tr > :first-child small { white-space: nowrap; }
 .tableau small { display: block; font-size: 12px; color: var(--c-discret); }
 .tableau .detail > td { padding: 6px 0 10px 10px; text-align: left; }
 .libre-ici { white-space: nowrap; color: var(--c-accent); font-weight: 600; font-size: 13px; }

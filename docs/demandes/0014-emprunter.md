@@ -5,10 +5,10 @@ Le joueur ne peut investir que ce qu'il a. Le seul crédit est un découvert de 
 
 ## Ce qui change
 - Un écran **Banque** propose un emprunt sur un, deux ou quatre ans, remboursé chaque mois.
-- Le montant possible dépend du résultat des 90 derniers jours et de la valeur des bâtiments.
+- Le montant possible dépend du résultat des 90 derniers jours et de la valeur des bâtiments. Un petit emprunt est possible dès le premier
+  jour : aujourd'hui, ouvrir la chaîne de la carafe ce jour-là mène à la faillite au jour 6.
 - Le taux monte avec la dette. Il est connu avant de signer et ne change plus ensuite.
 - Un découvert coûte désormais des intérêts chaque jour.
-- Les rivaux peuvent emprunter aussi, aux mêmes conditions.
 
 ## Critères d'acceptation
 - [ ] Quand un emprunt est signé, alors la caisse monte du montant, et l'échéancier est affiché en entier.
@@ -18,4 +18,4 @@ Le joueur ne peut investir que ce qu'il a. Le seul crédit est un découvert de 
 - [ ] Quand la caisse est négative, alors des intérêts sont pris chaque jour, et comptés dans les dépenses.
 
 ## Hors sujet
-Plusieurs banques, un taux qui suit l'économie, la saisie d'un bâtiment.
+Les emprunts des rivaux, qui ne savent pas encore quoi en faire (0007). Plusieurs banques, un taux qui suit l'économie, la saisie d'un bâtiment.

@@ -78,7 +78,7 @@ export function Jeu() {
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
         {!volet && !produits && <>
           {maison && batiment && (
-            <Fiche key={batiment.id} maison={maison} batiment={batiment} alertes={etat.alertes} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
+            <Fiche key={batiment.id} maison={maison} batiment={batiment} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
               onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
@@ -91,7 +91,7 @@ export function Jeu() {
             <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => ouvrir(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
           )}
-          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onFermer={() => ouvrir(null)} />}
+          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onFermer={() => ouvrir(null)} />}
         </>}
       </>}
       {etat?.finie && (

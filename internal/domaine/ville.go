@@ -23,7 +23,7 @@ type Route struct {
 	Part     float64 // des clients de la ville
 }
 
-// Besoin est ce que la ville veut d'un produit chaque jour.
+// Besoin est ce que la ville veut d'habitude d'un produit chaque jour. Demande, sur le monde, y ajoute les événements.
 func (v Ville) Besoin(p Produit) int {
 	return int(math.Round(float64(p.Besoin) * float64(v.Habitants) / 1000))
 }

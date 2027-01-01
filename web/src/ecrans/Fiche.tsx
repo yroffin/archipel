@@ -1,10 +1,11 @@
 import { type ReactNode, useState } from 'react'
-import type { VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contrat'
+import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contrat'
 import { dire, euros, explication, genres, nombre, pourcent } from '../textes'
 import { Confirmer } from './Confirmer'
 import { Reglage } from './Curseur'
 import { Devis } from './Devis'
 import { ListeDeProduits } from './Familles'
+import { Bandeaux } from './Evenements'
 import { Forme } from './Gauche'
 import { Gisement } from './Gisement'
 import { Onglets, Volet } from './Volet'
@@ -14,6 +15,8 @@ interface Props {
   batiment: VueBatiment
   /** Tous les problèmes en cours : la fiche montre ceux qui la touchent. */
   alertes: readonly VueAlerte[]
+  /** Ceux d'ici : la fiche montre ceux qui gênent ce genre de bâtiment. */
+  evenements: readonly VueAlea[]
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
   onRayon: (produit: string, ouvert: boolean) => void
@@ -26,12 +29,14 @@ interface Props {
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
+  const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
   if (!details) {
     return (
       <Volet nom="Bâtiment choisi" titre={batiment.nom} detail={detail} teinte={maison.teinte} onFermer={onFermer}>
+        <Bandeaux evenements={genants} />
         {rayons.length > 0 && <Etals rayons={rayons} />}
         <p className="discret">Ses stocks et ses comptes restent secrets.</p>
       </Volet>
@@ -41,6 +46,7 @@ export function Fiche({ maison, batiment, alertes, onPrix, onAgrandir, onRayon, 
   return (
     <Volet nom="Bâtiment choisi" titre={batiment.nom} detail={detail} teinte={maison.teinte} onFermer={onFermer}>
       <Causes id={id} genre={genre} details={details} alertes={alertes.filter((a) => a.batiment === id || a.touches.includes(id))} onChoisir={onChoisir} />
+      <Bandeaux evenements={genants} />
       <Chiffres boutique={boutique} extraction={genre === 'extraction'} details={details} />
       <Onglets nom="Ce bâtiment" onglets={[
         boutique

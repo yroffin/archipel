@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements et les maps.
 package catalogue
 
 import (
@@ -41,19 +41,36 @@ type fichierBatiments struct {
 	} `yaml:"batiments"`
 }
 
-// Lire donne le contenu de produits.yaml et de batiments.yaml, ou dit ce qui ne va pas.
-func Lire(produits, batiments []byte) (domaine.Catalogue, error) {
+type fichierEvenements struct {
+	Intervalle int `yaml:"intervalle"`
+	Evenements []struct {
+		Sorte      string            `yaml:"sorte"`
+		Annonce    int               `yaml:"annonce"`
+		Duree      int               `yaml:"duree"`
+		Familles   []domaine.Famille `yaml:"familles"`
+		Demande    *int              `yaml:"demande"`
+		Genre      string            `yaml:"genre"`
+		Production *int              `yaml:"production"`
+	} `yaml:"evenements"`
+}
+
+// Lire donne le contenu de produits.yaml, de batiments.yaml et d'evenements.yaml, ou dit ce qui ne va pas.
+func Lire(produits, batiments, evenements []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
+	var e fichierEvenements
 	var c domaine.Catalogue
-	errP, errB := decoder(produits, &p), decoder(batiments, &b)
+	errP, errB, errE := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
 	if errB != nil {
 		errB = fmt.Errorf("batiments.yaml : %w", errB)
 	}
-	if err := errors.Join(errP, errB); err != nil {
+	if errE != nil {
+		errE = fmt.Errorf("evenements.yaml : %w", errE)
+	}
+	if err := errors.Join(errP, errB, errE); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -65,6 +82,19 @@ func Lire(produits, batiments []byte) (domaine.Catalogue, error) {
 	}
 	for _, f := range b.Batiments {
 		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax, Terrain: centimes(f.Terrain)})
+	}
+	c.Intervalle = e.Intervalle
+	for _, x := range e.Evenements {
+		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}
+		if (x.Demande == nil) == (x.Production == nil) || (x.Demande == nil) != (x.Genre != "") {
+			return c, fmt.Errorf("evenements.yaml : %s : il faut familles et demande, ou genre et production", x.Sorte)
+		}
+		if x.Demande != nil {
+			r.Effet = *x.Demande
+		} else {
+			r.Effet = *x.Production
+		}
+		c.Regles = append(c.Regles, r)
 	}
 	return c, c.Verifier()
 }

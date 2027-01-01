@@ -85,10 +85,7 @@ func (m *Monde) compter(a *Maison) {
 }
 
 func (m *Monde) compterParVille(a *Maison) []CompteDeVille {
-	ou := make(map[string]string, len(m.Carte.Noeuds))
-	for _, n := range m.Carte.Noeuds {
-		ou[n.Id] = n.Ville
-	}
+	ou := m.Carte.villes()
 	var comptes []CompteDeVille
 	for _, b := range a.Batiments {
 		i := slices.IndexFunc(comptes, func(c CompteDeVille) bool { return c.Ville == ou[b.Id] })

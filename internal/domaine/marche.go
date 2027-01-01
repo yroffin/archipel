@@ -25,6 +25,8 @@ type offre struct {
 type marche struct {
 	etals  map[cle]*etal
 	offres [][][]offre // par ville, puis par produit, dans l'ordre du catalogue
+	// besoins est ce que veut aujourd'hui chaque ville, dans le même ordre, de ce que quelqu'un y vend.
+	besoins [][]int
 }
 
 type cle struct{ boutique, produit string }
@@ -34,7 +36,7 @@ func (m *Monde) ouvrirMarche(c Catalogue) marche {
 	for i, p := range c.Produits {
 		rangs[p.Id] = i
 	}
-	h := marche{etals: map[cle]*etal{}, offres: make([][][]offre, len(m.Villes))}
+	h := marche{etals: map[cle]*etal{}, offres: make([][][]offre, len(m.Villes)), besoins: make([][]int, len(m.Villes))}
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		for j := range a.Batiments {
@@ -47,7 +49,7 @@ func (m *Monde) ouvrirMarche(c Catalogue) marche {
 	}
 	for i := range m.Villes {
 		v := &m.Villes[i]
-		h.offres[i] = make([][]offre, len(c.Produits))
+		h.offres[i], h.besoins[i] = make([][]offre, len(c.Produits)), make([]int, len(c.Produits))
 		for j := range v.Routes {
 			r := &v.Routes[j]
 			rang, connu := rangs[r.Produit]
@@ -57,7 +59,10 @@ func (m *Monde) ouvrirMarche(c Catalogue) marche {
 			}
 			e.rang = rang
 			e.villes = append(e.villes, i)
-			e.besoin += v.Besoin(c.Produits[rang])
+			if len(h.offres[i][rang]) == 0 {
+				h.besoins[i][rang] = m.Demande(*v, c.Produits[rang])
+			}
+			e.besoin += h.besoins[i][rang]
 			h.offres[i][rang] = append(h.offres[i][rang], offre{e, r})
 		}
 	}
@@ -99,7 +104,7 @@ func (m *Monde) vendre(c Catalogue, h marche) {
 	for i := range m.Villes {
 		for rang, offres := range h.offres[i] {
 			if len(offres) > 0 {
-				m.Villes[i].choisir(c.Produits[rang], offres)
+				m.Villes[i].choisir(c.Produits[rang], h.besoins[i][rang], offres)
 			}
 		}
 	}
@@ -119,7 +124,7 @@ func (m *Monde) vendre(c Catalogue, h marche) {
 }
 
 // choisir partage les clients d'une ville entre les boutiques qui lui vendent un produit.
-func (v *Ville) choisir(p Produit, offres []offre) {
+func (v *Ville) choisir(p Produit, besoin int, offres []offre) {
 	ouvertes := make([]offre, 0, len(offres))
 	attraits := make([]float64, 0, len(offres))
 	for _, o := range offres {
@@ -133,7 +138,7 @@ func (v *Ville) choisir(p Produit, offres []offre) {
 	for i, part := range Parts(attraits) {
 		o := ouvertes[i]
 		o.route.Part = part
-		o.route.Clients = int(math.Round(part * float64(v.Besoin(p))))
+		o.route.Clients = int(math.Round(part * float64(besoin)))
 		o.rayon.Demande += o.route.Clients
 	}
 }

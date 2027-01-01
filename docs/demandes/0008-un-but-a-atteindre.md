@@ -10,7 +10,8 @@ on joue. Capitalism Plus répond par des scénarios avec un objectif et une limi
 - À la réussite ou à l'échéance, un bilan s'affiche, et le joueur peut continuer sans objectif.
 - Sans objectif dans la map, rien ne change : c'est une partie libre.
 
-Trois sortes pour commencer : `caisse`, `part_de_marche` (un produit, un nombre de villes) et `dernier_debout` (tous les rivaux en faillite).
+Quatre sortes pour commencer : `caisse`, `part_de_marche` (un produit, un nombre de villes), `commandes` (un nombre de
+commandes honorées, 0018) et `dernier_debout` (tous les rivaux hors jeu, ruinés ou absorbés).
 
 ## Critères d'acceptation
 - [ ] Quand l'objectif est atteint avant l'échéance, alors la partie est gagnée ce jour-là, une seule fois.

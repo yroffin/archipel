@@ -238,7 +238,7 @@ func TestCatalogueRefuse(t *testing.T) {
 	}
 	vendu := Produit{Id: "a", Nom: "A", Travail: 1, PrixReference: 5, Besoin: 1, Regard: RegardPrix, Famille: Alimentation}
 	avec := func(changer func(*Produit)) []Produit { p := vendu; changer(&p); return []Produit{p} }
-	if err := (Catalogue{[]Produit{vendu}, essai.Batiments}).Verifier(); err != nil {
+	if err := (Catalogue{Produits: []Produit{vendu}, Batiments: essai.Batiments}).Verifier(); err != nil {
 		t.Fatal(err)
 	}
 	for nom, produits := range map[string][]Produit{
@@ -254,7 +254,7 @@ func TestCatalogueRefuse(t *testing.T) {
 		"famille inutile":    avec(func(p *Produit) { p.Besoin, p.PrixReference, p.Regard = 0, 0, "" }),
 		"site et recette":    {essai.Produits[0], {Id: "b", Nom: "B", Travail: 1, Site: "Puits", Recette: []Ingredient{{"ble", 1}}}},
 	} {
-		c := Catalogue{produits, essai.Batiments}
+		c := Catalogue{Produits: produits, Batiments: essai.Batiments}
 		if c.Verifier() == nil {
 			t.Errorf("%s : accepté", nom)
 		}
