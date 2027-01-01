@@ -1,13 +1,66 @@
 # Tout ce que les maisons savent produire et vendre. Les montants sont en euros.
-# Un id ne change jamais : les parties enregistrées s'en servent.
+# Un id ne change jamais : les parties enregistrées s'en servent. Un ingrédient se déclare avant ce qui l'utilise.
+#   travail         coût de production d'une unité, hors ingrédients
+#   prix_reference  ce que les clients trouvent normal
+#   besoin          unités voulues chaque jour pour 1 000 habitants
+#   taille          la place et le travail d'une unité, 1 par défaut : un atelier coud dix fois moins de manteaux qu'il ne cuit de pains
+#   clients         ce qu'ils regardent surtout : prix ou qualite
 produits:
-  - id: ble
-    nom: Blé
-    travail: 2          # coût de production d'une unité, hors ingrédients
+  # Les matières
+  - { id: ble, nom: Blé, travail: 0.40 }
+  - { id: lait, nom: Lait, travail: 0.60 }
+  - { id: raisin, nom: Raisin, travail: 1.20, taille: 2 }
+  - { id: laine, nom: Laine, travail: 2.50, taille: 5 }
+
+  # Ce qui se transforme encore
+  - id: drap
+    nom: Drap
+    travail: 3
+    taille: 5
+    recette:
+      - { produit: laine, quantite: 2 }
+
+  # Ce qui se vend
   - id: pain
     nom: Pain
-    travail: 1
+    travail: 0.20
     recette:
       - { produit: ble, quantite: 2 }
-    prix_reference: 8   # ce que les clients trouvent normal
-    besoin: 35          # unités voulues chaque jour pour 1 000 habitants
+    prix_reference: 1.60
+    besoin: 35
+    clients: prix
+  - id: fromage
+    nom: Fromage
+    travail: 0.80
+    recette:
+      - { produit: lait, quantite: 2 }
+    prix_reference: 3.40
+    besoin: 8
+    clients: prix
+  - id: brioche
+    nom: Brioche
+    travail: 0.50
+    recette:
+      - { produit: ble, quantite: 1 }
+      - { produit: lait, quantite: 1 }
+    prix_reference: 2.80
+    besoin: 8
+    clients: prix
+  - id: vin
+    nom: Vin
+    travail: 1
+    taille: 2
+    recette:
+      - { produit: raisin, quantite: 2 }
+    prix_reference: 5.50
+    besoin: 4
+    clients: qualite
+  - id: manteau
+    nom: Manteau
+    travail: 10
+    taille: 10
+    recette:
+      - { produit: drap, quantite: 2 }
+    prix_reference: 55
+    besoin: 1
+    clients: qualite

@@ -1,0 +1,18 @@
+# Les chiffres de chaque genre de bâtiment. Les montants sont en euros.
+# La capacité, les frais et le coût des travaux sont ceux du niveau 1 : ils sont multipliés par le niveau.
+batiments:
+  - genre: ferme
+    capacite: 1000      # unités produites par jour
+    frais: 20           # par jour, même à l'arrêt
+    travaux: 2400       # pour passer au niveau 2
+    niveau_max: 5
+  - genre: atelier
+    capacite: 500
+    frais: 40
+    travaux: 3600
+    niveau_max: 5
+  - genre: boutique
+    capacite: 600       # ventes par jour, tous rayons ensemble
+    frais: 30
+    travaux: 3000
+    niveau_max: 5

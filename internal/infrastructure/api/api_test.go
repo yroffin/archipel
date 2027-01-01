@@ -25,7 +25,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits)
+	c, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,19 +70,19 @@ func TestUnOrdreArriveParLeDirect(t *testing.T) {
 				if err := json.Unmarshal([]byte(texte), &e); err != nil {
 					t.Fatal(err)
 				}
-				return e.Maisons[0].Batiments[2].Etal.Prix
+				return e.Maisons[0].Batiments[2].Rayons[0].Prix
 			}
 		}
 		t.Fatal("le direct s'est arrêté")
 		return 0
 	}
-	if p := prix(); p != 800 {
+	if p := prix(); p != 160 {
 		t.Errorf("prix de départ : %v", p)
 	}
-	if code := envoyer(t, s, "/api/prix", `{"batiment":"joueur-boutique","prix":750}`, ""); code != http.StatusNoContent {
+	if code := envoyer(t, s, "/api/prix", `{"batiment":"joueur-boutique","produit":"pain","prix":150}`, ""); code != http.StatusNoContent {
 		t.Fatalf("code %d", code)
 	}
-	if p := prix(); p != 750 {
+	if p := prix(); p != 150 {
 		t.Errorf("prix reçu : %v", p)
 	}
 }
@@ -93,7 +93,8 @@ func TestDemandesRefusees(t *testing.T) {
 		chemin, corps, origine string
 		code                   int
 	}{
-		{"/api/prix", `{"batiment":"joueur-boutique","prix":-1}`, "", http.StatusConflict},
+		{"/api/prix", `{"batiment":"joueur-boutique","produit":"pain","prix":-1}`, "", http.StatusConflict},
+		{"/api/prix", `{"batiment":"joueur-boutique","produit":"vin","prix":150}`, "", http.StatusConflict},
 		{"/api/prix", `du bruit`, "", http.StatusBadRequest},
 		{"/api/vitesse", `{"vitesse":3}`, "", http.StatusConflict},
 		{"/api/travaux", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},

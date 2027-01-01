@@ -1,8 +1,10 @@
-// Package catalogue lit les produits et les maps.
+// Package catalogue lit les produits, les bâtiments et les maps.
 package catalogue
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
 	"math"
 
 	"gopkg.in/yaml.v3"
@@ -10,7 +12,7 @@ import (
 	"github.com/yroffin/archipel/internal/domaine"
 )
 
-type fichier struct {
+type fichierProduits struct {
 	Produits []struct {
 		Id      string  `yaml:"id"`
 		Nom     string  `yaml:"nom"`
@@ -21,22 +23,45 @@ type fichier struct {
 		} `yaml:"recette"`
 		PrixReference float64 `yaml:"prix_reference"`
 		Besoin        int     `yaml:"besoin"`
+		Clients       string  `yaml:"clients"`
+		Taille        int     `yaml:"taille"`
 	} `yaml:"produits"`
 }
 
-// Lire donne les produits du fichier, ou dit ce qui ne va pas.
-func Lire(source []byte) (domaine.Catalogue, error) {
-	var f fichier
-	if err := decoder(source, &f); err != nil {
-		return nil, err
-	}
+type fichierBatiments struct {
+	Batiments []struct {
+		Genre     string  `yaml:"genre"`
+		Capacite  int     `yaml:"capacite"`
+		Frais     float64 `yaml:"frais"`
+		Travaux   float64 `yaml:"travaux"`
+		NiveauMax int     `yaml:"niveau_max"`
+	} `yaml:"batiments"`
+}
+
+// Lire donne le contenu de produits.yaml et de batiments.yaml, ou dit ce qui ne va pas.
+func Lire(produits, batiments []byte) (domaine.Catalogue, error) {
+	var p fichierProduits
+	var b fichierBatiments
 	var c domaine.Catalogue
-	for _, p := range f.Produits {
-		produit := domaine.Produit{Id: p.Id, Nom: p.Nom, Travail: centimes(p.Travail), PrixReference: centimes(p.PrixReference), Besoin: p.Besoin}
+	errP, errB := decoder(produits, &p), decoder(batiments, &b)
+	if errP != nil {
+		errP = fmt.Errorf("produits.yaml : %w", errP)
+	}
+	if errB != nil {
+		errB = fmt.Errorf("batiments.yaml : %w", errB)
+	}
+	if err := errors.Join(errP, errB); err != nil {
+		return c, err
+	}
+	for _, p := range p.Produits {
+		produit := domaine.Produit{Id: p.Id, Nom: p.Nom, Travail: centimes(p.Travail), PrixReference: centimes(p.PrixReference), Besoin: p.Besoin, Regard: domaine.Regard(p.Clients), Taille: p.Taille}
 		for _, i := range p.Recette {
 			produit.Recette = append(produit.Recette, domaine.Ingredient{Produit: i.Produit, Quantite: i.Quantite})
 		}
-		c = append(c, produit)
+		c.Produits = append(c.Produits, produit)
+	}
+	for _, f := range b.Batiments {
+		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax})
 	}
 	return c, c.Verifier()
 }

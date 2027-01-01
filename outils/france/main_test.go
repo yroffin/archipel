@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/domaine"
 	"github.com/yroffin/archipel/internal/infrastructure/catalogue"
 )
 
@@ -28,18 +29,65 @@ func TestChoisirSauteLesVillesTropProches(t *testing.T) {
 }
 
 func TestLaMapEcriteEstJouable(t *testing.T) {
-	produits, err := catalogue.Lire(config.Produits)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		t.Fatal(err)
 	}
 	villes := choisir([]ville{commune("L'Île-d'Été", "75", 2_000_000, 2.35, 48.86), commune("Tours", "37", 140_000, 0.7, 47.4)}, 2, 60)
 	for _, boutiques := range []int{6, 10, len(quartiers)} {
-		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, []string{"Tours"}, "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}), "essai", produits)
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, []string{"Tours"}, "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}, produits), "essai", produits)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !k.DeuxNiveaux() || len(k.Noeuds) != 2+2*3*boutiques || len(k.Fond) != 1 || k.Relief.Image != "essai-satellite.jpg" || k.Relief.Sud != 10 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
-			t.Errorf("%d boutiques : %d nœuds", boutiques, len(k.Noeuds))
+		if !k.DeuxNiveaux() || len(k.Fond) != 1 || k.Relief.Image != "essai-satellite.jpg" || k.Relief.Sud != 10 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
+			t.Errorf("%d boutiques : %+v", boutiques, k.Relief)
+		}
+		parVille := map[string]int{}
+		for _, n := range k.Noeuds {
+			if n.Genre == domaine.Boutique {
+				parVille[n.Ville]++
+			}
+		}
+		if parVille["tours"] != boutiques || parVille["l-ile-d-ete"] != boutiques {
+			t.Errorf("%d boutiques demandées : %v", boutiques, parVille)
+		}
+	}
+}
+
+// Les rivaux et les terrains se partagent les cinq chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
+func TestLesChainesSePartagentLesVilles(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rivaux, terrains := map[string]map[string]bool{}, map[string]int{}
+	for rang := range 4 {
+		for _, chezSoi := range []bool{true, false} {
+			fabrique := map[string]bool{}
+			tous := partager(rang, 60_000, 10, chezSoi, c)
+			for _, q := range tous {
+				fabrique[q.proprietaire()+q.dernier.produit] = true
+				if q.maison == "" {
+					terrains[q.dernier.produit]++
+				} else if q.maison != "joueur" {
+					if rivaux[q.dernier.produit] == nil {
+						rivaux[q.dernier.produit] = map[string]bool{}
+					}
+					rivaux[q.dernier.produit][q.maison] = true
+				}
+			}
+			for _, q := range tous {
+				for _, r := range q.rayons {
+					if !fabrique[q.proprietaire()+r] {
+						t.Errorf("ville %d : %s vend %s sans le fabriquer", rang, q.proprietaire(), r)
+					}
+				}
+			}
+		}
+	}
+	for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau"} {
+		if len(rivaux[p]) != 2 || terrains[p] == 0 {
+			t.Errorf("%s : %v, %d terrains", p, rivaux[p], terrains[p])
 		}
 	}
 }

@@ -93,6 +93,7 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 			Genre     string    `yaml:"genre"`
 			Maison    string    `yaml:"maison"`
 			Produit   string    `yaml:"produit"`
+			Produits  []string  `yaml:"produits"`
 			Ville     string    `yaml:"ville"`
 			Habitants int       `yaml:"habitants"`
 			Niveau    int       `yaml:"niveau"`
@@ -122,7 +123,7 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 	}
 	var fautes []error
 	for _, n := range f.Noeuds {
-		noeud := domaine.Noeud{Id: n.Id, Nom: n.Nom, Genre: domaine.Genre(n.Genre), Maison: n.Maison, Produit: n.Produit, Ville: n.Ville,
+		noeud := domaine.Noeud{Id: n.Id, Nom: n.Nom, Genre: domaine.Genre(n.Genre), Maison: n.Maison, Produit: n.Produit, Produits: n.Produits, Ville: n.Ville,
 			Habitants: n.Habitants, Niveau: n.Niveau, Apparait: n.Apparait, AVendre: centimes(n.AVendre)}
 		switch len(n.Position) {
 		case 0:

@@ -1,4 +1,4 @@
-import type { EtatBatiment, Genre } from './api/contrat'
+import type { EtatBatiment, Genre, Regard } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -11,6 +11,9 @@ export const euros = (centimes: number) => `${precis.format(centimes / 100)} €
 
 type Bati = Exclude<Genre, 'ville'>
 export const genres: Record<Genre, string> = { ferme: 'Ferme', atelier: 'Atelier', boutique: 'Boutique', ville: 'Centre-ville' }
+
+/** Ce que les clients d'un produit regardent. */
+export const regards: Record<Regard, string> = { prix: 'Ses clients regardent surtout le prix.', qualite: 'Ses clients regardent surtout la qualité.' }
 
 const etats: Record<Bati, Record<EtatBatiment, string>> = {
   ferme: { marche: 'La récolte suit son cours.', manque: 'La récolte manque.', plein: 'Les greniers sont pleins : l’atelier n’absorbe pas toute la récolte.', sature: 'La ferme est débordée.' },

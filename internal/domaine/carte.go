@@ -61,6 +61,8 @@ type Noeud struct {
 	Genre   Genre
 	Maison  string // vide pour une ville ou un terrain
 	Produit string
+	// Produits est ce que vend une boutique qui a plusieurs rayons. Avec un seul, Produit suffit.
+	Produits []string
 	// Ville est celle où se trouve un bâtiment, sur une map à deux niveaux. Sa place se compte alors depuis le centre de la ville.
 	Ville     string
 	Habitants int
@@ -70,6 +72,14 @@ type Noeud struct {
 	// AVendre, s'il n'est pas nul, en fait d'abord un terrain que le joueur peut acheter.
 	AVendre Centimes
 	Place   *Place // nulle tant que Disposer ne l'a pas choisie
+}
+
+// EnRayon donne les produits d'une boutique.
+func (n Noeud) EnRayon() []string {
+	if len(n.Produits) > 0 {
+		return n.Produits
+	}
+	return []string{n.Produit}
 }
 
 // Place est un endroit du plateau.
@@ -175,7 +185,7 @@ func (k Carte) Verifier(c Catalogue) error {
 			if n.Nom == "" || n.Habitants <= 0 {
 				faute("ville %s : il faut un nom et des habitants", n.Id)
 			}
-			if n.Maison != "" || n.Produit != "" || n.AVendre != 0 || n.Niveau != 0 || n.Ville != "" {
+			if n.Maison != "" || n.Produit != "" || len(n.Produits) > 0 || n.AVendre != 0 || n.Niveau != 0 || n.Ville != "" {
 				faute("ville %s : ni maison, ni produit, ni niveau, ni a_vendre, ni ville pour une ville", n.Id)
 			}
 		} else {
@@ -236,6 +246,10 @@ func EstUneImage(nom string) bool {
 func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)) {
 	p, connu := c.Produit(n.Produit)
 	switch {
+	case n.Genre == Boutique:
+		verifierRayons(c, n, faute)
+	case len(n.Produits) > 0:
+		faute("nœud %s : seule une boutique a des produits, au pluriel", n.Id)
 	case !slices.Contains(Genres, n.Genre):
 		faute("nœud %s : le genre %q n'existe pas (ferme, atelier, boutique ou ville)", n.Id, n.Genre)
 	case !connu:
@@ -244,11 +258,9 @@ func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)
 		faute("nœud %s : une ferme ne peut pas produire %q, qui a une recette", n.Id, n.Produit)
 	case n.Genre == Atelier && len(p.Recette) == 0:
 		faute("nœud %s : un atelier ne peut pas produire %q, qui n'a pas de recette", n.Id, n.Produit)
-	case n.Genre == Boutique && p.Besoin == 0:
-		faute("nœud %s : personne n'achète %q", n.Id, n.Produit)
 	}
-	if n.Niveau < 0 || n.Niveau > NiveauMax {
-		faute("nœud %s : le niveau va de 1 à %d", n.Id, NiveauMax)
+	if niveaux := c.Fiche(n.Genre).NiveauMax; n.Niveau < 0 || n.Niveau > niveaux {
+		faute("nœud %s : le niveau va de 1 à %d", n.Id, niveaux)
 	}
 	if n.Habitants != 0 {
 		faute("nœud %s : seules les villes ont des habitants", n.Id)
@@ -260,6 +272,26 @@ func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)
 		faute("nœud %s : un terrain à vendre n'a pas encore de maison", n.Id)
 	case n.AVendre == 0 && !slices.ContainsFunc(k.Maisons, func(a MaisonDeCarte) bool { return a.Id == n.Maison }):
 		faute("nœud %s : la maison %q n'existe pas", n.Id, n.Maison)
+	}
+}
+
+func verifierRayons(c Catalogue, n Noeud, faute func(string, ...any)) {
+	if n.Produit != "" && len(n.Produits) > 0 {
+		faute("nœud %s : il faut produit ou produits, pas les deux", n.Id)
+	}
+	rayons := n.EnRayon()
+	if len(rayons) > RayonsMax {
+		faute("nœud %s : %d produits, le maximum est %d", n.Id, len(rayons), RayonsMax)
+	}
+	for i, id := range rayons {
+		switch p, connu := c.Produit(id); {
+		case !connu:
+			faute("nœud %s : le produit %q n'existe pas", n.Id, id)
+		case p.Besoin == 0:
+			faute("nœud %s : personne n'achète %q", n.Id, id)
+		case slices.Contains(rayons[:i], id):
+			faute("nœud %s : %q est deux fois en rayon", n.Id, id)
+		}
 	}
 }
 
@@ -289,7 +321,7 @@ func (k Carte) verifierLien(c Catalogue, l Lien) error {
 	if k.proprietaire(*de) != k.proprietaire(*a) {
 		return errors.New("les deux bâtiments n'ont pas la même maison")
 	}
-	if p, _ := c.Produit(a.Produit); !(a.Genre == Boutique && a.Produit == de.Produit) &&
+	if p, _ := c.Produit(a.Produit); !(a.Genre == Boutique && slices.Contains(a.EnRayon(), de.Produit)) &&
 		!(a.Genre == Atelier && slices.ContainsFunc(p.Recette, func(i Ingredient) bool { return i.Produit == de.Produit })) {
 		return fmt.Errorf("%s n'a pas besoin de %q", a.Id, de.Produit)
 	}

@@ -36,7 +36,7 @@ func TestLesResultatsDesVillesExpliquentLaCaisse(t *testing.T) {
 		case 60:
 			m.Maisons[0].Tresorerie += Euros(50_000) // de quoi payer, quels que soient les réglages
 			caisse += Euros(50_000)
-			n, err := Agrandir(m, "joueur-ferme")
+			n, err := Agrandir(essai, m, "joueur-ferme")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -61,7 +61,7 @@ func TestLesResultatsDesVillesExpliquentLaCaisse(t *testing.T) {
 
 func TestUnInvestissementNEstPasUneDepense(t *testing.T) {
 	depart := vivre(NouveauMonde(essai, carte, 1), 3)
-	agrandi, err := Agrandir(depart, "joueur-ferme")
+	agrandi, err := Agrandir(essai, depart, "joueur-ferme")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestUnBatimentConnaitSesComptesDeLaVeille(t *testing.T) {
 	a := vivre(NouveauMonde(essai, carte, 1), 5).Maisons[0]
 	var ventes, depenses Centimes
 	for _, b := range a.Batiments {
-		if (b.Ventes > 0) != (b.Genre == Boutique) || b.Depenses < b.Frais() {
+		if (b.Ventes > 0) != (b.Genre == Boutique) || b.Depenses < b.Frais(essai) {
 			t.Errorf("%s : ventes %v, dépenses %v", b.Id, b.Ventes, b.Depenses)
 		}
 		ventes, depenses = ventes+b.Ventes, depenses+b.Depenses

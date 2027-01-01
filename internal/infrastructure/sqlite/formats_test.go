@@ -21,8 +21,8 @@ import (
 const mapTemoin = `
 nom: Témoin
 maisons:
-  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
-  - { id: rival, nom: Les Frères Corbin, tresorerie: 20000 }
+  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 4000 }
+  - { id: rival, nom: Les Frères Corbin, tresorerie: 4000 }
 noeuds:
   - { id: port, genre: ville, nom: Le Port, habitants: 15000, position: [-10, 0] }
   - { id: ma-ferme, ville: port, genre: ferme, maison: moi, produit: ble }
@@ -30,15 +30,19 @@ noeuds:
   - { id: ma-boutique, ville: port, genre: boutique, maison: moi, produit: pain, position: [0, 9] }
   - { id: sa-ferme, ville: port, genre: ferme, maison: rival, produit: ble, niveau: 2 }
   - { id: son-atelier, ville: port, genre: atelier, maison: rival, produit: pain, niveau: 2 }
-  - { id: sa-boutique, ville: port, genre: boutique, maison: rival, produit: pain }
+  - { id: sa-boutique, ville: port, genre: boutique, maison: rival, produits: [pain, fromage] }
+  - { id: son-lait, ville: port, genre: ferme, maison: rival, produit: lait }
+  - { id: sa-fromagerie, ville: port, genre: atelier, maison: rival, produit: fromage }
   - { id: phare, genre: ville, nom: Le Phare, habitants: 8000, apparait: 10, position: [10, 0] }
-  - { id: terrain, ville: phare, genre: boutique, produit: pain, apparait: 60, a_vendre: 12000 }
+  - { id: terrain, ville: phare, genre: boutique, produit: pain, apparait: 60, a_vendre: 2400 }
 liens:
   - { de: ma-ferme, a: mon-atelier }
   - { de: mon-atelier, a: ma-boutique }
   - { de: ma-boutique, a: port, distance: 1 }
   - { de: sa-ferme, a: son-atelier }
   - { de: son-atelier, a: sa-boutique }
+  - { de: son-lait, a: sa-fromagerie }
+  - { de: sa-fromagerie, a: sa-boutique }
   - { de: sa-boutique, a: port, distance: 2 }
   - { de: terrain, a: phare, distance: 1 }
 fond:
@@ -48,7 +52,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits)
+	c, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,6 +85,10 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					Batiments  []struct {
 						Id   string
 						Prix domaine.Centimes
+						// Avant les rayons, le stock d'une boutique était là.
+						Genre   domaine.Genre
+						Entrees []domaine.Stock
+						Rayons  []domaine.Rayon
 					}
 				}
 				Journal []domaine.Evenement
@@ -100,13 +108,35 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			etats, arreter := v.Suivre("port")
 			defer arreter()
 			e := <-etats
+			if forme < 7 { // l'argent a changé d'échelle
+				for i := range avant.Maisons {
+					a := &avant.Maisons[i]
+					reduire(&a.Tresorerie)
+					for j := range a.Batiments {
+						reduire(&a.Batiments[j].Prix)
+					}
+				}
+			}
 			if moi := e.Maisons[0]; e.Jour != avant.Jour || moi.Comptes.Tresorerie != avant.Maisons[0].Tresorerie || len(moi.Batiments) != len(avant.Maisons[0].Batiments) {
 				t.Errorf("jour %d, %+v ; attendu : %+v", e.Jour, moi, avant)
 			}
 			for i, maison := range avant.Maisons {
 				for j, b := range maison.Batiments {
-					if etal := e.Maisons[i].Batiments[j].Etal; etal != nil && etal.Prix != b.Prix {
-						t.Errorf("%s vend à %s ; attendu : %s", b.Id, etal.Prix, b.Prix)
+					attendus := b.Rayons
+					if forme < 7 && b.Genre == domaine.Boutique {
+						attendus = []domaine.Rayon{{Stock: b.Entrees[0], Prix: b.Prix}}
+					}
+					lu := e.Maisons[i].Batiments[j]
+					if len(lu.Rayons) != len(attendus) {
+						t.Fatalf("%s : %d rayons, attendu %d", b.Id, len(lu.Rayons), len(attendus))
+					}
+					for k, r := range attendus {
+						if lu.Rayons[k].Id != r.Produit || lu.Rayons[k].Prix != r.Prix {
+							t.Errorf("%s vend %s à %s ; attendu : %s à %s", b.Id, lu.Rayons[k].Id, lu.Rayons[k].Prix, r.Produit, r.Prix)
+						}
+						if lu.Details != nil && lu.Details.Stocks[k].Quantite != r.Quantite {
+							t.Errorf("%s a %d en stock ; attendu : %d", b.Id, lu.Details.Stocks[k].Quantite, r.Quantite)
+						}
 					}
 				}
 			}

@@ -10,7 +10,7 @@ import (
 const (
 	reputationDepart = 0.3
 	// decouvertPermis est la dette à partir de laquelle une maison fait faillite.
-	decouvertPermis = 10_000
+	decouvertPermis = 2_000
 	// pagesDuJournal est le nombre d'événements gardés.
 	pagesDuJournal = 60
 )
@@ -147,7 +147,9 @@ func (m *Monde) ouvrirRoutes() {
 		v := &m.Villes[i]
 		for _, l := range m.Carte.Liens {
 			if l.A == v.Id && la[l.De] && !slices.ContainsFunc(v.Routes, func(r Route) bool { return r.Boutique == l.De }) {
-				v.Routes = append(v.Routes, Route{Boutique: l.De, Distance: l.Distance})
+				for _, produit := range m.Carte.Noeud(l.De).EnRayon() {
+					v.Routes = append(v.Routes, Route{Boutique: l.De, Produit: produit, Distance: l.Distance})
+				}
 			}
 		}
 	}
@@ -186,24 +188,27 @@ var titres = map[Genre]string{Ferme: "Ferme", Atelier: "Atelier", Boutique: "Bou
 
 // nouveauBatiment ouvre vide, sauf au début de la partie où il a une journée d'avance.
 func nouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
-	p, _ := c.Produit(n.Produit)
-	b := Batiment{Id: n.Id, Nom: n.titre(), Genre: n.Genre, Produit: p.Id, Niveau: max(1, n.Niveau), Etat: Marche}
-	switch n.Genre {
-	case Boutique:
-		b.Prix = p.PrixReference
-		b.Entrees = []Stock{{Produit: p.Id}}
-		if avance {
-			b.Entrees[0].ajouter(b.Capacite()*5/6, 0.5)
-		}
-	default:
-		b.Sortie = Stock{Produit: p.Id}
-		for _, i := range p.Recette {
-			s := Stock{Produit: i.Produit}
+	b := Batiment{Id: n.Id, Nom: n.titre(), Genre: n.Genre, Niveau: max(1, n.Niveau), Etat: Marche}
+	if n.Genre == Boutique {
+		produits := n.EnRayon()
+		for _, produit := range produits {
+			p, _ := c.Produit(produit)
+			r := Rayon{Stock: Stock{Produit: p.Id}, Prix: p.PrixReference}
 			if avance {
-				s.ajouter(i.Quantite*b.Capacite(), 0.5)
+				r.ajouter(p.parTaille(b.Capacite(c)*5/6/len(produits)), 0.5)
 			}
-			b.Entrees = append(b.Entrees, s)
+			b.Rayons = append(b.Rayons, r)
 		}
+		return b
+	}
+	p, _ := c.Produit(n.Produit)
+	b.Produit, b.Sortie = p.Id, Stock{Produit: p.Id}
+	for _, i := range p.Recette {
+		s := Stock{Produit: i.Produit}
+		if avance {
+			s.ajouter(i.Quantite*b.Capacite(c), 0.5)
+		}
+		b.Entrees = append(b.Entrees, s)
 	}
 	return b
 }
@@ -249,6 +254,7 @@ func (m Monde) Copie() Monde {
 		m.Maisons[i].Batiments = slices.Clone(m.Maisons[i].Batiments)
 		for j := range m.Maisons[i].Batiments {
 			m.Maisons[i].Batiments[j].Entrees = slices.Clone(m.Maisons[i].Batiments[j].Entrees)
+			m.Maisons[i].Batiments[j].Rayons = slices.Clone(m.Maisons[i].Batiments[j].Rayons)
 		}
 	}
 	return m

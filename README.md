@@ -4,7 +4,7 @@ Un jeu de gestion en 3D dans le navigateur : vous dirigez une maison de commerce
 gérés par l'ordinateur.
 
 **État** : un premier prototype. Un graphe en 3D : des fermes, des ateliers, des boutiques et des centres-villes, décrits dans
-un fichier YAML par map, avec des nœuds qui apparaissent en cours de partie ; la chaîne du pain, de la ferme à la boutique ; un prix à fixer, des
+un fichier YAML par map, avec des nœuds qui apparaissent en cours de partie ; cinq chaînes de produits, de la ferme à la boutique ; des prix à fixer, des
 bâtiments à agrandir, et des rivaux qui cassent les prix. La map « France » a deux niveaux : la carte avec 40 villes, puis chaque ville
 avec ses 10 boutiques.
 
@@ -57,7 +57,7 @@ Les règles de travail sont dans [AGENTS.md](AGENTS.md), et une nouvelle demande
 
 ```
 main.go              <- assemblage
-config/produits.yaml <- matières, recettes, prix habituels, besoins
+config/              <- produits.yaml : matières, recettes, prix, besoins ; batiments.yaml : capacités, frais, travaux
 cartes/*.yaml        <- une map par fichier : maisons, nœuds, liens
 outils/france/       <- écrit cartes/france.yaml depuis des données ouvertes
 internal/

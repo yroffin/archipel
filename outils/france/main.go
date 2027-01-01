@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/domaine"
 	"github.com/yroffin/archipel/internal/infrastructure/catalogue"
 )
 
@@ -37,12 +38,13 @@ const (
 
 	// Une ville réelle de populationMediane habitants en a populationJeu dans le jeu. Les écarts sont réduits par une racine
 	// carrée : dix boutiques ne suffiraient jamais à Paris, et ne vivraient pas dans une petite ville.
-	populationMediane, populationJeu = 136_000, 170_000
-	// painsParHabitant et fournee viennent de config/produits.yaml et des règles : de quoi régler la taille des concurrents.
-	painsParHabitant, fournee = 0.035, 500
+	populationMediane, populationJeu = 136_000, 60_000
+	// Ce qu'une maison a en caisse au départ, en euros : de quoi remplir ses réserves avant les premières ventes. Le joueur est plus
+	// serré, et un concurrent compte par niveau de ses chaînes.
+	parChaine, parNiveau = 2000, 4000
 )
 
-// quartiers nomme les chaînes d'une ville : une ferme, un atelier et une boutique chacune.
+// quartiers nomme les chaînes d'une ville.
 var quartiers = []string{"du Marché", "de la Gare", "des Halles", "du Pont", "du Parc", "du Théâtre", "des Remparts", "du Lavoir", "de la Fontaine", "du Beffroi", "du Canal", "des Tanneurs"}
 
 type ville struct {
@@ -94,11 +96,11 @@ func ecrire(nombre int, ecart float64, boutiques int, depart []string, sortie st
 		return err
 	}
 	nom := strings.TrimSuffix(sortie, ".yaml")
-	texte := rediger(villes, contours, boutiques, depart, filepath.Base(nom), decor)
-	produits, err := catalogue.Lire(config.Produits)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		return err
 	}
+	texte := rediger(villes, contours, boutiques, depart, filepath.Base(nom), decor, produits)
 	if _, err := catalogue.LireCarte(texte, "france", produits); err != nil {
 		return fmt.Errorf("la map écrite n'est pas jouable : %w", err)
 	}
@@ -219,52 +221,178 @@ func simplifier(ligne []point) []point {
 // altitudes et satellite finissent le nom des images du relief, à côté de la map.
 const altitudes, satellite = "-altitudes.png", "-satellite.jpg"
 
-func rediger(villes []ville, contours [][]point, boutiques int, depart []string, nom string, decor relief) []byte {
+// maillon est une ferme ou un atelier d'une chaîne : ce qu'il produit, et comment on l'appelle.
+type maillon struct{ genre, produit, nom string }
+
+var (
+	champ      = maillon{"ferme", "ble", "Ferme"}
+	etable     = maillon{"ferme", "lait", "Étable"}
+	vigne      = maillon{"ferme", "raisin", "Vigne"}
+	bergerie   = maillon{"ferme", "laine", "Bergerie"}
+	filature   = maillon{"atelier", "drap", "Filature"}
+	fournil    = maillon{"atelier", "pain", "Fournil"}
+	fromagerie = maillon{"atelier", "fromage", "Fromagerie"}
+	patisserie = maillon{"atelier", "brioche", "Pâtisserie"}
+	chai       = maillon{"atelier", "vin", "Chai"}
+	confection = maillon{"atelier", "manteau", "Confection"}
+)
+
+// chaine fabrique un produit : son dernier atelier, et ce qui est derrière lui.
+type chaine struct {
+	dernier  maillon
+	derriere []maillon
+}
+
+// Le pain, le produit le plus demandé, se vend partout. Les autres changent d'une ville à l'autre.
+var (
+	pain    = chaine{fournil, []maillon{champ}}
+	fromage = chaine{fromagerie, []maillon{etable}}
+	brioche = chaine{patisserie, []maillon{champ, etable}}
+	vin     = chaine{chai, []maillon{vigne}}
+	manteau = chaine{confection, []maillon{bergerie, filature}}
+)
+
+// quartierDeVille est une chaîne posée dans une ville, avec sa boutique.
+type quartierDeVille struct {
+	chaine
+	maison  string // vide pour des terrains à vendre
+	niveau  int
+	rayons  []string
+	magasin int // le niveau de la boutique
+}
+
+func (q quartierDeVille) maillons() []maillon { return append([]maillon{q.dernier}, q.derriere...) }
+
+// proprietaire est la maison à qui la chaîne est, ou sera une fois achetée.
+func (q quartierDeVille) proprietaire() string {
+	if q.maison == "" {
+		return "joueur"
+	}
+	return q.maison
+}
+
+// prix de départ des terrains, en euros.
+var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400}
+
+// partager donne les chaînes d'une ville : celles du joueur, puis celles des concurrents, puis les terrains. Les deux concurrents
+// vendent les mêmes produits et se disputent les clients. Dans ses villes de départ, le joueur a du pain et du fromage face à un
+// concurrent pour chacun, et peut acheter le reste. Ailleurs, les terrains offrent d'abord ce que personne ne vend.
+func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue) []quartierDeVille {
+	tourner := func(l ...chaine) []chaine { return append(l[rang%len(l):], l[:rang%len(l)]...) }
+	joueur, terrains := 0, 4
+	o := append([]chaine{pain}, tourner(fromage, brioche, vin, manteau)...)
+	rivales := []chaine{o[0], o[0], o[1], o[1], o[2], o[2], o[3], o[3]}
+	aVendre := []chaine{o[3], o[4], o[0], o[1]}
+	if chezSoi {
+		joueur, terrains = 2, 3
+		o = tourner(brioche, vin, manteau)
+		rivales = []chaine{pain, fromage, o[0], o[0], o[1], o[1], o[2], o[2]}
+		aVendre = []chaine{brioche, vin, manteau}
+	}
+	var q []quartierDeVille
+	parProduit := map[string]int{}
+	for i := range joueur {
+		ch := []chaine{pain, fromage}[i]
+		q = append(q, quartierDeVille{chaine: ch, maison: "joueur", niveau: 1, magasin: 1, rayons: []string{"pain", "fromage"}})
+		parProduit[ch.dernier.produit]++
+	}
+	for i, ch := range rivales[:boutiques-joueur-terrains] {
+		q = append(q, quartierDeVille{chaine: ch, maison: [2]string{"brumeval", "vantour"}[(i+rang)%2]})
+		parProduit[ch.dernier.produit]++
+	}
+	// À eux tous, ils sont juste assez grands pour la ville. Leurs boutiques vendent tout ce que leur maison y fabrique.
+	atelier := func(p domaine.Produit) float64 {
+		return float64(domaine.Batiment{Genre: domaine.Atelier, Produit: p.Id, Niveau: 1}.Capacite(c))
+	}
+	for i := joueur; i < len(q); i++ {
+		p, _ := c.Produit(q[i].dernier.produit)
+		voulu := float64(habitants*p.Besoin) / 1000 / float64(parProduit[p.Id])
+		q[i].niveau = max(1, min(5, int(math.Ceil(voulu/atelier(p)))))
+	}
+	for i := joueur; i < len(q); i++ {
+		magasins, ventes := 0, 0.0
+		for _, autre := range q[joueur:] {
+			if autre.maison != q[i].maison {
+				continue
+			}
+			magasins++
+			p, _ := c.Produit(autre.dernier.produit)
+			ventes += min(float64(habitants*p.Besoin)/1000/float64(parProduit[p.Id]), float64(autre.niveau)*atelier(p))
+			if !slices.Contains(q[i].rayons, p.Id) && len(q[i].rayons) < domaine.RayonsMax {
+				q[i].rayons = append(q[i].rayons, p.Id)
+			}
+		}
+		q[i].magasin = max(1, min(5, int(math.Ceil(ventes/float64(magasins*c.Fiche(domaine.Boutique).Capacite)))))
+	}
+	for _, ch := range aVendre {
+		q = append(q, quartierDeVille{chaine: ch, niveau: 1, magasin: 1, rayons: []string{ch.dernier.produit}})
+	}
+	return q
+}
+
+// placer met une chaîne sur un rayon de la ville : la boutique près du centre, son atelier, puis ce qui est derrière, côte à côte.
+func placer(quartier, quartiers, couronne, rang, cote int) (x, z float64) {
+	// Deux boutiques voisines restent à un peu plus que l'écart minimal.
+	loin := max(7, 1.1*domaine.EcartMinimal/(2*math.Sin(math.Pi/float64(quartiers)))) + 7*float64(couronne)
+	angle := math.Pi/2 + 2*math.Pi*float64(quartier)/float64(quartiers)
+	ecart := (float64(rang) - float64(cote-1)/2) * 5.8
+	arrondir := func(v float64) float64 { return math.Round(v*10)/10 + 0 } // + 0 : jamais « -0.0 »
+	return arrondir(loin*math.Cos(angle) - ecart*math.Sin(angle)), arrondir(loin*math.Sin(angle) + ecart*math.Cos(angle))
+}
+
+func rediger(villes []ville, contours [][]point, boutiques int, depart []string, nom string, decor relief, c domaine.Catalogue) []byte {
 	var noeuds, liens bytes.Buffer
-	chezSoi, rivales := 0, [2]int{}
-	for _, v := range villes {
+	parMaison := map[string]int{} // la somme des niveaux de ses chaînes
+	for rang, v := range villes {
 		id := identifiant(v.Nom)
 		habitants := int(math.Round(populationJeu*math.Sqrt(float64(v.Population)/populationMediane)/1000)) * 1000
 		fmt.Fprintf(&noeuds, "\n  # %s, %d habitants en réalité\n", v.Nom, v.Population)
 		fmt.Fprintf(&noeuds, "  - { id: %s, genre: ville, nom: %q, habitants: %d, position: [%.1f, %.1f] }\n", id, v.Nom, habitants, v.x, v.z)
-
-		// Le joueur a deux chaînes dans ses villes de départ. Ailleurs, quatre sont à vendre ; les concurrents ont le reste.
-		joueur, terrains := 0, 4
-		if slices.Contains(depart, v.Nom) {
-			joueur, terrains = 2, 3
-		}
-		concurrents := boutiques - joueur - terrains
-		// À eux tous, ils sont juste assez grands pour la ville.
-		niveaux := int(math.Ceil(float64(habitants)*painsParHabitant/fournee)) - joueur
-		for i := range boutiques {
-			quoi, niveau := "", 1
-			switch {
-			case i < joueur:
-				quoi = "maison: joueur"
-				chezSoi++
-			case i < joueur+concurrents:
-				rang := i - joueur
-				maison := rang % 2
-				quoi = "maison: " + [2]string{"brumeval", "vantour"}[maison]
-				niveau = max(1, min(5, (niveaux+concurrents-1-rang)/concurrents))
-				rivales[maison]++
-			}
-			for _, b := range []struct {
-				genre, nom, produit string
-				prix                int
-			}{{"ferme", "Ferme", "ble", 9000}, {"atelier", "Atelier", "pain", 14_000}, {"boutique", "Boutique", "pain", 12_000}} {
-				ce := quoi
-				if ce == "" {
-					ce = fmt.Sprintf("a_vendre: %d", b.prix)
+		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), c)
+		de := func(quoi string, i int) string { return fmt.Sprintf("%s-%s-%d", id, quoi, i+1) }
+		for i, q := range tous {
+			parMaison[q.maison] += q.niveau
+			poser := func(ident, genre, nom, produit string, niveau, couronne, rang, cote int) {
+				fin := "maison: " + q.maison
+				if q.maison == "" {
+					fin = fmt.Sprintf("a_vendre: %d", prix[genre])
 				}
 				if niveau > 1 {
-					ce += fmt.Sprintf(", niveau: %d", niveau)
+					fin += fmt.Sprintf(", niveau: %d", niveau)
 				}
-				fmt.Fprintf(&noeuds, "  - { id: %s-%s-%d, ville: %s, genre: %s, nom: %s %s, produit: %s, %s }\n", id, b.genre, i+1, id, b.genre, b.nom, quartiers[i], b.produit, ce)
+				x, z := placer(i, len(tous), couronne, rang, cote)
+				fmt.Fprintf(&noeuds, "  - { id: %s, ville: %s, genre: %s, nom: %s %s, %s, %s, position: [%.1f, %.1f] }\n", ident, id, genre, nom, quartiers[i], produit, fin, x, z)
 			}
-			fmt.Fprintf(&liens, "  - { de: %s-ferme-%d, a: %s-atelier-%d }\n", id, i+1, id, i+1)
-			fmt.Fprintf(&liens, "  - { de: %s-atelier-%d, a: %s-boutique-%d }\n", id, i+1, id, i+1)
-			fmt.Fprintf(&liens, "  - { de: %s-boutique-%d, a: %s, distance: 1 }\n", id, i+1, id)
+			for j, m := range q.derriere {
+				poser(de(m.produit, i), m.genre, m.nom, "produit: "+m.produit, q.niveau, 2, j, len(q.derriere))
+			}
+			poser(de(q.dernier.produit, i), q.dernier.genre, q.dernier.nom, "produit: "+q.dernier.produit, q.niveau, 1, 0, 1)
+			vend := "produit: " + q.rayons[0]
+			if len(q.rayons) > 1 {
+				vend = "produits: [" + strings.Join(q.rayons, ", ") + "]"
+			}
+			poser(de("boutique", i), "boutique", "Boutique", vend, q.magasin, 0, 0, 1)
+			fmt.Fprintf(&liens, "  - { de: %s, a: %s, distance: 1 }\n", de("boutique", i), id)
+		}
+		// Chaque chaîne est reliée à elle-même, et son dernier atelier à toutes les boutiques de la maison qui vendent son produit. Les
+		// fermes du joueur mènent aussi aux terrains : le blé et le lait du départ servent à la brioche.
+		for i, q := range tous {
+			for j, vers := range tous {
+				if q.proprietaire() != vers.proprietaire() {
+					continue
+				}
+				for _, m := range q.maillons() {
+					for _, k := range vers.maillons() {
+						p, _ := c.Produit(k.produit)
+						if slices.ContainsFunc(p.Recette, func(x domaine.Ingredient) bool { return x.Produit == m.produit }) && (i == j || q.maison == "joueur" && vers.maison == "") {
+							fmt.Fprintf(&liens, "  - { de: %s, a: %s }\n", de(m.produit, i), de(k.produit, j))
+						}
+					}
+				}
+				if slices.Contains(vers.rayons, q.dernier.produit) {
+					fmt.Fprintf(&liens, "  - { de: %s, a: %s }\n", de(q.dernier.produit, i), de("boutique", j))
+				}
+			}
 		}
 	}
 
@@ -281,7 +409,7 @@ maisons:
   - { id: brumeval, nom: Régie Brumeval, tresorerie: %d }
   - { id: vantour, nom: Comptoir Vantour, tresorerie: %d }
 
-noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques, enumerer(depart), 10_000*chezSoi, 10_000*rivales[0], 10_000*rivales[1])
+noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques, enumerer(depart), parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
 	f.Write(noeuds.Bytes())
 	f.WriteString("\nliens:\n")
 	f.Write(liens.Bytes())

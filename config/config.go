@@ -7,3 +7,8 @@ import _ "embed"
 //
 //go:embed produits.yaml
 var Produits []byte
+
+// Batiments donne les chiffres de chaque genre de bâtiment.
+//
+//go:embed batiments.yaml
+var Batiments []byte

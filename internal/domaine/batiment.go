@@ -1,5 +1,7 @@
 package domaine
 
+import "slices"
+
 // Genre dit à quoi sert un bâtiment.
 type Genre string
 
@@ -25,8 +27,8 @@ const (
 // Etats les donne tous.
 var Etats = []Etat{Marche, Manque, Plein, Sature}
 
-// NiveauMax est la plus grande taille d'un bâtiment.
-const NiveauMax = 5
+// RayonsMax est le nombre de produits qu'une boutique peut vendre.
+const RayonsMax = 4
 
 // joursDeStock est ce que chaque stock peut contenir, en journées de travail.
 const joursDeStock = 3
@@ -47,71 +49,91 @@ func (s *Stock) ajouter(quantite int, qualite float64) {
 	s.Quantite = total
 }
 
+// Rayon est un produit en vente dans une boutique, à son prix.
+type Rayon struct {
+	Stock
+	Prix    Centimes
+	Demande int // les clients de la veille
+	Fait    int // ceux qui ont été servis
+	Part    float64
+}
+
+// EnRupture dit si des clients sont repartis parce que le rayon était vide.
+func (r Rayon) EnRupture() bool { return r.Fait < r.Demande && r.Quantite == 0 }
+
 // Batiment est un maillon de la chaîne.
 type Batiment struct {
 	Id      string
 	Nom     string
 	Genre   Genre
-	Produit string // ce qu'il produit ou vend
+	Produit string // ce qu'il produit, vide pour une boutique
 	Niveau  int
-	Entrees []Stock // les ingrédients, ou ce qui est en rayon
+	Entrees []Stock // les ingrédients
 	Sortie  Stock   // vide pour une boutique
+	Rayons  []Rayon // pour une boutique seulement
 	Etat    Etat
-	Fait    int // produit ou vendu la veille
+	Fait    int // produit ou vendu la veille, tous rayons ensemble
 	// Ses comptes de la veille. Seule une boutique a des ventes.
 	Ventes   Centimes
 	Depenses Centimes
-	// Pour une boutique seulement.
-	Prix    Centimes
-	Demande int
-	Part    float64
 	// Alerte est le jour du dernier incident raconté dans le journal.
 	Alerte int
 }
 
-type fiche struct {
-	capacite int
-	frais    Centimes // par jour et par niveau
-	travaux  Centimes // pour passer du niveau 1 au niveau 2
+// Capacite est ce qu'il peut produire ou vendre en un jour. Un gros produit en demande plus ; une vente reste une vente.
+func (b Batiment) Capacite(c Catalogue) int {
+	p, _ := c.Produit(b.Produit)
+	return p.parTaille(c.Fiche(b.Genre).Capacite * b.Niveau)
 }
-
-func (g Genre) fiche() fiche {
-	switch g {
-	case Ferme:
-		return fiche{capacite: 1000, frais: Euros(100), travaux: Euros(12_000)}
-	case Atelier:
-		return fiche{capacite: 500, frais: Euros(200), travaux: Euros(18_000)}
-	default:
-		return fiche{capacite: 600, frais: Euros(150), travaux: Euros(15_000)}
-	}
-}
-
-// Capacite est ce qu'il peut produire ou vendre en un jour.
-func (b Batiment) Capacite() int { return b.Genre.fiche().capacite * b.Niveau }
 
 // Frais est ce qu'il coûte chaque jour, même arrêté.
-func (b Batiment) Frais() Centimes { return b.Genre.fiche().frais * Centimes(b.Niveau) }
+func (b Batiment) Frais(c Catalogue) Centimes { return c.Fiche(b.Genre).Frais * Centimes(b.Niveau) }
 
 // PrixAgrandir est le coût du niveau suivant. possible est faux au niveau maximal.
-func (b Batiment) PrixAgrandir() (prix Centimes, possible bool) {
-	return b.Genre.fiche().travaux * Centimes(b.Niveau), b.Niveau < NiveauMax
+func (b Batiment) PrixAgrandir(c Catalogue) (prix Centimes, possible bool) {
+	f := c.Fiche(b.Genre)
+	return f.Travaux * Centimes(b.Niveau), b.Niveau < f.NiveauMax
 }
 
 // PlaceSortie est ce que peut contenir le stock de sortie.
-func (b Batiment) PlaceSortie() int { return joursDeStock * b.Capacite() }
+func (b Batiment) PlaceSortie(c Catalogue) int { return joursDeStock * b.Capacite(c) }
 
-// PlaceEntree est ce que peut contenir le stock d'un ingrédient ou d'un rayon.
+// PlaceRayon est ce que peut contenir un rayon : ils se partagent la réserve.
+func (b Batiment) PlaceRayon(c Catalogue, produit string) int {
+	p, _ := c.Produit(produit)
+	return p.parTaille(joursDeStock * b.Capacite(c) / max(1, len(b.Rayons)))
+}
+
+// PlaceEntree est ce que peut contenir le stock d'un ingrédient.
 func (b Batiment) PlaceEntree(c Catalogue, produit string) int {
-	if b.Genre == Boutique {
-		return joursDeStock * b.Capacite()
-	}
 	p, _ := c.Produit(b.Produit)
 	for _, i := range p.Recette {
 		if i.Produit == produit {
-			return joursDeStock * b.Capacite() * i.Quantite
+			return joursDeStock * b.Capacite(c) * i.Quantite
 		}
 	}
 	return 0
+}
+
+// reserve donne le stock où arrive un produit, et sa place. Il est nul si le bâtiment n'en a pas besoin.
+func (b *Batiment) reserve(c Catalogue, produit string) (s *Stock, place int) {
+	for i := range b.Rayons {
+		if b.Rayons[i].Produit == produit {
+			return &b.Rayons[i].Stock, b.PlaceRayon(c, produit)
+		}
+	}
+	for i := range b.Entrees {
+		if b.Entrees[i].Produit == produit {
+			return &b.Entrees[i], b.PlaceEntree(c, produit)
+		}
+	}
+	return nil, 0
+}
+
+// Recoit dit s'il a besoin d'un produit, ou s'il le vend.
+func (b Batiment) Recoit(produit string) bool {
+	return slices.ContainsFunc(b.Entrees, func(s Stock) bool { return s.Produit == produit }) ||
+		slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit })
 }
 
 // savoirFaire est la qualité qu'apporte le bâtiment lui-même.

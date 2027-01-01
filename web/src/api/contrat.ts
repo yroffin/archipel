@@ -89,10 +89,16 @@ export interface VueDetails {
   readonly peutPayer: boolean
 }
 
-export interface VueEtal {
+export type Regard = 'prix' | 'qualite'
+
+export interface VueRayon {
+  readonly id: string
+  readonly produit: string
+  readonly regard: Regard
   readonly prix: number
   readonly prixReference: number
   readonly prixMaximal: number
+  readonly pas: number
   readonly cout: number
   readonly demande: number
   readonly part: number
@@ -107,7 +113,7 @@ export interface VueBatiment {
   readonly produit: string
   readonly niveau: number
   readonly details: VueDetails | null
-  readonly etal: VueEtal | null
+  readonly rayons: readonly VueRayon[]
 }
 
 export interface VueMaison {
@@ -132,6 +138,7 @@ export interface VuePart {
 
 export interface VueOffre {
   readonly boutique: string
+  readonly nom: string
   readonly maison: string
   readonly teinte: Teinte
   readonly produit: string
@@ -203,6 +210,7 @@ export interface DemandePartie {
 
 export interface DemandePrix {
   readonly batiment: string
+  readonly produit: string
   readonly prix: number
 }
 

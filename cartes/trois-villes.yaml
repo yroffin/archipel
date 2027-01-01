@@ -3,8 +3,8 @@ nom: Trois villes
 description: Un rival, trois centres-villes, et un quatrième qui sort de terre.
 
 maisons:
-  - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 20000 }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: 20000 }
+  - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 4000 }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: 4000 }
 
 noeuds:
   # Les centres-villes
@@ -23,9 +23,9 @@ noeuds:
   - { id: brumeval-boutique, genre: boutique, maison: brumeval, produit: pain, position: [0, -7.6] }
 
   # Ce qui apparaît en cours de partie
-  - { id: boutique-lanterne, genre: boutique, nom: Boutique du phare, produit: pain, a_vendre: 15000, apparait: 8, position: [9, 7] }
+  - { id: boutique-lanterne, genre: boutique, nom: Boutique du phare, produit: pain, a_vendre: 3000, apparait: 8, position: [9, 7] }
   - { id: les-salines, genre: ville, nom: Les Salines, habitants: 9000, apparait: 25, position: [14.8, 1] }
-  - { id: atelier-sud, genre: atelier, nom: Atelier du sud, produit: pain, a_vendre: 20000, apparait: 40, position: [12, 13] }
+  - { id: atelier-sud, genre: atelier, nom: Atelier du sud, produit: pain, a_vendre: 4000, apparait: 40, position: [12, 13] }
 
 liens:
   - { de: joueur-ferme, a: joueur-atelier }

@@ -22,7 +22,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits)
+	c, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,5 +79,15 @@ func TestUnePartieDAvantLesDeuxNiveauxEstReprise(t *testing.T) {
 	var forme int
 	if err := d.base.QueryRow("SELECT format FROM partie").Scan(&forme); err != nil || forme != format {
 		t.Errorf("réenregistrée au format %d, %v", forme, err)
+	}
+}
+
+func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
+	for avant, apres := range map[domaine.Centimes]domaine.Centimes{800: 160, 776: 155, 778: 156, 0: 0, -1200: -240, -778: -156, -1_000_003: -200_001} {
+		if c := avant; true {
+			if reduire(&c); c != apres {
+				t.Errorf("%d devient %d, attendu %d", avant, c, apres)
+			}
+		}
 	}
 }

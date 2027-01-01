@@ -17,7 +17,7 @@ Source unique des règles pour les agents de code. CLAUDE.md ne fait que l'impor
 - Les concurrents suivent les mêmes règles que le joueur et ne connaissent que ce qui est public.
 - L'argent est en centimes entiers (`Centimes`), jamais en nombre à virgule.
 - Même graine et mêmes ordres, même partie : le hasard passe par `Tirer`, et aucune règle ne boucle sur une map.
-- Les produits sont dans `config/produits.yaml`, chaque map dans un fichier de `cartes/`. L'id d'un produit ne change plus : les parties enregistrées s'en servent. Une partie garde sa propre copie de la map.
+- Les produits sont dans `config/produits.yaml`, les chiffres des bâtiments dans `config/batiments.yaml`, chaque map dans un fichier de `cartes/`. L'id d'un produit ne change plus : les parties enregistrées s'en servent. Une partie garde sa propre copie de la map.
 - Aucun id de nœud ni de maison n'est écrit dans le code : tout vient de la map.
 
 ## Les couches, vérifiées par internal/architecture

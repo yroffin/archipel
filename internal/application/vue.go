@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/yroffin/archipel/internal/domaine"
 )
@@ -110,6 +111,7 @@ type VuePart struct {
 // VueOffre est une boutique vue depuis une ville.
 type VueOffre struct {
 	Boutique string           `json:"boutique"`
+	Nom      string           `json:"nom"`
 	Maison   string           `json:"maison"`
 	Teinte   Teinte           `json:"teinte"`
 	Produit  string           `json:"produit"`
@@ -201,8 +203,8 @@ type VueBatiment struct {
 	Niveau  int           `json:"niveau"`
 	// Ce qui suit est nul chez un concurrent.
 	Details *VueDetails `json:"details"`
-	// Etal est nul ailleurs que dans une boutique.
-	Etal *VueEtal `json:"etal"`
+	// Rayons est vide ailleurs que dans une boutique.
+	Rayons []VueRayon `json:"rayons"`
 }
 
 // VueDetails est ce que seul le propriétaire connaît.
@@ -226,11 +228,15 @@ type VueStock struct {
 	Qualite  float64 `json:"qualite"`
 }
 
-// VueEtal est ce que voit n'importe quel client.
-type VueEtal struct {
+// VueRayon est un produit en vente, comme le voit n'importe quel client.
+type VueRayon struct {
+	Id            string           `json:"id"` // celui du produit
+	Produit       string           `json:"produit"`
+	Regard        domaine.Regard   `json:"regard"`
 	Prix          domaine.Centimes `json:"prix"`
 	PrixReference domaine.Centimes `json:"prixReference"`
 	PrixMaximal   domaine.Centimes `json:"prixMaximal"`
+	Pas           domaine.Centimes `json:"pas"` // entre deux prix du réglage
 	Cout          domaine.Centimes `json:"cout"`
 	Demande       int              `json:"demande"`
 	Part          float64          `json:"part"`
@@ -306,23 +312,38 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		if !ici {
 			continue
 		}
-		p, _ := v.catalogue.Produit(b.Produit)
-		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: p.Nom, Niveau: b.Niveau}
+		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: v.nommer(b.Produit), Niveau: b.Niveau, Rayons: []VueRayon{}}
 		if m.Joueur {
 			vb.Details = v.voirDetails(m, b)
 		}
 		if b.Genre == domaine.Boutique {
-			vb.Etal = &VueEtal{Prix: b.Prix, PrixReference: p.PrixReference, PrixMaximal: domaine.PrixMaximal * p.PrixReference,
-				Cout: v.catalogue.Cout(b.Produit), Demande: b.Demande, Part: b.Part}
+			var produits []string
+			for _, r := range b.Rayons {
+				p, _ := v.catalogue.Produit(r.Produit)
+				produits = append(produits, p.Id)
+				vb.Rayons = append(vb.Rayons, VueRayon{Id: p.Id, Produit: p.Nom, Regard: p.Regard, Prix: r.Prix, PrixReference: p.PrixReference,
+					PrixMaximal: domaine.PrixMaximal * p.PrixReference, Pas: p.PasDePrix(), Cout: v.catalogue.Cout(p.Id), Demande: r.Demande, Part: r.Part})
+			}
+			vb.Produit = v.nommer(produits...)
 		}
 		vue.Batiments = append(vue.Batiments, vb)
 	}
 	return vue
 }
 
+// nommer donne les noms de ces produits, à la suite.
+func (v *MondeVivant) nommer(produits ...string) string {
+	var noms []string
+	for _, id := range produits {
+		p, _ := v.catalogue.Produit(id)
+		noms = append(noms, p.Nom)
+	}
+	return strings.Join(noms, ", ")
+}
+
 func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment) *VueDetails {
-	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(), Frais: b.Frais(), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{}}
-	if prix, possible := b.PrixAgrandir(); possible {
+	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue), Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{}}
+	if prix, possible := b.PrixAgrandir(v.catalogue); possible {
 		d.PrixAgrandir, d.PeutPayer = &prix, m.Tresorerie >= prix
 	}
 	stock := func(s domaine.Stock, place int) {
@@ -332,8 +353,11 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment) *VueDeta
 	for _, s := range b.Entrees {
 		stock(s, b.PlaceEntree(v.catalogue, s.Produit))
 	}
+	for _, r := range b.Rayons {
+		stock(r.Stock, b.PlaceRayon(v.catalogue, r.Produit))
+	}
 	if b.Sortie.Produit != "" {
-		stock(b.Sortie, b.PlaceSortie())
+		stock(b.Sortie, b.PlaceSortie(v.catalogue))
 	}
 	return d
 }
@@ -378,16 +402,24 @@ func (c *VueCompteVille) ajouter(ventes, depenses domaine.Centimes) {
 	c.Resultat += ventes - depenses
 }
 
-// boutique cherche une boutique par son id.
-func (v *MondeVivant) boutique(id string) (m domaine.Maison, b domaine.Batiment, existe bool) {
-	for _, m := range v.monde.Maisons {
-		for _, b := range m.Batiments {
-			if b.Id == id {
-				return m, b, true
+// comptoir est une boutique et la maison à qui elle est.
+type comptoir struct {
+	maison   *domaine.Maison
+	boutique *domaine.Batiment
+}
+
+// comptoirs range les boutiques par id : les villes en cherchent des centaines.
+func (v *MondeVivant) comptoirs() map[string]comptoir {
+	tous := map[string]comptoir{}
+	for i := range v.monde.Maisons {
+		m := &v.monde.Maisons[i]
+		for j := range m.Batiments {
+			if b := &m.Batiments[j]; b.Genre == domaine.Boutique {
+				tous[b.Id] = comptoir{m, b}
 			}
 		}
 	}
-	return m, b, false
+	return tous
 }
 
 func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
@@ -409,12 +441,12 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 			terrains[n.Ville]++
 		}
 	}
-	vues := []VueVille{}
+	vues, comptoirs := []VueVille{}, v.comptoirs()
 	for _, ville := range v.monde.Villes {
 		if !pl.montre(ville.Id) {
 			continue
 		}
-		vue := v.voirVille(ville)
+		vue := v.voirVille(ville, comptoirs)
 		vue.X, vue.Z = pl.places[ville.Id].X, pl.places[ville.Id].Z
 		vue.Alertes, vue.Terrains = alertes[ville.Id], terrains[ville.Id]
 		if pl.niveaux == 2 && pl.ville == "" {
@@ -425,29 +457,40 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 	return vues
 }
 
-func (v *MondeVivant) voirVille(ville domaine.Ville) VueVille {
+func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]comptoir) VueVille {
 	vue := VueVille{Id: ville.Id, Nom: ville.Nom, Habitants: ville.Habitants, Besoins: []VueBesoin{}, Parts: []VuePart{}, Offres: []VueOffre{}}
-	besoin := 0
-	for _, p := range v.catalogue {
-		if n := ville.Besoin(p); n > 0 {
-			vue.Besoins = append(vue.Besoins, VueBesoin{Produit: p.Nom, Quantite: n})
-			besoin += n
+	clients, servi := map[string]int{}, 0 // servi : ce que veut la ville des produits que quelqu'un y vend
+	vues := map[string]bool{}
+	for _, p := range v.catalogue.Produits {
+		besoin, vendu := ville.Besoin(p), false
+		if besoin == 0 {
+			continue
 		}
-	}
-	clients := map[string]int{}
-	for _, r := range ville.Routes {
-		if m, b, existe := v.boutique(r.Boutique); existe && !m.Faillite {
-			p, _ := v.catalogue.Produit(b.Produit)
-			vue.Offres = append(vue.Offres, VueOffre{Boutique: b.Id, Maison: m.Nom, Teinte: v.teinte(m.Id), Produit: p.Nom, Distance: r.Distance, Prix: b.Prix, Part: r.Part})
-			clients[m.Id] += r.Clients
-			if m.Joueur {
+		vue.Besoins = append(vue.Besoins, VueBesoin{Produit: p.Nom, Quantite: besoin})
+		for _, r := range ville.Routes {
+			c, existe := comptoirs[r.Boutique]
+			if r.Produit != p.Id || !existe || c.maison.Faillite {
+				continue
+			}
+			for _, rayon := range c.boutique.Rayons {
+				if rayon.Produit == p.Id {
+					vue.Offres = append(vue.Offres, VueOffre{Boutique: r.Boutique, Nom: c.boutique.Nom, Maison: c.maison.Nom, Teinte: v.teinte(c.maison.Id), Produit: p.Nom, Distance: r.Distance, Prix: rayon.Prix, Part: r.Part})
+				}
+			}
+			vendu = true
+			clients[c.maison.Id] += r.Clients
+			if c.maison.Joueur && !vues[r.Boutique] {
+				vues[r.Boutique] = true
 				vue.Boutiques++
 			}
+		}
+		if vendu {
+			servi += besoin
 		}
 	}
 	for _, m := range v.monde.Maisons {
 		if n := clients[m.Id]; n > 0 {
-			vue.Parts = append(vue.Parts, VuePart{Teinte: v.teinte(m.Id), Part: float64(n) / float64(max(1, besoin))})
+			vue.Parts = append(vue.Parts, VuePart{Teinte: v.teinte(m.Id), Part: float64(n) / float64(max(1, servi))})
 		}
 	}
 	return vue
@@ -465,33 +508,37 @@ func (v *MondeVivant) voirLiens(pl plateau) []VueLien {
 			if de == nil || a == nil {
 				continue
 			}
-			for _, s := range a.Entrees {
-				if de.Sortie.Produit == s.Produit {
-					p, _ := v.catalogue.Produit(s.Produit)
-					lien := VueLien{De: de.Id, A: a.Id, Teinte: v.teinte(m.Id), Produit: p.Nom}
-					if m.Joueur {
-						lien.Quantite = new(int)
-						for _, f := range m.Flux {
-							if f.De == de.Id && f.A == a.Id {
-								*lien.Quantite += f.Quantite
-							}
-						}
-					}
-					liens = append(liens, lien)
-				}
-			}
-		}
-	}
-	for _, ville := range v.monde.Villes {
-		for _, r := range ville.Routes {
-			if !pl.montre(ville.Id) || !pl.montre(r.Boutique) {
+			if !a.Recoit(de.Sortie.Produit) {
 				continue
 			}
-			if m, b, existe := v.boutique(r.Boutique); existe {
-				p, _ := v.catalogue.Produit(b.Produit)
-				ventes := r.Ventes
-				liens = append(liens, VueLien{De: b.Id, A: ville.Id, Teinte: v.teinte(m.Id), Produit: p.Nom, Quantite: &ventes})
+			lien := VueLien{De: de.Id, A: a.Id, Teinte: v.teinte(m.Id), Produit: v.nommer(de.Sortie.Produit)}
+			if m.Joueur {
+				lien.Quantite = new(int)
+				for _, f := range m.Flux {
+					if f.De == de.Id && f.A == a.Id {
+						*lien.Quantite += f.Quantite
+					}
+				}
 			}
+			liens = append(liens, lien)
+		}
+	}
+	comptoirs := v.comptoirs()
+	for _, ville := range v.monde.Villes {
+		fait := map[string]int{} // le lien de chaque boutique : tous ses rayons y passent
+		for _, r := range ville.Routes {
+			c, existe := comptoirs[r.Boutique]
+			if !existe || !pl.montre(ville.Id) || !pl.montre(r.Boutique) {
+				continue
+			}
+			if i, deja := fait[r.Boutique]; deja {
+				liens[i].Produit += ", " + v.nommer(r.Produit)
+				*liens[i].Quantite += r.Ventes
+				continue
+			}
+			ventes := r.Ventes
+			fait[r.Boutique] = len(liens)
+			liens = append(liens, VueLien{De: r.Boutique, A: ville.Id, Teinte: v.teinte(c.maison.Id), Produit: v.nommer(r.Produit), Quantite: &ventes})
 		}
 	}
 	return liens
@@ -537,10 +584,13 @@ func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 		if !ici {
 			continue
 		}
-		p, _ := v.catalogue.Produit(n.Produit)
-		futur := domaine.Batiment{Genre: n.Genre, Niveau: max(1, n.Niveau)}
-		terrains = append(terrains, VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, Produit: p.Nom, X: ou.X, Z: ou.Z,
-			Prix: n.AVendre, PeutPayer: caisse >= n.AVendre, Capacite: futur.Capacite(), Frais: futur.Frais()})
+		produits := []string{n.Produit}
+		if n.Genre == domaine.Boutique {
+			produits = n.EnRayon()
+		}
+		futur := domaine.Batiment{Genre: n.Genre, Produit: n.Produit, Niveau: max(1, n.Niveau)}
+		terrains = append(terrains, VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, Produit: v.nommer(produits...), X: ou.X, Z: ou.Z,
+			Prix: n.AVendre, PeutPayer: caisse >= n.AVendre, Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue)})
 	}
 	return terrains
 }

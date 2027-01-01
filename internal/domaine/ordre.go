@@ -2,6 +2,7 @@ package domaine
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -19,18 +20,19 @@ var (
 // PrixMaximal est le plus haut prix permis, en nombre de fois le prix de référence.
 const PrixMaximal = 3
 
-// FixerPrix change le prix d'une boutique du joueur.
-func FixerPrix(c Catalogue, avant Monde, id string, prix Centimes) (Monde, error) {
+// FixerPrix change le prix d'un produit dans une boutique du joueur.
+func FixerPrix(c Catalogue, avant Monde, id, produit string, prix Centimes) (Monde, error) {
 	return agir(avant, id, func(m *Monde, _ *Maison, b *Batiment) error {
-		if b.Genre != Boutique {
+		i := slices.IndexFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit })
+		if i < 0 {
 			return ErrPrix
 		}
-		p, _ := c.Produit(b.Produit)
+		p, _ := c.Produit(produit)
 		if prix <= 0 || prix > PrixMaximal*p.PrixReference {
 			return ErrPrix
 		}
-		if prix != b.Prix {
-			b.Prix = prix
+		if prix != b.Rayons[i].Prix {
+			b.Rayons[i].Prix = prix
 			m.noter("%s : vous vendez votre %s à %v.", m.situer(b.Id), minuscule(p.Nom), prix)
 		}
 		return nil
@@ -38,9 +40,9 @@ func FixerPrix(c Catalogue, avant Monde, id string, prix Centimes) (Monde, error
 }
 
 // Agrandir monte d'un niveau un bâtiment du joueur.
-func Agrandir(avant Monde, id string) (Monde, error) {
+func Agrandir(c Catalogue, avant Monde, id string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
-		prix, possible := b.PrixAgrandir()
+		prix, possible := b.PrixAgrandir(c)
 		if !possible {
 			return ErrNiveauMax
 		}

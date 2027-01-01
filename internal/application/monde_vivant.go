@@ -162,16 +162,16 @@ func (v *MondeVivant) ChangerVitesse(vitesse int) error {
 	return nil
 }
 
-// FixerPrix change le prix d'une boutique du joueur.
-func (v *MondeVivant) FixerPrix(batiment string, prix domaine.Centimes) error {
+// FixerPrix change le prix d'un produit dans une boutique du joueur.
+func (v *MondeVivant) FixerPrix(batiment, produit string, prix domaine.Centimes) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
-		return domaine.FixerPrix(v.catalogue, m, batiment, prix)
+		return domaine.FixerPrix(v.catalogue, m, batiment, produit, prix)
 	})
 }
 
 // Agrandir lance des travaux dans un bâtiment du joueur.
 func (v *MondeVivant) Agrandir(batiment string) error {
-	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Agrandir(m, batiment) })
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Agrandir(v.catalogue, m, batiment) })
 }
 
 // Acheter construit sur un terrain à vendre.

@@ -1,9 +1,6 @@
 package domaine
 
-import (
-	"math"
-	"slices"
-)
+import "math"
 
 // peineDistance est ce que perd l'attrait d'une boutique à chaque étape de plus.
 const peineDistance = 0.25
@@ -16,18 +13,14 @@ type Ville struct {
 	Routes    []Route
 }
 
-// Route relie une ville à une boutique ouverte, et garde ce qui s'y est passé la veille.
+// Route relie une ville à un rayon d'une boutique ouverte, et garde ce qui s'y est passé la veille.
 type Route struct {
 	Boutique string
+	Produit  string
 	Distance int
 	Clients  int     // ceux qui ont choisi cette boutique
 	Ventes   int     // ceux qui ont été servis
 	Part     float64 // des clients de la ville
-}
-
-// sert dit si une boutique a une route vers cette ville.
-func (v Ville) sert(boutique string) bool {
-	return slices.ContainsFunc(v.Routes, func(r Route) bool { return r.Boutique == boutique })
 }
 
 // Besoin est ce que la ville veut d'un produit chaque jour.

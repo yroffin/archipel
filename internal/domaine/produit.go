@@ -3,6 +3,7 @@ package domaine
 import (
 	"errors"
 	"fmt"
+	"slices"
 )
 
 // Centimes compte l'argent, toujours en entiers. Un euro vaut 100 centimes.
@@ -31,17 +32,68 @@ type Produit struct {
 	Nom     string
 	Travail Centimes
 	Recette []Ingredient
+	// Taille est la place et le travail que demande une unité. Nulle, elle vaut 1 : un pain.
+	Taille int
 	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas.
 	PrixReference Centimes
 	Besoin        int
+	Regard        Regard // vide, lui aussi, pour ce qui ne se vend pas
 }
 
-// Catalogue est la liste de tous les produits.
-type Catalogue []Produit
+// parTaille réduit une capacité comptée en pains à celle de ce produit.
+func (p Produit) parTaille(capacite int) int { return capacite / max(1, p.Taille) }
+
+// Regard est ce que les clients d'un produit regardent surtout.
+type Regard string
+
+const (
+	RegardPrix    Regard = "prix"
+	RegardQualite Regard = "qualite"
+)
+
+// Regards les donne tous.
+var Regards = []Regard{RegardPrix, RegardQualite}
+
+// PasDePrix est l'écart entre deux prix voisins d'un réglage : assez fin pour compter, assez grand pour se voir.
+func (p Produit) PasDePrix() Centimes {
+	switch {
+	case p.PrixReference < Euros(10):
+		return 5
+	case p.PrixReference < Euros(100):
+		return 50
+	default:
+		return Euros(5)
+	}
+}
+
+// Catalogue est ce qui se règle sans toucher aux règles : tous les produits, et les chiffres des bâtiments.
+type Catalogue struct {
+	Produits  []Produit
+	Batiments []Fiche // une par genre
+}
+
+// Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Tous sauf NiveauMax sont multipliés par le niveau.
+type Fiche struct {
+	Genre     Genre
+	Capacite  int
+	Frais     Centimes // par jour
+	Travaux   Centimes // pour passer au niveau suivant
+	NiveauMax int
+}
+
+// Fiche donne celle d'un genre. Verifier garantit que chacun a la sienne.
+func (c Catalogue) Fiche(g Genre) Fiche {
+	for _, f := range c.Batiments {
+		if f.Genre == g {
+			return f
+		}
+	}
+	return Fiche{}
+}
 
 // Produit cherche un produit par son id.
 func (c Catalogue) Produit(id string) (Produit, bool) {
-	for _, p := range c {
+	for _, p := range c.Produits {
 		if p.Id == id {
 			return p, true
 		}
@@ -59,25 +111,33 @@ func (c Catalogue) Cout(id string) Centimes {
 	return total
 }
 
-// Verifier refuse un catalogue avec lequel on ne peut pas jouer. Un ingrédient se déclare avant ce qui l'utilise,
-// ce qui interdit les recettes en boucle.
-func (c Catalogue) Verifier() error {
-	if len(c) == 0 {
+// Verifier refuse un catalogue avec lequel on ne peut pas jouer.
+func (c Catalogue) Verifier() error { return errors.Join(c.verifierProduits(), c.verifierBatiments()) }
+
+// Un ingrédient se déclare avant ce qui l'utilise, ce qui interdit les recettes en boucle.
+func (c Catalogue) verifierProduits() error {
+	if len(c.Produits) == 0 {
 		return errors.New("aucun produit")
 	}
-	for rang, p := range c {
-		avant := c[:rang]
+	for rang, p := range c.Produits {
+		avant := Catalogue{Produits: c.Produits[:rang]}
 		if p.Id == "" || p.Nom == "" {
 			return fmt.Errorf("produit %d : il faut un id et un nom", rang+1)
 		}
 		if _, deja := avant.Produit(p.Id); deja {
 			return fmt.Errorf("%s : déclaré deux fois", p.Id)
 		}
-		if p.Travail <= 0 || p.PrixReference < 0 || p.Besoin < 0 {
-			return fmt.Errorf("%s : montant ou besoin impossible", p.Id)
+		if p.Travail <= 0 || p.PrixReference < 0 || p.Besoin < 0 || p.Taille < 0 {
+			return fmt.Errorf("%s : montant, besoin ou taille impossible", p.Id)
 		}
 		if (p.PrixReference > 0) != (p.Besoin > 0) {
 			return fmt.Errorf("%s : prix_reference et besoin vont ensemble", p.Id)
+		}
+		if p.Besoin > 0 && !slices.Contains(Regards, p.Regard) {
+			return fmt.Errorf("%s : clients doit être prix ou qualite", p.Id)
+		}
+		if p.Besoin == 0 && p.Regard != "" {
+			return fmt.Errorf("%s : clients ne sert que pour ce qui se vend", p.Id)
 		}
 		for _, i := range p.Recette {
 			if _, connu := avant.Produit(i.Produit); !connu || i.Quantite <= 0 {
@@ -86,4 +146,28 @@ func (c Catalogue) Verifier() error {
 		}
 	}
 	return nil
+}
+
+func (c Catalogue) verifierBatiments() error {
+	var fautes []error
+	for i, f := range c.Batiments {
+		if !slices.Contains(Genres, f.Genre) {
+			fautes = append(fautes, fmt.Errorf("le genre %q n'existe pas", f.Genre))
+		}
+		if slices.ContainsFunc(c.Batiments[:i], func(autre Fiche) bool { return autre.Genre == f.Genre }) {
+			fautes = append(fautes, fmt.Errorf("%s : déclaré deux fois", f.Genre))
+		}
+		if f.Frais < 0 || f.Travaux < 0 {
+			fautes = append(fautes, fmt.Errorf("%s : un montant ne peut pas être négatif", f.Genre))
+		}
+		if f.Capacite <= 0 || f.NiveauMax < 1 {
+			fautes = append(fautes, fmt.Errorf("%s : il faut une capacité et un niveau_max d'au moins 1", f.Genre))
+		}
+	}
+	for _, g := range Genres {
+		if c.Fiche(g).Genre == "" {
+			fautes = append(fautes, fmt.Errorf("il manque le genre %q", g))
+		}
+	}
+	return errors.Join(fautes...)
 }

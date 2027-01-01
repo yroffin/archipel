@@ -5,9 +5,9 @@ nom: Deux rives
 description: Cent villes le long d'un fleuve, deux maisons pour les servir, et une troisième qui s'installe à partir du jour 30.
 
 maisons:
-  - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 510000 }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: 660000 }
-  - { id: vantour, nom: Comptoir Vantour, tresorerie: 990000 }
+  - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 102000 }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: 132000 }
+  - { id: vantour, nom: Comptoir Vantour, tresorerie: 198000 }
 
 noeuds:
   # La rive gauche : les villes

@@ -9,10 +9,14 @@ import (
 	"github.com/yroffin/archipel/internal/domaine"
 )
 
-var essai = domaine.Catalogue{
+var essai = domaine.Catalogue{Produits: []domaine.Produit{
 	{Id: "ble", Nom: "Blé", Travail: 200},
-	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250},
-}
+	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix},
+}, Batiments: []domaine.Fiche{
+	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, Travaux: 1_200_000, NiveauMax: 5},
+	{Genre: domaine.Atelier, Capacite: 500, Frais: 20_000, Travaux: 1_800_000, NiveauMax: 5},
+	{Genre: domaine.Boutique, Capacite: 600, Frais: 15_000, Travaux: 1_500_000, NiveauMax: 5},
+}}
 
 type maps []CarteLue
 
@@ -102,7 +106,7 @@ func TestLeTempsAttendUnePageEtLaFinDeLaPause(t *testing.T) {
 func TestUnOrdreEstObeiEnPauseEtEnregistre(t *testing.T) {
 	d := &memoire{}
 	v := ouvrir(t, d)
-	if err := v.FixerPrix("joueur-boutique", 900); err != nil {
+	if err := v.FixerPrix("joueur-boutique", "pain", 900); err != nil {
 		t.Fatal(err)
 	}
 	d.panne = errors.New("disque plein")
@@ -118,7 +122,7 @@ func TestUnOrdreEstObeiEnPauseEtEnregistre(t *testing.T) {
 	if d.nombre != 1 {
 		t.Errorf("%d sauvegardes", d.nombre)
 	}
-	if e := ouvrir(t, d).voir(""); e.Maisons[0].Batiments[2].Etal.Prix != 900 {
+	if e := ouvrir(t, d).voir(""); e.Maisons[0].Batiments[2].Rayons[0].Prix != 900 {
 		t.Error("le prix est perdu")
 	}
 }
@@ -130,7 +134,7 @@ func TestLesComptesDuRivalRestentSecrets(t *testing.T) {
 			t.Errorf("%+v", l)
 		}
 	}
-	if rival.Comptes != nil || rival.Batiments[0].Details != nil || rival.Batiments[2].Etal == nil {
+	if rival.Comptes != nil || rival.Batiments[0].Details != nil || len(rival.Batiments[2].Rayons) != 1 {
 		t.Errorf("%+v", rival)
 	}
 }

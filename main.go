@@ -42,9 +42,9 @@ func lancer(adresse, fichier, dossier string) (err error) {
 	ctx, oublier := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer oublier()
 
-	produits, err := catalogue.Lire(config.Produits)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
-		return fmt.Errorf("config/produits.yaml : %w", err)
+		return fmt.Errorf("dossier config : %w", err)
 	}
 	// Les maps du dossier passent devant celles du programme : on peut en créer sans rien reconstruire.
 	maps := catalogue.Cartes{Produits: produits, Dossiers: []fs.FS{cartes.Fichiers, os.DirFS(dossier)}}

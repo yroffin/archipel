@@ -1,9 +1,10 @@
-import type { VueVille } from '../api/contrat'
+import type { VueBesoin, VueOffre, VueVille } from '../api/contrat'
 import { euros, nombre, pourcent } from '../textes'
 
-/** Un centre-ville : ce qu'il veut, et où vont ses clients. */
+/** Un centre-ville : ce qu'il veut, et où vont ses clients, produit par produit. */
 export function FicheVille({ ville, onFermer }: { ville: VueVille; onFermer: () => void }) {
-  const personne = 1 - ville.offres.reduce((total, o) => total + o.part, 0)
+  const vendus = ville.besoins.filter((b) => ville.offres.some((o) => o.produit === b.produit))
+  const absents = ville.besoins.filter((b) => !vendus.includes(b))
   return (
     <aside className="panneau fiche" aria-label="Centre-ville choisi">
       <header>
@@ -13,20 +14,28 @@ export function FicheVille({ ville, onFermer }: { ville: VueVille; onFermer: () 
         </div>
         <button type="button" onClick={onFermer}>Fermer</button>
       </header>
-      <p>Besoins par jour : {ville.besoins.map((b) => `${b.produit.toLocaleLowerCase('fr')} ${nombre(b.quantite)}`).join(', ')}.</p>
-      <table className="offres">
-        <thead><tr><th>Boutique</th><th>Distance</th><th>Prix</th><th>Clients</th></tr></thead>
-        <tbody>
-          {ville.offres.map((o) => (
-            <tr key={o.boutique}>
-              <td><span className={`puce ${o.teinte}`} />{o.teinte === 'joueur' ? 'Vous' : o.maison}</td>
-              <td>{o.distance}</td><td>{euros(o.prix)}</td><td>{pourcent(o.part)}</td>
-            </tr>
-          ))}
-          <tr><td>N’achètent rien</td><td /><td /><td>{pourcent(personne)}</td></tr>
-        </tbody>
-      </table>
+      {vendus.map((b) => <Concurrence key={b.produit} besoin={b} offres={ville.offres.filter((o) => o.produit === b.produit)} />)}
+      {absents.length > 0 && <p>Personne ne vend ici : {absents.map((b) => `${b.produit.toLocaleLowerCase('fr')} (${nombre(b.quantite)} par jour)`).join(', ')}.</p>}
       <p className="discret">Plus une boutique est loin, moins elle attire : un prix plus bas ou une meilleure qualité peuvent compenser.</p>
     </aside>
+  )
+}
+
+function Concurrence({ besoin, offres }: { besoin: VueBesoin; offres: readonly VueOffre[] }) {
+  const personne = 1 - offres.reduce((total, o) => total + o.part, 0)
+  return (
+    <table className="offres">
+      <caption><strong>{besoin.produit}</strong> <span className="discret">{nombre(besoin.quantite)} par jour</span></caption>
+      <thead><tr><th>Boutique</th><th>Distance</th><th>Prix</th><th>Clients</th></tr></thead>
+      <tbody>
+        {offres.map((o) => (
+          <tr key={o.boutique} title={`${o.maison}, ${o.nom}`}>
+            <td><span className={`puce ${o.teinte}`} />{o.teinte === 'joueur' ? 'Vous' : o.maison}</td>
+            <td>{o.distance}</td><td>{euros(o.prix)}</td><td>{pourcent(o.part)}</td>
+          </tr>
+        ))}
+        <tr><td>N’achètent rien</td><td /><td /><td>{pourcent(personne)}</td></tr>
+      </tbody>
+    </table>
   )
 }

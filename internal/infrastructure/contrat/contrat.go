@@ -20,6 +20,7 @@ var valeurs = map[reflect.Type]string{
 	reflect.TypeFor[domaine.Genre]():      mots(append(slices.Clone(domaine.Genres), domaine.CentreVille)),
 	reflect.TypeFor[application.Teinte](): mots(application.Teintes),
 	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
+	reflect.TypeFor[domaine.Regard]():     mots(domaine.Regards),
 }
 
 // noms évite que deux types Go de même nom se confondent.

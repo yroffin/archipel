@@ -27,7 +27,7 @@ Ce qui tranche en cas de doute :
 | 0000 | Jouer sous un nom définitif, et compter en euros | petite | | fait |
 | **1. Des chaînes variées** | | | | |
 | 0001 | Voir quelle ville et quel bâtiment rapportent ou perdent | petite | 0000 | fait |
-| 0002 | Vendre plusieurs produits par boutique, avec de nouvelles chaînes | grande | 0001 | à faire |
+| 0002 | Vendre plusieurs produits par boutique, avec de nouvelles chaînes | grande | 0001 | fait |
 | 0003 | Choisir ce que l'on construit, changer de produit, revendre | moyenne | 0002 | à faire |
 | 0004 | Extraire sable, argile et gaz, et en faire de la vaisselle et des carafes | moyenne | 0002, 0003 | à faire |
 | 0005 | Croiser les chaînes : 32 produits dont 14 vendus, des matières partagées | grande | 0004 | à faire |
@@ -75,7 +75,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | --- | --- | --- |
 | Produits, recettes, prix habituels, besoins | `config/produits.yaml` | fait |
 | Maps : maisons, nœuds, liens, puis gisements et objectifs | `cartes/*.yaml` | fait, à compléter en 0004 et 0008 |
-| Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | en Go aujourd'hui, à sortir en 0002 |
+| Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | fait |
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
 | Transport, publicité, banque, bourse | un fichier par sujet dans `config/` | avec leur étape |
 

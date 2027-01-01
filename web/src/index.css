@@ -38,7 +38,8 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 
 .comptes { top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; width: min(620px, calc(100% - 24px)); max-height: 84vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .comptes header { display: flex; justify-content: space-between; align-items: center; }
-.comptes caption { text-align: left; padding-bottom: 4px; }
+.offres caption { text-align: left; padding-bottom: 4px; }
+.rayons .lien[aria-pressed='true'] { background: none; color: var(--c-accent); text-decoration: underline; text-underline-offset: 4px; }
 .comptes tfoot td { font-weight: 650; }
 .lien { min-height: 28px; padding: 0; background: none; border: 0; border-radius: 4px; color: var(--c-accent); text-align: left; white-space: normal; }
 .lien:hover { text-decoration: underline; }
@@ -55,7 +56,8 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .echelle { display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .bornes { display: flex; justify-content: space-between; margin-right: 124px; }
 
-.fiche { top: 92px; right: 12px; width: 330px; max-height: calc(100% - 104px); overflow: auto; display: grid; gap: 12px; }
+.fiche { top: 92px; right: 12px; width: 330px; max-height: calc(100% - 104px); overflow: auto; scrollbar-width: thin; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.fiche .offres td:first-child { white-space: normal; }
 .fiche header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 .fiche dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
 .fiche dd { text-align: right; font-weight: 600; }
@@ -79,6 +81,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .offres th:first-child, .offres td:first-child { text-align: left; }
 .gauche table { width: 100%; border-collapse: collapse; margin-top: 6px; }
 .gauche th { font-size: 12px; font-weight: 500; color: var(--c-discret); text-align: right; }
+.gauche th[scope='rowgroup'] { padding-top: 8px; font-size: 13px; font-weight: 650; color: var(--c-texte); }
 .gauche td { text-align: right; padding: 4px 0 4px 6px; white-space: nowrap; border-top: 1px solid var(--c-bord); }
 .gauche th:first-child, .gauche td:first-child { text-align: left; padding-left: 0; white-space: normal; }
 .puce { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; background: var(--c-rival); }

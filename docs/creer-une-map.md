@@ -14,8 +14,8 @@ nom: Le petit port
 description: Une ville, un rival, et un phare à conquérir.
 
 maisons:
-  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
-  - { id: rival, nom: Les Frères Corbin, tresorerie: 20000 }
+  - { id: moi, nom: Ma maison, joueur: true, tresorerie: 4000 }
+  - { id: rival, nom: Les Frères Corbin, tresorerie: 4000 }
 
 noeuds:
   - { id: port, genre: ville, nom: Le Port, habitants: 15000 }
@@ -30,7 +30,7 @@ noeuds:
 
   # Le jour 10, une ville sort de terre, et un terrain est à vendre à côté.
   - { id: phare, genre: ville, nom: Le Phare, habitants: 8000, apparait: 10 }
-  - { id: boutique-phare, genre: boutique, nom: Boutique du phare, produit: pain, apparait: 10, a_vendre: 12000 }
+  - { id: boutique-phare, genre: boutique, nom: Boutique du phare, produit: pain, apparait: 10, a_vendre: 2400 }
 
 liens:
   - { de: ma-ferme, a: mon-atelier }
@@ -53,7 +53,8 @@ liens:
 | `joueur` | `true` pour la vôtre, une seule par map |
 | `tresorerie` | en euros |
 
-Quatre maisons au plus.
+Quatre maisons au plus. Un pain vaut 1,60 € : avec 4 000 €, une maison remplit les réserves d'une chaîne de pain. Une chaîne plus longue ou
+plus chère en demande davantage.
 
 ## Les nœuds
 
@@ -64,6 +65,7 @@ Quatre maisons au plus.
 | `nom` | facultatif, sauf pour une ville |
 | `maison` | à qui est le bâtiment ; pas pour une ville ni un terrain à vendre |
 | `produit` | ce qu'il produit ou vend : un id de `config/produits.yaml` |
+| `produits` | pour une boutique qui a plusieurs rayons, à la place de `produit` : `[pain, fromage]`, quatre au plus |
 | `ville` | la ville où est le bâtiment, pour une map à deux niveaux |
 | `habitants` | pour une ville |
 | `niveau` | de 1 à 5, facultatif |
@@ -112,7 +114,7 @@ Laisser le terrain plat à moins de 3 unités d'une ville, sinon son socle s'enf
 
 - **À une date** : `apparait: 30` le fait arriver le jour 30. Cela marche pour tous les genres : une ville, ou toute la chaîne
   d'un nouveau concurrent, nœud par nœud.
-- **Par achat** : `a_vendre: 15000` en fait un terrain, que le joueur peut construire pour 15 000 euros. Avec `apparait`, il est
+- **Par achat** : `a_vendre: 3000` en fait un terrain, que le joueur peut construire pour 3 000 euros. Avec `apparait`, il est
   en vente à partir de ce jour.
 
 Sur une map à deux niveaux, un bâtiment n'apparaît pas avant sa ville. Ses liens s'ouvrent quand les deux bouts sont là.

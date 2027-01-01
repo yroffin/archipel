@@ -9,10 +9,15 @@ import (
 	"testing"
 )
 
-var essai = Catalogue{
+// Les chiffres de ces tests sont les leurs : régler le jeu ne les change pas.
+var essai = Catalogue{Produits: []Produit{
 	{Id: "ble", Nom: "Blé", Travail: Euros(2)},
-	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250},
-}
+	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
+}, Batiments: []Fiche{
+	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), Travaux: Euros(12_000), NiveauMax: 5},
+	{Genre: Atelier, Capacite: 500, Frais: Euros(200), Travaux: Euros(18_000), NiveauMax: 5},
+	{Genre: Boutique, Capacite: 600, Frais: Euros(150), Travaux: Euros(15_000), NiveauMax: 5},
+}}
 
 // carte a deux villes, une chaîne par maison, une seconde boutique à acheter le jour 3 et une ville le jour 10.
 var carte = Carte{Id: "essai", Nom: "Essai",
@@ -57,7 +62,7 @@ func batiment(m *Monde, id string) *Batiment {
 
 // Les chiffres du document de conception.
 func TestPartsDeMarche(t *testing.T) {
-	normal, cher := attrait(0.5, 0.3, Euros(8), Euros(8)), attrait(0.5, 0.3, 960, Euros(8))
+	normal, cher := essai.Produits[1].attrait(0.5, 0.3, Euros(8)), essai.Produits[1].attrait(0.5, 0.3, 960)
 	for _, cas := range []struct {
 		nom      string
 		attraits []float64
@@ -90,12 +95,12 @@ func TestCoutDuPain(t *testing.T) {
 
 func TestUneHausseDePrixFaitPerdreDesClients(t *testing.T) {
 	m := NouveauMonde(essai, carte, 1)
-	cher, err := FixerPrix(essai, m, "joueur-boutique", 960)
+	cher, err := FixerPrix(essai, m, "joueur-boutique", "pain", 960)
 	if err != nil {
 		t.Fatal(err)
 	}
 	m, cher = vivre(m, 1), vivre(cher, 1)
-	if a, b := batiment(&m, "joueur-boutique").Demande, batiment(&cher, "joueur-boutique").Demande; b >= a {
+	if a, b := batiment(&m, "joueur-boutique").Rayons[0].Demande, batiment(&cher, "joueur-boutique").Rayons[0].Demande; b >= a {
 		t.Errorf("%d clients au prix normal, %d plus cher", a, b)
 	}
 }
@@ -139,12 +144,12 @@ func TestJourneeNeTouchePasLeMondeRecu(t *testing.T) {
 }
 
 func TestLeRivalRepondAuxPrix(t *testing.T) {
-	m, err := FixerPrix(essai, NouveauMonde(essai, carte, 1), "joueur-boutique", 750)
+	m, err := FixerPrix(essai, NouveauMonde(essai, carte, 1), "joueur-boutique", "pain", 750)
 	if err != nil {
 		t.Fatal(err)
 	}
 	m = vivre(m, 60)
-	if p := batiment(&m, "brumeval-boutique").Prix; p >= Euros(8) || p < 575 {
+	if p := batiment(&m, "brumeval-boutique").Rayons[0].Prix; p >= Euros(8) || p < 575 {
 		t.Errorf("la régie vend à %v", p)
 	}
 }
@@ -160,7 +165,7 @@ func TestLesComptesTombentJuste(t *testing.T) {
 				t.Fatalf("jour %d, %s : écart de %v", n.Jour, a.Nom, ecart)
 			}
 			for _, b := range a.Batiments {
-				if b.Sortie.Quantite < 0 || b.Sortie.Quantite > b.PlaceSortie() || b.Fait < 0 {
+				if b.Sortie.Quantite < 0 || b.Sortie.Quantite > b.PlaceSortie(essai) || b.Fait < 0 {
 					t.Fatalf("jour %d, %s : %+v", n.Jour, b.Id, b)
 				}
 				for _, s := range b.Entrees {
@@ -187,7 +192,7 @@ func TestFaillite(t *testing.T) {
 	if jour := m.Jour; vivre(m, 3).Jour != jour {
 		t.Error("le temps avance après la fin")
 	}
-	if _, err := Agrandir(m, "joueur-ferme"); !errors.Is(err, ErrFinie) {
+	if _, err := Agrandir(essai, m, "joueur-ferme"); !errors.Is(err, ErrFinie) {
 		t.Errorf("ordre accepté : %v", err)
 	}
 }
@@ -197,18 +202,18 @@ func TestOrdresRefuses(t *testing.T) {
 	pauvre := m.Copie()
 	pauvre.Maisons[0].Tresorerie = 0
 	grand := m.Copie()
-	batiment(&grand, "joueur-ferme").Niveau = NiveauMax
+	batiment(&grand, "joueur-ferme").Niveau = 5
 	for nom, cas := range map[string]struct {
 		ordre   func() (Monde, error)
 		attendu error
 	}{
-		"chez le rival":     {func() (Monde, error) { return Agrandir(m, "brumeval-ferme") }, ErrBatiment},
-		"sans argent":       {func() (Monde, error) { return Agrandir(pauvre, "joueur-ferme") }, ErrArgent},
-		"trop grand":        {func() (Monde, error) { return Agrandir(grand, "joueur-ferme") }, ErrNiveauMax},
-		"prix nul":          {func() (Monde, error) { return FixerPrix(essai, m, "joueur-boutique", 0) }, ErrPrix},
-		"prix fou":          {func() (Monde, error) { return FixerPrix(essai, m, "joueur-boutique", Euros(25)) }, ErrPrix},
-		"prix d'une ferme":  {func() (Monde, error) { return FixerPrix(essai, m, "joueur-ferme", Euros(8)) }, ErrPrix},
-		"bâtiment inconnu ": {func() (Monde, error) { return Agrandir(m, "lune") }, ErrBatiment},
+		"chez le rival":     {func() (Monde, error) { return Agrandir(essai, m, "brumeval-ferme") }, ErrBatiment},
+		"sans argent":       {func() (Monde, error) { return Agrandir(essai, pauvre, "joueur-ferme") }, ErrArgent},
+		"trop grand":        {func() (Monde, error) { return Agrandir(essai, grand, "joueur-ferme") }, ErrNiveauMax},
+		"prix nul":          {func() (Monde, error) { return FixerPrix(essai, m, "joueur-boutique", "pain", 0) }, ErrPrix},
+		"prix fou":          {func() (Monde, error) { return FixerPrix(essai, m, "joueur-boutique", "pain", Euros(25)) }, ErrPrix},
+		"prix d'une ferme":  {func() (Monde, error) { return FixerPrix(essai, m, "joueur-ferme", "pain", Euros(8)) }, ErrPrix},
+		"bâtiment inconnu ": {func() (Monde, error) { return Agrandir(essai, m, "lune") }, ErrBatiment},
 	} {
 		if _, err := cas.ordre(); !errors.Is(err, cas.attendu) {
 			t.Errorf("%s : %v", nom, err)
@@ -217,12 +222,12 @@ func TestOrdresRefuses(t *testing.T) {
 }
 
 func TestAgrandirCouteEtAgrandit(t *testing.T) {
-	m, err := Agrandir(NouveauMonde(essai, carte, 1), "joueur-ferme")
+	m, err := Agrandir(essai, NouveauMonde(essai, carte, 1), "joueur-ferme")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b := batiment(&m, "joueur-ferme"); b.Capacite() != 2000 || m.Maisons[0].Tresorerie != Euros(8_000) {
-		t.Errorf("capacité %d, caisse %v", b.Capacite(), m.Maisons[0].Tresorerie)
+	if b := batiment(&m, "joueur-ferme"); b.Capacite(essai) != 2000 || m.Maisons[0].Tresorerie != Euros(8_000) {
+		t.Errorf("capacité %d, caisse %v", b.Capacite(essai), m.Maisons[0].Tresorerie)
 	}
 }
 
@@ -230,12 +235,21 @@ func TestCatalogueRefuse(t *testing.T) {
 	if err := essai.Verifier(); err != nil {
 		t.Fatal(err)
 	}
-	for nom, c := range map[string]Catalogue{
+	vendu := Produit{Id: "a", Nom: "A", Travail: 1, PrixReference: 5, Besoin: 1, Regard: RegardPrix}
+	avec := func(changer func(*Produit)) []Produit { p := vendu; changer(&p); return []Produit{p} }
+	if err := (Catalogue{[]Produit{vendu}, essai.Batiments}).Verifier(); err != nil {
+		t.Fatal(err)
+	}
+	for nom, produits := range map[string][]Produit{
 		"vide":               {},
-		"en double":          {essai[0], essai[0]},
-		"ingrédient inconnu": {essai[1]},
-		"sans besoin":        {{Id: "a", Nom: "A", Travail: 1, PrixReference: 5}},
+		"en double":          {essai.Produits[0], essai.Produits[0]},
+		"ingrédient inconnu": {essai.Produits[1]},
+		"sans besoin":        avec(func(p *Produit) { p.Besoin = 0 }),
+		"sans regard":        avec(func(p *Produit) { p.Regard = "" }),
+		"regard inconnu":     avec(func(p *Produit) { p.Regard = "odeur" }),
+		"regard inutile":     avec(func(p *Produit) { p.Besoin, p.PrixReference = 0, 0 }),
 	} {
+		c := Catalogue{produits, essai.Batiments}
 		if c.Verifier() == nil {
 			t.Errorf("%s : accepté", nom)
 		}
@@ -248,7 +262,7 @@ func TestUneVilleLointaineVientMoins(t *testing.T) {
 	if loin[0].Part >= pres[0].Part || loin[1].Part <= pres[1].Part {
 		t.Errorf("près : %+v, loin : %+v", pres, loin)
 	}
-	if b := m.Villes[0].Besoin(essai[1]); b != 750 {
+	if b := m.Villes[0].Besoin(essai.Produits[1]); b != 750 {
 		t.Errorf("besoin : %d", b)
 	}
 }
@@ -256,7 +270,7 @@ func TestUneVilleLointaineVientMoins(t *testing.T) {
 // Ce qui part des villes est exactement ce que vend la boutique, même en rupture.
 func TestLesVentesDesVillesFontCellesDeLaBoutique(t *testing.T) {
 	m := NouveauMonde(essai, carte, 1)
-	batiment(&m, "joueur-boutique").Entrees[0].Quantite = 101
+	batiment(&m, "joueur-boutique").Rayons[0].Quantite = 101
 	batiment(&m, "joueur-atelier").Sortie.Quantite = 0
 	m = vivre(m, 1)
 	clients, ventes := 0, 0
@@ -264,7 +278,7 @@ func TestLesVentesDesVillesFontCellesDeLaBoutique(t *testing.T) {
 		clients += v.Routes[0].Clients
 		ventes += v.Routes[0].Ventes
 	}
-	if b := batiment(&m, "joueur-boutique"); b.Etat != Manque || ventes != 101 || b.Fait != 101 || clients != b.Demande {
+	if b := batiment(&m, "joueur-boutique"); b.Etat != Manque || ventes != 101 || b.Fait != 101 || clients != b.Rayons[0].Demande {
 		t.Errorf("%d clients et %d ventes dans les villes, boutique : %+v", clients, ventes, b)
 	}
 }
@@ -321,10 +335,10 @@ func TestUneSortieSePartageEntreSesLiens(t *testing.T) {
 		t.Fatal(err)
 	}
 	batiment(&m, "joueur-atelier").Sortie.Quantite = 1001
-	batiment(&m, "joueur-boutique").Entrees[0].Quantite = 1700 // il reste 100 places
-	batiment(&m, "terrain").Entrees[0].Quantite = 0
+	batiment(&m, "joueur-boutique").Rayons[0].Quantite = 1700 // il reste 100 places
+	batiment(&m, "terrain").Rayons[0].Quantite = 0
 	m.Maisons[0].livrer(essai, carte.Liens)
-	if a, b := batiment(&m, "joueur-boutique").Entrees[0].Quantite, batiment(&m, "terrain").Entrees[0].Quantite; a != 1800 || b != 901 {
+	if a, b := batiment(&m, "joueur-boutique").Rayons[0].Quantite, batiment(&m, "terrain").Rayons[0].Quantite; a != 1800 || b != 901 {
 		t.Errorf("%d et %d", a, b)
 	}
 }
@@ -399,13 +413,13 @@ func pays() Carte {
 }
 
 func TestUnConcurrentNeSuitQueLesPrixDeSaVille(t *testing.T) {
-	m, err := FixerPrix(essai, NouveauMonde(essai, pays(), 1), "nord-boutique-1", 600)
+	m, err := FixerPrix(essai, NouveauMonde(essai, pays(), 1), "nord-boutique-1", "pain", 600)
 	if err != nil {
 		t.Fatal(err)
 	}
 	m.Jour = joursEntrePrix
-	m.revoirPrix(essai, m.maison("brumeval"))
-	if nord, sud := batiment(&m, "nord-boutique-2").Prix, batiment(&m, "sud-boutique-1").Prix; nord != 582 || sud != Euros(8) {
+	m.revoirPrix(essai, m.ouvrirMarche(essai), m.maison("brumeval"))
+	if nord, sud := batiment(&m, "nord-boutique-2").Rayons[0].Prix, batiment(&m, "sud-boutique-1").Rayons[0].Prix; nord != 582 || sud != Euros(8) {
 		t.Errorf("au nord %v, au sud %v", nord, sud)
 	}
 	if dernier := m.Journal[len(m.Journal)-1].Texte; !strings.Contains(dernier, "Boutique, nord") {
@@ -415,8 +429,8 @@ func TestUnConcurrentNeSuitQueLesPrixDeSaVille(t *testing.T) {
 
 func TestLaPartDUneBoutiqueEstCelleDeSaVille(t *testing.T) {
 	m := vivre(NouveauMonde(essai, pays(), 1), 1)
-	if b := batiment(&m, "sud-boutique-1"); math.Abs(b.Part-m.Villes[1].Routes[0].Part) > 0.01 {
-		t.Errorf("part %v, dans la ville %v", b.Part, m.Villes[1].Routes[0].Part)
+	if b := batiment(&m, "sud-boutique-1"); math.Abs(b.Rayons[0].Part-m.Villes[1].Routes[0].Part) > 0.01 {
+		t.Errorf("part %v, dans la ville %v", b.Rayons[0].Part, m.Villes[1].Routes[0].Part)
 	}
 }
 

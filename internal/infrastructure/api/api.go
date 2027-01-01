@@ -21,9 +21,10 @@ const (
 	ecrireEn = 20 * time.Second
 )
 
-// DemandePrix change le prix d'une boutique.
+// DemandePrix change le prix d'un produit dans une boutique.
 type DemandePrix struct {
 	Batiment string           `json:"batiment"`
+	Produit  string           `json:"produit"`
 	Prix     domaine.Centimes `json:"prix"`
 }
 
@@ -51,7 +52,7 @@ type DemandeVitesse struct {
 func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, error), pages fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/direct", func(w http.ResponseWriter, r *http.Request) { direct(w, r, monde) })
-	mux.HandleFunc("POST /api/prix", recevoir(func(d DemandePrix) error { return monde.FixerPrix(d.Batiment, d.Prix) }))
+	mux.HandleFunc("POST /api/prix", recevoir(func(d DemandePrix) error { return monde.FixerPrix(d.Batiment, d.Produit, d.Prix) }))
 	mux.HandleFunc("POST /api/travaux", recevoir(func(d DemandeTravaux) error { return monde.Agrandir(d.Batiment) }))
 	mux.HandleFunc("POST /api/vitesse", recevoir(func(d DemandeVitesse) error { return monde.ChangerVitesse(d.Vitesse) }))
 	mux.HandleFunc("POST /api/recommencer", recevoir(func(d DemandePartie) error { return monde.Recommencer(d.Carte) }))

@@ -59,7 +59,7 @@ export function Jeu() {
           : <Marche maisons={etat.maisons} villes={etat.villes} terrains={etat.terrains} choisi={choisi} onChoisir={setChoisi} onRetour={etat.ville ? () => aller('') : undefined} />}
         {maison && batiment && (
           <Fiche key={batiment.id} maison={maison} batiment={batiment} onFermer={() => setChoisi(null)}
-            onPrix={(prix) => donner(ordres.prix({ batiment: batiment.id, prix }))}
+            onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
             onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))} />
         )}
         {terrain && <FicheTerrain terrain={terrain} onFermer={() => setChoisi(null)} onAcheter={() => donner(ordres.achat({ noeud: terrain.id }))} />}

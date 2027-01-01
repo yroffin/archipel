@@ -41,6 +41,9 @@ function quartier(habitants: number): Mesh[] {
 /** La forme dit déjà le genre : « Boutique du Marché » s'écrit « du Marché ». */
 const sansGenre = (nom: string) => nom.replace(/^(Ferme|Atelier|Boutique) /, '')
 
+/** Deux prix se lisent encore sous un nom ; au-delà, la fiche les donne. */
+const affiche = (rayons: VueBatiment['rayons']) => rayons.length > 2 ? `${rayons.length} produits` : rayons.map((r) => euros(r.prix)).join(' · ')
+
 const RAYON = 2.3
 const SOCLE = new CylinderGeometry(RAYON, RAYON + 0.15, 0.4, 6)
 const SOCLE_VILLE = new CylinderGeometry(RAYON + 0.3, RAYON + 0.45, 0.4, 48)
@@ -108,12 +111,12 @@ export class NoeudBatiment extends Noeud {
     }
   }
 
-  montrer({ nom, niveau, details, etal }: VueBatiment, enMarche: boolean): void {
+  montrer({ nom, niveau, details, rayons }: VueBatiment, enMarche: boolean): void {
     this.corps.scale.setScalar(0.72 + 0.07 * niveau)
     this.#repere.visible = details !== null
     if (details) this.#repere.material.color.copy(couleur(details.etat))
     this.#actif = enMarche && (details === null || details.fait > 0)
-    this.etiquette.ecrire(sansGenre(nom), etal ? euros(etal.prix) : details ? `${nombre(details.fait)} / ${nombre(details.capacite)}` : `niveau ${niveau}`)
+    this.etiquette.ecrire(sansGenre(nom), rayons.length ? affiche(rayons) : details ? `${nombre(details.fait)} / ${nombre(details.capacite)}` : `niveau ${niveau}`)
   }
 
   override animer(t: number): void {
