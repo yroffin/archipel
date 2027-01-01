@@ -24,9 +24,9 @@ Ce qui tranche en cas de doute :
 | Étape | Ce que le joueur pourra faire | Taille | Dépend de | État |
 | --- | --- | --- | --- | --- |
 | **Avant de commencer** | | | | |
-| 0000 | Jouer sous un nom définitif, et compter en euros | petite | | à faire |
+| 0000 | Jouer sous un nom définitif, et compter en euros | petite | | fait |
 | **1. Des chaînes variées** | | | | |
-| 0001 | Voir quelle ville et quel bâtiment rapportent ou perdent | petite | 0000 | à faire |
+| 0001 | Voir quelle ville et quel bâtiment rapportent ou perdent | petite | 0000 | fait |
 | 0002 | Vendre plusieurs produits par boutique, avec de nouvelles chaînes | grande | 0001 | à faire |
 | 0003 | Choisir ce que l'on construit, changer de produit, revendre | moyenne | 0002 | à faire |
 | 0004 | Extraire sable, argile et gaz, et en faire de la vaisselle et des carafes | moyenne | 0002, 0003 | à faire |

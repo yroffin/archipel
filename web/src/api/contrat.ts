@@ -42,11 +42,30 @@ export interface VueTerrain {
 
 export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3'
 
+export interface VueCompteVille {
+  readonly id: string
+  readonly nom: string
+  readonly ventes: number
+  readonly depenses: number
+  readonly resultat: number
+}
+
+export interface VueBilan {
+  readonly jours: number
+  readonly villes: readonly VueCompteVille[]
+  readonly total: VueCompteVille
+  readonly investi: number
+  readonly premierJour: number
+  readonly caisses: readonly number[]
+  readonly resultats: readonly number[]
+}
+
 export interface VueComptes {
   readonly tresorerie: number
   readonly ventes: number
   readonly depenses: number
   readonly reputation: number
+  readonly bilan: VueBilan
 }
 
 export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature'
@@ -63,6 +82,8 @@ export interface VueDetails {
   readonly fait: number
   readonly capacite: number
   readonly frais: number
+  readonly ventes: number
+  readonly depenses: number
   readonly stocks: readonly VueStock[]
   readonly prixAgrandir: number | null
   readonly peutPayer: boolean

@@ -26,13 +26,16 @@ func Journee(c Catalogue, avant Monde) Monde {
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		a.Ventes, a.Depenses = 0, 0
+		for j := range a.Batiments {
+			a.Batiments[j].Ventes, a.Batiments[j].Depenses = 0, 0
+		}
 		if a.Faillite {
 			continue
 		}
 		a.livrer(c, m.Carte.Liens)
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
-			a.depenser(b.Frais())
+			a.depenser(b, b.Frais())
 			switch b.Genre {
 			case Ferme:
 				var meteo float64
@@ -54,17 +57,13 @@ func Journee(c Catalogue, avant Monde) Monde {
 		} else {
 			m.decider(c, a)
 		}
+		m.compter(a)
 		if a.Tresorerie < -Euros(decouvertPermis) {
 			a.Faillite = true
 			m.noter("%s : faillite.", a.Nom)
 		}
 	}
 	return m
-}
-
-func (a *Maison) depenser(montant Centimes) {
-	a.Tresorerie -= montant
-	a.Depenses += montant
 }
 
 // livrer fait suivre aux produits les liens de la map. Quand une sortie a plusieurs liens, chacun reçoit une part égale, puis
@@ -142,7 +141,7 @@ func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64) {
 	p, _ := c.Produit(b.Produit)
 	b.Fait = max(0, n)
 	b.Sortie.ajouter(b.Fait, qualite)
-	a.depenser(Centimes(b.Fait) * p.Travail)
+	a.depenser(b, Centimes(b.Fait)*p.Travail)
 }
 
 // attrait dit combien une offre plaît, selon sa qualité, la réputation de la maison et son prix.
@@ -248,9 +247,7 @@ func (a *Maison) servir(b *Batiment) {
 		b.Fait, b.Etat = rayon.Quantite, Manque
 	}
 	rayon.Quantite -= b.Fait
-	recette := Centimes(b.Fait) * b.Prix
-	a.Tresorerie += recette
-	a.Ventes += recette
+	a.encaisser(b, Centimes(b.Fait)*b.Prix)
 	a.Reputation += pasReputation * (rayon.Qualite - a.Reputation)
 	if b.Demande > 0 {
 		a.Reputation -= peineRupture * float64(b.Demande-b.Fait) / float64(b.Demande)

@@ -33,6 +33,8 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onFermer }: Props)
           <dt>{etal ? 'Vendu' : 'Produit'} la veille</dt><dd>{nombre(details.fait)} / {nombre(details.capacite)}</dd>
           {details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
           <dt>Frais par jour</dt><dd>{euros(details.frais)}</dd>
+          <dt>Dépensé la veille</dt><dd>{euros(details.depenses)}</dd>
+          {etal && <><dt>Encaissé la veille</dt><dd>{euros(details.ventes)}</dd></>}
         </>}
       </dl>
       {!maison.joueur && <p className="discret">Ses stocks et ses comptes restent secrets.</p>}

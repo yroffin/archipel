@@ -47,7 +47,7 @@ func Agrandir(avant Monde, id string) (Monde, error) {
 		if a.Tresorerie < prix {
 			return ErrArgent
 		}
-		a.Tresorerie -= prix
+		a.payer(prix)
 		b.Niveau++
 		m.noter("Travaux : %s passe au niveau %d.", m.situer(b.Id), b.Niveau)
 		return nil
@@ -68,7 +68,7 @@ func Acheter(c Catalogue, avant Monde, id string) (Monde, error) {
 		if a.Tresorerie < n.AVendre {
 			return avant, ErrArgent
 		}
-		a.Tresorerie -= n.AVendre
+		a.payer(n.AVendre)
 		m.poser(c, n, a.Id)
 		m.ouvrirRoutes()
 		m.noter("Vous ouvrez : %s.", m.situer(n.Id))

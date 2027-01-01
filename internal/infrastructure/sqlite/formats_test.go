@@ -114,6 +114,10 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
 			}
+			historique := len(e.Maisons[0].Comptes.Bilan.Caisses)
+			if avant := forme < 6; avant != (historique == 0) {
+				t.Errorf("format %d : %d jours d'historique", forme, historique)
+			}
 			// Et elle continue.
 			if err := v.ChangerVitesse(1); err != nil {
 				t.Fatal(err)
@@ -121,7 +125,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			debut := time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)
 			v.Avancer(debut)
 			v.Avancer(debut.Add(application.JourDure))
-			if e = <-etats; e.Jour != avant.Jour+1 || e.Maisons[0].Comptes.Ventes == 0 {
+			if e = <-etats; e.Jour != avant.Jour+1 || e.Maisons[0].Comptes.Ventes == 0 || len(e.Maisons[0].Comptes.Bilan.Caisses) != historique+1 {
 				t.Errorf("le lendemain : jour %d, %+v", e.Jour, e.Maisons[0].Comptes)
 			}
 		})

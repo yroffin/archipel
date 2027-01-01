@@ -1,16 +1,18 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { Etat, VueComptes, VueMaison } from '../api/contrat'
+import type { Etat, VueBilan, VueComptes, VueMaison } from '../api/contrat'
 import { Bandeau } from './Bandeau'
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [],
   jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [],
 }
+const bilan: VueBilan = { jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
-const page = (comptes: VueComptes) => {
+const page = (chiffres: Omit<VueComptes, 'bilan'>) => {
+  const comptes = { ...chiffres, bilan }
   const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes, batiments: [] }
-  return renderToStaticMarkup(<Bandeau etat={etat} maison={maison} onVitesse={rien} onCartes={rien} />)
+  return renderToStaticMarkup(<Bandeau etat={etat} maison={maison} onVitesse={rien} onComptes={rien} onCartes={rien} />)
 }
 
 it('porte le nom du jeu', () => {

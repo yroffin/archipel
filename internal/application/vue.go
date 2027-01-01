@@ -166,6 +166,28 @@ type VueComptes struct {
 	Ventes     domaine.Centimes `json:"ventes"`
 	Depenses   domaine.Centimes `json:"depenses"`
 	Reputation float64          `json:"reputation"`
+	Bilan      VueBilan         `json:"bilan"`
+}
+
+// VueBilan montre où se gagne l'argent, et si la tendance est bonne. Il est vide le premier jour.
+type VueBilan struct {
+	Jours   int              `json:"jours"`   // ce que couvrent les comptes par ville
+	Villes  []VueCompteVille `json:"villes"`  // dans l'ordre de la map
+	Total   VueCompteVille   `json:"total"`   // toute la maison, sur les mêmes jours
+	Investi domaine.Centimes `json:"investi"` // terrains et travaux sur ces jours, hors du résultat
+	// Les courbes : une valeur par jour, à partir de PremierJour.
+	PremierJour int                `json:"premierJour"`
+	Caisses     []domaine.Centimes `json:"caisses"`
+	Resultats   []domaine.Centimes `json:"resultats"`
+}
+
+// VueCompteVille est ce que les bâtiments du joueur ont rapporté dans une ville.
+type VueCompteVille struct {
+	Id       string           `json:"id"` // vide si l'on ne peut pas y entrer
+	Nom      string           `json:"nom"`
+	Ventes   domaine.Centimes `json:"ventes"`
+	Depenses domaine.Centimes `json:"depenses"`
+	Resultat domaine.Centimes `json:"resultat"`
 }
 
 // VueBatiment montre un bâtiment.
@@ -189,6 +211,8 @@ type VueDetails struct {
 	Fait         int               `json:"fait"`
 	Capacite     int               `json:"capacite"`
 	Frais        domaine.Centimes  `json:"frais"`
+	Ventes       domaine.Centimes  `json:"ventes"` // de la veille, comme les dépenses
+	Depenses     domaine.Centimes  `json:"depenses"`
 	Stocks       []VueStock        `json:"stocks"`
 	PrixAgrandir *domaine.Centimes `json:"prixAgrandir"` // nul au niveau maximal
 	PeutPayer    bool              `json:"peutPayer"`
@@ -274,7 +298,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite}
 	if m.Joueur {
-		vue.Comptes = &VueComptes{Tresorerie: m.Tresorerie, Ventes: m.Ventes, Depenses: m.Depenses, Reputation: m.Reputation}
+		vue.Comptes = &VueComptes{Tresorerie: m.Tresorerie, Ventes: m.Ventes, Depenses: m.Depenses, Reputation: m.Reputation, Bilan: v.voirBilan(m)}
 	}
 	vue.Batiments = []VueBatiment{} // un concurrent peut arriver plus tard
 	for _, b := range m.Batiments {
@@ -297,7 +321,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 }
 
 func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment) *VueDetails {
-	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(), Frais: b.Frais(), Stocks: []VueStock{}}
+	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(), Frais: b.Frais(), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{}}
 	if prix, possible := b.PrixAgrandir(); possible {
 		d.PrixAgrandir, d.PeutPayer = &prix, m.Tresorerie >= prix
 	}
@@ -312,6 +336,46 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment) *VueDeta
 		stock(b.Sortie, b.PlaceSortie())
 	}
 	return d
+}
+
+func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
+	recents := m.Historique[max(0, len(m.Historique)-domaine.JoursDuBilan):]
+	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi,
+		Caisses: []domaine.Centimes{}, Resultats: []domaine.Centimes{}}
+	if len(m.Historique) > 0 {
+		b.PremierJour = m.Historique[0].Jour
+	}
+	for _, j := range m.Historique {
+		b.Caisses, b.Resultats = append(b.Caisses, j.Caisse), append(b.Resultats, j.Resultat())
+	}
+	comptes := map[string]*VueCompteVille{}
+	for _, j := range recents {
+		b.Investi += j.Investi
+		b.Total.ajouter(j.Ventes, j.Depenses)
+		for _, c := range j.Villes {
+			if comptes[c.Ville] == nil {
+				comptes[c.Ville] = &VueCompteVille{}
+			}
+			comptes[c.Ville].ajouter(c.Ventes, c.Depenses)
+		}
+	}
+	if c := comptes[""]; c != nil { // une map à un niveau : ses bâtiments ne sont à aucune ville
+		c.Nom = v.monde.Carte.Nom
+		b.Villes = append(b.Villes, *c)
+	}
+	for _, ville := range v.monde.Villes {
+		if c := comptes[ville.Id]; c != nil {
+			c.Id, c.Nom = ville.Id, ville.Nom
+			b.Villes = append(b.Villes, *c)
+		}
+	}
+	return b
+}
+
+func (c *VueCompteVille) ajouter(ventes, depenses domaine.Centimes) {
+	c.Ventes += ventes
+	c.Depenses += depenses
+	c.Resultat += ventes - depenses
 }
 
 // boutique cherche une boutique par son id.

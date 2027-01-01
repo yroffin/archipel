@@ -4,9 +4,9 @@ import { euros, pourcent } from '../textes'
 /** Donnée à la construction (décision 0008). */
 const version = import.meta.env.VITE_APP_VERSION ?? 'dev'
 
-interface Props { etat: Etat; maison: VueMaison; onVitesse: (vitesse: number) => void; onCartes: () => void }
+interface Props { etat: Etat; maison: VueMaison; onVitesse: (vitesse: number) => void; onComptes: () => void; onCartes: () => void }
 
-export function Bandeau({ etat, maison, onVitesse, onCartes }: Props) {
+export function Bandeau({ etat, maison, onVitesse, onComptes, onCartes }: Props) {
   const comptes = maison.comptes
   return (
     <header className="panneau bandeau">
@@ -20,6 +20,7 @@ export function Bandeau({ etat, maison, onVitesse, onCartes }: Props) {
           <div><dt>Réputation</dt><dd>{pourcent(comptes.reputation)}</dd></div>
         </>}
       </dl>
+      <button type="button" onClick={onComptes}>Comptes</button>
       <button type="button" onClick={onCartes}>Nouvelle partie</button>
       <div className="vitesses" role="group" aria-label="Vitesse du temps">
         {etat.vitesses.map((v) => (

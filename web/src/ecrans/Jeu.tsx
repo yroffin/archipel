@@ -3,6 +3,7 @@ import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
 import { Cartes } from './Cartes'
+import { Comptes } from './Comptes'
 import { Fiche } from './Fiche'
 import { FicheTerrain } from './FicheTerrain'
 import { FicheVille } from './FicheVille'
@@ -13,7 +14,7 @@ export function Jeu() {
   const [entree, setEntree] = useState('') // la ville où l'on est entré, vide sur la carte
   const { etat, relie } = useDirect(entree)
   const [choisi, setChoisi] = useState<string | null>(null)
-  const [menu, setMenu] = useState(false)
+  const [menu, setMenu] = useState<'cartes' | 'comptes' | null>(null)
   const [refus, setRefus] = useState('')
   const surLaCarte = etat?.niveaux === 2 && etat.ville === ''
   const aller = (ville: string) => { setChoisi(null); setEntree(ville) }
@@ -33,7 +34,7 @@ export function Jeu() {
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      if (menu) setMenu(false)
+      if (menu) setMenu(null)
       else if (choisi) setChoisi(null)
       else setEntree('')
     }
@@ -52,7 +53,7 @@ export function Jeu() {
     <>
       <canvas ref={toile} className="vue" aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
-        <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCartes={() => setMenu(true)} />
+        <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onComptes={() => setMenu('comptes')} onCartes={() => setMenu('cartes')} />
         {surLaCarte
           ? <Pays villes={etat.villes} onEntrer={aller} />
           : <Marche maisons={etat.maisons} villes={etat.villes} terrains={etat.terrains} choisi={choisi} onChoisir={setChoisi} onRetour={etat.ville ? () => aller('') : undefined} />}
@@ -72,10 +73,11 @@ export function Jeu() {
         <div className="panneau message fin" role="alertdialog" aria-label="Fin de la partie">
           <h2>Votre maison a fait faillite</h2>
           <p>Elle aura tenu {etat.jour} jours.</p>
-          <button type="button" className="principal" onClick={() => setMenu(true)}>Nouvelle partie</button>
+          <button type="button" className="principal" onClick={() => setMenu('cartes')}>Nouvelle partie</button>
         </div>
       )}
-      {menu && <Cartes onFermer={() => setMenu(false)} onChoisir={(carte) => { setMenu(false); aller(''); donner(ordres.recommencer({ carte })) }} />}
+      {menu === 'comptes' && joueur?.comptes && <Comptes bilan={joueur.comptes.bilan} onFermer={() => setMenu(null)} onEntrer={(id) => { setMenu(null); aller(id) }} />}
+      {menu === 'cartes' && <Cartes onFermer={() => setMenu(null)} onChoisir={(carte) => { setMenu(null); aller(''); donner(ordres.recommencer({ carte })) }} />}
       {!relie && <p className="panneau message" role="status">Connexion au serveur du jeu…</p>}
       {relie && refus && <p className="panneau message alerte" role="alert">Refusé : {refus}.</p>}
       {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !menu && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}

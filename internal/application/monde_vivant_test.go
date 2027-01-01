@@ -243,3 +243,48 @@ func TestUnePartieCommenceeSansReliefPrendCeluiDeSaMap(t *testing.T) {
 		}
 	}
 }
+
+func TestLeBilanDitOuSeGagneLArgent(t *testing.T) {
+	k := essais[0].Carte
+	k.Id, k.Noeuds = "pays", append([]domaine.Noeud{{Id: "w", Genre: domaine.CentreVille, Nom: "W", Habitants: 1000}}, k.Noeuds...)
+	for i := range k.Noeuds {
+		if k.Noeuds[i].Place = nil; k.Noeuds[i].Genre != domaine.CentreVille {
+			k.Noeuds[i].Ville = "v"
+		}
+	}
+	for _, cas := range []struct {
+		carte   domaine.Carte
+		id, nom string
+	}{{k.Disposer(), "v", "V"}, {essais[0].Carte, "", "Essai"}} {
+		depart := domaine.NouveauMonde(essai, cas.carte, 1)
+		v := ouvrir(t, &memoire{monde: depart, plein: true})
+		if b := v.voir("").Maisons[0].Comptes.Bilan; b.Jours != 0 || b.Villes == nil || b.Caisses == nil || b.Resultats == nil {
+			t.Errorf("le premier jour : %+v", b)
+		}
+		for range 39 {
+			v.monde = domaine.Journee(essai, v.monde)
+		}
+		v.monde.Maisons[0].Tresorerie = 2_000_000
+		if err := v.Acheter("terrain"); err != nil {
+			t.Fatal(err)
+		}
+		b := v.voir("").Maisons[0].Comptes.Bilan
+		if b.Jours != 30 || b.PremierJour != 2 || len(b.Caisses) != 39 || len(b.Resultats) != 39 || b.Investi != 500_000 {
+			t.Errorf("%d jours à partir du %d, %d points, %v investis", b.Jours, b.PremierJour, len(b.Caisses), b.Investi)
+		}
+		var mois domaine.Centimes
+		for _, r := range b.Resultats[9:] {
+			mois += r
+		}
+		if len(b.Villes) != 1 || b.Villes[0].Id != cas.id || b.Villes[0].Nom != cas.nom || b.Villes[0].Resultat != mois || b.Total.Resultat != mois || b.Total.Ventes-b.Total.Depenses != mois {
+			t.Errorf("attendu %v : %+v", mois, b)
+		}
+		details := v.voir(cas.id).Maisons[0].Batiments
+		if details[0].Details.Depenses == 0 || details[0].Details.Ventes != 0 || details[2].Details.Ventes == 0 {
+			t.Errorf("les bâtiments : %+v, %+v", details[0].Details, details[2].Details)
+		}
+		if rival := v.voir("").Maisons[1]; rival.Comptes != nil {
+			t.Errorf("les comptes du rival sont visibles : %+v", rival.Comptes)
+		}
+	}
+}

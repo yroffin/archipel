@@ -34,6 +34,13 @@ réputation d'une maison sont les mêmes partout. Un repère rouge signale une v
 Le relief et l'image satellite de la map de France sont un décor, comme les rues, les maisons, les champs et les bois autour des
 bâtiments d'une ville : rien de cela ne change le commerce.
 
+## Les comptes
+Le résultat d'une journée est ce que les boutiques encaissent, moins les frais et la production. Un terrain ou des travaux sont un
+investissement : ils sortent de la caisse, mais sont comptés à part. Le bouton « Comptes » montre les ventes, les dépenses et le
+résultat de chaque ville sur 30 jours, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
+Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
+c'est la boutique qui vend. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
+
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Le joueur y construit en un clic, si sa caisse suffit : le bâtiment
 ouvre aussitôt, sans stock. Les concurrents n'achètent pas de terrain : leurs nœuds arrivent à une date fixe.

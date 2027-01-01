@@ -27,6 +27,10 @@ type Maison struct {
 	// Les comptes de la veille.
 	Ventes   Centimes
 	Depenses Centimes
+	// Investi est ce qu'elle a payé en terrains et en travaux depuis la veille au soir.
+	Investi Centimes
+	// Historique est vide chez un concurrent. Le plus récent est à la fin.
+	Historique []JourDeCompte
 	// Flux est ce qui a circulé la veille entre ses bâtiments.
 	Flux []Flux
 }
@@ -241,6 +245,7 @@ func (m Monde) Copie() Monde {
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)
 	for i := range m.Maisons {
+		m.Maisons[i].Historique = slices.Clone(m.Maisons[i].Historique)
 		m.Maisons[i].Batiments = slices.Clone(m.Maisons[i].Batiments)
 		for j := range m.Maisons[i].Batiments {
 			m.Maisons[i].Batiments[j].Entrees = slices.Clone(m.Maisons[i].Batiments[j].Entrees)

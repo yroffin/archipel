@@ -7,6 +7,7 @@ Source unique des règles pour les agents de code. CLAUDE.md ne fait que l'impor
 - Si une demande contredit une règle ou une décision, le dire et attendre la réponse.
 - Si un critère d'acceptation est ambigu, poser la question avant de coder.
 - Une demande importante a sa fiche, sur le modèle de `docs/demandes/MODELE.md`. Une petite n'en a pas besoin.
+- La demande en cours est la première étape « à faire » de `docs/PLAN.md`, sauf si l'utilisateur en nomme une autre. Ne jamais coder une étape en avance.
 
 ## Le jeu
 - Tout est en français : code, commentaires, documentation, textes à l'écran. Les identifiants du code n'ont pas d'accent.

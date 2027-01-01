@@ -102,7 +102,7 @@ func (m *Monde) investir(a *Maison) {
 	if !freine || !possible || a.Tresorerie < prix*3/2 {
 		return
 	}
-	a.Tresorerie -= prix
+	a.payer(prix)
 	faible.Niveau++
 	m.noter("%s investit : %s au niveau %d.", a.Nom, m.situer(faible.Id), faible.Niveau)
 }

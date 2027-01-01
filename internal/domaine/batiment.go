@@ -58,6 +58,9 @@ type Batiment struct {
 	Sortie  Stock   // vide pour une boutique
 	Etat    Etat
 	Fait    int // produit ou vendu la veille
+	// Ses comptes de la veille. Seule une boutique a des ventes.
+	Ventes   Centimes
+	Depenses Centimes
 	// Pour une boutique seulement.
 	Prix    Centimes
 	Demande int

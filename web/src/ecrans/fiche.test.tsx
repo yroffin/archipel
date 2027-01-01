@@ -9,7 +9,7 @@ import { Pays } from './Pays'
 const etal = { prix: 800, prixReference: 800, prixMaximal: 2400, cout: 500, demande: 616, part: 0.44 }
 const boutique: VueBatiment = {
   id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, etal,
-  details: { etat: 'manque', fait: 500, capacite: 600, frais: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false },
+  details: { etat: 'manque', fait: 500, capacite: 600, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [{ produit: 'Pain', quantite: 280 }], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [] }
@@ -21,6 +21,12 @@ it('explique ce qui coince et bloque les travaux trop chers', () => {
   expect(html).toContain('Rupture')
   expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Agrandir/)
   expect(html).toContain('type="range"')
+})
+it('montre ce qu’un bâtiment a coûté la veille, et ce qu’une boutique a encaissé', () => {
+  const html = page(maison, boutique)
+  expect(html).toContain('<dt>Dépensé la veille</dt><dd>150,00 €</dd>')
+  expect(html).toMatch(/<dt>Encaissé la veille<\/dt><dd>4\s000,00 €<\/dd>/)
+  expect(page(maison, { ...boutique, genre: 'ferme', etal: null })).not.toContain('Encaissé')
 })
 it('ne propose rien chez un rival', () => {
   const html = page({ ...maison, joueur: false }, { ...boutique, details: null })
