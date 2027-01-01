@@ -29,6 +29,20 @@
   --c-personne: #b9b6ae; /* les clients qui n'achètent rien */
   --c-choisi: #e6ad2f;
 
+  /* Le décor d'une ville : plus pâle que les nœuds, pour s'effacer derrière eux */
+  --c-pre: #dde5d3;
+  --c-colline: #c5d5b3;
+  --c-rue: #eae5d8;
+  --c-maison: #f4ecdc;
+  --c-toit: #dcc3ae;
+  --c-tronc: #b8a58a;
+  --c-feuillage: #b3cb9c;
+  --c-sapin: #9dbb9a;
+  --c-haie: #b0c697;
+  --c-champ-mur: #ecdda0;
+  --c-champ-vert: #cfdfa6;
+  --c-champ-terre: #dccbab;
+
   /* Les nœuds */
   --c-socle-joueur: #a9d5d6;
   --c-socle-rival: #ecbcb4;

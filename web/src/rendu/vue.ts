@@ -2,9 +2,11 @@ import { AmbientLight, CircleGeometry, DirectionalLight, GridHelper, Group, Mesh
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import type { Etat } from '../api/contrat'
 import { couleur, matiere } from './couleurs'
+import { Decor } from './decor'
 import { Fond } from './fond'
 import { Lien, type Lieu } from './lien'
 import { NoeudBatiment, NoeudTerrain, NoeudVille } from './noeud'
+import { plateau } from './semis'
 
 /** La durée d'une entrée dans une ville, en secondes. */
 const APPROCHE = 0.6
@@ -29,6 +31,8 @@ export class Vue {
   readonly #ecoute = new AbortController()
   readonly #taille: ResizeObserver
   #fond: Fond | null = null
+  #decor: Decor | null = null
+  #construit = '' // ce que le décor entoure
   #partie = ''
   #ville = ''
   #approche = 1
@@ -47,6 +51,7 @@ export class Vue {
     soleil.castShadow = true
     soleil.shadow.mapSize.set(2048, 2048)
     soleil.shadow.normalBias = 0.05
+    Object.assign(soleil.shadow, { radius: 2.5, intensity: 0.7 })
     this.#sol.position.y = -0.2
     this.#sol.receiveShadow = true
     this.#grille.position.y = -0.19
@@ -94,6 +99,7 @@ export class Vue {
     })
     this.#asseoir()
     accorder(this.#liens, this.#aretes, etat.liens, (l) => `${l.de} ${l.a} ${l.produit}`, (l) => new Lien(l, lieux.get(l.de)!, lieux.get(l.a)!, neuf), (lien, l) => lien.montrer(l))
+    this.#decorer(etat)
   }
 
   /** Recule juste assez pour voir toute la map. */
@@ -125,14 +131,34 @@ export class Vue {
     this.#approche = 0
   }
 
-  #poserFond({ fond, relief }: Etat): void {
-    Object.assign(this.#controles, relief ? { minDistance: 20, maxPolarAngle: 1.25 } : { minDistance: 12, maxPolarAngle: 1.35 }) // au-dessus des montagnes
+  #poserFond({ fond, relief, ville }: Etat): void {
+    Object.assign(this.#controles, relief ? { minDistance: 20, maxPolarAngle: 1.25 } : { minDistance: 12, maxPolarAngle: ville ? 1.25 : 1.35 }) // au-dessus des montagnes et des collines
     this.#sol.material = matiere(fond.length ? 'mer' : 'plateau')
-    this.#sol.position.y = fond.length ? -0.5 : -0.2
-    this.#grille.visible = fond.length === 0
+    this.#sol.position.y = fond.length || ville ? -0.5 : -0.2
+    this.#grille.visible = fond.length === 0 && !ville
     if (!fond.length) return
     this.#fond = new Fond(fond, relief, () => this.#asseoir())
     this.#scene.add(this.#fond.groupe)
+  }
+
+  /** Entoure les bâtiments d'une ville. Ne refait le décor que si l'on a construit quelque chose. */
+  #decorer(etat: Etat): void {
+    const vue = plateau(etat)
+    if (!vue) return
+    const construit = JSON.stringify([vue.noeuds.map(({ x, z }) => [x, z]), vue.fermes.length, vue.liens.length])
+    if (construit === this.#construit) return
+    this.#retirerDecor()
+    this.#construit = construit
+    this.#decor = new Decor(vue)
+    this.#scene.add(this.#decor.groupe) // pas avec les nœuds : il ne se choisit pas
+  }
+
+  #retirerDecor(): void {
+    this.#construit = ''
+    if (!this.#decor) return
+    this.#scene.remove(this.#decor.groupe)
+    this.#decor.liberer()
+    this.#decor = null
   }
 
   /** Pose chaque ville sur le sol. */
@@ -141,6 +167,7 @@ export class Vue {
   }
 
   #vider(): void {
+    this.#retirerDecor()
     if (this.#fond) {
       this.#scene.remove(this.#fond.groupe)
       this.#fond.liberer()

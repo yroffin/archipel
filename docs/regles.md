@@ -31,7 +31,8 @@ La réputation rejoint lentement la qualité vendue et baisse quand des clients 
 Sur une map à deux niveaux, la carte ne montre que les villes : un clic y entre, Échap ou « La carte » en sort. Le temps continue
 partout. Chaque ville a ses fermes, ses ateliers et ses boutiques, et rien ne circule d'une ville à l'autre. La caisse et la
 réputation d'une maison sont les mêmes partout. Un repère rouge signale une ville où des clients repartent de chez vous sans rien.
-Le relief et l'image satellite de la map de France sont un décor : ni la hauteur ni la pente ne changent rien au commerce.
+Le relief et l'image satellite de la map de France sont un décor, comme les rues, les maisons, les champs et les bois autour des
+bâtiments d'une ville : rien de cela ne change le commerce.
 
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Le joueur y construit en un clic, si sa caisse suffit : le bâtiment
