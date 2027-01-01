@@ -3,6 +3,7 @@ import type { VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contra
 import { euros, explication, genres, nombre, pourcent, regards } from '../textes'
 import { Confirmer } from './Confirmer'
 import { Devis } from './Devis'
+import { Gisement } from './Gisement'
 
 interface Props {
   maison: VueMaison
@@ -28,11 +29,12 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit
         </div>
         <button type="button" onClick={onFermer}>Fermer</button>
       </header>
-      {details && <p className={`etat ${details.etat}`}>{explication(genre, details.etat)}{details.reprise > 0 && ` Réouverture le jour ${nombre(details.reprise)}.`}</p>}
+      {details && <p className={`etat ${details.etat}`}>{explication(genre, details.etat, details.manques)}{details.reprise > 0 && ` Réouverture le jour ${nombre(details.reprise)}.`}</p>}
       {rayons.length > 0 && <Rayons rayons={rayons} stocks={details?.stocks} onPrix={onPrix} onRetirer={(produit) => onRayon(produit, false)} />}
       <dl>
         {details && <>
-          <dt>{genre === 'boutique' ? 'Vendu' : 'Produit'} la veille</dt><dd>{nombre(details.fait)} / {nombre(details.capacite)}</dd>
+          <dt>{genre === 'boutique' ? 'Vendu' : genre === 'extraction' ? 'Extrait' : 'Produit'} la veille</dt><dd>{nombre(details.fait)} / {nombre(details.capacite)}</dd>
+          {details.gisement && <Gisement gisement={details.gisement} rythme="au rythme actuel" />}
           {genre !== 'boutique' && details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
           <dt>Frais par jour</dt><dd>{euros(details.frais)}</dd>
           <dt>Dépensé la veille</dt><dd>{euros(details.depenses)}</dd>
@@ -41,13 +43,15 @@ export function Fiche({ maison, batiment, onPrix, onAgrandir, onRayon, onProduit
       </dl>
       {!maison.joueur && <p className="discret">Ses stocks et ses comptes restent secrets.</p>}
       {details && <>
-        <Travaux details={details} onAgrandir={onAgrandir} />
+        {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
         {details.liens.length > 0 && <Liens liens={details.liens} onLien={onLien} />}
         {details.produits.length > 0 && (genre === 'boutique'
           ? <NouveauRayon produits={details.produits} onAjouter={(produit) => onRayon(produit, true)} />
           : <AutreProduit details={details} onProduit={onProduit} />)}
         <section>
-          <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>Le bâtiment ferme, son stock est perdu et son terrain revient en vente.</Confirmer>
+          <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
+            ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
+            : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}</Confirmer>
         </section>
       </>}
     </aside>

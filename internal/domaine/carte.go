@@ -73,7 +73,9 @@ type Noeud struct {
 	Apparait int
 	// AVendre, s'il n'est pas nul, en fait d'abord un terrain que le joueur peut acheter.
 	AVendre Centimes
-	Place   *Place // nulle tant que Disposer ne l'a pas choisie
+	// Gisement est ce que le sol contient sous une extraction, au début de la partie. Nul, il est sans fin.
+	Gisement int
+	Place    *Place // nulle tant que Disposer ne l'a pas choisie
 }
 
 // EnRayon donne les produits d'une boutique.
@@ -187,8 +189,8 @@ func (k Carte) Verifier(c Catalogue) error {
 			if n.Nom == "" || n.Habitants <= 0 {
 				faute("ville %s : il faut un nom et des habitants", n.Id)
 			}
-			if n.Maison != "" || n.Produit != "" || len(n.Produits) > 0 || n.AVendre != 0 || n.Niveau != 0 || n.Ville != "" {
-				faute("ville %s : ni maison, ni produit, ni niveau, ni a_vendre, ni ville pour une ville", n.Id)
+			if n.Maison != "" || n.Produit != "" || len(n.Produits) > 0 || n.AVendre != 0 || n.Niveau != 0 || n.Ville != "" || n.Gisement != 0 {
+				faute("ville %s : ni maison, ni produit, ni niveau, ni a_vendre, ni ville, ni gisement pour une ville", n.Id)
 			}
 		} else {
 			k.verifierBatiment(c, n, faute)
@@ -250,8 +252,8 @@ func (k Carte) verifierLibre(n Noeud, faute func(string, ...any)) {
 	if n.AVendre <= 0 {
 		faute("terrain libre %s : il faut un prix a_vendre", n.Id)
 	}
-	if n.Maison != "" || n.Produit != "" || len(n.Produits) > 0 || n.Niveau != 0 || n.Habitants != 0 {
-		faute("terrain libre %s : ni maison, ni produit, ni niveau, ni habitants", n.Id)
+	if n.Maison != "" || n.Produit != "" || len(n.Produits) > 0 || n.Niveau != 0 || n.Habitants != 0 || n.Gisement != 0 {
+		faute("terrain libre %s : ni maison, ni produit, ni niveau, ni habitants, ni gisement", n.Id)
 	}
 	if !slices.ContainsFunc(k.Liens, func(l Lien) bool { return l.De == n.Id }) {
 		faute("terrain libre %s : il faut un lien vers une ville, pour la boutique qu'on peut y construire", n.Id)
@@ -270,16 +272,23 @@ func (k Carte) verifierBatiment(c Catalogue, n Noeud, faute func(string, ...any)
 	case len(n.Produits) > 0:
 		faute("nœud %s : seule une boutique a des produits, au pluriel", n.Id)
 	case !slices.Contains(Genres, n.Genre):
-		faute("nœud %s : le genre %q n'existe pas (ferme, atelier, boutique, ville ou libre)", n.Id, n.Genre)
+		faute("nœud %s : le genre %q n'existe pas (ferme, extraction, atelier, boutique, ville ou libre)", n.Id, n.Genre)
 	case !connu:
 		faute("nœud %s : le produit %q n'existe pas", n.Id, n.Produit)
 	case n.Genre == Ferme && len(p.Recette) > 0:
 		faute("nœud %s : une ferme ne peut pas produire %q, qui a une recette", n.Id, n.Produit)
+	case n.Genre == Ferme && p.Site != "":
+		faute("nœud %s : une ferme ne peut pas produire %q, qui s'extrait du sol : il faut le genre extraction", n.Id, n.Produit)
+	case n.Genre == Extraction && p.Site == "":
+		faute("nœud %s : une extraction ne peut pas produire %q, qui ne vient pas du sol", n.Id, n.Produit)
 	case n.Genre == Atelier && len(p.Recette) == 0:
 		faute("nœud %s : un atelier ne peut pas produire %q, qui n'a pas de recette", n.Id, n.Produit)
 	}
 	if niveaux := c.Fiche(n.Genre).NiveauMax; n.Niveau < 0 || n.Niveau > niveaux {
 		faute("nœud %s : le niveau va de 1 à %d", n.Id, niveaux)
+	}
+	if n.Gisement < 0 || (n.Gisement > 0 && n.Genre != Extraction) {
+		faute("nœud %s : un gisement est une quantité, et seule une extraction en a un", n.Id)
 	}
 	if n.Habitants != 0 {
 		faute("nœud %s : seules les villes ont des habitants", n.Id)
@@ -443,11 +452,11 @@ func (k Carte) compter() map[couronne]*rangs {
 	return tous
 }
 
-// ranger place un bâtiment dans sa ville : les boutiques près du centre, puis les ateliers, les fermes et les terrains libres. Des couronnes
-// de même taille mettent chaque chaîne sur un rayon. Le premier bâtiment de chaque couronne est au plus près du joueur.
+// ranger place un bâtiment dans sa ville : les boutiques près du centre, puis les ateliers, les fermes, les extractions et les terrains
+// libres. Des couronnes de même taille mettent chaque chaîne sur un rayon. Le premier bâtiment de chaque couronne est au plus près du joueur.
 func (k Carte) ranger(n *Noeud, tous map[couronne]*rangs) {
 	rayon := 0.0
-	for _, g := range []Genre{Boutique, Atelier, Ferme, Libre} {
+	for _, g := range []Genre{Boutique, Atelier, Ferme, Extraction, Libre} {
 		if r := tous[couronne{n.Ville, g}]; r != nil {
 			// Deux voisins restent à un peu plus que l'écart minimal.
 			rayon = max(rayon+7, 1.1*EcartMinimal/(2*math.Sin(math.Pi/float64(max(2, r.total)))))

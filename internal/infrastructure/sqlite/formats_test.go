@@ -29,6 +29,8 @@ noeuds:
   - { id: mon-atelier, ville: port, genre: atelier, maison: moi, produit: pain }
   - { id: ma-boutique, ville: port, genre: boutique, maison: moi, produit: pain, position: [0, 9] }
   - { id: mon-etable, ville: port, genre: ferme, maison: moi, produit: lait }
+  - { id: ma-carriere, ville: port, genre: extraction, maison: moi, produit: argile, gisement: 30000 }
+  - { id: puits, ville: port, genre: extraction, produit: gaz, a_vendre: 3200, gisement: 40000 }
   - { id: quai, ville: port, genre: libre, nom: Terrain du Quai, a_vendre: 2400 }
   - { id: sa-ferme, ville: port, genre: ferme, maison: rival, produit: ble, niveau: 2 }
   - { id: son-atelier, ville: port, genre: atelier, maison: rival, produit: pain, niveau: 2 }
@@ -96,6 +98,9 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				}
 				Journal []domaine.Evenement
 				Coupes  []domaine.Lien
+				Carte   domaine.Carte
+				// Ce qui est sorti du sol, sous un bâtiment ou sous un terrain revendu.
+				Gisements []domaine.Gisement
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -152,6 +157,25 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if forme >= 8 && len(avant.Coupes) == 0 {
 				t.Error("le témoin n'a pas de lien coupé")
 			}
+			for _, g := range avant.Gisements {
+				lu := -1
+				for _, b := range e.Maisons[0].Batiments {
+					if b.Id == g.Noeud {
+						lu = *b.Details.Gisement.Reste
+					}
+				}
+				for _, x := range e.Terrains {
+					if x.Id == g.Noeud {
+						lu = *x.Gisement.Reste
+					}
+				}
+				if attendu := avant.Carte.Noeud(g.Noeud).Gisement - g.Extrait; lu != attendu {
+					t.Errorf("%s : il reste %d, attendu %d", g.Noeud, lu, attendu)
+				}
+			}
+			if forme >= 9 && len(avant.Gisements) < 2 {
+				t.Error("le témoin n'a pas de gisement entamé")
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -188,6 +212,10 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, []string{"brioche"})
 		case 6:
 			m, err = domaine.AjouterRayon(c, m, "ma-boutique", "brioche")
+		case 10:
+			m, err = domaine.Acheter(c, m, "puits")
+		case 20:
+			m, err = domaine.Revendre(c, m, "puits")
 		case 25:
 			m, err = domaine.Relier(m, "ma-ferme", "quai", false)
 		case 30:

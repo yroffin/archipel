@@ -15,6 +15,7 @@ var essai = domaine.Catalogue{Produits: []domaine.Produit{
 	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix},
 }, Batiments: []domaine.Fiche{
 	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, Travaux: 1_200_000, NiveauMax: 5, Terrain: 400_000},
+	{Genre: domaine.Extraction, Capacite: 1000, Frais: 30_000, Travaux: 2_000_000, NiveauMax: 5, Terrain: 800_000},
 	{Genre: domaine.Atelier, Capacite: 500, Frais: 20_000, Travaux: 1_800_000, NiveauMax: 5, Terrain: 600_000},
 	{Genre: domaine.Boutique, Capacite: 600, Frais: 15_000, Travaux: 1_500_000, NiveauMax: 5, Terrain: 500_000},
 }}
@@ -419,5 +420,98 @@ func TestLeDevisDUneBoutiqueCompteTousSesRayons(t *testing.T) {
 	}
 	if len(v.monde.Maisons[0].Batiments) != 3 {
 		t.Error("un devis a construit quelque chose")
+	}
+}
+
+// enFouille est l'essai à deux niveaux, avec une carrière sans fin, un puits à vendre et une poterie.
+func enFouille(t *testing.T) *MondeVivant {
+	t.Helper()
+	c := essai
+	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "argile", Nom: "Argile", Travail: 100, Site: "Carrière"}, domaine.Produit{Id: "gaz", Nom: "Gaz", Travail: 100, Site: "Puits"},
+		domaine.Produit{Id: "pot", Nom: "Pot", Travail: 100, Recette: []domaine.Ingredient{{Produit: "argile", Quantite: 1}, {Produit: "gaz", Quantite: 1}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix})
+	k := enVille()
+	for _, n := range []domaine.Noeud{
+		{Id: "carriere", Genre: domaine.Extraction, Maison: "joueur", Produit: "argile"},
+		{Id: "poterie", Genre: domaine.Atelier, Maison: "joueur", Produit: "pot"},
+		{Id: "puits", Genre: domaine.Extraction, Produit: "gaz", AVendre: 100_000, Gisement: 9500},
+		{Id: "chez-lui", Genre: domaine.Extraction, Maison: "brumeval", Produit: "gaz", Gisement: 9500},
+	} {
+		n.Ville = "v"
+		k.Noeuds = append(k.Noeuds, n)
+	}
+	k.Liens = append(k.Liens, domaine.Lien{De: "carriere", A: "poterie"})
+	if err := k.Verifier(c); err != nil {
+		t.Fatal(err)
+	}
+	v, err := Reveiller(t.Context(), &memoire{monde: domaine.NouveauMonde(c, k.Disposer(), 1), plein: true}, c, essais, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+func TestLaFicheDitCeQuIlResteAuGisement(t *testing.T) {
+	v := enFouille(t)
+	fiche := func(id string) *VueDetails {
+		for _, b := range v.voir("v").Maisons[0].Batiments {
+			if b.Id == id {
+				return b.Details
+			}
+		}
+		t.Fatalf("%s manque", id)
+		return nil
+	}
+	terrain := func() VueTerrain {
+		terrains := v.voir("v").Terrains
+		i := slices.IndexFunc(terrains, func(x VueTerrain) bool { return x.Id == "puits" })
+		if i < 0 {
+			t.Fatal("le puits n'est pas à vendre")
+		}
+		return terrains[i]
+	}
+	if x := terrain(); x.Nom != "Puits" || *x.Gisement.Reste != 9500 || *x.Gisement.Jours != 9 {
+		t.Errorf("%+v, %+v", x, x.Gisement)
+	}
+	for _, x := range v.voir("v").Terrains {
+		if x.Id != "puits" && x.Gisement != nil {
+			t.Errorf("%s a un gisement", x.Id)
+		}
+		for _, u := range x.Usages {
+			if x.Genre == domaine.Libre && u.Genre == domaine.Extraction {
+				t.Errorf("un terrain libre propose : %+v", u)
+			}
+		}
+	}
+	if err := v.Construire("quai", domaine.Extraction, []string{"gaz"}); !errors.Is(err, domaine.ErrSol) {
+		t.Errorf("%v", err)
+	}
+	if g := fiche("carriere").Gisement; g == nil || g.Reste != nil || g.Jours != nil || fiche("joueur-ferme").Gisement != nil {
+		t.Errorf("sans fin : %+v", g)
+	}
+	v.monde = domaine.Journee(v.catalogue, v.monde)
+	v.monde = domaine.Journee(v.catalogue, v.monde)
+	if m := fiche("poterie").Manques; !slices.Equal(m, []string{"Gaz"}) || fiche("carriere").Manques == nil {
+		t.Errorf("il manque %v", m)
+	}
+	if err := v.Acheter("puits"); err != nil {
+		t.Fatal(err)
+	}
+	if d := fiche("puits"); *d.Gisement.Reste != 9500 || d.Gisement.Jours != nil || len(d.Produits) != 0 {
+		t.Errorf("rien n'est encore sorti : %+v, %+v", d, d.Gisement)
+	}
+	v.monde = domaine.Journee(v.catalogue, v.monde)
+	if d := fiche("puits"); *d.Gisement.Reste != 8500 || *d.Gisement.Jours != 8 {
+		t.Errorf("%+v", d.Gisement)
+	}
+	if err := v.Revendre("puits"); err != nil {
+		t.Fatal(err)
+	}
+	if x := terrain(); *x.Gisement.Reste != 8500 {
+		t.Errorf("revendu, il reste %d", *x.Gisement.Reste)
+	}
+	for _, b := range v.voir("v").Maisons[1].Batiments {
+		if b.Details != nil {
+			t.Errorf("le gisement d'un concurrent est visible : %+v", b.Details)
+		}
 	}
 }

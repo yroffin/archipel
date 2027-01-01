@@ -15,6 +15,7 @@ var essai = Catalogue{Produits: []Produit{
 	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix},
 }, Batiments: []Fiche{
 	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), Travaux: Euros(12_000), NiveauMax: 5, Terrain: Euros(4_000)},
+	{Genre: Extraction, Capacite: 1000, Frais: Euros(300), Travaux: Euros(20_000), NiveauMax: 5, Terrain: Euros(8_000)},
 	{Genre: Atelier, Capacite: 500, Frais: Euros(200), Travaux: Euros(18_000), NiveauMax: 5, Terrain: Euros(6_000)},
 	{Genre: Boutique, Capacite: 600, Frais: Euros(150), Travaux: Euros(15_000), NiveauMax: 5, Terrain: Euros(5_000)},
 }}
@@ -248,6 +249,7 @@ func TestCatalogueRefuse(t *testing.T) {
 		"sans regard":        avec(func(p *Produit) { p.Regard = "" }),
 		"regard inconnu":     avec(func(p *Produit) { p.Regard = "odeur" }),
 		"regard inutile":     avec(func(p *Produit) { p.Besoin, p.PrixReference = 0, 0 }),
+		"site et recette":    {essai.Produits[0], {Id: "b", Nom: "B", Travail: 1, Site: "Puits", Recette: []Ingredient{{"ble", 1}}}},
 	} {
 		c := Catalogue{produits, essai.Batiments}
 		if c.Verifier() == nil {
@@ -396,7 +398,7 @@ func pays() Carte {
 		k.Noeuds = append(k.Noeuds, Noeud{Id: v.ville, Genre: CentreVille, Nom: v.ville, Habitants: 3000})
 		for i, maison := range v.maisons {
 			id := func(g Genre) string { return v.ville + "-" + string(g) + "-" + string(rune('1'+i)) }
-			for _, g := range Genres {
+			for _, g := range []Genre{Ferme, Atelier, Boutique} {
 				n := Noeud{Id: id(g), Genre: g, Ville: v.ville, Maison: maison, Produit: "pain"}
 				if g == Ferme {
 					n.Produit = "ble"

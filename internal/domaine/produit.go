@@ -34,6 +34,8 @@ type Produit struct {
 	Recette []Ingredient
 	// Taille est la place et le travail que demande une unité. Nulle, elle vaut 1 : un pain.
 	Taille int
+	// Site est le nom du bâtiment qui l'extrait du sol, « Carrière » ou « Puits ». Vide, il se cultive ou se fabrique.
+	Site string
 	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas.
 	PrixReference Centimes
 	Besoin        int
@@ -108,7 +110,9 @@ func (c Catalogue) PeutFaire(g Genre, produit string) bool {
 	p, connu := c.Produit(produit)
 	switch g {
 	case Ferme:
-		return connu && len(p.Recette) == 0
+		return connu && len(p.Recette) == 0 && p.Site == ""
+	case Extraction:
+		return connu && p.Site != ""
 	case Atelier:
 		return connu && len(p.Recette) > 0
 	case Boutique:
@@ -155,6 +159,9 @@ func (c Catalogue) verifierProduits() error {
 		}
 		if p.Besoin == 0 && p.Regard != "" {
 			return fmt.Errorf("%s : clients ne sert que pour ce qui se vend", p.Id)
+		}
+		if p.Site != "" && len(p.Recette) > 0 {
+			return fmt.Errorf("%s : ce qui a un site s'extrait du sol, et n'a pas de recette", p.Id)
 		}
 		for _, i := range p.Recette {
 			if _, connu := avant.Produit(i.Produit); !connu || i.Quantite <= 0 {

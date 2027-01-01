@@ -1,4 +1,4 @@
-import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry } from 'three'
+import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry, TorusGeometry } from 'three'
 import type { Teinte, VueBatiment, VueTerrain, VueVille } from '../api/contrat'
 import { euros, nombre, pourcent } from '../textes'
 import { couleur, matiere } from './couleurs'
@@ -17,9 +17,22 @@ function toit(large: number, haut: number, profond: number, nom: string, y: numb
   return piece(geometrie, nom, 0, y, 0)
 }
 
+/** Un des quatre pieds d'un chevalement, penché vers le haut. */
+function pied(x: number, z: number): Mesh {
+  const jambe = bloc(0.16, 2.8, 0.16, 'bois', -0.55 + x * 0.68, 1.4, 0.1 + z * 0.68)
+  jambe.rotation.set(-z * 0.19, 0, x * 0.19)
+  return jambe
+}
+
 const formes: Record<string, (toiture: string) => Mesh[]> = {
   ferme: (t) => [bloc(2.8, 1.5, 2.2, 'bois'), toit(3.3, 1.2, 2.5, t, 1.5), bloc(0.9, 1, 0.1, 'porte', 0, 0.5, 1.12),
     piece(new CylinderGeometry(0.55, 0.55, 2.4, 10), 'mur', 2.1, 1.2, 0), piece(new ConeGeometry(0.7, 0.7, 10), t, 2.1, 2.75, 0)],
+  // Un chevalement au bord d'un trou, sa cabane, et ce qui en sort en tas.
+  extraction: (t) => [piece(new CylinderGeometry(1.15, 1.15, 0.1, 8), 'porte', -0.55, 0.06, 0.1), piece(new TorusGeometry(1.2, 0.16, 5, 8).rotateX(Math.PI / 2), 'roche', -0.55, 0.1, 0.1),
+    ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => pied(x!, z!)), bloc(1, 0.16, 1, 'bois', -0.55, 2.75, 0.1),
+    piece(new CylinderGeometry(0.5, 0.5, 0.16, 12).rotateX(Math.PI / 2), t, -0.55, 3.2, 0.1), bloc(0.06, 2.6, 0.06, 'roche', -0.55, 1.4, 0.1),
+    bloc(1.2, 0.9, 1, 'mur', 1.35, 0.45, -1), bloc(1.4, 0.18, 1.2, t, 1.35, 0.98, -1),
+    piece(new ConeGeometry(0.8, 0.9, 7), 'deblai', 1.35, 0.45, 0.85), piece(new ConeGeometry(0.5, 0.55, 6), 'deblai', 0.75, 0.27, 1.5)],
   atelier: (t) => [bloc(3.2, 1.7, 2.3, 'mur'), toit(3.7, 0.9, 2.6, t, 1.7), bloc(0.6, 2, 0.6, 'roche', 1, 2.6, -0.5),
     bloc(0.8, 1.1, 0.1, 'porte', -0.8, 0.55, 1.17), bloc(0.9, 0.6, 0.1, 'vitre', 0.7, 0.95, 1.17)],
   boutique: (t) => [bloc(2.5, 2, 2, 'mur'), bloc(2.7, 0.25, 2.2, t, 0, 2.1), bloc(1.3, 0.8, 0.1, 'vitre', -0.35, 0.95, 1.02),
@@ -96,7 +109,7 @@ abstract class Noeud {
   }
 }
 
-/** Une ferme, un atelier ou une boutique. */
+/** Une ferme, une extraction, un atelier ou une boutique. */
 export class NoeudBatiment extends Noeud {
   readonly #repere = new Mesh(REPERE, new MeshBasicMaterial())
   readonly #fumee: Mesh[] = []

@@ -3,6 +3,7 @@ import type { Genre, VueDevis, VueTerrain, VueUsage } from '../api/contrat'
 import { lireDevis } from '../api/direct'
 import { euros, genres, nombre } from '../textes'
 import { Devis } from './Devis'
+import { Gisement } from './Gisement'
 
 interface Props { terrain: VueTerrain; onConstruire: (genre: Genre, produits: readonly string[]) => void; onFermer: () => void }
 
@@ -38,6 +39,7 @@ export function FicheTerrain({ terrain: t, onConstruire, onFermer }: Props) {
           )}
       </>}
       <dl>
+        {t.gisement && <Gisement gisement={t.gisement} rythme="à pleine capacité" />}
         <dt>Capacité par jour</dt><dd>{nombre(usage.capacite)}</dd>
         <dt>Frais par jour</dt><dd>{euros(usage.frais)}</dd>
       </dl>

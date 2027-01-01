@@ -12,7 +12,7 @@ const vin: VueRayon = { id: 'vin', produit: 'Vin', regard: 'qualite', prix: 550,
 const boutique: VueBatiment = {
   id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, rayons: [pain],
   details: { etat: 'manque', fait: 500, capacite: 600, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false,
-    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, revente: 120000, produits: [{ id: 'vin', nom: 'Vin' }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }] },
+    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin' }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }] },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [{ produit: 'Pain', quantite: 280 }], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [] }
@@ -67,7 +67,7 @@ it('range les boutiques ouvertes par produit', () => {
   expect(html.match(/rowgroup/g)).toHaveLength(2)
 })
 const usage: VueUsage = { genre: 'boutique', produit: 'pain', nom: 'Pain', capacite: 600, frais: 15000, devis: { remplissage: 180000, attente: 0, risque: false } }
-const phare: VueTerrain = { id: 't', nom: 'Phare', genre: 'boutique', x: 0, z: 0, prix: 1500000, peutPayer: false, usages: [usage], rayonsMax: 4 }
+const phare: VueTerrain = { id: 't', nom: 'Phare', genre: 'boutique', x: 0, z: 0, prix: 1500000, peutPayer: false, usages: [usage], rayonsMax: 4, gisement: null }
 const ficheTerrain = (t: VueTerrain) => renderToStaticMarkup(<FicheTerrain terrain={t} onConstruire={rien} onFermer={rien} />)
 it('bloque un terrain trop cher', () => {
   expect(ficheTerrain(phare)).toMatch(/disabled=""[^>]*>Construire pour/)
@@ -105,6 +105,35 @@ it('montre les liens, et dit quand un bâtiment rouvre', () => {
   expect(html).not.toContain('Retirer le rayon') // le dernier reste
   const ferme = page(maison, { ...boutique, genre: 'ferme', rayons: [], details: { ...boutique.details!, etat: 'arret', reprise: 42 } })
   expect(ferme).toMatch(/change de produit. Réouverture le jour 42\..*Passer au produit « vin »/)
+})
+const carriere: VueBatiment = {
+  ...boutique, nom: 'Carrière du Coteau', genre: 'extraction', produit: 'Argile', rayons: [],
+  details: { ...boutique.details!, etat: 'marche', fait: 250, capacite: 250, produits: [], liens: [], stocks: [{ produit: 'Argile', quantite: 500, place: 750, qualite: 0.5 }], gisement: { reste: 84000, jours: 336 } },
+}
+it('dit ce qu’il reste dans un gisement, et pour combien de temps', () => {
+  const html = page(maison, carriere)
+  expect(html).toMatch(/Extrait la veille<\/dt>.*Reste dans le gisement<\/dt><dd>84\s000<\/dd><dt>Durée au rythme actuel<\/dt><dd>336 jours</)
+  expect(html).not.toContain('Changer de produit')
+  const avec = (gisement: VueBatiment['details'] & object) => page(maison, { ...carriere, details: gisement })
+  expect(avec({ ...carriere.details!, gisement: { reste: 40, jours: 0 } })).toContain('moins d’un jour')
+  const sansFin = avec({ ...carriere.details!, gisement: { reste: null, jours: null } })
+  expect(sansFin).toContain('<dd>sans fin</dd>')
+  expect(sansFin).not.toContain('Durée')
+  expect(page(maison, boutique)).not.toContain('gisement')
+})
+it('ferme un site vide, sans proposer de l’agrandir', () => {
+  const html = page(maison, { ...carriere, details: { ...carriere.details!, etat: 'vide', fait: 0, frais: 0, gisement: { reste: 0, jours: null } } })
+  expect(html).toMatch(/etat vide">Le gisement est vide.*Reste dans le gisement<\/dt><dd>0</)
+  expect(html).not.toContain('Agrandir')
+})
+it('nomme les matières qui manquent à un atelier', () => {
+  const html = page(maison, { ...boutique, genre: 'atelier', rayons: [], details: { ...boutique.details!, manques: ['Argile', 'Gaz'] } })
+  expect(html).toContain('Il manque des matières : argile, gaz.')
+})
+it('dit ce que contient un gisement à vendre', () => {
+  const site: VueTerrain = { ...phare, genre: 'extraction', gisement: { reste: 60000, jours: 240 }, usages: [{ ...usage, genre: 'extraction', produit: 'gaz', nom: 'Gaz' }] }
+  expect(ficheTerrain(site)).toMatch(/Extraction · Gaz.*Reste dans le gisement<\/dt><dd>60\s000<\/dd><dt>Durée à pleine capacité<\/dt><dd>240 jours</)
+  expect(ficheTerrain(phare)).not.toContain('gisement')
 })
 it('range vos villes avant les autres, avec leurs ennuis', () => {
   const chezVous: VueVille = { ...lanterne, id: 't', nom: 'Tours', parts: [{ teinte: 'joueur', part: 0.25 }], boutiques: 2, alertes: 1, terrains: 3 }

@@ -42,7 +42,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			a.depenser(b, b.Frais(c))
-			if b.Etat == Arret {
+			if b.Etat == Arret || b.Etat == Vide {
 				b.Fait = 0
 				continue
 			}
@@ -51,6 +51,8 @@ func Journee(c Catalogue, avant Monde) Monde {
 				var meteo float64
 				meteo, m.Hasard = Tirer(m.Hasard)
 				a.recolter(c, b, pireRecolte+(meilleurRecolte-pireRecolte)*meteo)
+			case Extraction:
+				m.extraire(c, a, b)
 			case Atelier:
 				a.fabriquer(c, b)
 			}
@@ -163,13 +165,13 @@ func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64) {
 func (m *Monde) alerter(c Catalogue, a *Maison) {
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
-		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
+		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || b.Etat == Vide || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
 			continue
 		}
 		b.Alerte = m.Jour
 		switch {
 		case b.Genre == Atelier:
-			m.noter("%s : travail au ralenti, il manque des matières.", m.situer(b.Id))
+			m.noter("%s : travail au ralenti, il manque des matières (%s).", m.situer(b.Id), strings.ToLower(strings.Join(b.Manques(c), ", ")))
 		case b.Etat == Sature:
 			m.noter("%s : trop de clients pour sa taille.", m.situer(b.Id))
 		default:

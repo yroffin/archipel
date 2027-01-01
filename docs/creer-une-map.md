@@ -61,15 +61,29 @@ plus chère en demande davantage.
 | Champ | |
 | --- | --- |
 | `id` | un nom court et unique |
-| `genre` | `ferme`, `atelier`, `boutique`, `ville`, ou `libre` pour un terrain dont le joueur choisit l'usage |
+| `genre` | `ferme`, `extraction`, `atelier`, `boutique`, `ville`, ou `libre` pour un terrain dont le joueur choisit l'usage |
 | `nom` | facultatif, sauf pour une ville |
 | `maison` | à qui est le bâtiment ; pas pour une ville ni un terrain à vendre |
 | `produit` | ce qu'il produit ou vend : un id de `config/produits.yaml` |
 | `produits` | pour une boutique qui a plusieurs rayons, à la place de `produit` : `[pain, fromage]`, quatre au plus |
+| `gisement` | pour une extraction, ce que contient son sol, en unités ; sans lui, il est sans fin |
 | `ville` | la ville où est le bâtiment, pour une map à deux niveaux |
 | `habitants` | pour une ville |
 | `niveau` | de 1 à 5, facultatif |
 | `position` | `[x, z]`, facultatif : sans elle, le jeu place le nœud. `z` grandit vers le bas de l'écran. Laisser 5 entre deux nœuds |
+
+## Les gisements
+
+Une matière qui a un `site` dans `config/produits.yaml`, comme le sable, l'argile et le gaz, ne vient que d'une `extraction`, jamais d'une
+`ferme`. Une extraction est à une maison, ou à vendre. Sans `nom`, elle prend celui du site : Carrière ou Puits.
+
+```yaml
+  - { id: ma-carriere, genre: extraction, maison: moi, produit: argile, gisement: 90000 }
+  - { id: puits, genre: extraction, produit: gaz, a_vendre: 3200 }   # sans fin
+```
+
+Au niveau 1, un site en sort 250 unités par jour : 90 000 durent un an. Un concurrent ne sait pas remplacer un gisement vidé : lui en donner un
+grand, ou sans fin.
 
 ## Une map à deux niveaux
 
@@ -83,7 +97,7 @@ entre dans l'une d'elles :
 
 - Si un bâtiment a une ville, tous en ont une, et un lien reste dans sa ville.
 - La `position` d'un bâtiment se compte depuis le centre de sa ville. Sans elle, les boutiques entourent le centre, puis viennent
-  les ateliers et les fermes : déclarer les chaînes dans le même ordre les met chacune sur un rayon.
+  les ateliers, les fermes et les extractions : déclarer les chaînes dans le même ordre les met chacune sur un rayon.
 - `fond` dessine des terres sous les villes. C'est une liste de contours, chacun une liste de points `[x, z]` :
 
 ```yaml

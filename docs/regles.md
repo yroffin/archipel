@@ -3,7 +3,8 @@
 ## Une journée
 1. Les nœuds de la map prévus ce jour apparaissent. Puis les stocks suivent les liens, dans la limite de la place : trois
    jours de travail. Un nœud qui en livre plusieurs partage également.
-2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les ateliers fabriquent avec ce qu'ils ont.
+2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
+   leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
 4. Le rival décide, puis une maison à plus de 2 000 euros de dette fait faillite.
 
@@ -17,21 +18,38 @@ Un jour dure 2 secondes à la vitesse ×1.
 | Brioche | 1 blé, 1 lait | 2,80 € | 1,50 € | 8 | le prix |
 | Vin | 2 raisins | 5,50 € | 3,40 € | 4 | la qualité |
 | Manteau | 2 draps, de 2 laines chacun | 55,00 € | 26,00 € | 1 | la qualité |
+| Vaisselle | 2 argiles, 1 gaz | 6,90 € | 3,60 € | 3 | le prix |
+| Carafe | 1 verre, de 2 sables et 1 gaz | 12,50 € | 6,10 € | 2 | la qualité |
 
-Le besoin est celui de 1 000 habitants par jour. Un gros produit demande plus de place et de travail : sa taille divise ce qu'une ferme ou
-un atelier fabrique en un jour, et ce que tient un stock. Elle est de 2 pour le raisin et le vin, de 5 pour la laine et le drap, de 10 pour
-le manteau, et de 1 pour le reste. Tout cela se règle dans `config/produits.yaml`.
+Le besoin est celui de 1 000 habitants par jour. Un gros produit demande plus de place et de travail : sa taille divise ce qu'une ferme, une
+extraction ou un atelier fait en un jour, et ce que tient un stock. Elle est de 2 pour le raisin et le vin, de 4 pour le sable, l'argile, le
+gaz, le verre, la vaisselle et la carafe, de 5 pour la laine et le drap, de 10 pour le manteau, et de 1 pour le reste. Tout cela se règle dans `config/produits.yaml`.
 
 ## Les bâtiments, au niveau 1
 | Bâtiment | Capacité par jour | Frais par jour | Agrandir |
 | --- | --- | --- | --- |
 | Ferme | 1 000 unités de taille 1 | 20 euros | 2 400 euros |
+| Extraction | 1 000 unités de taille 1 | 60 euros | 4 200 euros |
 | Atelier | 500 unités de taille 1 | 40 euros | 3 600 euros |
 | Boutique | 600 ventes | 30 euros | 3 000 euros |
 
 La capacité, les frais et le coût du niveau suivant sont multipliés par le niveau. Le niveau maximal est 5. Ces chiffres sont dans
 `config/batiments.yaml`. Chaque niveau ajoute 10 points de savoir-faire, à partir de 50. La qualité d'un produit vient à 60 % de ses
 ingrédients et à 40 % de l'atelier.
+
+## Les gisements
+Le sable, l'argile et le gaz ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle s'appelle carrière pour le sable et
+l'argile, puits pour le gaz. La map dit où sont les gisements et ce que chacun contient ; sans quantité, il est sans fin.
+- **Ce qui est sorti l'est pour de bon** : un site revendu puis racheté contient ce qui restait. La fiche du site, ou du terrain, le dit.
+- **La durée** est ce qui reste, divisé par ce qui est sorti la veille. Un terrain la donne à pleine capacité. Sous 90 jours, le journal
+  prévient, une seule fois par gisement.
+- **Vide**, le site ferme et ne coûte plus rien. Ce qui était déjà sorti part encore. Il ne s'agrandit plus, et son terrain ne revient pas en
+  vente. L'atelier qui en dépend nomme ce qui lui manque.
+- Une extraction ne change pas de produit, et un terrain libre ne permet pas d'en ouvrir une.
+
+Sur la France, du gaz est à vendre dans chaque ville, avec de l'argile ou du sable, et les trois dans les villes de départ. Ces gisements
+contiennent de 60 000 à 140 000 unités : au niveau 1, de huit mois à un an et demi de travail. Ceux des concurrents sont sans fin. Leurs
+emplacements sont inventés.
 
 ## Les rayons
 Une boutique a un à quatre rayons, un par produit, chacun avec son prix. Ils se partagent sa réserve à parts égales. Ensemble, ils ne
@@ -79,13 +97,13 @@ bandeau dit combien il reste avant la faillite.
 - **Les liens** : un bâtiment que le joueur construit se relie seul aux siens, dans la même ville, quand l'un a besoin de l'autre. Sa fiche
   montre tous ses liens possibles, et chacun se coupe ou se rétablit. Un lien coupé ne livre rien dès le lendemain. Il le reste tant que
   les deux bâtiments existent, même si l'un change de produit.
-- **Le produit** : une ferme ou un atelier peut en changer, sans changer de genre. Il perd son stock et ferme 10 jours, pendant lesquels
+- **Le produit** : une ferme ou un atelier, mais pas une extraction, peut en changer, sans changer de genre. Il perd son stock et ferme 10 jours, pendant lesquels
   il ne reçoit rien et paie ses frais.
 - **Les rayons** : une boutique en ajoute ou en retire un sans fermer, et en garde de un à quatre. Un nouveau rayon est au prix habituel.
   Le stock d'un rayon retiré est perdu.
 - **Vendre** : un bâtiment se revend la moitié de ce qu'il a coûté, terrain et travaux. Son stock est perdu, et son terrain revient en
   vente au même prix, avec l'usage que lui donne la map. Un bâtiment du début vaut le prix de son genre : 1 800 euros pour une ferme,
-  2 800 pour un atelier, 2 400 pour une boutique.
+  3 200 pour une extraction, 2 800 pour un atelier, 2 400 pour une boutique.
 
 ## Les concurrents
 Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas

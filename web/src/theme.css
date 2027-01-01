@@ -57,6 +57,7 @@
   --c-porte: #5a3d28;
   --c-vitre: #7fc4cf;
   --c-roche: #9a938a;
+  --c-deblai: #c9ab7c; /* ce que l'on sort du sol */
   --c-fumee: #f5f3ee;
   --c-joueur: #1f8a94; /* votre maison */
   --c-rival: #b8433a; /* les concurrents, dans l'ordre de la map */
@@ -68,4 +69,5 @@
   --c-plein: #e09a2b;
   --c-sature: #7a4fb0;
   --c-arret: #6f7a86;
+  --c-vide: #4a4640;
 }

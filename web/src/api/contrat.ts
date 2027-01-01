@@ -25,7 +25,7 @@ export interface VueCadre {
   readonly rayon: number
 }
 
-export type Genre = 'ferme' | 'atelier' | 'boutique' | 'ville' | 'libre'
+export type Genre = 'ferme' | 'extraction' | 'atelier' | 'boutique' | 'ville' | 'libre'
 
 export interface VueDevis {
   readonly remplissage: number
@@ -42,6 +42,11 @@ export interface VueUsage {
   readonly devis: VueDevis
 }
 
+export interface VueGisement {
+  readonly reste: number | null
+  readonly jours: number | null
+}
+
 export interface VueTerrain {
   readonly id: string
   readonly nom: string
@@ -52,6 +57,7 @@ export interface VueTerrain {
   readonly peutPayer: boolean
   readonly usages: readonly VueUsage[]
   readonly rayonsMax: number
+  readonly gisement: VueGisement | null
 }
 
 export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3'
@@ -83,7 +89,7 @@ export interface VueComptes {
   readonly bilan: VueBilan
 }
 
-export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret'
+export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret' | 'vide'
 
 export interface VueStock {
   readonly produit: string
@@ -122,6 +128,8 @@ export interface VueDetails {
   readonly revente: number
   readonly produits: readonly VueProduit[]
   readonly liens: readonly VueLiaison[]
+  readonly manques: readonly string[]
+  readonly gisement: VueGisement | null
 }
 
 export type Regard = 'prix' | 'qualite'

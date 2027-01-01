@@ -70,6 +70,14 @@ type VueTerrain struct {
 	PeutPayer bool             `json:"peutPayer"`
 	Usages    []VueUsage       `json:"usages"`    // ce que l'on peut y construire : un seul, sauf s'il est libre
 	RayonsMax int              `json:"rayonsMax"` // ce qu'une boutique peut vendre, sur un terrain libre
+	Gisement  *VueGisement     `json:"gisement"`  // nul s'il n'y a rien à extraire
+}
+
+// VueGisement dit ce qu'il y a encore sous une extraction.
+type VueGisement struct {
+	Reste *int `json:"reste"` // nul s'il est sans fin
+	// Jours est ce qu'il dure au rythme de la veille, ou à pleine capacité pour un terrain. Nul s'il est sans fin, ou si rien n'est sorti.
+	Jours *int `json:"jours"`
 }
 
 // VueUsage est un bâtiment que l'on peut construire.
@@ -258,6 +266,8 @@ type VueDetails struct {
 	Revente      domaine.Centimes  `json:"revente"`  // ce que rend sa vente
 	Produits     []VueProduit      `json:"produits"` // ce qu'il peut faire d'autre, ou mettre en rayon de plus
 	Liens        []VueLiaison      `json:"liens"`
+	Manques      []string          `json:"manques"`  // les matières qui ont arrêté un atelier
+	Gisement     *VueGisement      `json:"gisement"` // nul ailleurs que dans une extraction
 }
 
 // VueStock est une ligne de stock.
@@ -412,7 +422,11 @@ func (v *MondeVivant) nommer(produits ...string) string {
 
 func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison) *VueDetails {
 	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue), Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
-		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}}
+		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{},
+		Manques: append([]string{}, b.Manques(v.catalogue)...)}
+	if b.Genre == domaine.Extraction {
+		d.Gisement = v.voirGisement(v.monde.Carte.Noeud(b.Id), b.Fait)
+	}
 	if prix, possible := b.PrixAgrandir(v.catalogue); possible {
 		devis := deviser(m, prix, b.RemplissageDesTravaux(v.catalogue), attente)
 		d.PrixAgrandir, d.PeutPayer, d.Devis = &prix, m.Tresorerie >= prix, &devis
@@ -420,7 +434,7 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 	if b.Etat == domaine.Arret {
 		d.Reprise = b.Reprise
 	}
-	if len(b.Rayons) < domaine.RayonsMax {
+	if b.Genre != domaine.Extraction && len(b.Rayons) < domaine.RayonsMax {
 		for _, p := range v.catalogue.Produits {
 			if p.Id != b.Produit && !slices.ContainsFunc(b.Rayons, func(r domaine.Rayon) bool { return r.Produit == p.Id }) && v.catalogue.PeutFaire(b.Genre, p.Id) {
 				d.Produits = append(d.Produits, VueProduit{Id: p.Id, Nom: p.Nom})
@@ -453,6 +467,18 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 		stock(b.Sortie, b.PlaceSortie(v.catalogue))
 	}
 	return d
+}
+
+// voirGisement mesure un gisement à ce rythme.
+func (v *MondeVivant) voirGisement(n domaine.Noeud, parJour int) *VueGisement {
+	g := &VueGisement{}
+	if reste, fini := v.monde.Reste(n); fini {
+		g.Reste = &reste
+		if jours, connu := domaine.JoursRestants(reste, parJour); connu {
+			g.Jours = &jours
+		}
+	}
+	return g
 }
 
 func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
@@ -672,19 +698,22 @@ func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 		if !ici {
 			continue
 		}
-		vue := VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, X: ou.X, Z: ou.Z, Prix: n.AVendre, PeutPayer: joueur.Tresorerie >= n.AVendre, RayonsMax: domaine.RayonsMax}
+		vue := VueTerrain{Id: n.Id, Nom: n.Titre(v.catalogue), Genre: n.Genre, X: ou.X, Z: ou.Z, Prix: n.AVendre, PeutPayer: joueur.Tresorerie >= n.AVendre, RayonsMax: domaine.RayonsMax}
 		for _, choix := range v.usages(n) {
 			futur := domaine.NouveauBatiment(v.catalogue, choix, false)
 			vue.Usages = append(vue.Usages, VueUsage{Genre: choix.Genre, Produit: choix.Produit, Nom: v.nommer(choix.EnRayon()...),
 				Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue),
 				Devis: v.deviserTerrain(choix)})
+			if n.Genre == domaine.Extraction {
+				vue.Gisement = v.voirGisement(n, futur.Capacite(v.catalogue))
+			}
 		}
 		terrains = append(terrains, vue)
 	}
 	return terrains
 }
 
-// usages donne ce que l'on peut construire sur un terrain : ce que dit la map, ou tout s'il est libre, un produit à la fois.
+// usages donne ce que l'on peut construire sur un terrain : ce que dit la map, ou tout s'il est libre, un produit à la fois. Une extraction n'en fait pas partie.
 func (v *MondeVivant) usages(n domaine.Noeud) []domaine.Noeud {
 	if n.Genre != domaine.Libre {
 		return []domaine.Noeud{n}

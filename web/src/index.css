@@ -66,6 +66,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .etat.plein { border-color: var(--c-plein); }
 .etat.sature { border-color: var(--c-sature); }
 .etat.arret { border-color: var(--c-arret); }
+.etat.vide { border-color: var(--c-vide); }
 .fiche h3 { margin: 0; font-size: 14px; }
 .fiche section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 12px; border-top: 1px solid var(--c-bord); }
 .choix { display: flex; gap: 6px; }

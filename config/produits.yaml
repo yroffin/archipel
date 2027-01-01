@@ -5,12 +5,18 @@
 #   besoin          unités voulues chaque jour pour 1 000 habitants
 #   taille          la place et le travail d'une unité, 1 par défaut : un atelier coud dix fois moins de manteaux qu'il ne cuit de pains
 #   clients         ce qu'ils regardent surtout : prix ou qualite
+#   site            pour une matière qui s'extrait du sol : le nom de son bâtiment. Les autres matières se cultivent
 produits:
   # Les matières
   - { id: ble, nom: Blé, travail: 0.40 }
   - { id: lait, nom: Lait, travail: 0.60 }
   - { id: raisin, nom: Raisin, travail: 1.20, taille: 2 }
   - { id: laine, nom: Laine, travail: 2.50, taille: 5 }
+
+  # Celles du sol, qui ne sortent que d'un gisement
+  - { id: sable, nom: Sable, travail: 0.50, taille: 4, site: Carrière }
+  - { id: argile, nom: Argile, travail: 0.60, taille: 4, site: Carrière }
+  - { id: gaz, nom: Gaz, travail: 0.90, taille: 4, site: Puits }
 
   # Ce qui se transforme encore
   - id: drap
@@ -19,6 +25,14 @@ produits:
     taille: 5
     recette:
       - { produit: laine, quantite: 2 }
+
+  - id: verre
+    nom: Verre
+    travail: 1.20
+    taille: 4
+    recette:
+      - { produit: sable, quantite: 2 }
+      - { produit: gaz, quantite: 1 }
 
   # Ce qui se vend
   - id: pain
@@ -63,4 +77,23 @@ produits:
       - { produit: drap, quantite: 2 }
     prix_reference: 55
     besoin: 1
+    clients: qualite
+  - id: vaisselle
+    nom: Vaisselle
+    travail: 1.50
+    taille: 4
+    recette:
+      - { produit: argile, quantite: 2 }
+      - { produit: gaz, quantite: 1 }
+    prix_reference: 6.90
+    besoin: 3
+    clients: prix
+  - id: carafe
+    nom: Carafe
+    travail: 3
+    taille: 4
+    recette:
+      - { produit: verre, quantite: 1 }
+    prix_reference: 12.50
+    besoin: 2
     clients: qualite

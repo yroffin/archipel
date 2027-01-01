@@ -99,6 +99,7 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 			Niveau    int       `yaml:"niveau"`
 			Apparait  int       `yaml:"apparait"`
 			AVendre   float64   `yaml:"a_vendre"`
+			Gisement  *int      `yaml:"gisement"`
 			Position  []float64 `yaml:"position"`
 		} `yaml:"noeuds"`
 		Liens []struct {
@@ -125,6 +126,11 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 	for _, n := range f.Noeuds {
 		noeud := domaine.Noeud{Id: n.Id, Nom: n.Nom, Genre: domaine.Genre(n.Genre), Maison: n.Maison, Produit: n.Produit, Produits: n.Produits, Ville: n.Ville,
 			Habitants: n.Habitants, Niveau: n.Niveau, Apparait: n.Apparait, AVendre: centimes(n.AVendre)}
+		if n.Gisement != nil {
+			if noeud.Gisement = *n.Gisement; noeud.Gisement == 0 {
+				fautes = append(fautes, fmt.Errorf("nœud %s : un gisement contient au moins 1 ; sans quantité, il est sans fin", n.Id))
+			}
+		}
 		switch len(n.Position) {
 		case 0:
 		case 2:

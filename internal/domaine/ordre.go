@@ -24,6 +24,9 @@ var (
 	ErrUnSeul    = errors.New("une ferme ou un atelier n'a qu'un produit")
 	ErrRayon     = errors.New("ce produit n'est pas dans cette boutique")
 	ErrLien      = errors.New("ces deux bâtiments ne peuvent pas être reliés")
+	ErrSol       = errors.New("ce terrain n'a pas de gisement")
+	ErrGisement  = errors.New("une extraction ne change pas de produit : son gisement est fixé")
+	ErrVide      = errors.New("son gisement est vide")
 )
 
 // PrixMaximal est le plus haut prix permis, en nombre de fois le prix de référence.
@@ -51,6 +54,9 @@ func FixerPrix(c Catalogue, avant Monde, id, produit string, prix Centimes) (Mon
 // Agrandir monte d'un niveau un bâtiment du joueur.
 func Agrandir(c Catalogue, avant Monde, id string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
+		if b.Etat == Vide {
+			return ErrVide
+		}
 		prix, possible := b.PrixAgrandir(c)
 		if !possible {
 			return ErrNiveauMax
@@ -87,6 +93,8 @@ func (n Noeud) Choisir(c Catalogue, genre Genre, produits []string) (Noeud, erro
 	switch {
 	case n.Genre != Libre:
 		return n, ErrFixe
+	case genre == Extraction:
+		return n, ErrSol
 	case len(produits) == 0:
 		return n, ErrUsage
 	case genre != Boutique && len(produits) > 1:
@@ -178,6 +186,9 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 // ChangerProduit transforme une ferme ou un atelier du joueur. Il perd son stock et s'arrête JoursDArret jours.
 func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
+		if b.Genre == Extraction {
+			return ErrGisement
+		}
 		if b.Genre == Boutique || !c.PeutFaire(b.Genre, produit) {
 			return ErrUsage
 		}

@@ -6,13 +6,14 @@ import "slices"
 type Genre string
 
 const (
-	Ferme    Genre = "ferme"
-	Atelier  Genre = "atelier"
-	Boutique Genre = "boutique"
+	Ferme      Genre = "ferme"
+	Extraction Genre = "extraction" // une carrière ou un puits, sur un gisement
+	Atelier    Genre = "atelier"
+	Boutique   Genre = "boutique"
 )
 
 // Genres les donne tous, dans l'ordre de la chaîne.
-var Genres = []Genre{Ferme, Atelier, Boutique}
+var Genres = []Genre{Ferme, Extraction, Atelier, Boutique}
 
 // Etat dit comment s'est passée la dernière journée d'un bâtiment.
 type Etat string
@@ -23,10 +24,11 @@ const (
 	Plein  Etat = "plein"  // le stock bloque la production
 	Sature Etat = "sature" // plus de clients que la boutique peut en servir
 	Arret  Etat = "arret"  // il change de produit
+	Vide   Etat = "vide"   // son gisement est épuisé : il est fermé pour de bon
 )
 
 // Etats les donne tous.
-var Etats = []Etat{Marche, Manque, Plein, Sature, Arret}
+var Etats = []Etat{Marche, Manque, Plein, Sature, Arret, Vide}
 
 // RayonsMax est le nombre de produits qu'une boutique peut vendre.
 const RayonsMax = 4
@@ -97,8 +99,13 @@ func (b Batiment) Capacite(c Catalogue) int {
 	return p.parTaille(c.Fiche(b.Genre).Capacite * b.Niveau)
 }
 
-// Frais est ce qu'il coûte chaque jour, même arrêté.
-func (b Batiment) Frais(c Catalogue) Centimes { return c.Fiche(b.Genre).Frais * Centimes(b.Niveau) }
+// Frais est ce qu'il coûte chaque jour, même arrêté. Seul un gisement vide ne coûte plus rien.
+func (b Batiment) Frais(c Catalogue) Centimes {
+	if b.Etat == Vide {
+		return 0
+	}
+	return c.Fiche(b.Genre).Frais * Centimes(b.Niveau)
+}
 
 // PrixAgrandir est le coût du niveau suivant. possible est faux au niveau maximal.
 func (b Batiment) PrixAgrandir(c Catalogue) (prix Centimes, possible bool) {
@@ -136,7 +143,7 @@ func (b Batiment) Remplissage(c Catalogue) Centimes {
 	for _, r := range b.Rayons {
 		compter(r.Stock, b.PlaceRayon(c, r.Produit))
 	}
-	if b.Sortie.Produit != "" {
+	if b.Sortie.Produit != "" && b.Etat != Vide {
 		compter(b.Sortie, b.PlaceSortie(c))
 	}
 	return total
@@ -168,6 +175,22 @@ func (b *Batiment) reserve(c Catalogue, produit string) (s *Stock, place int) {
 func (b Batiment) Recoit(produit string) bool {
 	return slices.ContainsFunc(b.Entrees, func(s Stock) bool { return s.Produit == produit }) ||
 		slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit })
+}
+
+// Manques nomme les ingrédients qui ont arrêté un atelier la veille : ceux dont il ne reste pas de quoi faire une unité de plus.
+func (b Batiment) Manques(c Catalogue) []string {
+	var noms []string
+	if b.Genre != Atelier || b.Etat != Manque {
+		return noms
+	}
+	p, _ := c.Produit(b.Produit)
+	for i, besoin := range p.Recette {
+		if b.Entrees[i].Quantite < besoin.Quantite {
+			ingredient, _ := c.Produit(besoin.Produit)
+			noms = append(noms, ingredient.Nom)
+		}
+	}
+	return noms
 }
 
 // savoirFaire est la qualité qu'apporte le bâtiment lui-même.

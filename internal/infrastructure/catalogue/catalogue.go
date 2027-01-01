@@ -25,6 +25,7 @@ type fichierProduits struct {
 		Besoin        int     `yaml:"besoin"`
 		Clients       string  `yaml:"clients"`
 		Taille        int     `yaml:"taille"`
+		Site          string  `yaml:"site"`
 	} `yaml:"produits"`
 }
 
@@ -55,7 +56,7 @@ func Lire(produits, batiments []byte) (domaine.Catalogue, error) {
 		return c, err
 	}
 	for _, p := range p.Produits {
-		produit := domaine.Produit{Id: p.Id, Nom: p.Nom, Travail: centimes(p.Travail), PrixReference: centimes(p.PrixReference), Besoin: p.Besoin, Regard: domaine.Regard(p.Clients), Taille: p.Taille}
+		produit := domaine.Produit{Id: p.Id, Nom: p.Nom, Travail: centimes(p.Travail), PrixReference: centimes(p.PrixReference), Besoin: p.Besoin, Regard: domaine.Regard(p.Clients), Taille: p.Taille, Site: p.Site}
 		for _, i := range p.Recette {
 			produit.Recette = append(produit.Recette, domaine.Ingredient{Produit: i.Produit, Quantite: i.Quantite})
 		}

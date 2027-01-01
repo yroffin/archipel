@@ -34,7 +34,7 @@ func TestFichiersRefuses(t *testing.T) {
 }
 
 func TestBatimentsRefuses(t *testing.T) {
-	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
+	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: extraction, capacite: 1000, frais: 60, travaux: 4200, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
 	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
 	if _, err := Lire(config.Produits, []byte(bon+boutique)); err != nil {
 		t.Fatal(err)
@@ -54,7 +54,7 @@ func TestBatimentsRefuses(t *testing.T) {
 	}
 }
 
-// Dès le premier jour, chacun des cinq produits est vendu par au moins un rival, et une chaîne complète le fabrique.
+// Dès le premier jour, chacun des sept produits est vendu par au moins un rival, et une chaîne complète le fabrique.
 func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 	c, err := Lire(config.Produits, config.Batiments)
 	if err != nil {
@@ -75,7 +75,7 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 				}
 			}
 		}
-		for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau"} {
+		for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau", "vaisselle", "carafe"} {
 			if vendus[p] == 0 {
 				t.Errorf("aucun rival ne vend de %s : %v", p, vendus)
 			}
@@ -154,6 +154,79 @@ func TestLesMapsDuJeuSontJouables(t *testing.T) {
 				t.Errorf("un joueur qui ne fait rien est ruiné au jour %d", m.Jour)
 			}
 		})
+	}
+}
+
+func TestUnGisementSeLitDansLaMap(t *testing.T) {
+	c, _ := Lire(config.Produits, config.Batiments)
+	const source = `
+nom: Essai
+maisons: [{ id: moi, nom: Moi, joueur: true, tresorerie: 100 }]
+noeuds:
+  - { id: port, genre: ville, nom: Port, habitants: 1000 }
+  - { id: trou, genre: extraction, produit: sable, maison: moi, gisement: 5000 }
+  - { id: puits, genre: extraction, produit: gaz, a_vendre: 3200 }`
+	k, err := LireCarte([]byte(source), "essai", c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := k.Noeud("trou"); n.Gisement != 5000 || n.Titre(c) != "Carrière" || k.Noeud("puits").Gisement != 0 || k.Noeud("puits").Titre(c) != "Puits" {
+		t.Errorf("%+v", k.Noeuds)
+	}
+	for attendu, autre := range map[string]string{
+		"au moins 1 ; sans quantité, il est sans fin":   strings.Replace(source, "5000", "0", 1),
+		"ne peut pas produire \"sable\", qui s'extrait": strings.Replace(source, "extraction, produit: sable", "ferme, produit: sable", 1),
+		"ne peut pas produire \"ble\", qui ne vient":    strings.Replace(source, "produit: sable", "produit: ble", 1),
+	} {
+		if _, err := LireCarte([]byte(autre), "essai", c); err == nil || !strings.Contains(err.Error(), attendu) {
+			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
+		}
+	}
+}
+
+// Les matières du sol coûtent plus cher à exploiter que les cultures.
+func TestUneExtractionCoutePlusQuUneFerme(t *testing.T) {
+	c, _ := Lire(config.Produits, config.Batiments)
+	if f, e := c.Fiche(domaine.Ferme), c.Fiche(domaine.Extraction); e.Frais <= f.Frais || e.Terrain <= f.Terrain || e.Travaux <= f.Travaux {
+		t.Errorf("ferme %+v, extraction %+v", f, e)
+	}
+}
+
+// Sur la France, qui fabrique du verre ou de la vaisselle a de quoi le faire chez lui : un gisement relié pour chaque matière du sol.
+func TestLesVerreriesOntLeursGisementsSurLaFrance(t *testing.T) {
+	c, err := Lire(config.Produits, config.Batiments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lues := Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}.Lister()
+	k := lues[slices.IndexFunc(lues, func(l application.CarteLue) bool { return l.Carte.Id == "france" })].Carte
+	arrive := map[string][]string{} // ce que les liens de la map amènent à chaque atelier
+	for _, l := range k.Liens {
+		if n := k.Noeud(l.De); n.Genre == domaine.Extraction && n.Ville == k.Noeud(l.A).Ville {
+			arrive[l.A] = append(arrive[l.A], n.Produit)
+		}
+	}
+	tenus, aVendre := 0, 0
+	for _, n := range k.Noeuds {
+		p, _ := c.Produit(n.Produit)
+		if n.Genre != domaine.Atelier {
+			continue
+		}
+		for _, i := range p.Recette {
+			if matiere, _ := c.Produit(i.Produit); matiere.Site != "" && !slices.Contains(arrive[n.Id], i.Produit) {
+				t.Errorf("%s n'a pas de gisement de %s", n.Id, i.Produit)
+			}
+		}
+		if n.Produit == "verre" || n.Produit == "vaisselle" {
+			if n.AVendre > 0 {
+				aVendre++
+			} else {
+				tenus++
+			}
+		}
+	}
+	if tenus < 10 || aVendre < 10 {
+		t.Errorf("%d ateliers tenus et %d à vendre : l'essai ne prouve rien", tenus, aVendre)
 	}
 }
 

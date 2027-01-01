@@ -59,14 +59,14 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 	}
 }
 
-// Les rivaux et les terrains se partagent les cinq chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
+// Les rivaux et les terrains se partagent les sept chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
 func TestLesChainesSePartagentLesVilles(t *testing.T) {
 	c, err := catalogue.Lire(config.Produits, config.Batiments)
 	if err != nil {
 		t.Fatal(err)
 	}
 	rivaux, terrains := map[string]map[string]bool{}, map[string]int{}
-	for rang := range 4 {
+	for rang := range 6 {
 		for _, chezSoi := range []bool{true, false} {
 			fabrique := map[string]bool{}
 			tous := partager(rang, 60_000, 10, chezSoi, c)
@@ -93,9 +93,49 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 			}
 		}
 	}
-	for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau"} {
+	for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau", "vaisselle", "carafe"} {
 		if len(rivaux[p]) != 2 || terrains[p] == 0 {
 			t.Errorf("%s : %v, %d terrains", p, rivaux[p], terrains[p])
+		}
+	}
+}
+
+// Quelle que soit la place d'une ville dans la rotation, ses chaînes et ses gisements tiennent sur son plateau.
+func TestChaqueVilleASesGisements(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var communes []ville
+	noms := []string{"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"}
+	for i, nom := range noms {
+		communes = append(communes, commune(nom, "75", 900_000-i*50_000, -3+float64(i), 47))
+	}
+	for boutiques := 6; boutiques <= len(quartiers); boutiques++ {
+		villes := choisir(communes, len(noms), 60)
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, noms[6:], "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}, c), "essai", c)
+		if err != nil {
+			t.Fatalf("%d boutiques : %v", boutiques, err)
+		}
+		aVendre := map[string]map[string]bool{}
+		for _, n := range k.Noeuds {
+			if n.Genre != domaine.Extraction {
+				continue
+			}
+			if (n.AVendre > 0) != (n.Gisement > 0) {
+				t.Errorf("%s : à vendre %v, gisement %d", n.Id, n.AVendre, n.Gisement)
+			}
+			if n.AVendre > 0 {
+				if aVendre[n.Ville] == nil {
+					aVendre[n.Ville] = map[string]bool{}
+				}
+				aVendre[n.Ville][n.Produit] = true
+			}
+		}
+		for i, v := range villes {
+			if ici := aVendre[identifiant(v.Nom)]; !ici["gaz"] || len(ici) < 2 || (i >= 6 && len(ici) != 3) {
+				t.Errorf("%s : %v", v.Nom, ici)
+			}
 		}
 	}
 }

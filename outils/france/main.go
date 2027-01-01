@@ -48,7 +48,14 @@ const (
 var quartiers = []string{"du Marché", "de la Gare", "des Halles", "du Pont", "du Parc", "du Théâtre", "des Remparts", "du Lavoir", "de la Fontaine", "du Beffroi", "du Canal", "des Tanneurs"}
 
 // lieuxDits nomme les terrains libres d'une ville : il en faut autant que la plus longue chaîne a de bâtiments.
-var lieuxDits = []string{"du Moulin", "de l'Écluse", "du Verger", "de la Colline"}
+var lieuxDits = []string{"du Moulin", "de l'Écluse", "du Verger", "de la Colline", "du Vallon"}
+
+// gisements donne ce que contient chaque terrain à extraire, en unités : de huit mois à un an et demi de travail au niveau 1. Les villes
+// se les partagent à tour de rôle. Ceux des concurrents sont sans fin : ils ne savent pas encore en racheter un autre.
+var gisements = []int{60_000, 100_000, 80_000, 140_000, 120_000}
+
+// carreaux nomme les gisements à vendre hors des chaînes.
+var carreaux = []string{"des Genêts", "du Coteau", "de la Lande"}
 
 type ville struct {
 	Nom         string `json:"nom"`
@@ -224,7 +231,7 @@ func simplifier(ligne []point) []point {
 // altitudes et satellite finissent le nom des images du relief, à côté de la map.
 const altitudes, satellite = "-altitudes.png", "-satellite.jpg"
 
-// maillon est une ferme ou un atelier d'une chaîne : ce qu'il produit, et comment on l'appelle.
+// maillon est une ferme, une extraction ou un atelier d'une chaîne : ce qu'il produit, et comment on l'appelle.
 type maillon struct{ genre, produit, nom string }
 
 var (
@@ -232,27 +239,36 @@ var (
 	etable     = maillon{"ferme", "lait", "Étable"}
 	vigne      = maillon{"ferme", "raisin", "Vigne"}
 	bergerie   = maillon{"ferme", "laine", "Bergerie"}
+	argiliere  = maillon{"extraction", "argile", "Carrière"}
+	sabliere   = maillon{"extraction", "sable", "Carrière"}
+	puits      = maillon{"extraction", "gaz", "Puits"}
 	filature   = maillon{"atelier", "drap", "Filature"}
 	fournil    = maillon{"atelier", "pain", "Fournil"}
 	fromagerie = maillon{"atelier", "fromage", "Fromagerie"}
 	patisserie = maillon{"atelier", "brioche", "Pâtisserie"}
 	chai       = maillon{"atelier", "vin", "Chai"}
 	confection = maillon{"atelier", "manteau", "Confection"}
+	verrerie   = maillon{"atelier", "verre", "Verrerie"}
+	poterie    = maillon{"atelier", "vaisselle", "Poterie"}
+	taillerie  = maillon{"atelier", "carafe", "Taillerie"}
 )
 
-// chaine fabrique un produit : son dernier atelier, et ce qui est derrière lui.
+// chaine fabrique un produit : son dernier atelier, et ce qui est derrière lui. Une longue chaîne a un second rang, encore plus loin.
 type chaine struct {
 	dernier  maillon
 	derriere []maillon
+	auFond   []maillon
 }
 
 // Le pain, le produit le plus demandé, se vend partout. Les autres changent d'une ville à l'autre.
 var (
-	pain    = chaine{fournil, []maillon{champ}}
-	fromage = chaine{fromagerie, []maillon{etable}}
-	brioche = chaine{patisserie, []maillon{champ, etable}}
-	vin     = chaine{chai, []maillon{vigne}}
-	manteau = chaine{confection, []maillon{bergerie, filature}}
+	pain      = chaine{dernier: fournil, derriere: []maillon{champ}}
+	fromage   = chaine{dernier: fromagerie, derriere: []maillon{etable}}
+	brioche   = chaine{dernier: patisserie, derriere: []maillon{champ, etable}}
+	vin       = chaine{dernier: chai, derriere: []maillon{vigne}}
+	manteau   = chaine{dernier: confection, derriere: []maillon{bergerie, filature}}
+	vaisselle = chaine{dernier: poterie, derriere: []maillon{argiliere, puits}}
+	carafe    = chaine{dernier: taillerie, derriere: []maillon{verrerie}, auFond: []maillon{sabliere, puits}}
 )
 
 // quartierDeVille est une chaîne posée dans une ville, avec sa boutique.
@@ -265,7 +281,9 @@ type quartierDeVille struct {
 	libre   bool // ses terrains n'ont pas d'usage : le joueur choisit
 }
 
-func (q quartierDeVille) maillons() []maillon { return append([]maillon{q.dernier}, q.derriere...) }
+func (q quartierDeVille) maillons() []maillon {
+	return slices.Concat([]maillon{q.dernier}, q.derriere, q.auFond)
+}
 
 // proprietaire est la maison à qui la chaîne est, ou sera une fois achetée.
 func (q quartierDeVille) proprietaire() string {
@@ -276,7 +294,7 @@ func (q quartierDeVille) proprietaire() string {
 }
 
 // prix de départ des terrains, en euros.
-var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "libre": 2400}
+var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "libre": 2400, "extraction": 3200}
 
 // partager donne les chaînes d'une ville : celles du joueur, puis celles des concurrents, puis les terrains. Les deux concurrents
 // vendent les mêmes produits et se disputent les clients. Dans ses villes de départ, le joueur a du pain et du fromage face à un
@@ -285,7 +303,7 @@ var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "lib
 func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue) []quartierDeVille {
 	tourner := func(l ...chaine) []chaine { return append(l[rang%len(l):], l[:rang%len(l)]...) }
 	joueur, terrains := 0, 4
-	o := append([]chaine{pain}, tourner(fromage, brioche, vin, manteau)...)
+	o := append([]chaine{pain}, tourner(fromage, vaisselle, brioche, carafe, vin, manteau)...)
 	rivales := []chaine{o[0], o[0], o[1], o[1], o[2], o[2], o[3], o[3]}
 	aVendre := []chaine{o[3], o[4], o[0], o[1]}
 	if chezSoi {
@@ -336,11 +354,20 @@ func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue)
 	return q
 }
 
+// aExtraire donne les gisements à vendre d'une ville, hors de ses chaînes : ils alimentent ce que le joueur construit, ou remplacent
+// celui qu'il a vidé. Il y a du gaz partout, et du sable ou de l'argile. Les villes de départ ont les trois.
+func aExtraire(rang int, chezSoi bool) []maillon {
+	if chezSoi {
+		return []maillon{puits, argiliere, sabliere}
+	}
+	return []maillon{puits, []maillon{argiliere, sabliere}[rang%2]}
+}
+
 // placer met une chaîne sur un rayon de la ville : la boutique près du centre, son atelier, puis ce qui est derrière, côte à côte.
-func placer(quartier, quartiers, couronne, rang, cote int) (x, z float64) {
+func placer(quartier float64, quartiers int, couronne float64, rang, cote int) (x, z float64) {
 	// Deux boutiques voisines restent à un peu plus que l'écart minimal.
-	loin := max(7, 1.1*domaine.EcartMinimal/(2*math.Sin(math.Pi/float64(quartiers)))) + 7*float64(couronne)
-	angle := math.Pi/2 + 2*math.Pi*float64(quartier)/float64(quartiers)
+	loin := max(7, 1.1*domaine.EcartMinimal/(2*math.Sin(math.Pi/float64(quartiers)))) + 7*couronne
+	angle := math.Pi/2 + 2*math.Pi*quartier/float64(quartiers)
 	ecart := (float64(rang) - float64(cote-1)/2) * 5.8
 	arrondir := func(v float64) float64 { return math.Round(v*10)/10 + 0 } // + 0 : jamais « -0.0 »
 	return arrondir(loin*math.Cos(angle) - ecart*math.Sin(angle)), arrondir(loin*math.Sin(angle) + ecart*math.Cos(angle))
@@ -356,12 +383,17 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		fmt.Fprintf(&noeuds, "  - { id: %s, genre: ville, nom: %q, habitants: %d, position: [%.1f, %.1f] }\n", id, v.Nom, habitants, v.x, v.z)
 		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), c)
 		de := func(quoi string, i int) string { return fmt.Sprintf("%s-%s-%d", id, quoi, i+1) }
+		sites := rang // les villes ne commencent pas toutes par la même quantité
+		contenance := func() string {
+			sites++
+			return fmt.Sprintf(", gisement: %d", gisements[sites%len(gisements)])
+		}
 		for i, q := range tous {
 			parMaison[q.maison] += q.niveau
 			if q.libre {
 				lieu := 0
-				poser := func(couronne, rang, cote int) {
-					x, z := placer(i, len(tous), couronne, rang, cote)
+				poser := func(couronne float64, rang, cote int) {
+					x, z := placer(float64(i), len(tous), couronne, rang, cote)
 					ident := fmt.Sprintf("%s-libre-%d", id, lieu+1)
 					fmt.Fprintf(&noeuds, "  - { id: %s, ville: %s, genre: libre, nom: %q, a_vendre: %d, position: [%.1f, %.1f] }\n", ident, id, "Terrain "+lieuxDits[lieu], prix["libre"], x, z)
 					fmt.Fprintf(&liens, "  - { de: %s, a: %s, distance: 1 }\n", ident, id)
@@ -372,21 +404,30 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 				for j := range q.derriere {
 					poser(2, j, len(q.derriere))
 				}
+				for j := range q.auFond {
+					poser(3, j, len(q.auFond))
+				}
 				continue
 			}
-			poser := func(ident, genre, nom, produit string, niveau, couronne, rang, cote int) {
+			poser := func(ident, genre, nom, produit string, niveau int, couronne float64, rang, cote int) {
 				fin := "maison: " + q.maison
 				if q.maison == "" {
 					fin = fmt.Sprintf("a_vendre: %d", prix[genre])
+					if genre == "extraction" {
+						fin += contenance()
+					}
 				}
 				if niveau > 1 {
 					fin += fmt.Sprintf(", niveau: %d", niveau)
 				}
-				x, z := placer(i, len(tous), couronne, rang, cote)
+				x, z := placer(float64(i), len(tous), couronne, rang, cote)
 				fmt.Fprintf(&noeuds, "  - { id: %s, ville: %s, genre: %s, nom: %s %s, %s, %s, position: [%.1f, %.1f] }\n", ident, id, genre, nom, quartiers[i], produit, fin, x, z)
 			}
 			for j, m := range q.derriere {
 				poser(de(m.produit, i), m.genre, m.nom, "produit: "+m.produit, q.niveau, 2, j, len(q.derriere))
+			}
+			for j, m := range q.auFond {
+				poser(de(m.produit, i), m.genre, m.nom, "produit: "+m.produit, q.niveau, 3, j, len(q.auFond))
 			}
 			poser(de(q.dernier.produit, i), q.dernier.genre, q.dernier.nom, "produit: "+q.dernier.produit, q.niveau, 1, 0, 1)
 			vend := "produit: " + q.rayons[0]
@@ -395,6 +436,12 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 			}
 			poser(de("boutique", i), "boutique", "Boutique", vend, q.magasin, 0, 0, 1)
 			fmt.Fprintf(&liens, "  - { de: %s, a: %s, distance: 1 }\n", de("boutique", i), id)
+		}
+		// Entre les derniers quartiers, près des terrains libres et de la première chaîne.
+		for i, m := range aExtraire(rang, slices.Contains(depart, v.Nom)) {
+			x, z := placer(float64(len(tous)-i)-0.5, len(tous), 2.5, 0, 1)
+			fmt.Fprintf(&noeuds, "  - { id: %s-gisement-%d, ville: %s, genre: %s, nom: %s %s, produit: %s, a_vendre: %d%s, position: [%.1f, %.1f] }\n",
+				id, i+1, id, m.genre, m.nom, carreaux[i], m.produit, prix[m.genre], contenance(), x, z)
 		}
 		// Chaque chaîne est reliée à elle-même, et son dernier atelier à toutes les boutiques de la maison qui vendent son produit. Les
 		// fermes du joueur mènent aussi aux terrains : le blé et le lait du départ servent à la brioche.

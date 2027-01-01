@@ -64,19 +64,19 @@ func (m *Monde) revoirPrix(c Catalogue, h marche, a *Maison) {
 	}
 }
 
-// investir agrandit le maillon le plus faible quand il freine la boutique et que la caisse le permet.
+// investir agrandit le maillon le plus faible qui sert encore, quand il freine la boutique et que la caisse le permet.
 func (m *Monde) investir(c Catalogue, a *Maison) {
-	if len(a.Batiments) == 0 {
-		return
-	}
 	freine := false
-	faible := &a.Batiments[0]
+	var faible *Batiment
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
 		freine = freine || (b.Genre == Boutique && b.Etat != Marche)
-		if b.Niveau < faible.Niveau {
+		if b.Etat != Vide && (faible == nil || b.Niveau < faible.Niveau) {
 			faible = b
 		}
+	}
+	if faible == nil {
+		return
 	}
 	prix, possible := faible.PrixAgrandir(c)
 	if !freine || !possible || a.Tresorerie < prix*3/2 {

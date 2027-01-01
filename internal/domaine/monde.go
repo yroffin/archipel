@@ -61,6 +61,8 @@ type Monde struct {
 	Liens    []Lien   // ceux qui se sont ouverts en plus
 	Coupes   []Lien   // ceux qu'il a coupés, de la map ou de Liens
 	Revendus []string // ses bâtiments du début qu'il a vendus : leur terrain est à vendre
+	// Gisements est ce qui est sorti du sol (décision 0014). Il manque celui dont rien n'est sorti, et celui qui est sans fin.
+	Gisements []Gisement
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.
@@ -88,13 +90,13 @@ func (m Monde) Presents() map[string]bool {
 	return la
 }
 
-// Terrains donne les nœuds que le joueur peut acheter aujourd'hui, chacun avec son prix.
+// Terrains donne les nœuds que le joueur peut acheter aujourd'hui, chacun avec son prix. Un gisement vidé n'est plus à vendre.
 func (m Monde) Terrains(c Catalogue) []Noeud {
 	var terrains []Noeud
 	la := m.Presents()
 	for _, n := range m.Carte.Noeuds {
 		enVente := (n.AVendre > 0 && n.Apparait <= m.Jour) || slices.Contains(m.Revendus, n.Id)
-		if enVente && !la[n.Id] {
+		if enVente && !la[n.Id] && !m.epuise(n) {
 			n.AVendre = prixDuTerrain(c, n)
 			terrains = append(terrains, n)
 		}
@@ -119,7 +121,7 @@ func (m *Monde) apparaitre(c Catalogue) {
 		}
 		if n.AVendre > 0 {
 			if n.Apparait == m.Jour && m.Jour > 1 {
-				m.noter("Terrain à vendre : %s, pour %v.", m.situer(n.Id), n.AVendre)
+				m.noter("Terrain à vendre : %s, pour %v.", m.localiser(n, n.Titre(c)), n.AVendre)
 			}
 			continue
 		}
@@ -189,21 +191,25 @@ func (m *Monde) maison(id string) *Maison {
 	return nil
 }
 
-// titre est le nom à montrer.
-func (n Noeud) titre() string {
+// Titre est le nom à montrer. Celui d'une extraction suit ce qu'elle sort du sol.
+func (n Noeud) Titre(c Catalogue) string {
 	if n.Nom != "" {
 		return n.Nom
+	}
+	if n.Genre == Extraction {
+		p, _ := c.Produit(n.Produit)
+		return p.Site
 	}
 	return titres[n.Genre]
 }
 
-// situer donne le nom d'un nœud pour le journal, avec sa ville quand la map en a plusieurs plateaux.
+// situer donne le nom d'un bâtiment ouvert pour le journal. Il vient de lui, car le joueur a pu choisir ce qu'il a construit.
 func (m *Monde) situer(id string) string {
-	n := m.Carte.Noeud(id)
-	nom := n.titre()
-	if b := m.batiment(id); b != nil {
-		nom = b.Nom // le joueur a pu choisir ce qu'il a construit ici
-	}
+	return m.localiser(m.Carte.Noeud(id), m.batiment(id).Nom)
+}
+
+// localiser ajoute la ville d'un nœud à son nom, quand la map a plusieurs plateaux.
+func (m *Monde) localiser(n Noeud, nom string) string {
 	if n.Ville == "" {
 		return nom
 	}
@@ -221,14 +227,11 @@ func (m *Monde) batiment(id string) *Batiment {
 	return nil
 }
 
-// Titre est le nom à montrer.
-func (n Noeud) Titre() string { return n.titre() }
-
 var titres = map[Genre]string{Ferme: "Ferme", Atelier: "Atelier", Boutique: "Boutique", Libre: "Terrain libre"}
 
 // NouveauBatiment ouvre vide. Avec de l'avance, il a déjà une journée de stock.
 func NouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
-	b := Batiment{Id: n.Id, Nom: n.titre(), Genre: n.Genre, Niveau: max(1, n.Niveau), Etat: Marche}
+	b := Batiment{Id: n.Id, Nom: n.Titre(c), Genre: n.Genre, Niveau: max(1, n.Niveau), Etat: Marche}
 	if n.Genre == Boutique {
 		produits := n.EnRayon()
 		for _, produit := range produits {
@@ -255,7 +258,7 @@ func nouveauRayon(p Produit) Rayon {
 	return Rayon{Stock: Stock{Produit: p.Id}, Prix: p.PrixReference}
 }
 
-// equiper prépare une ferme ou un atelier pour un produit, avec des réserves vides.
+// equiper prépare une ferme, une extraction ou un atelier pour un produit, avec des réserves vides.
 func (b *Batiment) equiper(p Produit) {
 	b.Produit, b.Sortie, b.Entrees = p.Id, Stock{Produit: p.Id}, nil
 	for _, i := range p.Recette {
@@ -276,7 +279,7 @@ func Reprendre(c Catalogue, ancien Monde, k Carte) Monde {
 	for i := range m.Maisons {
 		for j := range m.Maisons[i].Batiments {
 			b := &m.Maisons[i].Batiments[j]
-			b.Nom = k.Noeud(b.Id).titre()
+			b.Nom = k.Noeud(b.Id).Titre(c)
 		}
 	}
 	return m
@@ -298,6 +301,7 @@ func (m Monde) Finie() bool {
 func (m Monde) Copie() Monde {
 	m.Journal = slices.Clone(m.Journal)
 	m.Liens, m.Coupes, m.Revendus = slices.Clone(m.Liens), slices.Clone(m.Coupes), slices.Clone(m.Revendus)
+	m.Gisements = slices.Clone(m.Gisements)
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)
 	for i := range m.Maisons {
