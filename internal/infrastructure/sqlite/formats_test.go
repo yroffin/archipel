@@ -185,7 +185,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	for jour := range 40 {
 		switch jour {
 		case 5:
-			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, "brioche")
+			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, []string{"brioche"})
 		case 6:
 			m, err = domaine.AjouterRayon(c, m, "ma-boutique", "brioche")
 		case 25:

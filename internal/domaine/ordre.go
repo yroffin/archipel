@@ -21,6 +21,7 @@ var (
 	ErrDeja      = errors.New("ce bâtiment a déjà ce produit")
 	ErrRayonsMax = errors.New("une boutique a quatre rayons au plus")
 	ErrRayonSeul = errors.New("une boutique garde au moins un rayon")
+	ErrUnSeul    = errors.New("une ferme ou un atelier n'a qu'un produit")
 	ErrRayon     = errors.New("ce produit n'est pas dans cette boutique")
 	ErrLien      = errors.New("ces deux bâtiments ne peuvent pas être reliés")
 )
@@ -75,28 +76,44 @@ func Acheter(c Catalogue, avant Monde, id string) (Monde, error) {
 	})
 }
 
-// Construire fait de même sur un terrain libre, pour le genre et le produit choisis.
-func Construire(c Catalogue, avant Monde, id string, genre Genre, produit string) (Monde, error) {
-	return construire(c, avant, id, func(n Noeud) (Noeud, error) {
-		if n.Genre != Libre {
-			return n, ErrFixe
-		}
-		if !c.PeutFaire(genre, produit) {
-			return n, ErrUsage
-		}
-		return n.Choisir(genre, produit), nil
-	})
+// Construire fait de même sur un terrain libre, pour le genre et les produits choisis.
+func Construire(c Catalogue, avant Monde, id string, genre Genre, produits []string) (Monde, error) {
+	return construire(c, avant, id, func(n Noeud) (Noeud, error) { return n.Choisir(c, genre, produits) })
 }
 
-// Choisir donne son usage à un terrain libre. « Terrain du Canal » devient « Atelier du Canal ».
-func (n Noeud) Choisir(genre Genre, produit string) Noeud {
-	n.Genre, n.Produit = genre, produit
+// Choisir donne son usage à un terrain libre : un à quatre produits pour une boutique, un seul pour une ferme ou un atelier.
+// « Terrain du Canal » devient « Atelier du Canal ».
+func (n Noeud) Choisir(c Catalogue, genre Genre, produits []string) (Noeud, error) {
+	switch {
+	case n.Genre != Libre:
+		return n, ErrFixe
+	case len(produits) == 0:
+		return n, ErrUsage
+	case genre != Boutique && len(produits) > 1:
+		return n, ErrUnSeul
+	case len(produits) > RayonsMax:
+		return n, ErrRayonsMax
+	}
+	for i, p := range produits {
+		if !c.PeutFaire(genre, p) {
+			return n, ErrUsage
+		}
+		if slices.Contains(produits[:i], p) {
+			return n, ErrDeja
+		}
+	}
+	n.Genre = genre
+	if len(produits) == 1 {
+		n.Produit = produits[0]
+	} else {
+		n.Produits = slices.Clone(produits)
+	}
 	if suite, oui := strings.CutPrefix(n.Nom, "Terrain "); oui {
 		n.Nom = titres[genre] + " " + suite
 	} else if n.Nom != "" {
 		n.Nom = titres[genre] + ", " + n.Nom
 	}
-	return n
+	return n, nil
 }
 
 func construire(c Catalogue, avant Monde, id string, usage func(Noeud) (Noeud, error)) (Monde, error) {

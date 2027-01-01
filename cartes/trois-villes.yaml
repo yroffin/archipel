@@ -22,6 +22,9 @@ noeuds:
   - { id: brumeval-atelier, genre: atelier, maison: brumeval, produit: pain, position: [-6.2, -10.6] }
   - { id: brumeval-boutique, genre: boutique, maison: brumeval, produit: pain, position: [0, -7.6] }
 
+  # Un terrain libre : vous choisissez ce que vous y construisez
+  - { id: terrain-quai, genre: libre, nom: Terrain du Quai, a_vendre: 3000, position: [-12.5, 6] }
+
   # Ce qui apparaît en cours de partie
   - { id: boutique-lanterne, genre: boutique, nom: Boutique du phare, produit: pain, a_vendre: 3000, apparait: 8, position: [9, 7] }
   - { id: les-salines, genre: ville, nom: Les Salines, habitants: 9000, apparait: 25, position: [14.8, 1] }
@@ -42,6 +45,7 @@ liens:
   - { de: joueur-boutique, a: lanterne, distance: 3 }
   - { de: boutique-lanterne, a: lanterne, distance: 1 }
   - { de: boutique-lanterne, a: les-salines, distance: 1 }
+  - { de: terrain-quai, a: port-sauge, distance: 1 }
   - { de: brumeval-boutique, a: port-sauge, distance: 1 }
   - { de: brumeval-boutique, a: haute-greve, distance: 3 }
   - { de: brumeval-boutique, a: lanterne, distance: 1 }

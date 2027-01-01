@@ -180,10 +180,27 @@ func (v *MondeVivant) Acheter(noeud string) error {
 }
 
 // Construire fait de même sur un terrain libre.
-func (v *MondeVivant) Construire(noeud string, genre domaine.Genre, produit string) error {
+func (v *MondeVivant) Construire(noeud string, genre domaine.Genre, produits []string) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
-		return domaine.Construire(v.catalogue, m, noeud, genre, produit)
+		return domaine.Construire(v.catalogue, m, noeud, genre, produits)
 	})
+}
+
+// Deviser donne le devis d'un usage choisi sur un terrain libre, sans rien construire.
+func (v *MondeVivant) Deviser(noeud string, genre domaine.Genre, produits []string) (VueDevis, error) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	for _, n := range v.monde.Terrains(v.catalogue) {
+		if n.Id != noeud {
+			continue
+		}
+		choix, err := n.Choisir(v.catalogue, genre, produits)
+		if err != nil {
+			return VueDevis{}, err
+		}
+		return v.deviserTerrain(choix), nil
+	}
+	return VueDevis{}, domaine.ErrTerrain
 }
 
 // Relier rétablit ou coupe un lien entre deux bâtiments du joueur.

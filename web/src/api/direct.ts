@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeConstruction, DemandeLien, DemandePartie, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte } from './contrat'
+import type { DemandeAchat, DemandeConstruction, DemandeLien, DemandePartie, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -34,6 +34,14 @@ export const ordres = {
   rayon: (demande: DemandeRayon) => envoyer('rayon', demande),
   vente: (demande: DemandeVente) => envoyer('vente', demande),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
+}
+
+/** Ce que coûtera un choix sur un terrain libre. Le serveur le calcule : la page ne connaît que les devis d'un seul produit. */
+export async function lireDevis({ noeud, genre, produits }: DemandeConstruction): Promise<VueDevis> {
+  const question = new URLSearchParams([['noeud', noeud], ['genre', genre], ...produits.map((p) => ['produit', p])])
+  const reponse = await fetch(`/api/devis?${question}`)
+  if (!reponse.ok) throw new Error('le devis manque')
+  return await reponse.json() as VueDevis
 }
 
 /** Les maps, relues par le serveur à chaque appel. */

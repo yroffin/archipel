@@ -68,7 +68,8 @@ type VueTerrain struct {
 	Z         float64          `json:"z"`
 	Prix      domaine.Centimes `json:"prix"`
 	PeutPayer bool             `json:"peutPayer"`
-	Usages    []VueUsage       `json:"usages"` // ce que l'on peut y construire : un seul, sauf s'il est libre
+	Usages    []VueUsage       `json:"usages"`    // ce que l'on peut y construire : un seul, sauf s'il est libre
+	RayonsMax int              `json:"rayonsMax"` // ce qu'une boutique peut vendre, sur un terrain libre
 }
 
 // VueUsage est un bâtiment que l'on peut construire.
@@ -343,6 +344,21 @@ func (v *MondeVivant) voir(ville string) Etat {
 // deviser dit si la caisse du joueur suffit à un prix, à ce qu'il faudra remplir ensuite, et à ce qui attend déjà.
 func deviser(m domaine.Maison, prix, remplissage, attente domaine.Centimes) VueDevis {
 	return VueDevis{Remplissage: remplissage, Attente: attente, Risque: m.Risque(prix + remplissage + attente)}
+}
+
+// deviserTerrain fait le devis d'un terrain dont l'usage est choisi.
+func (v *MondeVivant) deviserTerrain(n domaine.Noeud) VueDevis {
+	joueur := v.joueur()
+	return deviser(joueur, n.AVendre, domaine.NouveauBatiment(v.catalogue, n, false).Remplissage(v.catalogue), v.monde.ResteARemplir(v.catalogue, joueur))
+}
+
+func (v *MondeVivant) joueur() domaine.Maison {
+	for _, m := range v.monde.Maisons {
+		if m.Joueur {
+			return m
+		}
+	}
+	return domaine.Maison{}
 }
 
 func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
@@ -650,31 +666,25 @@ func (v *MondeVivant) cadre(pl plateau) VueCadre {
 
 func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 	terrains := []VueTerrain{}
-	var joueur domaine.Maison
-	for _, m := range v.monde.Maisons {
-		if m.Joueur {
-			joueur = m
-		}
-	}
-	attente := v.monde.ResteARemplir(v.catalogue, joueur)
+	joueur := v.joueur()
 	for _, n := range v.monde.Terrains(v.catalogue) {
 		ou, ici := pl.places[n.Id]
 		if !ici {
 			continue
 		}
-		vue := VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, X: ou.X, Z: ou.Z, Prix: n.AVendre, PeutPayer: joueur.Tresorerie >= n.AVendre}
+		vue := VueTerrain{Id: n.Id, Nom: n.Titre(), Genre: n.Genre, X: ou.X, Z: ou.Z, Prix: n.AVendre, PeutPayer: joueur.Tresorerie >= n.AVendre, RayonsMax: domaine.RayonsMax}
 		for _, choix := range v.usages(n) {
 			futur := domaine.NouveauBatiment(v.catalogue, choix, false)
 			vue.Usages = append(vue.Usages, VueUsage{Genre: choix.Genre, Produit: choix.Produit, Nom: v.nommer(choix.EnRayon()...),
 				Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue),
-				Devis: deviser(joueur, n.AVendre, futur.Remplissage(v.catalogue), attente)})
+				Devis: v.deviserTerrain(choix)})
 		}
 		terrains = append(terrains, vue)
 	}
 	return terrains
 }
 
-// usages donne ce que l'on peut construire sur un terrain : tout s'il est libre, sinon ce que dit la map.
+// usages donne ce que l'on peut construire sur un terrain : ce que dit la map, ou tout s'il est libre, un produit à la fois.
 func (v *MondeVivant) usages(n domaine.Noeud) []domaine.Noeud {
 	if n.Genre != domaine.Libre {
 		return []domaine.Noeud{n}
@@ -682,8 +692,8 @@ func (v *MondeVivant) usages(n domaine.Noeud) []domaine.Noeud {
 	var tous []domaine.Noeud
 	for _, g := range domaine.Genres {
 		for _, p := range v.catalogue.Produits {
-			if v.catalogue.PeutFaire(g, p.Id) {
-				tous = append(tous, n.Choisir(g, p.Id))
+			if choix, err := n.Choisir(v.catalogue, g, []string{p.Id}); err == nil {
+				tous = append(tous, choix)
 			}
 		}
 	}

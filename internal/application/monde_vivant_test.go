@@ -320,7 +320,7 @@ func TestUnTerrainLibreMontreTousSesUsages(t *testing.T) {
 	if len(usages) != 3 || usages[0].Genre != domaine.Ferme || usages[0].Produit != "ble" || usages[1].Genre != domaine.Atelier || usages[2].Genre != domaine.Boutique || usages[2].Nom != "Pain" {
 		t.Fatalf("%+v", usages)
 	}
-	if err := v.Construire("quai", domaine.Atelier, "pain"); err != nil {
+	if err := v.Construire("quai", domaine.Atelier, []string{"pain"}); err != nil {
 		t.Fatal(err)
 	}
 	e := v.voir("v")
@@ -388,5 +388,36 @@ func TestUnBatimentALArretDitQuandIlRouvre(t *testing.T) {
 	}
 	if e := v.voir(""); e.Maisons[0].Batiments[0].Details.Reprise != 12 || e.Maisons[0].Batiments[0].Details.Etat != domaine.Arret || len(e.Liens) != 5 {
 		t.Errorf("%+v, %d liens", e.Maisons[0].Batiments[0].Details, len(e.Liens))
+	}
+}
+
+func TestLeDevisDUneBoutiqueCompteTousSesRayons(t *testing.T) {
+	c := essai
+	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "gateau", Nom: "Gâteau", Travail: 900, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 1}}, PrixReference: 2000, Besoin: 10, Regard: domaine.RegardPrix})
+	m := domaine.NouveauMonde(c, enVille(), 1)
+	m.Jour = 2
+	v, err := Reveiller(t.Context(), &memoire{monde: m, plein: true}, c, essais, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	const prix, remplissage = 600_000, 900*500 + 900*1100 // la moitié de la réserve pour chacun
+	for caisse, risque := range map[domaine.Centimes]bool{prix + remplissage: false, prix + remplissage - 1: true} {
+		v.monde.Maisons[0].Tresorerie = caisse
+		if d, err := v.Deviser("quai", domaine.Boutique, []string{"pain", "gateau"}); err != nil || d != (VueDevis{Remplissage: remplissage, Risque: risque}) {
+			t.Errorf("caisse %v : %+v, %v", caisse, d, err)
+		}
+	}
+	// Avec un seul produit, c'est le devis que la page a déjà reçu.
+	terrain := v.voir("v").Terrains[1]
+	if d, err := v.Deviser("quai", domaine.Ferme, []string{"ble"}); err != nil || d != terrain.Usages[0].Devis || terrain.RayonsMax != 4 {
+		t.Errorf("%+v, %v ; reçu %+v", d, err, terrain)
+	}
+	for attendu, noeud := range map[error]string{domaine.ErrFixe: "terrain", domaine.ErrTerrain: "joueur-ferme"} {
+		if _, err := v.Deviser(noeud, domaine.Boutique, []string{"pain"}); !errors.Is(err, attendu) {
+			t.Errorf("%s : %v", noeud, err)
+		}
+	}
+	if len(v.monde.Maisons[0].Batiments) != 3 {
+		t.Error("un devis a construit quelque chose")
 	}
 }

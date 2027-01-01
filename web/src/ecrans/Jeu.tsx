@@ -68,7 +68,7 @@ export function Jeu() {
         )}
         {terrain && (
           <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => setChoisi(null)}
-            onConstruire={({ genre, produit }) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produit }) : ordres.achat({ noeud: terrain.id }))} />
+            onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
         )}
         {ville && <FicheVille ville={ville} onFermer={() => setChoisi(null)} />}
         <section className="panneau journal">

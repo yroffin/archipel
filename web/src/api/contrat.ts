@@ -51,6 +51,7 @@ export interface VueTerrain {
   readonly prix: number
   readonly peutPayer: boolean
   readonly usages: readonly VueUsage[]
+  readonly rayonsMax: number
 }
 
 export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3'
@@ -241,7 +242,7 @@ export interface DemandeAchat {
 export interface DemandeConstruction {
   readonly noeud: string
   readonly genre: Genre
-  readonly produit: string
+  readonly produits: readonly string[]
 }
 
 export interface DemandeLien {

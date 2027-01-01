@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"io"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -100,7 +101,9 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/travaux", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/recommencer", `{"carte":"lune"}`, "", http.StatusConflict},
 		{"/api/achat", `{"noeud":"port-sauge"}`, "", http.StatusConflict},
-		{"/api/construction", `{"noeud":"boutique-lanterne","genre":"ferme","produit":"pain"}`, "", http.StatusConflict},
+		{"/api/construction", `{"noeud":"boutique-lanterne","genre":"ferme","produits":["pain"]}`, "", http.StatusConflict},
+		{"/api/construction", `{"noeud":"terrain-quai","genre":"atelier","produits":["pain","fromage"]}`, "", http.StatusConflict},
+		{"/api/construction", `{"noeud":"terrain-quai","genre":"boutique","produits":["pain","fromage"]}`, "", http.StatusNoContent},
 		{"/api/lien", `{"de":"joueur-boutique","a":"joueur-ferme","ouvert":true}`, "", http.StatusConflict},
 		{"/api/lien", `{"de":"joueur-ferme","a":"joueur-atelier","ouvert":false}`, "", http.StatusNoContent},
 		{"/api/produit", `{"batiment":"joueur-ferme","produit":"pain"}`, "", http.StatusConflict},
@@ -113,6 +116,27 @@ func TestDemandesRefusees(t *testing.T) {
 	} {
 		if code := envoyer(t, s, cas.chemin, cas.corps, cas.origine); code != cas.code {
 			t.Errorf("%s %s : %d", cas.chemin, cas.corps, code)
+		}
+	}
+}
+
+// Trois villes a un terrain libre dès le premier jour. Deux rayons s'y partagent trois jours de ventes : 900 pains et 900 fromages.
+func TestLeDevisSeDemandeAvantDeConstruire(t *testing.T) {
+	s := serveur(t)
+	for question, attendu := range map[string]string{
+		"noeud=terrain-quai&genre=boutique&produit=pain&produit=fromage": `{"remplissage":270000,"attente":0,"risque":true}`,
+		"noeud=terrain-quai&genre=ferme&produit=ble&produit=lait":        `{"message":"une ferme ou un atelier n'a qu'un produit"}`,
+		"noeud=lune&genre=ferme&produit=ble":                             `{"message":"ce terrain n'est pas à vendre"}`,
+	} {
+		r, _ := http.NewRequestWithContext(t.Context(), "GET", s.URL+"/api/devis?"+question, nil)
+		reponse, err := s.Client().Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lu, _ := io.ReadAll(reponse.Body)
+		reponse.Body.Close()
+		if strings.TrimSpace(string(lu)) != attendu || (reponse.StatusCode == http.StatusOK) != strings.Contains(attendu, "remplissage") {
+			t.Errorf("%s : %d %s", question, reponse.StatusCode, lu)
 		}
 	}
 }

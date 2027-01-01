@@ -65,11 +65,13 @@ c'est la boutique qui vend. Sur une map à un niveau, tous les bâtiments sont c
 
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
-sans stock. La map fixe l'usage de certains terrains. Les autres sont libres : le joueur choisit le genre, puis le produit, au même prix.
+sans stock. La map fixe l'usage de certains terrains. Les autres sont libres : le joueur choisit le genre, puis un produit pour une ferme ou
+un atelier, et de un à quatre pour une boutique. Le prix du terrain ne dépend pas de ce choix. La France et Trois villes ont des terrains
+libres.
 Les concurrents n'achètent pas de terrain : leurs nœuds arrivent à une date fixe.
 
 Un bâtiment neuf remplit d'abord ses réserves, et cela coûte souvent plus que le terrain. Avant d'acheter ou d'agrandir, la fiche dit ce que
-ce remplissage coûtera au plus : la place libre, au coût de revient. Elle y ajoute ce qui manque encore aux bâtiments construits, agrandis
+ce remplissage coûtera au plus : la place libre, au coût de revient, tous rayons compris. Elle y ajoute ce qui manque encore aux bâtiments construits, agrandis
 ou transformés depuis moins de 10 jours. Si la caisse n'y suffit pas, elle prévient, sans interdire. Quand la caisse est négative, le
 bandeau dit combien il reste avant la faillite.
 

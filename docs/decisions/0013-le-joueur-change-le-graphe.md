@@ -15,6 +15,8 @@ liens y étaient écrits.
   la map : `config/batiments.yaml` en donne un par genre.
 - **Les liens s'ouvrent seuls pour tout bâtiment construit**, aussi sur un terrain à l'usage fixé. Les bâtiments du début gardent ceux de la
   map, mais le joueur peut ouvrir les autres.
+- **Le devis d'une boutique à plusieurs rayons se demande au serveur**, par `GET /api/devis`. La page ne calcule aucune règle, et envoyer
+  d'avance le devis de chaque combinaison grossirait trop vite avec les produits.
 
 Conséquences :
 - Une partie d'avant le format 8 se lit telle quelle : ces listes y sont vides. Elle garde sa map, donc elle n'a pas de terrain libre.

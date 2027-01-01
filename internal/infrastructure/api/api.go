@@ -40,9 +40,9 @@ type DemandeAchat struct {
 
 // DemandeConstruction construit ce que le joueur a choisi sur un terrain libre.
 type DemandeConstruction struct {
-	Noeud   string        `json:"noeud"`
-	Genre   domaine.Genre `json:"genre"`
-	Produit string        `json:"produit"`
+	Noeud    string        `json:"noeud"`
+	Genre    domaine.Genre `json:"genre"`
+	Produits []string      `json:"produits"` // un seul, sauf pour une boutique
 }
 
 // DemandeLien rétablit ou coupe un lien entre deux bâtiments.
@@ -89,11 +89,23 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/vitesse", recevoir(func(d DemandeVitesse) error { return monde.ChangerVitesse(d.Vitesse) }))
 	mux.HandleFunc("POST /api/recommencer", recevoir(func(d DemandePartie) error { return monde.Recommencer(d.Carte) }))
 	mux.HandleFunc("POST /api/achat", recevoir(func(d DemandeAchat) error { return monde.Acheter(d.Noeud) }))
-	mux.HandleFunc("POST /api/construction", recevoir(func(d DemandeConstruction) error { return monde.Construire(d.Noeud, d.Genre, d.Produit) }))
+	mux.HandleFunc("POST /api/construction", recevoir(func(d DemandeConstruction) error { return monde.Construire(d.Noeud, d.Genre, d.Produits) }))
 	mux.HandleFunc("POST /api/lien", recevoir(func(d DemandeLien) error { return monde.Relier(d.De, d.A, d.Ouvert) }))
 	mux.HandleFunc("POST /api/produit", recevoir(func(d DemandeProduit) error { return monde.ChangerProduit(d.Batiment, d.Produit) }))
 	mux.HandleFunc("POST /api/rayon", recevoir(func(d DemandeRayon) error { return monde.ChangerRayon(d.Batiment, d.Produit, d.Ouvert) }))
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
+	// « ?noeud=&genre=&produit=&produit= » : ce que coûtera un choix, avant de construire.
+	mux.HandleFunc("GET /api/devis", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		devis, err := monde.Deviser(q.Get("noeud"), domaine.Genre(q.Get("genre")), q["produit"])
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(devis)
+	})
 	mux.HandleFunc("GET /api/cartes", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

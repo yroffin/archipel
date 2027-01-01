@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import type { VueBatiment, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille } from '../api/contrat'
 import { Fiche } from './Fiche'
-import { FicheTerrain } from './FicheTerrain'
+import { ChoixDesRayons, FicheTerrain } from './FicheTerrain'
 import { FicheVille } from './FicheVille'
 import { Marche } from './Marche'
 import { Pays } from './Pays'
@@ -67,7 +67,7 @@ it('range les boutiques ouvertes par produit', () => {
   expect(html.match(/rowgroup/g)).toHaveLength(2)
 })
 const usage: VueUsage = { genre: 'boutique', produit: 'pain', nom: 'Pain', capacite: 600, frais: 15000, devis: { remplissage: 180000, attente: 0, risque: false } }
-const phare: VueTerrain = { id: 't', nom: 'Phare', genre: 'boutique', x: 0, z: 0, prix: 1500000, peutPayer: false, usages: [usage] }
+const phare: VueTerrain = { id: 't', nom: 'Phare', genre: 'boutique', x: 0, z: 0, prix: 1500000, peutPayer: false, usages: [usage], rayonsMax: 4 }
 const ficheTerrain = (t: VueTerrain) => renderToStaticMarkup(<FicheTerrain terrain={t} onConstruire={rien} onFermer={rien} />)
 it('bloque un terrain trop cher', () => {
   expect(ficheTerrain(phare)).toMatch(/disabled=""[^>]*>Construire pour/)
@@ -87,6 +87,16 @@ it('laisse choisir le genre, puis le produit, d’un terrain libre seulement', (
   expect(html).toMatch(/aria-pressed="true">Ferme<.*aria-pressed="false">Boutique</)
   expect(html).toMatch(/<option[^>]*>Blé<\/option><option[^>]*>Lait<\/option><\/select>/)
   expect(ficheTerrain(phare)).not.toContain('<select')
+})
+it('fait choisir les rayons d’une boutique, de un à quatre', () => {
+  const usages = ['pain', 'fromage', 'brioche', 'vin', 'manteau'].map((produit) => ({ ...usage, produit, nom: produit }))
+  const cases = (choisis: string[]) => renderToStaticMarkup(<ChoixDesRayons usages={usages} choisis={choisis} max={4} onChoisir={rien} />).match(/<input[^>]*>/g)!.map((c) => `${c.includes('checked') ? 'x' : '-'}${c.includes('disabled') ? '!' : ''}`).join(' ')
+  expect(cases(['fromage'])).toBe('- x! - - -') // le dernier ne se retire pas
+  expect(cases(['pain', 'vin'])).toBe('x - - x -')
+  expect(cases(['pain', 'fromage', 'brioche', 'vin'])).toBe('x x x x -!')
+  const libre = ficheTerrain({ ...phare, genre: 'libre', usages })
+  expect(libre).toContain('1 sur 4 au plus')
+  expect(libre).not.toContain('<select')
 })
 it('montre les liens, et dit quand un bâtiment rouvre', () => {
   const html = page(maison, boutique)

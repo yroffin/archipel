@@ -68,7 +68,7 @@ func TestUnAtelierSeRelieASesFermesEtASaBoutique(t *testing.T) {
 		t.Fatal(err)
 	}
 	ok := reussir(t)
-	m := ok(Construire(varie, auTravail(), "quai", Atelier, "brioche"))
+	m := ok(Construire(varie, auTravail(), "quai", Atelier, []string{"brioche"}))
 	if l := ouverts(m); len(l) != 8 || !slices.Contains(l, "ble>quai") || !slices.Contains(l, "lait>quai") || slices.Contains(l, "loin>quai") {
 		t.Errorf("liens : %v", l)
 	}
@@ -81,7 +81,7 @@ func TestUnAtelierSeRelieASesFermesEtASaBoutique(t *testing.T) {
 		t.Errorf("rien n'arrive : %+v", m.Maisons[0].Flux)
 	}
 	// Une boutique se relie aussi à la ville, à la distance que dit la map.
-	m = ok(Construire(varie, m, "pre", Boutique, "brioche"))
+	m = ok(Construire(varie, m, "pre", Boutique, []string{"brioche"}))
 	if l := ouverts(m); !slices.Contains(l, "quai>pre") || batiment(&m, "pre").Nom != "Boutique, Grand pré" {
 		t.Errorf("%v, %s", l, batiment(&m, "pre").Nom)
 	}
@@ -119,7 +119,7 @@ func TestUnLienCoupeNeLivreRien(t *testing.T) {
 
 func TestRevendreRendLaMoitieDuCout(t *testing.T) {
 	ok := reussir(t)
-	m := ok(Construire(varie, auTravail(), "quai", Atelier, "brioche"))
+	m := ok(Construire(varie, auTravail(), "quai", Atelier, []string{"brioche"}))
 	m = ok(Agrandir(varie, m, "quai"))
 	m = Journee(varie, m)
 	caisse := m.Maisons[0].Tresorerie
@@ -131,7 +131,7 @@ func TestRevendreRendLaMoitieDuCout(t *testing.T) {
 	if batiment(&v, "quai") != nil || len(terrains) != 3 || terrains[0].Genre != Libre || len(v.Liens) != 0 || batiment(&m, "quai") == nil {
 		t.Errorf("terrains %+v, liens %v", terrains, v.Liens)
 	}
-	v = ok(Construire(varie, Journee(varie, v), "quai", Ferme, "raisin"))
+	v = ok(Construire(varie, Journee(varie, v), "quai", Ferme, []string{"raisin"}))
 	if b := batiment(&v, "quai"); b.Niveau != 1 || b.Genre != Ferme || b.Sortie.Quantite != 0 {
 		t.Errorf("le stock ou les travaux sont revenus : %+v", b)
 	}
@@ -257,7 +257,7 @@ func TestUnUsageImpossibleNEstPasPaye(t *testing.T) {
 		"pas à vendre":          {"four", Atelier, "pain", ErrTerrain},
 		"pas à vendre non plus": {"lune", Atelier, "pain", ErrTerrain},
 	} {
-		if n, err := Construire(varie, m, cas.terrain, cas.genre, cas.produit); !errors.Is(err, cas.attendu) || !reflect.DeepEqual(n, m) {
+		if n, err := Construire(varie, m, cas.terrain, cas.genre, []string{cas.produit}); !errors.Is(err, cas.attendu) || !reflect.DeepEqual(n, m) {
 			t.Errorf("%s : %v, caisse %v", nom, err, n.Maisons[0].Tresorerie)
 		}
 	}
@@ -273,7 +273,7 @@ func TestUnTerrainDecritAvecSonUsageResteFixe(t *testing.T) {
 		t.Errorf("%+v", b)
 	}
 	m = ok(Revendre(varie, ok(ChangerProduit(varie, m, "fixe", "pain")), "fixe"))
-	if _, err := Construire(varie, m, "fixe", Ferme, "ble"); !errors.Is(err, ErrFixe) {
+	if _, err := Construire(varie, m, "fixe", Ferme, []string{"ble"}); !errors.Is(err, ErrFixe) {
 		t.Errorf("revendu, il est devenu libre : %v", err)
 	}
 	if m = ok(Acheter(varie, m, "fixe")); batiment(&m, "fixe").Produit != "fromage" {
@@ -305,7 +305,7 @@ func TestLeRemplissageSeCompteAuCoutDeRevient(t *testing.T) {
 	if r := m.ResteARemplir(varie, m.Maisons[0]); r != 0 {
 		t.Errorf("les bâtiments du début comptent : %v", r)
 	}
-	m = ok(Construire(varie, m, "quai", Ferme, "raisin"))
+	m = ok(Construire(varie, m, "quai", Ferme, []string{"raisin"}))
 	if r := m.ResteARemplir(varie, m.Maisons[0]); r != Euros(6000) {
 		t.Errorf("il reste %v", r)
 	}
@@ -356,7 +356,7 @@ func TestUnePartiePleineDOrdresResteJuste(t *testing.T) {
 		for jour := range 120 {
 			switch jour {
 			case 3:
-				m = ok(Construire(varie, m, "quai", Atelier, "brioche"))
+				m = ok(Construire(varie, m, "quai", Atelier, []string{"brioche"}))
 			case 5:
 				m = ok(AjouterRayon(varie, ok(AjouterRayon(varie, m, "boutique", "brioche")), "boutique", "fromage"))
 			case 20:
@@ -366,7 +366,7 @@ func TestUnePartiePleineDOrdresResteJuste(t *testing.T) {
 			case 50:
 				m = ok(Revendre(varie, ok(Agrandir(varie, m, "lait")), "quai"))
 			case 60:
-				m = ok(Construire(varie, ok(RetirerRayon(varie, m, "boutique", "pain")), "quai", Ferme, "lait"))
+				m = ok(Construire(varie, ok(RetirerRayon(varie, m, "boutique", "pain")), "quai", Ferme, []string{"lait"}))
 			case 80:
 				m = ok(Revendre(varie, m, "four"))
 			}
@@ -388,4 +388,45 @@ func TestUnePartiePleineDOrdresResteJuste(t *testing.T) {
 	if !reflect.DeepEqual(jouer(), jouer()) {
 		t.Error("deux parties différentes")
 	}
+}
+
+func TestUneBoutiqueOuvreAvecPlusieursRayons(t *testing.T) {
+	ok := reussir(t)
+	depart := auTravail()
+	m := ok(Construire(varie, depart, "quai", Boutique, []string{"pain", "fromage", "vin"}))
+	b := batiment(&m, "quai")
+	if len(b.Rayons) != 3 || b.Rayons[1].Produit != "fromage" || b.Rayons[2].Prix != Euros(8) || b.Produit != "" {
+		t.Errorf("%+v", b)
+	}
+	if m.Maisons[0].Tresorerie != Euros(94_000) { // le même prix qu'avec un seul
+		t.Errorf("caisse %v", m.Maisons[0].Tresorerie)
+	}
+	if l := ouverts(m); !slices.Contains(l, "four>quai") || !slices.Contains(l, "fromagerie>quai") {
+		t.Errorf("%v", l)
+	}
+	// Trois jours de ventes, partagés entre les rayons : 600 de chaque, à 5 euros.
+	if r := b.Remplissage(varie); r != Euros(600*5*3) {
+		t.Errorf("remplissage %v", r)
+	}
+	m = vivre2(m)
+	if b := batiment(&m, "quai"); b.Rayons[0].Fait == 0 || b.Rayons[1].Fait == 0 || len(m.Villes[0].Routes) != 4 {
+		t.Errorf("%+v, %+v", b.Rayons, m.Villes[0].Routes)
+	}
+	for attendu, cas := range map[error]struct {
+		genre    Genre
+		produits []string
+	}{
+		ErrUnSeul:    {Atelier, []string{"pain", "fromage"}},
+		ErrRayonsMax: {Boutique, []string{"pain", "fromage", "brioche", "vin", "pain"}},
+		ErrDeja:      {Boutique, []string{"pain", "pain"}},
+		ErrUsage:     {Boutique, []string{"pain", "ble"}},
+	} {
+		if n, err := Construire(varie, depart, "quai", cas.genre, cas.produits); !errors.Is(err, attendu) || !reflect.DeepEqual(n, depart) {
+			t.Errorf("« %v » attendu, reçu : %v", attendu, err)
+		}
+	}
+	if _, err := Construire(varie, depart, "quai", Boutique, nil); !errors.Is(err, ErrUsage) {
+		t.Errorf("sans produit : %v", err)
+	}
+	ok(Construire(varie, depart, "quai", Boutique, []string{"pain", "fromage", "brioche", "vin"}))
 }
