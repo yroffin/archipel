@@ -1,0 +1,10 @@
+# Ce que la banque prête au joueur. Un emprunt signé garde son taux et ses mensualités.
+durees: [1, 2, 4]   # en années de douze mois ; un mois dure 30 jours
+minimum: 1000       # le plus petit emprunt, en euros
+plafond:            # ce que l'on peut devoir en tout, en pourcentage
+  revente: 100      # de ce que rendrait la vente des bâtiments
+  resultat: 100     # du résultat des 90 derniers jours, s'il est positif
+taux:               # par an, en pourcentage
+  min: 6            # presque sans dette
+  max: 18           # au plafond ; entre les deux, il monte avec la dette
+  decouvert: 36     # pris chaque jour où la caisse est négative, à toutes les maisons

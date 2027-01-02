@@ -13,8 +13,8 @@ import (
 )
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
-var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueOffreAchat{}, api.DemandeAchat{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeFourniture{}, api.DemandeLien{},
-	api.DemandePartie{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandeRayon{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
+var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, api.DemandeAchat{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeLien{},
+	api.DemandePartie{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandeRayon{}, api.DemandeRemboursement{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.
 var valeurs = map[reflect.Type]string{

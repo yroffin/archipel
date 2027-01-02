@@ -27,3 +27,8 @@ var Fournisseurs []byte
 //
 //go:embed commandes.yaml
 var Commandes []byte
+
+// Banque dit ce qui se prête, et à quel taux.
+//
+//go:embed banque.yaml
+var Banque []byte

@@ -38,7 +38,7 @@ Ce qui tranche en cas de doute :
 | 0019 | Profiter des événements : foire, mode, canicule, panne | petite | 0005, 0017 | fait |
 | 0020 | Combler un manque de matière : contrat local ou importation | moyenne | 0004, 0017 | fait |
 | 0021 | Savoir quel produit gagne de l'argent, et lequel en perd | petite | 0001, 0020 | fait |
-| 0014 | Emprunter pour grandir dès le début | petite | 0001 | à faire |
+| 0014 | Emprunter pour grandir dès le début | petite | 0001 | fait |
 | 0009 | Livrer une autre ville, avec un coût et un délai | grande | 0002 | à faire |
 | **3. Échanger et industrialiser** | | | | |
 | 0010 | Acheter et vendre en gros à un rival | moyenne | 0002 | à faire |
@@ -89,8 +89,9 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | fait |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
 | Achats : prix, délais, limites | `config/fournisseurs.yaml` | fait |
+| Banque : durées, plafond, taux | `config/banque.yaml` | fait |
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
-| Transport, publicité, banque, bourse | un fichier par sujet dans `config/` | avec leur étape |
+| Transport, publicité, bourse | un fichier par sujet dans `config/` | avec leur étape |
 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
 avec des erreurs claires.
@@ -126,7 +127,7 @@ avec des erreurs claires.
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit, dans une seule ville | en retard, 0009 |
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | rien entre maisons | en retard, 0010 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
-| Emprunt | oui, à taux variable | oui, trois prêts au plus | non, mais 2 000 € de découvert | en retard, 0014 |
+| Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0015 |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | non | en retard, 0018 : c'est la prochaine étape |
@@ -144,7 +145,7 @@ Ce que l'on en retient :
 - **On sait enfin ce que rapporte chaque produit** (0021), comme dans les deux autres jeux : ses ventes, son coût réel et sa part des frais.
 
 ## Ce que montrent les chiffres
-Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.
+Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours. La ligne avec un emprunt date de l'étape 0014.
 
 | Le joueur… | Au jour 120 | Au bout d'un an |
 | --- | --- | --- |
@@ -152,6 +153,7 @@ Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, grai
 | ouvre la vaisselle le premier jour, avec ses gisements | 143 000 € | 482 000 € |
 | ouvre la vaisselle le premier jour, en important tout | 126 000 € | 428 000 € |
 | ouvre la carafe le premier jour, avec ses gisements | faillite au jour 6 | |
+| emprunte 5 000 € sur un an et ouvre la carafe le premier jour, avec ses gisements | 159 000 € | 542 000 € |
 | ouvre la carafe le premier jour, en important tout | 145 000 € | 511 000 € |
 | ouvre la carafe au jour 60, avec ses gisements | 130 000 € | 515 000 € |
 | ouvre la carafe au jour 60, en important tout | 124 000 € | 491 000 € |
@@ -163,6 +165,8 @@ Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, grai
 - **Importer ouvre une vraie voie** : sans acheter de gisement, une chaîne trop chère au départ devient possible dès le premier jour. La
   carafe importée gagne 110 000 € de plus que l'attente, mais la caisse passe brièvement à 741 € de découvert. À date égale, avoir ses
   gisements rapporte davantage : 24 000 € de plus en dix mois.
+- **Emprunter permet de voir grand tout de suite** (0014) : 5 000 € suffisent à passer le cap des réserves de la carafe, pour 243 € d'intérêts. C'est la
+  meilleure des ouvertures essayées ici.
 - **Attendre rapporte toujours beaucoup** : la caisse est multipliée par 33 en un an, sans un seul ordre. Les événements n'y changent rien : de
   395 000 à 415 000 € selon la graine, sur quatre graines.
 - **Grandir trop tôt ruine encore**, parce que remplir des réserves neuves coûte souvent plus que la caisse. Depuis l'étape 0003, la fiche

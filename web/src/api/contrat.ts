@@ -106,6 +106,8 @@ export interface VueBilan {
   readonly total: VueCompteVille
   readonly parProduit: VueBilanProduits
   readonly investi: number
+  readonly interets: number
+  readonly emprunte: number
   readonly premierJour: number
   readonly caisses: readonly number[]
   readonly resultats: readonly number[]
@@ -382,6 +384,42 @@ export interface VueCommande {
   readonly ou: string
 }
 
+export interface VueEcheance {
+  readonly jour: number
+  readonly montant: number
+  readonly capital: number
+  readonly interets: number
+  readonly reste: number
+}
+
+export interface VueEmprunt {
+  readonly numero: number
+  readonly montant: number
+  readonly taux: string
+  readonly mensualite: number
+  readonly reste: number
+  readonly payees: number
+  readonly echeances: readonly VueEcheance[]
+  readonly solde: number
+  readonly epargne: number
+  readonly peutSolder: boolean
+}
+
+export interface VueBanque {
+  readonly durees: readonly number[]
+  readonly minimum: number
+  readonly dette: number
+  readonly libre: number
+  readonly plafond: number
+  readonly revente: number
+  readonly resultat: number
+  readonly jours: number
+  readonly partRevente: number
+  readonly partResultat: number
+  readonly decouvert: string
+  readonly emprunts: readonly VueEmprunt[]
+}
+
 export interface Etat {
   readonly partie: string
   readonly carte: string
@@ -406,6 +444,7 @@ export interface Etat {
   readonly chaines: readonly VueChaine[]
   readonly evenements: readonly VueAlea[]
   readonly commandes: readonly VueCommande[]
+  readonly banque: VueBanque
 }
 
 export interface VueCarte {
@@ -452,6 +491,14 @@ export interface VueOffreAchat {
   readonly margeActuelle: number | null
 }
 
+export interface VueOffreEmprunt {
+  readonly taux: string
+  readonly mois: number
+  readonly mensualite: number
+  readonly interets: number
+  readonly premiere: number
+}
+
 export interface DemandeAchat {
   readonly noeud: string
 }
@@ -464,6 +511,11 @@ export interface DemandeConstruction {
   readonly noeud: string
   readonly genre: Genre
   readonly produits: readonly string[]
+}
+
+export interface DemandeEmprunt {
+  readonly montant: number
+  readonly ans: number
 }
 
 export interface DemandeFourniture {
@@ -503,6 +555,10 @@ export interface DemandeRayon {
   readonly batiment: string
   readonly produit: string
   readonly ouvert: boolean
+}
+
+export interface DemandeRemboursement {
+  readonly numero: number
 }
 
 export interface DemandeTravaux {

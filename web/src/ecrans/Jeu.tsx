@@ -3,6 +3,7 @@ import type { Famille } from '../api/contrat'
 import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
+import { Banque } from './Banque'
 import { Cartes } from './Cartes'
 import { Colonne } from './Colonne'
 import { Commandes } from './Commandes'
@@ -76,6 +77,7 @@ export function Jeu() {
           : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} />}
         {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onVoir={entrer} onFermer={fermerVolet} />}
         {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} famille={famille} onFamille={setFamille} onProduit={(id) => naviguer((n) => voirProduit(n, id))} onFermer={fermerVolet} onEntrer={entrer} />}
+        {volet === 'banque' && <Banque banque={etat.banque} onEmprunter={(montant, ans) => donner(ordres.emprunt({ montant, ans }))} onRembourser={(numero) => donner(ordres.remboursement({ numero }))} onFermer={fermerVolet} />}
         {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
         {!volet && !produits && <>
@@ -107,7 +109,7 @@ export function Jeu() {
       {cartes && <Cartes onFermer={() => setCartes(false)} onChoisir={(carte) => { setCartes(false); entrer(''); donner(ordres.recommencer({ carte })) }} />}
       {!relie && <p className="panneau message" role="status">Connexion au serveur du jeu…</p>}
       {relie && refus && <p className="panneau message alerte" role="alert">Refusé : {refus}.</p>}
-      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !cartes && !produits && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
+      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !cartes && !produits && !volet && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
     </>
   )
 }

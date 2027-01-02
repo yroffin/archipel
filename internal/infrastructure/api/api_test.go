@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,6 +117,11 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"contrat","parJour":10}`, "", http.StatusNoContent},
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"importation","parJour":10}`, "", http.StatusNoContent},
 		{"/api/commande", `{"numero":1}`, "", http.StatusConflict},
+		{"/api/emprunt", `{"montant":99000000,"ans":1}`, "", http.StatusConflict},
+		{"/api/emprunt", `{"montant":100000,"ans":3}`, "", http.StatusConflict},
+		{"/api/emprunt", `{"montant":100000,"ans":1}`, "", http.StatusNoContent},
+		{"/api/remboursement", `{"numero":7}`, "", http.StatusConflict},
+		{"/api/remboursement", `{"numero":1}`, "", http.StatusNoContent},
 		{"/api/vente", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"joueur-ferme"}`, "", http.StatusNoContent},
 		{"/api/recommencer", `{"carte":"deux-rives"}`, "https://ailleurs.example", http.StatusForbidden},
@@ -167,6 +172,30 @@ func TestUnAchatSeChiffreAvantDeSeDemander(t *testing.T) {
 		err = json.NewDecoder(reponse.Body).Decode(&lu)
 		reponse.Body.Close()
 		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Prix > 0 && lu.Engagement == 600*lu.Prix) || (code == http.StatusOK) != (lu.Message == "") {
+			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
+		}
+	}
+}
+
+func TestUnEmpruntSeChiffreAvantDeSeSigner(t *testing.T) {
+	s := serveur(t)
+	for question, code := range map[string]int{
+		"montant=100000&ans=1":   http.StatusOK,
+		"montant=beaucoup&ans=1": http.StatusBadRequest,
+		"montant=100000":         http.StatusBadRequest,
+		"montant=99000000&ans=1": http.StatusConflict,
+	} {
+		reponse, err := s.Client().Get(s.URL + "/api/emprunt?" + question)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lu struct {
+			application.VueOffreEmprunt
+			Message string
+		}
+		err = json.NewDecoder(reponse.Body).Decode(&lu)
+		reponse.Body.Close()
+		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Mois == 12 && lu.Mensualite > 0 && lu.Taux != "") || (code == http.StatusOK) != (lu.Message == "") {
 			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
 		}
 	}

@@ -31,7 +31,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 	liens, villes := m.LiensOuverts(), m.villesTouchees()
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
-		a.Ventes, a.Depenses = 0, 0
+		a.Ventes, a.Depenses = 0, a.Interets // ceux d'un remboursement de la veille au soir
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			b.Ventes, b.Depenses, b.Achats, b.Honore = 0, 0, 0, 0
@@ -82,6 +82,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		if a.Faillite {
 			continue
 		}
+		m.prelever(c, a)
 		if a.Joueur {
 			m.alerter(c, a)
 		} else {

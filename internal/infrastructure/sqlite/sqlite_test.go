@@ -24,7 +24,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
 
 // Une partie commencée avant les événements reçoit leur hasard, sans que sa météo change.
 func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque et les maps.
 package catalogue
 
 import (
@@ -87,15 +87,30 @@ type fichierCommandes struct {
 	} `yaml:"rival"`
 }
 
+type fichierBanque struct {
+	Durees  []int   `yaml:"durees"`
+	Minimum float64 `yaml:"minimum"`
+	Plafond struct {
+		Revente  int `yaml:"revente"`
+		Resultat int `yaml:"resultat"`
+	} `yaml:"plafond"`
+	Taux struct {
+		Min       float64 `yaml:"min"`
+		Max       float64 `yaml:"max"`
+		Decouvert float64 `yaml:"decouvert"`
+	} `yaml:"taux"`
+}
+
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs, commandes []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes, banque []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
 	var f fichierFournisseurs
 	var x fichierCommandes
+	var k fichierBanque
 	var c domaine.Catalogue
-	errP, errB, errE, errF, errC := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x)
+	errP, errB, errE, errF, errC, errK := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -111,7 +126,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes []byte) (doma
 	if errC != nil {
 		errC = fmt.Errorf("commandes.yaml : %w", errC)
 	}
-	if err := errors.Join(errP, errB, errE, errF, errC); err != nil {
+	if errK != nil {
+		errK = fmt.Errorf("banque.yaml : %w", errK)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC, errK); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -129,6 +147,8 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes []byte) (doma
 		PrixImport: f.Importation.Prix, Ecart: f.Importation.Ecart, Delai: f.Importation.Delai}
 	c.Commandes = domaine.ReglesDesCommandes{Intervalle: x.Intervalle, Offres: x.Offres, Attente: x.Attente, Duree: x.Duree, Ouverture: x.Ouverture, Nouveaute: x.Nouveaute,
 		Prime: x.Prime, Penalite: x.Penalite, TailleMin: x.Taille.Min, TailleMax: x.Taille.Max, JourRival: x.Rival.Jour, ChanceRival: x.Rival.Chance}
+	c.Banque = domaine.Banque{Durees: k.Durees, Minimum: centimes(k.Minimum), Revente: k.Plafond.Revente, Resultat: k.Plafond.Resultat,
+		TauxMin: centiemes(k.Taux.Min), TauxMax: centiemes(k.Taux.Max), TauxDecouvert: centiemes(k.Taux.Decouvert)}
 	for _, x := range e.Evenements {
 		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}
 		if (x.Demande == nil) == (x.Production == nil) || (x.Demande == nil) != (x.Genre != "") {
@@ -145,6 +165,9 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes []byte) (doma
 }
 
 func centimes(euros float64) domaine.Centimes { return domaine.Centimes(math.Round(euros * 100)) }
+
+// centiemes lit un pourcentage, à deux chiffres après la virgule.
+func centiemes(pourcentage float64) int { return int(math.Round(pourcentage * 100)) }
 
 func decoder(source []byte, vers any) error {
 	lecteur := yaml.NewDecoder(bytes.NewReader(source))

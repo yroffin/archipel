@@ -10,7 +10,7 @@ interface PropsProduits { famille: Famille | null; onFamille: (famille: Famille 
 
 /** Où se gagne l'argent, par ville ou par produit, et la tendance sur un an. */
 export function Comptes({ bilan, onEntrer, onFermer, ...produits }: Props) {
-  const { investi, caisses } = bilan
+  const { investi, emprunte, caisses } = bilan
   return (
     <Volet nom="Comptes" titre="Comptes" detail="Où se gagne l’argent, et la tendance" onFermer={onFermer}>
       {caisses.length === 0 ? <p>Les comptes commencent au prochain jour.</p> : <>
@@ -21,12 +21,13 @@ export function Comptes({ bilan, onEntrer, onFermer, ...produits }: Props) {
         <Courbes bilan={bilan} />
       </>}
       {investi !== 0 && <p>{investi > 0 ? 'Terrains, travaux et contrats soldés' : 'Reventes, moins les terrains, travaux et contrats soldés'} : <strong>{euros(Math.abs(investi))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
+      {emprunte !== 0 && <p>{emprunte > 0 ? 'Emprunté à la banque, moins ce qui lui est rendu' : 'Rendu à la banque, sans les intérêts'} : <strong>{euros(Math.abs(emprunte))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
     </Volet>
   )
 }
 
 function ParVille({ bilan, onEntrer }: Pick<Props, 'bilan' | 'onEntrer'>) {
-  const { villes, total } = bilan
+  const { villes, interets, total } = bilan
   return (
     <table className="offres">
       <caption className="discret">{periode(bilan)}</caption>
@@ -38,8 +39,9 @@ function ParVille({ bilan, onEntrer }: Pick<Props, 'bilan' | 'onEntrer'>) {
             <Montants {...v} />
           </tr>
         ))}
+        {interets > 0 && <tr><td>Intérêts de la banque</td><td /><td>{euros(interets)}</td><td className="alerte">{euros(-interets)}</td></tr>}
       </tbody>
-      {villes.length > 1 && <tfoot><tr><td>{total.nom}</td><Montants {...total} /></tr></tfoot>}
+      {(villes.length > 1 || interets > 0) && <tfoot><tr><td>{total.nom}</td><Montants {...total} /></tr></tfoot>}
     </table>
   )
 }
@@ -67,7 +69,7 @@ function ParProduit({ bilan, famille, onFamille, onProduit }: PropsProduits & { 
         {!famille && <tfoot><tr><td>{total.nom}</td><Compte {...total} /></tr></tfoot>}
       </table>
       {montres.length === 0 && <p className="discret">Vous n’avez rien vendu{famille ? ' de cette famille' : ''} ces jours-là.</p>}
-      <p className="discret">Le coût est celui de ce qui est vendu. Les frais d’un bâtiment vont aux produits qu’il a servis.{!famille && ' « Non attribué » réunit les bâtiments qui n’ont rien livré, et ce qui est entré en réserve ou en est sorti.'}</p>
+      <p className="discret">Le coût est celui de ce qui est vendu. Les frais d’un bâtiment vont aux produits qu’il a servis.{!famille && ' « Non attribué » réunit les bâtiments qui n’ont rien livré, ce qui est entré en réserve ou en est sorti, et les intérêts de la banque.'}</p>
     </>
   )
 }

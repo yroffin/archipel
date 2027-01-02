@@ -104,6 +104,8 @@ type Catalogue struct {
 	Fournisseurs Fournisseurs
 	// Commandes dit ce que les villes demandent au joueur.
 	Commandes ReglesDesCommandes
+	// Banque dit ce qui se prête au joueur, et ce que coûte un découvert.
+	Banque Banque
 }
 
 // Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Capacite, Frais et Travaux sont multipliés par le niveau.
@@ -166,7 +168,7 @@ func (c Catalogue) Cout(id string) Centimes {
 
 // Verifier refuse un catalogue avec lequel on ne peut pas jouer.
 func (c Catalogue) Verifier() error {
-	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs))
+	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs), c.Banque.verifier())
 }
 
 // Un ingrédient se déclare avant ce qui l'utilise, ce qui interdit les recettes en boucle.

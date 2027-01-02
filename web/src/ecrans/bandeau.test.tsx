@@ -7,10 +7,10 @@ import { DEPART, type Navigation } from './navigation'
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [],
-  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], commandes: [],
+  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] },
 }
 const neant = { id: '', nom: '', famille: null, vendus: 0, ventes: 0, cout: 0, frais: 0, resultat: 0, villes: [] }
-const bilan: VueBilan = { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
+const bilan: VueBilan = { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, resultat: 0 }, investi: 0, interets: 0, emprunte: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
 const page = (chiffres: Omit<VueComptes, 'bilan' | 'avantFaillite'>, avantFaillite: number | null = null) => {
   const comptes = { ...chiffres, avantFaillite, bilan }
@@ -22,9 +22,9 @@ const colonne = (n: Partial<Navigation>) => renderToStaticMarkup(<Colonne naviga
 const pages = (html: string) => [...html.matchAll(/aria-pressed="(\w+)">.*?<\/svg>([^<]+)</g)].map(([, ouverte, nom]) => ouverte === 'true' ? nom!.toUpperCase() : nom)
 it('porte le nom du jeu, et mène à chaque page', () => {
   expect(colonne({})).toContain('Pignon sur rue</span></h1>')
-  expect(pages(colonne({}))).toEqual(['CARTE', 'Produits', 'Commandes', 'Comptes', 'Journal', 'Partie'])
-  expect(pages(colonne({ produits: true }))).toEqual(['Carte', 'PRODUITS', 'Commandes', 'Comptes', 'Journal', 'Partie'])
-  expect(pages(colonne({ produits: true, volet: 'comptes' }))).toEqual(['Carte', 'Produits', 'Commandes', 'COMPTES', 'Journal', 'Partie'])
+  expect(pages(colonne({}))).toEqual(['CARTE', 'Produits', 'Commandes', 'Comptes', 'Banque', 'Journal', 'Partie'])
+  expect(pages(colonne({ produits: true }))).toEqual(['Carte', 'PRODUITS', 'Commandes', 'Comptes', 'Banque', 'Journal', 'Partie'])
+  expect(pages(colonne({ produits: true, volet: 'comptes' }))).toEqual(['Carte', 'Produits', 'Commandes', 'COMPTES', 'Banque', 'Journal', 'Partie'])
 })
 it('dit où l’on est, et ramène à la carte', () => {
   const ici = (e: Partial<Etat>) => renderToStaticMarkup(<Bandeau etat={{ ...etat, ...e }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />)

@@ -12,7 +12,7 @@ const bilan: VueBilan = {
     produits: [ligne('pain', 'Pain', 'alimentation', 7300, 1168000, 730000, 270000), ligne('carafe', 'Carafe', 'maison', 600, 750000, 366000, 420000)],
     nonAttribue: ligne('', 'Non attribué', null, 0, 0, 90000, 10000), total: ligne('', 'Toute la maison', null, 7900, 1918000, 1186000, 700000),
   },
-  jours: 30, investi: 1200000, premierJour: 2, caisses: [2000000, 1900000, 2100000], resultats: [5000, -100000, 200000],
+  jours: 30, investi: 1200000, interets: 0, emprunte: 0, premierJour: 2, caisses: [2000000, 1900000, 2100000], resultats: [5000, -100000, 200000],
   villes: [lanterne, { id: 'b', nom: 'Le Port', ventes: 10000, depenses: 11200, achats: 0, resultat: -1200 }],
   total: { id: '', nom: 'Toute la maison', ventes: 60000, depenses: 31200, achats: 0, resultat: 28800 },
 }
@@ -69,4 +69,11 @@ it('ne garde qu’une famille, sans le reste ni le total', () => {
 it('dit quand les comptes par produit ont commencé', () => {
   expect(page({ ...bilan, parProduit: { ...bilan.parProduit, jours: 3, depuis: 41 } })).toContain('Les 3 derniers jours : ces comptes commencent au jour 41')
   expect(page({ ...bilan, parProduit: { ...bilan.parProduit, jours: 0, produits: [] } })).toContain('Les comptes par produit commencent au prochain jour')
+})
+it('montre les intérêts de la banque dans le total, et ce qui est emprunté à part', () => {
+  const html = page({ ...bilan, villes: [lanterne], interets: 2400, emprunte: 500000 }).replace(/[\u00a0\u202f]/g, ' ')
+  expect(html).toMatch(/Intérêts de la banque<\/td><td><\/td><td>24,00 €<\/td><td class="alerte">-24,00 €.*<tfoot>/)
+  expect(html).toContain('Emprunté à la banque, moins ce qui lui est rendu : <strong>5 000 €')
+  expect(page({ ...bilan, emprunte: -40000 })).toContain('Rendu à la banque, sans les intérêts')
+  expect(page(bilan)).not.toContain('Intérêts de la banque<')
 })

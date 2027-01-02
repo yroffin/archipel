@@ -29,6 +29,11 @@ type Maison struct {
 	Depenses Centimes
 	// Investi est ce qu'elle a payé en terrains et en travaux depuis la veille au soir.
 	Investi Centimes
+	// Emprunts est ce qu'elle rembourse à la banque (décision 0022). Depuis la veille au soir, Interets est ce qu'elle lui a payé, et Emprunte ce
+	// qu'elle en a reçu, moins ce qu'elle a rendu.
+	Emprunts []Emprunt
+	Interets Centimes
+	Emprunte Centimes
 	// Historique est vide chez un concurrent. Le plus récent est à la fin.
 	Historique []JourDeCompte
 	// Flux est ce qui a circulé la veille entre ses bâtiments.
@@ -354,6 +359,7 @@ func (m Monde) Copie() Monde {
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)
 	for i := range m.Maisons {
+		m.Maisons[i].Emprunts = slices.Clone(m.Maisons[i].Emprunts)
 		m.Maisons[i].Historique = slices.Clone(m.Maisons[i].Historique)
 		m.Maisons[i].Batiments = slices.Clone(m.Maisons[i].Batiments)
 		for j := range m.Maisons[i].Batiments {

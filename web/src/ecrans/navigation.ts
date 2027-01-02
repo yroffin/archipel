@@ -1,5 +1,5 @@
 /** Ce qui s'ouvre à droite, à la place d'une fiche. */
-export type Volet = 'commandes' | 'comptes' | 'journal' | 'partie'
+export type Volet = 'banque' | 'commandes' | 'comptes' | 'journal' | 'partie'
 
 /** Où en est le joueur dans les écrans. Le serveur n'en sait rien. */
 export interface Navigation {

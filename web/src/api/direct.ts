@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeCommande, DemandeConstruction, DemandeFourniture, DemandeLien, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis, VueFicheProduit, VueOffreAchat } from './contrat'
+import type { DemandeAchat, DemandeCommande, DemandeConstruction, DemandeEmprunt, DemandeFourniture, DemandeLien, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeRemboursement, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -36,6 +36,8 @@ export const ordres = {
   fourniture: (demande: DemandeFourniture) => envoyer('fourniture', demande),
   vente: (demande: DemandeVente) => envoyer('vente', demande),
   commande: (demande: DemandeCommande) => envoyer('commande', demande),
+  emprunt: (demande: DemandeEmprunt) => envoyer('emprunt', demande),
+  remboursement: (demande: DemandeRemboursement) => envoyer('remboursement', demande),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
 }
 
@@ -47,10 +49,16 @@ export async function lireDevis({ noeud, genre, produits }: DemandeConstruction)
   return await reponse.json() as VueDevis
 }
 
-/** Ce que donnerait un achat ailleurs. Un refus lève une erreur, avec le message du serveur. */
-export async function lireOffre({ batiment, produit, voie, parJour }: DemandeFourniture): Promise<VueOffreAchat> {
-  const reponse = await fetch(`/api/fourniture?${new URLSearchParams({ batiment, produit, voie, parJour: String(parJour) })}`)
-  if (reponse.ok) return await reponse.json() as VueOffreAchat
+/** Ce que donnerait un achat ailleurs. */
+export const lireOffre = ({ batiment, produit, voie, parJour }: DemandeFourniture) => chiffrer<VueOffreAchat>('fourniture', { batiment, produit, voie, parJour: String(parJour) })
+
+/** Ce que donnerait un emprunt, avant de le signer. */
+export const lireEmprunt = ({ montant, ans }: DemandeEmprunt) => chiffrer<VueOffreEmprunt>('emprunt', { montant: String(montant), ans: String(ans) })
+
+/** Demande ce que donnerait un ordre, sans le donner. Un refus lève une erreur, avec le message du serveur. */
+async function chiffrer<Offre>(chemin: string, question: Record<string, string>): Promise<Offre> {
+  const reponse = await fetch(`/api/${chemin}?${new URLSearchParams(question)}`)
+  if (reponse.ok) return await reponse.json() as Offre
   const refus = await reponse.json().catch(() => null) as { message?: string } | null
   throw new Error(refus?.message ?? 'le serveur ne répond pas')
 }

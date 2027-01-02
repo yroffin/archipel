@@ -59,7 +59,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,6 +89,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Jour    int
 				Maisons []struct {
 					Tresorerie domaine.Centimes
+					Emprunts   []domaine.Emprunt
 					Batiments  []struct {
 						Id   string
 						Prix domaine.Centimes
@@ -225,6 +226,11 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if reprises != len(avant.Commandes) || (forme >= 13 && entamees == 0) {
 				t.Errorf("%d commandes reprises, dont %d entamées ; attendu : %+v", reprises, entamees, avant.Commandes)
 			}
+			emprunts := e.Banque.Emprunts
+			if attendus := avant.Maisons[0].Emprunts; len(emprunts) != len(attendus) || (forme >= 15 && (len(attendus) != 1 || attendus[0].Payees == 0 || emprunts[0].Reste != attendus[0].Reste ||
+				emprunts[0].Payees != attendus[0].Payees || emprunts[0].Mensualite != attendus[0].Mensualite)) {
+				t.Errorf("emprunts repris : %+v ; attendu : %+v", emprunts, attendus)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -272,6 +278,8 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, []string{"brioche"})
 		case 6:
 			m, err = domaine.AjouterRayon(c, m, "ma-boutique", "brioche")
+		case 4:
+			m, err = domaine.Emprunter(c, m, domaine.Euros(2_000), 1)
 		case 10:
 			m, err = domaine.Acheter(c, m, "puits")
 		case 20:

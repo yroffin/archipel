@@ -7,7 +7,8 @@
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
-4. Le rival décide, puis une maison à plus de 2 000 euros de dette fait faillite.
+4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Le rival décide, puis une maison à plus de 2 000 euros de découvert
+   fait faillite.
 
 Un jour dure 2 secondes à la vitesse ×1.
 
@@ -177,8 +178,8 @@ Le relief et l'image satellite de la map de France sont un décor, comme les rue
 bâtiments d'une ville : rien de cela ne change le commerce.
 
 ## Ce que montre l'écran
-La colonne mène à la carte, aux produits, aux commandes, avec le nombre d'offres qui attendent, aux comptes, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
-un seul volet à la fois : une fiche, les commandes, les comptes, le journal ou la partie. Échap le ferme, et rend la fiche que l'on regardait.
+La colonne mène à la carte, aux produits, aux commandes, avec le nombre d'offres qui attendent, aux comptes, à la banque, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
+un seul volet à la fois : une fiche, les commandes, les comptes, la banque, le journal ou la partie. Échap le ferme, et rend la fiche que l'on regardait.
 
 **À régler** nomme chaque problème en cours, le bâtiment en cause et deux chiffres. Un clic mène à ce bâtiment. Du plus grave au moins grave :
 - **Commande en retard** : au rythme de la veille, et avec ce qui attend en réserve, une commande ne sera pas finie à temps. Un clic mène à l'atelier, ou
@@ -205,8 +206,8 @@ montre les boutiques. Ce que personne ne vend est signalé.
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
 
 ## Les comptes
-Le résultat d'une journée est ce que les boutiques et les commandes encaissent, moins les frais, la production, les achats de matières et les pénalités. Un terrain, des travaux ou un contrat soldé sont un
-investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. La page « Comptes » montre les ventes, les dépenses et le
+Le résultat d'une journée est ce que les boutiques et les commandes encaissent, moins les frais, la production, les achats de matières, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
+investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Ce qui est emprunté ou rendu à la banque est aussi à part. Les intérêts ne sont à aucune ville : ils ont leur ligne. La page « Comptes » montre les ventes, les dépenses et le
 résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
 c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
@@ -217,11 +218,32 @@ c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucu
   carafe. La pénalité d'une commande manquée va dans les frais de son produit.
 - **Une commande** compte le jour où elle est payée, avec le coût de tout ce qui a été livré.
 - **Non attribué** réunit le reste : les frais des bâtiments qui n'ont rien livré ou de ce qui ne s'est pas vendu, ce qui est entré en réserve ou en
-  est sorti, ce qui est en route, et ce qui est perdu. Avec lui, le total est celui des villes.
+  est sorti, ce qui est en route, ce qui est perdu, et les intérêts de la banque. Avec lui, le total est celui des villes.
 
 Un produit en perte est en rouge, avec un signe. Un produit reste dans la liste 30 jours après sa dernière vente. Le filtre par famille vaut aussi ici,
 et cache alors Non attribué et le total. Un clic sur un produit ouvre sa fiche, qui donne son résultat ville par ville. Dans une partie commencée avant
 ces comptes, ils commencent au jour de la reprise, et la page le dit.
+
+## La banque
+La page « Banque » prête au joueur, sur un, deux ou quatre ans. L'argent arrive aussitôt.
+
+| | |
+| --- | --- |
+| Montant | 1 000 euros au moins |
+| Plafond de la dette | ce que rendrait la vente des bâtiments, plus le résultat des 90 derniers jours s'il est positif |
+| Taux par an | de 6 %, presque sans dette, à 18 %, au plafond |
+| Remboursement | la même mensualité tous les 30 jours, la première 30 jours après la signature |
+| Découvert | 36 % par an, pris chaque jour où la caisse est négative |
+
+- **Avant de signer**, la page donne le taux, la mensualité, les intérêts en tout et la première échéance. Ensuite, ils ne changent plus. La page
+  montre tout l'échéancier, et ce qui est déjà payé. On peut avoir plusieurs emprunts.
+- **Au-delà du plafond, c'est refusé**, et la page dit combien il reste et d'où vient le plafond. S'il baisse ensuite, rien n'est réclamé.
+- **Une mensualité est prise même si la caisse n'y suffit pas** : elle peut mettre à découvert, et le journal le dit.
+- **Rembourser en avance** coûte ce qui reste dû et les intérêts des jours passés depuis la dernière échéance, jamais ceux des mois à venir. Il faut
+  que la caisse y suffise.
+- **Le découvert coûte aussi aux concurrents**, qui n'empruntent pas.
+
+Tout cela se règle dans `config/banque.yaml`.
 
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,

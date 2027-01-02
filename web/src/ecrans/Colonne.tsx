@@ -26,6 +26,7 @@ export function Colonne({ navigation: { volet, produits }, offres = 0, dernier, 
       {bouton('produits', 'Produits', produits && !volet, onProduits)}
       {bouton('commandes', 'Commandes', volet === 'commandes', () => onVolet('commandes'))}
       {bouton('comptes', 'Comptes', volet === 'comptes', () => onVolet('comptes'))}
+      {bouton('banque', 'Banque', volet === 'banque', () => onVolet('banque'))}
       {bouton('journal', 'Journal', volet === 'journal', () => onVolet('journal'))}
       {bouton('partie', 'Partie', volet === 'partie', () => onVolet('partie'))}
     </nav>

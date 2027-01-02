@@ -41,6 +41,8 @@ type Etat struct {
 	Evenements []VueAlea `json:"evenements"`
 	// Commandes sont celles du joueur, puis les offres, dans toutes les villes.
 	Commandes []VueCommande `json:"commandes"`
+	// Banque est la même vue de partout.
+	Banque VueBanque `json:"banque"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -252,6 +254,10 @@ type VueBilan struct {
 	// ParProduit dit quels produits gagnent cet argent.
 	ParProduit VueBilanProduits `json:"parProduit"`
 	Investi    domaine.Centimes `json:"investi"` // terrains, travaux et contrats soldés sur ces jours, moins les reventes, hors du résultat
+	// Interets est la part des dépenses payée à la banque : elle n'est à aucune ville. Emprunte est ce qu'elle a prêté, moins ce qui lui a été
+	// rendu, hors du résultat.
+	Interets domaine.Centimes `json:"interets"`
+	Emprunte domaine.Centimes `json:"emprunte"`
 	// Les courbes : une valeur par jour, à partir de PremierJour.
 	PremierJour int                `json:"premierJour"`
 	Caisses     []domaine.Centimes `json:"caisses"`
@@ -433,6 +439,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Evenements = v.voirAleas(p)
 	e.Couts = v.voirCouts()
 	e.Commandes = v.voirCommandes()
+	e.Banque = v.voirBanque()
 	return e
 }
 
@@ -614,7 +621,7 @@ func (v *MondeVivant) voirGisement(n domaine.Noeud, parJour int) *VueGisement {
 
 func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 	recents := m.Historique[max(0, len(m.Historique)-domaine.JoursDuBilan):]
-	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi,
+	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi, Emprunte: m.Emprunte,
 		Caisses: []domaine.Centimes{}, Resultats: []domaine.Centimes{}}
 	if len(m.Historique) > 0 {
 		b.PremierJour = m.Historique[0].Jour
@@ -626,6 +633,8 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 	comptes := map[string]*VueCompteVille{}
 	for _, j := range recents {
 		b.Investi += j.Investi
+		b.Interets += j.Interets
+		b.Emprunte += j.Emprunte
 		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats)
 		for _, c := range j.Villes {
 			if comptes[c.Ville] == nil {
@@ -660,6 +669,9 @@ func (v *MondeVivant) voirBilanProduits(jours []domaine.JourDeCompte) VueBilanPr
 		if b.Jours++; b.Jours == 1 && j.Jour != jours[0].Jour {
 			b.Depuis = &j.Jour
 		}
+		banque := domaine.CompteDeProduit{Frais: j.Interets} // ses intérêts ne sont à aucun produit
+		b.Total.ajouter(banque)
+		b.NonAttribue.ajouter(banque)
 		for _, ville := range j.Villes {
 			for _, c := range ville.Produits {
 				b.Total.ajouter(c)

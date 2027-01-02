@@ -90,6 +90,17 @@ type DemandeCommande struct {
 	Numero int `json:"numero"`
 }
 
+// DemandeEmprunt signe un emprunt.
+type DemandeEmprunt struct {
+	Montant domaine.Centimes `json:"montant"`
+	Ans     int              `json:"ans"`
+}
+
+// DemandeRemboursement solde un emprunt avant sa fin.
+type DemandeRemboursement struct {
+	Numero int `json:"numero"`
+}
+
 // DemandePartie commence une partie sur une map.
 type DemandePartie struct {
 	Carte string `json:"carte"`
@@ -117,6 +128,26 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
 	mux.HandleFunc("POST /api/fourniture", recevoir(func(d DemandeFourniture) error { return monde.Fournir(d.Batiment, d.Produit, d.Voie, d.ParJour) }))
 	mux.HandleFunc("POST /api/commande", recevoir(func(d DemandeCommande) error { return monde.Accepter(d.Numero) }))
+	mux.HandleFunc("POST /api/emprunt", recevoir(func(d DemandeEmprunt) error { return monde.Emprunter(d.Montant, d.Ans) }))
+	mux.HandleFunc("POST /api/remboursement", recevoir(func(d DemandeRemboursement) error { return monde.Rembourser(d.Numero) }))
+	// « ?montant=&ans= » : ce que donnerait un emprunt, avant de le signer.
+	mux.HandleFunc("GET /api/emprunt", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		montant, errMontant := strconv.ParseInt(q.Get("montant"), 10, 64)
+		ans, errAns := strconv.Atoi(q.Get("ans"))
+		if errMontant != nil || errAns != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		offre, err := monde.ChiffrerEmprunt(domaine.Centimes(montant), ans)
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(offre)
+	})
 	// « ?batiment=&produit=&voie=&parJour= » : ce que donnerait un achat, avant de le demander.
 	mux.HandleFunc("GET /api/fourniture", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
