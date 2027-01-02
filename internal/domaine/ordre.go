@@ -275,17 +275,23 @@ func RetirerRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 		if len(b.Rayons) == 1 {
 			return ErrRayonSeul
 		}
-		b.Rayons = slices.Delete(b.Rayons, i, i+1)
-		for j := range m.Villes {
-			v := &m.Villes[j]
-			v.Routes = slices.DeleteFunc(v.Routes, func(r Route) bool { return r.Boutique == id && r.Produit == produit })
-		}
+		m.fermerRayon(b, i)
 		m.quitterLaRoute(id, produit)
 		m.quitterLeGros(id, produit)
 		p, _ := c.Produit(produit)
 		m.noter("%s : plus de rayon %s.", m.situer(id), minuscule(p.Nom))
 		return nil
 	})
+}
+
+// fermerRayon enlève un rayon d'une boutique, et ses clients.
+func (m *Monde) fermerRayon(b *Batiment, rang int) {
+	produit := b.Rayons[rang].Produit
+	b.Rayons = slices.Delete(b.Rayons, rang, rang+1)
+	for j := range m.Villes {
+		v := &m.Villes[j]
+		v.Routes = slices.DeleteFunc(v.Routes, func(r Route) bool { return r.Boutique == b.Id && r.Produit == produit })
+	}
 }
 
 // Relier rétablit ou coupe un lien entre deux bâtiments du joueur.

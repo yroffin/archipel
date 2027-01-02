@@ -423,7 +423,7 @@ func TestUnConcurrentNAchetePasTropCher(t *testing.T) {
 	m := auxEntrepots(t)
 	batiment(&m, "r-gaz").Gros, batiment(&m, "r-poterie").Gros = EnGros{}, EnGros{}
 	v := batiment(&m, "v-boutique")
-	accepte := func(prix Centimes) bool { return m.accepte(grossiste, m.maison("vantour"), v, "vaisselle", prix) }
+	accepte := func(prix Centimes) bool { return m.accepte(grossiste, m.maison("vantour"), v, "vaisselle", prix, prix) }
 	plafond := grossiste.Cout("vaisselle") * 150 / 100
 	v.Rayons[0].Prix = 10_000
 	if !accepte(plafond) || accepte(plafond+1) {
@@ -497,7 +497,7 @@ func TestUnRayonEnGrosEstLivreDesLeLendemain(t *testing.T) {
 	m := auxEntrepots(t)
 	batiment(&m, "j-boutique").Rayons = []Rayon{{Stock: Stock{Produit: "pain"}, Prix: 160}}
 	m = reussir(t)(OuvrirRayonEnGros(grossiste, m, "r-poterie", "j-boutique", 40))
-	if b := batiment(&m, "j-boutique"); len(b.Rayons) != 2 || b.Rayons[1].Produit != "vaisselle" || len(m.Negoces) != 1 || m.Negoces[0] != (Negoce{De: "r-poterie", A: "j-boutique", Produit: "vaisselle", ParJour: 40}) {
+	if b := batiment(&m, "j-boutique"); len(b.Rayons) != 2 || b.Rayons[1].Produit != "vaisselle" || len(m.Negoces) != 1 || !reflect.DeepEqual(m.Negoces[0], Negoce{De: "r-poterie", A: "j-boutique", Produit: "vaisselle", ParJour: 40}) {
 		t.Fatalf("%+v, %+v", b.Rayons, m.Negoces)
 	}
 	m = negocier(m, 1)
@@ -622,7 +622,8 @@ func TestLeGrosReduitLImportation(t *testing.T) {
 }
 
 func TestReglesDuGrosRefusees(t *testing.T) {
-	for attendu, r := range map[string]ReglesDuGros{"préavis": {0, 130, 150}, "au-dessus de son coût": {7, 100, 150}, "plafond": {7, 130, 99}} {
+	for attendu, r := range map[string]ReglesDuGros{"préavis": {Prix: 130, Plafond: 150}, "au-dessus de son coût": {Avis: 7, Prix: 100, Plafond: 150}, "plafond": {Avis: 7, Prix: 130, Plafond: 99},
+		"distance": {Avis: 7, Prix: 130, Plafond: 150, Distance: -1}, "seuil": {Avis: 7, Prix: 130, Plafond: 150, Seuil: 101}} {
 		c := grossiste
 		c.Gros = r
 		if err := c.Verifier(); err == nil || !strings.Contains(err.Error(), attendu) {

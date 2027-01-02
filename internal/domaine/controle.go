@@ -163,10 +163,20 @@ func (m *Monde) reunir(moi, lui *Maison) {
 			m.Commandes[i].Maison = moi.Id
 		}
 	}
-	// Ce que les deux s'achetaient en gros passe maintenant par un lien.
+	for i := range moi.Batiments {
+		for j := range moi.Batiments[i].Rayons {
+			moi.Batiments[i].Rayons[j].Achete = false // au joueur de décider de ce qu'il en fait
+		}
+	}
+	// Ce que les deux s'achetaient en gros passe maintenant par un lien, ou par une route si leurs villes sont différentes.
 	m.Negoces = slices.DeleteFunc(m.Negoces, func(x Negoce) bool {
 		if !aLui[x.De] || !aLui[x.A] {
 			return false
+		}
+		if x.Km > 0 {
+			t := m.tracer(moi, x.De, x.A, x.Produit, x.ParJour)
+			t.Fermee, t.EnRoute = x.ParJour == 0, append(t.EnRoute, x.EnRoute...)
+			return true
 		}
 		if l := (Lien{De: x.De, A: x.A}); !slices.Contains(m.LiensOuverts(), l) {
 			m.Liens = append(m.Liens, l)

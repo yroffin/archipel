@@ -10,7 +10,9 @@ importation:      # l'étranger, sans engagement
   prix: 200
   ecart: 15       # le prix change chaque semaine, d'autant de points au plus au-dessus ou au-dessous
   delai: 10       # jours entre la commande et la première arrivée
-gros:             # ce que les maisons se vendent entre elles, dans une même ville
+gros:             # ce que les maisons se vendent entre elles
   avis: 7         # jours où un fournisseur qui arrête livre encore ses clients
   prix: 160       # ce que demande un concurrent, face à ce que cela lui a vraiment coûté ; plus de 100
   plafond: 150    # ce qu'il accepte de payer, face au coût du catalogue ; en boutique, il garde aussi sa marge
+  distance: 300   # km au plus entre un atelier du joueur et la boutique d'un concurrent qui vend ses produits : il paie le transport
+  seuil: 10       # ce que ce rayon doit valoir pour lui, face à son meilleur projet, pour passer devant : il n'y a rien à construire

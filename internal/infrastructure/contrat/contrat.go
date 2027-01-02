@@ -13,7 +13,7 @@ import (
 )
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
-var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueBourse{}, application.VueOrdre{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, application.VueOffrePublicite{}, application.VueOffreRoute{}, application.VuePlace{}, application.VueDestination{}, api.DemandeAbsorption{}, api.DemandeAchat{}, api.DemandeActions{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeDividende{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeReconduction{}, api.DemandeGros{}, api.DemandeLien{}, api.DemandeNegoce{}, api.DemandeRayonEnGros{},
+var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueBourse{}, application.VueOrdre{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, application.VueOffrePublicite{}, application.VueOffreRoute{}, application.VuePrixDeGros{}, application.VuePlace{}, application.VueDestination{}, api.DemandeAbsorption{}, api.DemandeAchat{}, api.DemandeActions{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeDividende{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeReconduction{}, api.DemandeGros{}, api.DemandeExclusion{}, api.DemandeLien{}, api.DemandeNegoce{}, api.DemandeRayonEnGros{},
 	api.DemandePartie{}, api.DemandePlacement{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandePublicite{}, api.DemandeRayon{}, api.DemandeRemboursement{}, api.DemandeRoute{}, api.DemandeRythme{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.

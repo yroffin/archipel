@@ -1,5 +1,6 @@
-import { Fragment, useState } from 'react'
-import type { VueBatiment, VueFournisseur, VueOffreEnGros, VueVenteEnGros } from '../api/contrat'
+import { Fragment, useEffect, useState } from 'react'
+import type { VueBatiment, VueFournisseur, VueOffreEnGros, VuePrixDeGros, VueVenteEnGros } from '../api/contrat'
+import { lireGros } from '../api/direct'
 import { duree, euros, nombre, pourcent, recevoir } from '../textes'
 import { Confirmer } from './Confirmer'
 import { aRevendre, type Gestes, type OffreARevendre, Revendre } from './Revendre'
@@ -73,40 +74,77 @@ export function Achat({ offres, onAcheter }: { offres: readonly VueFournisseur[]
 }
 
 /** Ce qu'un bâtiment vend aux autres maisons : son prix, ses clients, et de quoi tout garder. */
-export function Vente({ vente, onVendre }: { vente: VueVenteEnGros; onVendre: (prix: number) => void }) {
-  const { prix, cout, excedent, avis, fin, vendu, recette, clients } = vente
+export function Vente({ batiment, jour, vente, onVendre, onExclure }: { batiment: string; jour: number; vente: VueVenteEnGros; onVendre: (prix: number) => void; onExclure: (ville: string, exclue: boolean) => void }) {
+  const { prix, cout, excedent, avis, fin, vendu, recette, clients, villes } = vente
   const offert = prix > 0 && fin === 0
   return (
     <section>
-      <p>{fin > 0 ? `Offre retirée : ses clients sont encore livrés jusqu’au jour ${nombre(fin)}.` : offert ? `Son excédent se vend ${euros(prix)} l’unité à toutes les maisons de la ville.` : 'Tout est réservé à vos bâtiments. Les autres maisons n’en voient rien.'}</p>
+      <p>{fin > 0 ? `Offre retirée : ses clients sont encore livrés jusqu’au jour ${nombre(fin)}.` : offert ? `Son excédent se vend ${euros(prix)} l’unité aux autres maisons.` : 'Tout est réservé à vos bâtiments. Les autres maisons n’en voient rien.'}</p>
       <dl>
         <dt>Excédent attendu demain</dt><dd>{nombre(excedent)}</dd>
         <dt>Coût d’une unité</dt><dd>{euros(cout)}</dd>
         {(prix > 0 || vendu > 0) && <><dt>Vendu en gros hier</dt><dd>{nombre(vendu)}, pour {euros(recette)}</dd></>}
       </dl>
-      {clients.length > 0 && <ul className="achats">{clients.map((c) => <li key={c.batiment}><strong>{c.nom}, {c.maison}</strong><p>Reçu hier : {nombre(c.recu)}</p></li>)}</ul>}
-      {offert && clients.length === 0 && <p className="discret">Aucun client pour l’instant. Un concurrent achète ce qui lui manque, au moins cher.</p>}
-      <PrixDeGros key={`${prix} ${fin}`} vente={vente} offert={offert} onVendre={onVendre} />
+      {clients.length > 0 && <ul className="achats">{clients.map((c) => <li key={c.batiment}><strong>{c.nom}{c.ville && `, ${c.ville}`}, {c.maison}</strong><p>Vendu hier : {nombre(c.vendu)}{c.enRoute > 0 && `, ${nombre(c.enRoute)} en route`}</p>{c.fin > 0 && <p className="alerte">Ville exclue : il est livré jusqu’au jour {nombre(c.fin)}.</p>}</li>)}</ul>}
+      {offert && clients.length === 0 && <p className="discret">Aucun client pour l’instant. Chaque concurrent se décide à son rythme, en quelques semaines. Il achète aussi ce qui lui manque dans la ville.</p>}
+      <PrixDeGros key={`${prix} ${fin}`} batiment={batiment} jour={jour} vente={vente} offert={offert} onVendre={onVendre} />
       {offert && (clients.length > 0
         ? <Confirmer libelle="Tout garder pour vous" onOui={() => onVendre(0)}>Vos clients sont prévenus, et vous les livrez encore {duree(avis)}.</Confirmer>
         : <button type="button" onClick={() => onVendre(0)}>Tout garder pour vous</button>)}
+      {villes.length > 0 && <section aria-label="Villes exclues">
+        <h3>Boutiques des rivaux à ne pas livrer</h3>
+        <p className="discret">Là où vous avez une boutique, pour toute votre maison. Un client déjà livré l’est encore {duree(avis)}.</p>
+        <ul className="liens">{villes.map((v) => <li key={v.id}><label><input type="checkbox" checked={v.exclue} onChange={() => onExclure(v.id, !v.exclue)} /><span>{v.nom}</span></label></li>)}</ul>
+      </section>}
     </section>
   )
 }
 
 /** Le prix se saisit en euros, et part en centimes. */
-function PrixDeGros({ vente: { prix, cout, conseille, prixMaximal }, offert, onVendre }: { vente: VueVenteEnGros; offert: boolean; onVendre: (prix: number) => void }) {
+function PrixDeGros({ batiment, jour, vente: { prix, cout, conseille, prixMaximal, villes }, offert, onVendre }: { batiment: string; jour: number; vente: VueVenteEnGros; offert: boolean; onVendre: (prix: number) => void }) {
   const [saisie, setSaisie] = useState(() => ((prix || conseille) / 100).toFixed(2))
   const voulu = Math.round(Number(saisie) * 100)
   const possible = voulu > 0 && voulu <= prixMaximal
+  const acheteurs = useAcheteurs(batiment, possible ? voulu : 0, `${jour} ${villes.filter((v) => v.exclue).map((v) => v.id).join()}`)
   return (
     <form className="commande" onSubmit={(e) => { e.preventDefault(); if (possible) onVendre(voulu) }}>
       <label className="quantite"><span>Prix de gros, en euros <small className="discret">({euros(prixMaximal)} au plus)</small></span>
         <input type="number" inputMode="decimal" min={0.01} max={(prixMaximal / 100).toFixed(2)} step={0.01} value={saisie} onChange={(e) => setSaisie(e.target.value)} /></label>
       {possible && voulu < cout && <p className="alerte">À ce prix, vous vendez à perte.</p>}
+      {acheteurs && <Acheteurs chiffre={acheteurs} onPrix={(max) => setSaisie((max / 100).toFixed(2))} />}
       <button type="submit" className="principal" disabled={!possible || (offert && voulu === prix)}>{offert ? 'Changer le prix' : prix > 0 ? 'Remettre en vente' : 'Vendre l’excédent'}</button>
     </form>
   )
+}
+
+/** Les boutiques des rivaux à qui ce prix convient, le prix à ne pas dépasser, et ce que ces clients coûteraient aux gisements. */
+export function Acheteurs({ chiffre: { vendable, villes, prixMax, gisements }, onPrix }: { chiffre: VuePrixDeGros; onPrix: (prix: number) => void }) {
+  if (!vendable) return <p className="discret">Aucune boutique n’en vend : seul un concurrent de la ville qui en manque peut en acheter.</p>
+  if (prixMax === 0) return <p className="discret">Aucune boutique de concurrent, ici ou dans une ville proche, ne peut en ouvrir un rayon.</p>
+  const combien = villes.reduce((n, v) => n + v.boutiques, 0)
+  return (
+    <div role="status">
+      {combien === 0
+        ? <p className="alerte">Trop cher : aucun concurrent n’y gagnerait. Ne dépassez pas {euros(prixMax)}. <button type="button" className="lien" onClick={() => onPrix(prixMax)}>Mettre ce prix</button></p>
+        : <>
+          <p>{combien > 1 ? `${nombre(combien)} boutiques de concurrents y gagneraient` : 'Une boutique de concurrent y gagnerait'} : {villes.map((v) => v.boutiques > 1 ? `${v.nom} (${nombre(v.boutiques)})` : v.nom).filter(Boolean).join(', ')}.</p>
+          <p className="discret">Au-delà de {euros(prixMax)}, plus aucune.</p>
+        </>}
+      {gisements.map((g) => <p key={g.nom} className="alerte">{g.nom} : avec ces clients, le gisement serait vide vers le jour {nombre(g.apres)}{g.avant > 0 && `, au lieu du jour ${nombre(g.avant)}`}.</p>)}
+    </div>
+  )
+}
+
+/** Demande au serveur qui achèterait à ce prix, à chaque nouveau moment : un jour de plus change les rayons et les prix des autres, une ville exclue leur nombre. La réponse d'un autre prix ne se montre pas. */
+function useAcheteurs(batiment: string, prix: number, moment: string): VuePrixDeGros | null {
+  const [recu, setRecu] = useState<{ prix: number; chiffre: VuePrixDeGros } | null>(null)
+  useEffect(() => {
+    if (prix === 0) return
+    let la = true
+    lireGros(batiment, prix).then((chiffre) => { if (la) setRecu({ prix, chiffre }) }, () => { if (la) setRecu(null) })
+    return () => { la = false }
+  }, [batiment, prix, moment])
+  return recu?.prix === prix ? recu.chiffre : null
 }
 
 /** L'offre à proposer d'abord, puis les autres du même produit, la moins chère en tête. */

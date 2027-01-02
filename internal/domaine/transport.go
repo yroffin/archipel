@@ -66,6 +66,11 @@ func (t Transport) Cout(p Produit, km, quantite int) Centimes {
 	return (Centimes(quantite*max(1, p.Taille)*km)*t.Prix + 50) / 100
 }
 
+// auPlus est le transport d'une unité, arrondi au centime du dessus : ce qu'une maison doit avoir en caisse pour chacune.
+func (t Transport) auPlus(p Produit, km int) Centimes {
+	return (Centimes(max(1, p.Taille)*km)*t.Prix + 99) / 100
+}
+
 // TrajetsDe donne les routes d'une maison. Celles d'un concurrent ne se montrent pas.
 func (m Monde) TrajetsDe(maison string) []Trajet {
 	var siens []Trajet
@@ -237,6 +242,11 @@ func (m *Monde) placeALArrivee(c Catalogue, b *Batiment, trajets []*Trajet, prod
 	}
 	for _, x := range m.Achats {
 		if x.Atelier == b.Id && x.Produit == produit {
+			avant(x.EnRoute)
+		}
+	}
+	for _, x := range m.Negoces {
+		if x.A == b.Id && x.Produit == produit {
 			avant(x.EnRoute)
 		}
 	}

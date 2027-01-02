@@ -69,9 +69,11 @@ type fichierFournisseurs struct {
 		Delai int `yaml:"delai"`
 	} `yaml:"importation"`
 	Gros struct {
-		Avis    int `yaml:"avis"`
-		Prix    int `yaml:"prix"`
-		Plafond int `yaml:"plafond"`
+		Avis     int `yaml:"avis"`
+		Prix     int `yaml:"prix"`
+		Plafond  int `yaml:"plafond"`
+		Distance int `yaml:"distance"`
+		Seuil    int `yaml:"seuil"`
 	} `yaml:"gros"`
 }
 
@@ -247,7 +249,7 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	c.Intervalle = e.Intervalle
 	c.Fournisseurs = domaine.Fournisseurs{PrixContrat: f.Contrat.Prix, Part: f.Contrat.Part, Duree: f.Contrat.Duree, Avis: f.Contrat.Avis,
 		PrixImport: f.Importation.Prix, Ecart: f.Importation.Ecart, Delai: f.Importation.Delai}
-	c.Gros = domaine.ReglesDuGros{Avis: f.Gros.Avis, Prix: f.Gros.Prix, Plafond: f.Gros.Plafond}
+	c.Gros = domaine.ReglesDuGros{Avis: f.Gros.Avis, Prix: f.Gros.Prix, Plafond: f.Gros.Plafond, Distance: f.Gros.Distance, Seuil: f.Gros.Seuil}
 	c.Commandes = domaine.ReglesDesCommandes{Intervalle: x.Intervalle, Offres: x.Offres, Attente: x.Attente, Duree: x.Duree, Ouverture: x.Ouverture, Avance: x.Avance, Nouveaute: x.Nouveaute,
 		Prime: x.Prime, Penalite: x.Penalite, TailleMin: x.Taille.Min, TailleMax: x.Taille.Max, JourRival: x.Rival.Jour, ChanceRival: x.Rival.Chance}
 	c.Banque = domaine.Banque{Durees: k.Durees, Minimum: centimes(k.Minimum), Revente: k.Plafond.Revente, Resultat: k.Plafond.Resultat,

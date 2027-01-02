@@ -6,11 +6,15 @@ import (
 	"slices"
 )
 
-// ReglesDuGros dit comment les maisons se vendent entre elles, dans une même ville (décision 0024). Nulles, rien ne se vend en gros.
+// ReglesDuGros dit comment les maisons se vendent entre elles (décisions 0024 et 0036). Nulles, rien ne se vend en gros.
 type ReglesDuGros struct {
 	Avis    int // les jours où un fournisseur qui arrête livre encore ses clients
 	Prix    int // ce que demande un concurrent, en pourcentage de son coût de revient
 	Plafond int // ce qu'il accepte de payer, en pourcentage du coût de revient du catalogue
+	// Distance est jusqu'où il fait venir ce qu'il achète au joueur, en kilomètres. Nulle, il n'achète que dans sa ville.
+	Distance int
+	// Seuil est ce qu'un rayon garni par le joueur doit valoir pour lui, en pourcentage de son meilleur projet, pour passer devant.
+	Seuil int
 }
 
 // EnGros est l'offre d'une ferme, d'une extraction ou d'un atelier. Sans prix, son excédent est réservé à sa maison.
@@ -26,16 +30,23 @@ type EnGros struct {
 // EnVente dit si une autre maison peut encore la prendre.
 func (e EnGros) EnVente() bool { return e.Prix > 0 && e.Fin == 0 }
 
-// Negoce est ce qu'un bâtiment achète à celui d'une autre maison, dans la même ville. L'acheteur arrête quand il veut.
+// Negoce est ce qu'un bâtiment achète à celui d'une autre maison. L'acheteur arrête quand il veut, et paie le transport si l'autre est dans une autre ville.
 type Negoce struct {
 	De, A   string
 	Produit string
-	ParJour int // au plus
+	ParJour int     // au plus ; nul, il est fini, et n'attend plus que ce qui roule
+	Km      int     // 0 dans une même ville
+	Fin     int     // le dernier jour où il livre, quand le joueur a exclu la ville de l'acheteur, 0 sinon
+	EnRoute []Envoi // le plus ancien d'abord
 	// La veille.
-	Recu   int
+	Parti  int // vendu, et payé
+	Recu   int // entré en réserve
 	Paye   Centimes
 	Bloque bool // la caisse n'a pas suffi à tout
 }
+
+// EnChemin est ce qui roule encore vers l'acheteur.
+func (x Negoce) EnChemin() int { return attendus(x.EnRoute) }
 
 // OffreEnGros est une offre que toutes les maisons voient.
 type OffreEnGros struct {
@@ -141,6 +152,21 @@ func (b Batiment) RefusDeRayonEnGros(c Catalogue, produit string) error {
 	return nil
 }
 
+// rompre finit les achats que cette condition désigne. Ce qui roule arrive : ils ne disparaissent qu'ensuite.
+func (m *Monde) rompre(lesquels func(Negoce) bool) {
+	for i := range m.Negoces {
+		if x := &m.Negoces[i]; lesquels(*x) {
+			x.ParJour = 0
+		}
+	}
+	m.rangerNegoces()
+}
+
+// rangerNegoces oublie les achats finis dont tout est arrivé.
+func (m *Monde) rangerNegoces() {
+	m.Negoces = slices.DeleteFunc(m.Negoces, func(x Negoce) bool { return x.ParJour == 0 && len(x.EnRoute) == 0 })
+}
+
 // negoce donne le rang de ce que l'un achète à l'autre, ou -1.
 func (m Monde) negoce(de, a string) int {
 	return slices.IndexFunc(m.Negoces, func(x Negoce) bool { return x.De == de && x.A == a })
@@ -193,15 +219,19 @@ func (m Monde) Fournisseur(id string) OffreEnGros {
 func (m Monde) toutesLesOffres() []OffreEnGros {
 	var offres []OffreEnGros
 	for i := range m.Maisons {
-		a := &m.Maisons[i]
-		if a.Faillite || !slices.ContainsFunc(a.Batiments, func(b Batiment) bool { return b.Gros.EnVente() }) {
-			continue
-		}
-		restes := m.excedents(a)
-		for j := range a.Batiments {
-			if b := &a.Batiments[j]; b.Gros.EnVente() {
-				offres = append(offres, OffreEnGros{Maison: a, Batiment: b, Quantite: restes[b.Id]})
-			}
+		offres = append(offres, m.offresDe(&m.Maisons[i])...)
+	}
+	return offres
+}
+
+func (m Monde) offresDe(a *Maison) (offres []OffreEnGros) {
+	if a.Faillite || !slices.ContainsFunc(a.Batiments, func(b Batiment) bool { return b.Gros.EnVente() }) {
+		return nil
+	}
+	restes := m.excedents(a)
+	for j := range a.Batiments {
+		if b := &a.Batiments[j]; b.Gros.EnVente() {
+			offres = append(offres, OffreEnGros{Maison: a, Batiment: b, Quantite: restes[b.Id]})
 		}
 	}
 	return offres
@@ -235,11 +265,17 @@ func (m *Monde) commercer(c Catalogue) {
 		return
 	}
 	m.finirLesOffres(c)
+	m.rompre(func(x Negoce) bool { return x.Fin > 0 && m.Jour > x.Fin })
 	var vendeurs []string
 	for i := range m.Negoces {
 		x := &m.Negoces[i]
-		x.Recu, x.Paye, x.Bloque = 0, 0, false
-		if !slices.Contains(vendeurs, x.De) {
+		x.Parti, x.Recu, x.Paye, x.Bloque = 0, 0, 0, false
+		if len(x.EnRoute) > 0 {
+			_, b := m.chez(x.A)
+			s, place := b.reserve(c, x.Produit)
+			x.EnRoute, x.Recu = recevoir(x.EnRoute, m.Jour, s, place)
+		}
+		if x.ParJour > 0 && !slices.Contains(vendeurs, x.De) {
 			vendeurs = append(vendeurs, x.De)
 		}
 	}
@@ -247,6 +283,7 @@ func (m *Monde) commercer(c Catalogue) {
 	for _, id := range vendeurs {
 		m.servirEnGros(c, id)
 	}
+	m.rangerNegoces()
 }
 
 func (m *Monde) servirEnGros(c Catalogue, id string) {
@@ -254,28 +291,38 @@ func (m *Monde) servirEnGros(c Catalogue, id string) {
 		negoce *Negoce
 		maison *Maison
 		b      *Batiment
+		jours  int // de route
 	}
 	vendeur, source := m.chez(id)
+	p, _ := c.Produit(source.Sortie.Produit)
 	prix := source.Gros.Prix
 	var clients []client
 	var voulus []int
 	promis := map[string]Centimes{} // ce que chaque maison dépensera au plus chez ce vendeur
 	for i := range m.Negoces {
 		x := &m.Negoces[i]
-		if x.De != id {
+		if x.De != id || x.ParJour == 0 {
 			continue
 		}
 		a, b := m.chez(x.A)
 		s, place := b.reserve(c, x.Produit)
-		voulu := min(x.ParJour, max(0, place-s.Quantite))
-		if !a.Joueur && !m.accepte(c, a, b, x.Produit, prix) {
+		jours, libre, rendu := 0, max(0, place-s.Quantite), prix
+		if x.Km > 0 {
+			jours, rendu = c.Transport.Jours(x.Km), prix+c.Transport.auPlus(p, x.Km)
+			libre = m.placeALArrivee(c, b, nil, x.Produit, jours, 0) // rien d'autre ne garnit ce rayon
+		}
+		voulu := min(x.ParJour, libre)
+		if !a.Joueur && !m.accepte(c, a, b, x.Produit, prix, rendu) {
 			voulu = 0
 		}
-		if payable := int(max(0, a.Tresorerie-promis[a.Id]) / prix); payable < voulu {
+		if fin := cmp.Or(source.Gros.Fin, x.Fin); jours > 0 && fin > 0 && m.Jour+jours > fin { // la dernière livraison arrive avant la fin du préavis
+			voulu = 0
+		}
+		if payable := int(max(0, a.Tresorerie-promis[a.Id]) / rendu); payable < voulu {
 			voulu, x.Bloque = payable, true
 		}
-		promis[a.Id] += Centimes(voulu) * prix
-		clients, voulus = append(clients, client{x, a, b}), append(voulus, voulu)
+		promis[a.Id] += Centimes(voulu) * rendu
+		clients, voulus = append(clients, client{x, a, b, jours}), append(voulus, voulu)
 	}
 	for i, n := range partsEgales(source.Sortie.Quantite, voulus) {
 		if n == 0 {
@@ -283,11 +330,19 @@ func (m *Monde) servirEnGros(c Catalogue, id string) {
 		}
 		x, montant, qualite := clients[i], Centimes(n)*prix, source.Sortie.Qualite
 		cout := source.Sortie.retirer(n)
-		s, _ := x.b.reserve(c, x.negoce.Produit)
-		s.ajouter(n, qualite, montant)
 		x.maison.acheter(x.b, montant)
 		vendeur.encaisser(source, montant)
-		x.negoce.Recu, x.negoce.Paye = n, montant
+		x.negoce.Parti, x.negoce.Paye = n, montant
+		if x.negoce.Km > 0 {
+			transport := c.Transport.Cout(p, x.negoce.Km, n)
+			x.maison.Tresorerie -= transport
+			x.maison.Depenses += transport
+			x.negoce.EnRoute = append(x.negoce.EnRoute, Envoi{Arrivee: m.Jour + x.jours, Quantite: n, Valeur: montant + transport, Qualite: qualite})
+		} else {
+			s, _ := x.b.reserve(c, x.negoce.Produit)
+			s.ajouter(n, qualite, montant)
+			x.negoce.Recu = n
+		}
 		source.Gros.Vendu += n
 		source.Gros.Recette += montant
 		source.Gros.Cout += cout
@@ -345,7 +400,7 @@ func (m *Monde) finirLesOffres(c Catalogue) {
 				m.noter("%s : votre offre de gros est finie (%s).", m.situer(b.Id), minuscule(p.Nom))
 			}
 			b.Gros = EnGros{}
-			m.Negoces = slices.DeleteFunc(m.Negoces, func(x Negoce) bool { return x.De == b.Id })
+			m.rompre(func(x Negoce) bool { return x.De == b.Id })
 		}
 	}
 }
@@ -448,20 +503,15 @@ func (m *Monde) prevenirEnGros(c Catalogue, a *Maison, b *Batiment, format strin
 // choisirEnGros laisse chaque concurrent acheter ce qui lui manque, au moins cher des autres. Il lâche un fournisseur trop cher, ou dont il n'a plus rien
 // reçu. Il ne lit que ses propres bâtiments et les offres que tout le monde voit.
 func (m *Monde) choisirEnGros(c Catalogue) {
-	m.Negoces = slices.DeleteFunc(m.Negoces, func(x Negoce) bool {
-		a, b := m.chez(x.A)
-		vendeur, source := m.chez(x.De)
-		if a.Joueur || (x.Recu > 0 && m.accepte(c, a, b, x.Produit, source.Gros.Prix)) {
-			return false
-		}
-		if vendeur.Joueur {
-			p, _ := c.Produit(x.Produit)
-			m.noter("%s ne vous achète plus en gros (%s, %s).", a.Nom, minuscule(p.Nom), m.situer(x.De))
-		}
-		return true
-	})
 	ou, offres := m.Plateaux(), map[lieu][]OffreEnGros{}
-	for _, o := range m.toutesLesOffres() {
+	m.lacherLesFournisseurs(c, ou)
+	toutes := m.toutesLesOffres()
+	for i := range m.Maisons {
+		if a := &m.Maisons[i]; !a.Joueur && !a.HorsJeu() {
+			m.revoirLesRayonsAchetes(c, a, toutes, ou)
+		}
+	}
+	for _, o := range toutes {
 		if o.Quantite > 0 {
 			ici := lieu{ou[o.Batiment.Id], o.Batiment.Sortie.Produit}
 			offres[ici] = append(offres[ici], o)
@@ -475,11 +525,12 @@ func (m *Monde) choisirEnGros(c Catalogue) {
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			acheter := func(produit string, parJour int) {
-				if slices.ContainsFunc(m.Negoces, func(x Negoce) bool { return x.A == b.Id && x.Produit == produit }) {
+				if m.achete(b.Id, produit) {
 					return
 				}
 				possibles := slices.DeleteFunc(slices.Clone(offres[lieu{ou[b.Id], produit}]), func(o OffreEnGros) bool {
-					return o.Maison == a || !m.accepte(c, a, b, produit, o.Batiment.Gros.Prix)
+					prix := o.Batiment.Gros.Prix
+					return o.Maison == a || !m.accepte(c, a, b, produit, prix, prix) || (o.Maison.Joueur && b.Genre == Boutique && m.Exclue(ou[b.Id]))
 				})
 				if len(possibles) == 0 {
 					return
@@ -510,13 +561,24 @@ func (b Batiment) aCourt(c Catalogue, produit string) bool {
 	return slices.Contains(b.Manquants(c), produit) || slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit && r.EnRupture() })
 }
 
-// accepte dit si un concurrent paierait ce prix : pas plus que son plafond, et assez peu pour garder sa marge en rayon.
-func (m *Monde) accepte(c Catalogue, a *Maison, b *Batiment, produit string, prix Centimes) bool {
-	if prix*100 > c.Cout(produit)*Centimes(c.Gros.Plafond) {
+// accepte dit si un concurrent paierait ce prix : pas plus que son plafond, et assez peu pour garder sa marge en rayon, une fois la marchandise rendue chez lui.
+func (m *Monde) accepte(c Catalogue, a *Maison, b *Batiment, produit string, prix, rendu Centimes) bool {
+	if prix > c.plafondEnGros(produit) {
 		return false
 	}
 	marge := Centimes(m.caractere(c, a.Id).Marge)
-	return !slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit && prix*marge > r.Prix*100 })
+	return !slices.ContainsFunc(b.Rayons, func(r Rayon) bool {
+		affiche := r.Prix
+		if p, _ := c.Produit(produit); r.Achete { // ce rayon n'a que cela : son prix suit ce que coûte la marchandise, jusqu'au prix habituel
+			affiche = max(affiche, p.PrixReference)
+		}
+		return r.Produit == produit && rendu*marge > affiche*100
+	})
+}
+
+// plafondEnGros est ce qu'un concurrent paie au plus à un autre pour une unité.
+func (c Catalogue) plafondEnGros(produit string) Centimes {
+	return c.Cout(produit) * Centimes(c.Gros.Plafond) / 100
 }
 
 func (r ReglesDuGros) verifier() error {
@@ -529,6 +591,10 @@ func (r ReglesDuGros) verifier() error {
 		return errors.New("gros : un concurrent vend au-dessus de son coût de revient, il faut un prix de plus de 100")
 	case r.Plafond < 100:
 		return errors.New("gros : le plafond est d'au moins 100")
+	case r.Seuil < 0 || r.Seuil > 100:
+		return errors.New("gros : le seuil va de 0 à 100")
+	case r.Distance < 0:
+		return errors.New("gros : une distance n'est pas négative")
 	}
 	return nil
 }

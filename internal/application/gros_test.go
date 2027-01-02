@@ -2,6 +2,7 @@ package application
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -141,7 +142,7 @@ func TestUnBatimentMontreCeQuIlVendEnGros(t *testing.T) {
 	}
 	vivre(v, 1)
 	g = detailsDe(t, v, "fournil").EnGros
-	if g.Vendu != 50 || g.Recette != 30_000 || len(g.Clients) != 1 || g.Clients[0] != (VueClientEnGros{Batiment: "halles", Nom: "Les Halles", Maison: "Maison Vantour", Recu: 50}) {
+	if g.Vendu != 50 || g.Recette != 30_000 || len(g.Clients) != 1 || g.Clients[0] != (VueClientEnGros{Batiment: "halles", Nom: "Les Halles", Maison: "Maison Vantour", Vendu: 50}) {
 		t.Errorf("après un jour : %+v", g)
 	}
 	// Retirée, l'offre tient encore sept jours pour ses clients, et le bâtiment ne se vend pas.
@@ -285,5 +286,79 @@ func TestLePrixConseilleResteAcceptable(t *testing.T) {
 	}
 	if prix := conseil(900); prix != 900 {
 		t.Errorf("il ne conseille pas de vendre à perte : %v", prix)
+	}
+}
+
+// quartierDExport met le pain du joueur en vente dans sa ville, et donne à la Régie une boutique de gâteaux dans chacune des deux villes.
+func quartierDExport(t *testing.T) *MondeVivant {
+	t.Helper()
+	v := quartierAuLoin(t)
+	v.catalogue.Gros = domaine.ReglesDuGros{Avis: 7, Prix: 130, Plafond: 150, Distance: 300, Seuil: 50}
+	v.catalogue.Caracteres = []domaine.Caractere{{Temperament: domaine.Prudent, Rythme: 365, Marge: 100, Retour: 365}}
+	r := &v.monde.Maisons[1]
+	r.Batiments[0].Rayons[0].Produit = "gateau"
+	loin := r.Batiments[0]
+	loin.Id, loin.Nom, loin.Rayons = "halles-w", "Les Halles de W", slices.Clone(loin.Rayons)
+	r.Batiments = append(r.Batiments, loin)
+	v.monde.Carte.Noeuds = append(slices.Clone(v.monde.Carte.Noeuds), domaine.Noeud{Id: "halles-w", Nom: loin.Nom, Genre: domaine.Boutique, Ville: "w", Maison: "brumeval"})
+	v.monde.Carte.Liens = append(slices.Clone(v.monde.Carte.Liens), domaine.Lien{De: "halles-w", A: "w", Distance: 1})
+	return v
+}
+
+func TestUnPrixDeGrosDitQuiLAcheterait(t *testing.T) {
+	v := quartierDExport(t)
+	avant := v.monde.Copie()
+	a, err := v.ChiffrerGros("fournil", 600)
+	if err != nil || !a.Vendable || len(a.Villes) != 2 || a.Villes[0] != (VueVilleAcheteuse{Nom: "V", Boutiques: 1}) || a.Villes[1] != (VueVilleAcheteuse{Nom: "W", Km: 300, Boutiques: 1}) {
+		t.Fatalf("%+v, %v", a, err)
+	}
+	if a.PrixMax != 750 || a.Gisements == nil || len(a.Gisements) != 0 {
+		t.Errorf("le plafond est 150 %% du coût : %+v", a)
+	}
+	// Trop cher, il reste le prix à ne pas dépasser.
+	if a, err := v.ChiffrerGros("fournil", 751); err != nil || a.Villes == nil || len(a.Villes) != 0 || a.PrixMax != 750 {
+		t.Errorf("%+v, %v", a, err)
+	}
+	if a, err := v.ChiffrerGros("ferme", 40); err != nil || a.Vendable || len(a.Villes) != 0 || a.PrixMax != 0 {
+		t.Errorf("les clients n'achètent pas de blé : %+v, %v", a, err)
+	}
+	if _, err := v.ChiffrerGros("halles", 600); err == nil {
+		t.Error("il n'est pas au joueur")
+	}
+	if !reflect.DeepEqual(v.monde, avant) {
+		t.Error("chiffrer a changé la partie")
+	}
+	// Une ville exclue ne compte plus.
+	if err := v.ExclureDuGros("w", true); err != nil {
+		t.Fatal(err)
+	}
+	if a, err := v.ChiffrerGros("fournil", 600); err != nil || len(a.Villes) != 1 || a.Villes[0].Nom != "V" {
+		t.Errorf("%+v, %v", a, err)
+	}
+}
+
+func TestUnBatimentMontreSesClientsLointainsEtSesVillesExclues(t *testing.T) {
+	v := quartierDExport(t)
+	if err := v.VendreEnGros("fournil", 600); err != nil {
+		t.Fatal(err)
+	}
+	if g := detailsDe(t, v, "fournil").EnGros; !slices.Equal(g.Villes, []VueVilleDeGros{{Id: "v", Nom: "V"}, {Id: "w", Nom: "W"}}) {
+		t.Errorf("%+v", g.Villes)
+	}
+	r := &v.monde.Maisons[1].Batiments[1].Rayons[0]
+	r.Produit, r.Quantite, r.Valeur, r.Achete = "pain", 0, 0, true
+	v.monde.Negoces = []domaine.Negoce{{De: "fournil", A: "halles-w", Produit: "pain", ParJour: 20, Km: 300}}
+	vivre(v, 1)
+	attendu := VueClientEnGros{Batiment: "halles-w", Nom: "Les Halles de W", Maison: "Régie", Ville: "W", Vendu: 20, EnRoute: 20}
+	g := detailsDe(t, v, "fournil").EnGros
+	if len(g.Clients) != 1 || g.Clients[0] != attendu || g.Recette != 20*600 {
+		t.Fatalf("%+v\nattendu : %+v", g, attendu)
+	}
+	if err := v.ExclureDuGros("w", true); err != nil {
+		t.Fatal(err)
+	}
+	g = detailsDe(t, v, "fournil").EnGros
+	if !g.Villes[1].Exclue || g.Villes[0].Exclue || g.Clients[0].Fin != v.monde.Jour+7 {
+		t.Errorf("exclue : %+v", g)
 	}
 }

@@ -36,6 +36,8 @@ interface Props {
   onPoser: Gestes['onPoser']
   onNegoce: Negocier
   onGros: (prix: number) => void
+  /** Refuse de vendre en gros aux boutiques d'une ville, ou l'accepte de nouveau. */
+  onExclure: (ville: string, exclue: boolean) => void
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
   onRayon: (produit: string, ouvert: boolean) => void
@@ -50,7 +52,7 @@ interface Props {
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, offres, acheteurs, onRevendre, onPoser, onNegoce, onGros, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onReconduire, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, offres, acheteurs, onRevendre, onPoser, onNegoce, onGros, onExclure, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onReconduire, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
   const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
@@ -93,7 +95,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
           {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
           {routes && <Routes batiment={id} genre={genre} jour={jour} routes={routes} onRoute={onRoute} />}
         </> },
-        ...(details.enGros ? [{ nom: 'Vente en gros', contenu: <Vente vente={details.enGros} onVendre={onGros} /> }] : []),
+        ...(details.enGros ? [{ nom: 'Vente en gros', contenu: <Vente batiment={id} jour={jour} vente={details.enGros} onVendre={onGros} onExclure={onExclure} /> }] : []),
         { nom: 'Bâtiment', contenu: <>
           {details.bonus > 0 && <p>Bonne terre : elle récolte {nombre(details.bonus)} % de plus qu’ailleurs.</p>}
           <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>

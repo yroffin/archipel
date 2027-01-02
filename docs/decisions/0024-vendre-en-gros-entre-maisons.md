@@ -1,6 +1,6 @@
 # 0024 : vendre en gros entre maisons
 
-Une maison peut vendre son excédent à une autre, dans la même ville. C'est le premier échange entre deux caisses du jeu : il doit être juste, lisible, et le même
+Une maison peut vendre son excédent à une autre, dans la même ville *(et, depuis la version 0.33, aux boutiques des rivaux dans les villes proches : décision 0036)*. C'est le premier échange entre deux caisses du jeu : il doit être juste, lisible, et le même
 pour le joueur et pour ses rivaux.
 
 - **Un `Negoce` relie un vendeur et un acheteur**, et le plateau le montre comme un lien. Il n'est pas dans la liste des liens de la map, qui restent ceux d'une

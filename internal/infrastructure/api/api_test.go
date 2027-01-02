@@ -146,6 +146,8 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/gros", `{"batiment":"brumeval-ferme","prix":60}`, "", http.StatusConflict},
 		{"/api/gros", `{"batiment":"joueur-atelier","prix":120}`, "", http.StatusNoContent},
 		{"/api/gros", `{"batiment":"joueur-atelier","prix":0}`, "", http.StatusNoContent},
+		{"/api/exclusion", `{"ville":"port-sauge","exclue":true}`, "", http.StatusConflict}, // une map à un niveau n'en a pas
+		{"/api/exclusion", `{"ville":"port-sauge","exclue":"oui"}`, "", http.StatusBadRequest},
 		{"/api/negoce", `{"de":"brumeval-ferme","a":"joueur-atelier","parJour":10}`, "", http.StatusConflict},
 		{"/api/rayon-en-gros", `{"de":"brumeval-ferme","a":"joueur-atelier","parJour":10}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
@@ -246,6 +248,37 @@ func TestUnAchatSeChiffreAvantDeSeDemander(t *testing.T) {
 		reponse.Body.Close()
 		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Prix > 0 && lu.Engagement == 600*lu.Prix) || (code == http.StatusOK) != (lu.Message == "") {
 			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
+		}
+	}
+}
+
+func TestUnPrixDeGrosSeChiffreAvantDeSeFixer(t *testing.T) {
+	s := serveur(t)
+	if code := envoyer(t, s, "/api/recommencer", `{"carte":"france"}`, ""); code != http.StatusNoContent {
+		t.Fatalf("nouvelle partie : %d", code)
+	}
+	for question, code := range map[string]int{
+		"batiment=tours-pain-1&prix=120":      http.StatusOK,
+		"batiment=tours-pain-1&prix=beaucoup": http.StatusBadRequest,
+		"batiment=lune&prix=120":              http.StatusConflict,
+	} {
+		reponse, err := s.Client().Get(s.URL + "/api/gros?" + question)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lu struct {
+			application.VuePrixDeGros
+			Message string
+		}
+		err = json.NewDecoder(reponse.Body).Decode(&lu)
+		reponse.Body.Close()
+		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != lu.Vendable || (code == http.StatusOK) != (lu.Message == "") {
+			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
+		}
+	}
+	for _, exclue := range []string{"true", "false"} {
+		if code := envoyer(t, s, "/api/exclusion", `{"ville":"tours","exclue":`+exclue+`}`, ""); code != http.StatusNoContent {
+			t.Errorf("%s : %d", exclue, code)
 		}
 	}
 }

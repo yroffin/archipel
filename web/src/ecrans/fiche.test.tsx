@@ -18,7 +18,7 @@ const boutique: VueBatiment = {
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, absorbee: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, prises: 0, limite: 0, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null }
 const rien = () => {}
-const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} offres={offre ? [offre] : []} acheteurs={[boutique]} onRevendre={rien} onPoser={null} onNegoce={rien} onGros={rien} onFournir={rien} onReconduire={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
+const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} offres={offre ? [offre] : []} acheteurs={[boutique]} onRevendre={rien} onPoser={null} onNegoce={rien} onGros={rien} onExclure={rien} onFournir={rien} onReconduire={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
 
 it('explique ce qui coince et bloque les travaux trop chers', () => {
   const html = page(maison, boutique)
@@ -80,7 +80,7 @@ it('dit sur la ligne d’un produit que l’on peut le revendre, et à partir de
   expect(html.match(/Revendre ici/g)).toHaveLength(1)
 })
 it('donne son onglet à la vente en gros d’un atelier ou d’une ferme', () => {
-  const details = { ...boutique.details!, enGros: { prix: 0, cout: 100, conseille: 130, prixMaximal: 300, excedent: 40, avis: 7, fin: 0, vendu: 0, recette: 0, clients: [] } }
+  const details = { ...boutique.details!, enGros: { prix: 0, cout: 100, conseille: 130, prixMaximal: 300, excedent: 40, avis: 7, fin: 0, vendu: 0, recette: 0, clients: [], villes: [] } }
   for (const genre of ['atelier', 'ferme'] as const) expect(page(maison, { ...boutique, genre, rayons: [], details })).toMatch(/role="tab"[^>]*>Vente en gros<.*role="tabpanel"[^>]*><section><p>Tout est réservé/)
   expect(page(maison, boutique)).not.toContain('Vente en gros')
 })
@@ -329,7 +329,7 @@ it('dit ce que la terre ajoute à une ferme et à sa ville, seulement quand elle
 
 it('ne vend ni ne transforme un bâtiment qui livre encore un client en gros', () => {
   const details = { ...boutique.details!, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation' as const, bonus: 0 }],
-    enGros: { prix: 130, cout: 100, conseille: 130, prixMaximal: 300, excedent: 0, avis: 7, fin: 0, vendu: 50, recette: 6500, clients: [{ batiment: 'h', nom: 'Les Halles', maison: 'Régie', recu: 50 }] } }
+    enGros: { prix: 130, cout: 100, conseille: 130, prixMaximal: 300, excedent: 0, avis: 7, fin: 0, vendu: 50, recette: 6500, clients: [{ batiment: 'h', nom: 'Les Halles', maison: 'Régie', ville: '', vendu: 50, enRoute: 0, fin: 0 }], villes: [] } }
   const atelier = { ...boutique, genre: 'atelier' as const, rayons: [], details }
   const html = page(maison, atelier)
   expect(html).toMatch(/Il livre un client en gros.*7 jours plus tard/)

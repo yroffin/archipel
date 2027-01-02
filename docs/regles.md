@@ -207,7 +207,8 @@ centime près. Tant que l'atelier n'a rien fait, l'onglet donne le coût du cata
 
 ## Le gros
 Une ferme, une extraction ou un atelier met son excédent en vente à un prix de gros, ou le réserve à sa maison. Un atelier ou une boutique se fournit
-chez une autre maison, dans la même ville : matières, produits transformés et produits finis.
+chez une autre maison, dans la même ville : matières, produits transformés et produits finis. Les boutiques des concurrents achètent aussi au joueur depuis une autre
+ville, à 300 km au plus.
 
 - **Les siens passent d'abord**, pour celui qui vend comme pour celui qui achète. L'excédent est ce qui reste après les liens, les commandes et les routes.
   Et seul ce qui manque encore est acheté, dans la limite choisie par jour.
@@ -217,12 +218,20 @@ chez une autre maison, dans la même ville : matières, produits transformés et
 - **Un vendeur qui arrête livre encore ses clients 7 jours**. Une offre retirée n'est plus à prendre. D'ici là, son bâtiment ne se vend pas et
   ne change pas de produit. Sans client, il arrête aussitôt.
 - **Une faillite arrête tout le jour même**, et le journal le dit.
+- **D'une ville à l'autre, l'acheteur paie le transport**, au départ comme la marchandise, au tarif et au délai des routes. Ce qui est parti arrive toujours, même si l'un
+  des deux arrête, et la dernière livraison d'un préavis arrive avant sa fin. Le bâtiment qui vend ne se vend pas tant que quelque chose est en route.
+- **Le joueur peut exclure une ville où il a une boutique** : aucune boutique d'un concurrent n'y reçoit plus ses produits en gros, d'aucun de ses bâtiments. Celles qui en
+  achètent déjà sont livrées encore 7 jours. Les ateliers de cette ville peuvent toujours lui acheter ce qui leur manque.
 - **Une offre réservée ne se voit pas**, et un refus ne dit pas pourquoi. Ce que deux concurrents s'échangent se voit sur le plateau, sans quantité.
 
 Le marché d'une ville donne toutes les offres : le vendeur, le prix, la qualité et la quantité. La fiche d'un concurrent qui vend mène à ceux des bâtiments du
 joueur qui peuvent s'en servir. « Se fournir en gros », dans la fiche d'un atelier ou d'une boutique, montre la marge avant d'acheter. L'onglet « Vente en gros »
 d'une ferme, d'une extraction ou d'un atelier met en vente, propose un prix et nomme les clients. Le prix proposé est celui que demanderait un concurrent, sans
-dépasser ce qu'un autre accepte de payer. Tout cela se règle dans `config/fournisseurs.yaml`.
+dépasser ce qu'un autre accepte de payer.
+
+Avant de fixer un prix, ce même onglet dit combien de boutiques de concurrents y gagneraient, et dans quelles villes. Cela se déduit des rayons, des prix affichés et des
+distances, pas de leurs comptes. Il dit aussi le prix à ne pas dépasser, et le nouveau jour où un gisement du joueur serait vide si ces clients le vidaient plus tôt. Une
+boutique qui y gagnerait n'ouvre pas pour autant un rayon le lendemain : chaque concurrent se décide à son rythme. Tout cela se règle dans `config/fournisseurs.yaml`.
 
 **« Revendre ici »** ouvre un rayon dans une boutique du joueur et le fait livrer en gros par un concurrent dès le lendemain, d'un seul ordre : si le rayon ou l'achat
 est refusé, rien n'est fait. Ce geste est sur la ligne d'un produit du marché que le joueur ne vend pas, dans la fiche du concurrent et dans « À vendre en gros ». On choisit
@@ -563,8 +572,16 @@ ce qu'il garde, s'y ajoute, étalé sur 30 jours. Il n'en fait plus nulle part q
 **Le gros.** Chaque semaine aussi, il vend et achète en gros :
 - **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 60 % de plus que ce que cela lui a
   coûté, et jamais moins que ce coût. Dès qu'un des siens en manque, il le garde, avec le même préavis que le joueur.
-- **Il achète ce dont il manque** : un rayon vide, ou un ingrédient qui a arrêté un atelier. Il prend l'offre la moins chère, sans dépasser 150 % du coût du
+- **Il ouvre des rayons avec les produits du joueur**, le jour où il décide, dans une de ses boutiques à 300 km au plus. Il faut que le prix de gros et le transport lui
+  laissent la marge de son caractère, sans dépasser 150 % du coût du catalogue pour le prix. Il ne le fait pas dans une ville où il fabrique lui-même ce produit. Il va d'abord là où
+  personne ne vend ce produit, puis là où il gagne le plus. Il ne compte que sur sa part de l'excédent, à égalité avec les autres clients. Comme il n'y a rien à
+  construire, ce rayon passe devant son meilleur projet dès qu'il vaut 10 % de celui-ci, ou quand sa caisse ne peut pas payer ce projet.
+- **Un rayon ainsi ouvert reste garni ou ferme.** Sans fournisseur, il en cherche un autre, le moins cher, transport compris. S'il n'en trouve pas, il vend ce qui reste, puis
+  ferme le rayon.
+- **Il achète ce dont il manque**, dans sa ville : un rayon vide, ou un ingrédient qui a arrêté un atelier. Il prend l'offre la moins chère, sans dépasser 150 % du coût du
   catalogue, ni perdre sa marge en rayon. Il lâche un fournisseur devenu trop cher, ou qui ne livre plus rien.
+
+Le journal annonce un nouveau client du joueur, et dit pourquoi un client s'en va : c'est trop cher, le joueur n'en a plus assez, ou le concurrent en fabrique lui-même.
 
 Le journal dit ce qui touche le joueur. Les caractères se règlent dans `config/caracteres.yaml`.
 

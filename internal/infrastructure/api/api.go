@@ -136,6 +136,12 @@ type DemandeGros struct {
 	Prix     domaine.Centimes `json:"prix"`
 }
 
+// DemandeExclusion refuse de vendre en gros aux boutiques d'une ville, ou l'accepte de nouveau.
+type DemandeExclusion struct {
+	Ville  string `json:"ville"`
+	Exclue bool   `json:"exclue"`
+}
+
 // DemandeNegoce achète en gros au bâtiment d'une autre maison, change la quantité, ou arrête avec 0.
 type DemandeNegoce struct {
 	De      string `json:"de"`
@@ -216,6 +222,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/remboursement", recevoir(func(d DemandeRemboursement) error { return monde.Rembourser(d.Numero) }))
 	mux.HandleFunc("POST /api/route", recevoir(func(d DemandeRoute) error { return monde.Expedier(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/gros", recevoir(func(d DemandeGros) error { return monde.VendreEnGros(d.Batiment, d.Prix) }))
+	mux.HandleFunc("POST /api/exclusion", recevoir(func(d DemandeExclusion) error { return monde.ExclureDuGros(d.Ville, d.Exclue) }))
 	mux.HandleFunc("POST /api/negoce", recevoir(func(d DemandeNegoce) error { return monde.SeFournir(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/rayon-en-gros", recevoir(func(d DemandeRayonEnGros) error { return monde.OuvrirRayonEnGros(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/actions", recevoir(func(d DemandeActions) error { return monde.Echanger(d.Maison, d.Actions) }))
@@ -255,6 +262,23 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(monde.VoirBourse(jours))
+	})
+	// « ?batiment=&prix= » : qui achèterait à ce prix de gros, en centimes, avant de le fixer.
+	mux.HandleFunc("GET /api/gros", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		prix, err := strconv.ParseInt(q.Get("prix"), 10, 64)
+		if err != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		vue, err := monde.ChiffrerGros(q.Get("batiment"), domaine.Centimes(prix))
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(vue)
 	})
 	// « ?de=&a=&parJour= » : ce que donnerait une route, avant de l'ouvrir.
 	mux.HandleFunc("GET /api/route", func(w http.ResponseWriter, r *http.Request) {

@@ -88,6 +88,8 @@ type Monde struct {
 	Trajets []Trajet
 	// Negoces est ce que les maisons s'achètent entre elles, en gros (décision 0024).
 	Negoces []Negoce
+	// Exclues sont les villes où le joueur ne vend rien en gros aux boutiques des autres maisons (décision 0036).
+	Exclues []string
 	// Commandes réunit les offres des villes et celles qui ont été prises, et SortCommandes est leur hasard à elles (décision 0020).
 	Commandes     []Commande
 	SortCommandes uint64
@@ -398,7 +400,11 @@ func (m Monde) Copie() Monde {
 	for i := range m.Achats {
 		m.Achats[i].EnRoute = slices.Clone(m.Achats[i].EnRoute)
 	}
+	m.Exclues = slices.Clone(m.Exclues)
 	m.Negoces = slices.Clone(m.Negoces)
+	for i := range m.Negoces {
+		m.Negoces[i].EnRoute = slices.Clone(m.Negoces[i].EnRoute)
+	}
 	m.Cotations = slices.Clone(m.Cotations)
 	for i := range m.Cotations {
 		m.Cotations[i] = m.Cotations[i].copie()

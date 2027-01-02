@@ -65,6 +65,15 @@ type VueVenteEnGros struct {
 	Vendu   int               `json:"vendu"`
 	Recette domaine.Centimes  `json:"recette"`
 	Clients []VueClientEnGros `json:"clients"`
+	// Villes sont celles où le joueur a une boutique, et où il peut refuser de vendre en gros à celles des autres. Cela vaut pour toute sa maison.
+	Villes []VueVilleDeGros `json:"villes"`
+}
+
+// VueVilleDeGros est une ville où les boutiques des concurrents peuvent acheter au joueur, ou non.
+type VueVilleDeGros struct {
+	Id     string `json:"id"`
+	Nom    string `json:"nom"`
+	Exclue bool   `json:"exclue"`
 }
 
 // VueClientEnGros est un bâtiment d'une autre maison que livre le joueur.
@@ -72,7 +81,34 @@ type VueClientEnGros struct {
 	Batiment string `json:"batiment"`
 	Nom      string `json:"nom"`
 	Maison   string `json:"maison"`
-	Recu     int    `json:"recu"` // la veille
+	Ville    string `json:"ville"`   // son nom, vide si c'est celle du vendeur
+	Vendu    int    `json:"vendu"`   // la veille
+	EnRoute  int    `json:"enRoute"` // vers une autre ville
+	Fin      int    `json:"fin"`     // le dernier jour où il est livré, si sa ville est exclue, 0 sinon
+}
+
+// VuePrixDeGros dit ce qu'un prix de gros peut amener, avant de le fixer.
+type VuePrixDeGros struct {
+	Vendable bool `json:"vendable"` // les clients d'une boutique l'achètent
+	// Villes sont celles où des boutiques de concurrents gagneraient à en ouvrir un rayon à ce prix, la plus proche d'abord.
+	Villes  []VueVilleAcheteuse `json:"villes"`
+	PrixMax domaine.Centimes    `json:"prixMax"` // au-delà, aucune n'y gagne ; 0 si aucune ne peut en ouvrir
+	// Gisements sont ceux du joueur que ces clients videraient plus tôt.
+	Gisements []VueEpuisement `json:"gisements"`
+}
+
+// VueVilleAcheteuse compte les boutiques de concurrents à qui un prix convient.
+type VueVilleAcheteuse struct {
+	Nom       string `json:"nom"`
+	Km        int    `json:"km"`
+	Boutiques int    `json:"boutiques"`
+}
+
+// VueEpuisement donne deux jours de la partie : celui où un gisement sera vide, et celui où il le serait avec ces clients.
+type VueEpuisement struct {
+	Nom   string `json:"nom"`
+	Avant int    `json:"avant"` // 0 si rien n'en sort aujourd'hui
+	Apres int    `json:"apres"`
 }
 
 // VendreEnGros met en vente l'excédent d'un bâtiment du joueur, ou le réserve à sa maison avec un prix nul.
@@ -80,6 +116,52 @@ func (v *MondeVivant) VendreEnGros(batiment string, prix domaine.Centimes) error
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
 		return domaine.VendreEnGros(v.catalogue, m, batiment, prix)
 	})
+}
+
+// ExclureDuGros refuse de vendre en gros aux boutiques d'une ville, ou l'accepte de nouveau.
+func (v *MondeVivant) ExclureDuGros(ville string, exclue bool) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
+		return domaine.ExclureDuGros(v.catalogue, m, ville, exclue)
+	})
+}
+
+// ChiffrerGros dit qui gagnerait à revendre ce que fait un bâtiment à ce prix, ou pourquoi ce prix serait refusé. Rien ne change.
+func (v *MondeVivant) ChiffrerGros(id string, prix domaine.Centimes) (VuePrixDeGros, error) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	vue := VuePrixDeGros{Villes: []VueVilleAcheteuse{}, Gisements: []VueEpuisement{}}
+	if _, err := domaine.VendreEnGros(v.catalogue, v.monde, id, prix); err != nil {
+		return vue, err
+	}
+	vue.Vendable = v.catalogue.PeutFaire(domaine.Boutique, batiment(v.joueur(), id).Sortie.Produit)
+	parVille, ordre := map[string]float64{}, []string{} // les boutiques d'une même ville se partageraient ses clients : la meilleure suffit à les compter
+	for _, d := range v.monde.Debouches(v.catalogue, id) {
+		vue.PrixMax = max(vue.PrixMax, d.PrixMax)
+		if prix > d.PrixMax || prix == 0 {
+			continue
+		}
+		i := slices.Index(ordre, d.Ville)
+		if i < 0 {
+			i = len(ordre)
+			ordre = append(ordre, d.Ville)
+			vue.Villes = append(vue.Villes, VueVilleAcheteuse{Nom: v.monde.Carte.Noeud(d.Ville).Nom, Km: d.Km})
+		}
+		vue.Villes[i].Boutiques++
+		parVille[d.Ville] = max(parVille[d.Ville], d.ParJour)
+	}
+	plus := 0.0
+	for _, ville := range ordre {
+		plus += parVille[ville]
+	}
+	slices.SortStableFunc(vue.Villes, func(x, y VueVilleAcheteuse) int { return cmp.Compare(x.Km, y.Km) })
+	for _, e := range v.monde.Epuisements(v.catalogue, id, int(math.Ceil(plus))) {
+		g := VueEpuisement{Nom: batiment(v.joueur(), e.Site).Nom, Apres: v.monde.Jour + e.Apres}
+		if e.Avant > 0 {
+			g.Avant = v.monde.Jour + e.Avant
+		}
+		vue.Gisements = append(vue.Gisements, g)
+	}
+	return vue, nil
 }
 
 // SeFournir achète en gros à une autre maison, ou arrête avec une quantité nulle.
@@ -197,7 +279,10 @@ func (v *MondeVivant) voirVenteEnGros(b domaine.Batiment) *VueVenteEnGros {
 	}
 	cout := b.Sortie.CoutDeRevient(v.catalogue)
 	vue := &VueVenteEnGros{Prix: b.Gros.Prix, Cout: cout, PrixMaximal: v.catalogue.PrixEnGrosMaximal(b.Produit), Excedent: v.monde.Excedent(b.Id),
-		Avis: v.catalogue.Gros.Avis, Fin: b.Gros.Fin, Vendu: b.Gros.Vendu, Recette: b.Gros.Recette, Clients: []VueClientEnGros{}}
+		Avis: v.catalogue.Gros.Avis, Fin: b.Gros.Fin, Vendu: b.Gros.Vendu, Recette: b.Gros.Recette, Clients: []VueClientEnGros{}, Villes: []VueVilleDeGros{}}
+	for _, ville := range v.monde.Excluables() {
+		vue.Villes = append(vue.Villes, VueVilleDeGros{Id: ville, Nom: v.monde.Carte.Noeud(ville).Nom, Exclue: v.monde.Exclue(ville)})
+	}
 	// Le prix que demanderait un concurrent, mais pas plus que ce qu'un autre accepte de payer, ni moins que le coût.
 	plafond := v.catalogue.Cout(b.Produit) * domaine.Centimes(v.catalogue.Gros.Plafond) / 100
 	vue.Conseille = min(vue.PrixMaximal, cout*domaine.Centimes(v.catalogue.Gros.Prix)/100, max(cout, plafond))
@@ -207,7 +292,11 @@ func (v *MondeVivant) voirVenteEnGros(b domaine.Batiment) *VueVenteEnGros {
 		}
 		for _, m := range v.monde.Maisons {
 			if client := batiment(m, x.A); client != nil {
-				vue.Clients = append(vue.Clients, VueClientEnGros{Batiment: client.Id, Nom: client.Nom, Maison: m.Nom, Recu: x.Recu})
+				c := VueClientEnGros{Batiment: client.Id, Nom: client.Nom, Maison: m.Nom, Vendu: x.Parti, EnRoute: x.EnChemin(), Fin: x.Fin}
+				if x.Km > 0 {
+					c.Ville = v.monde.Carte.Noeud(v.monde.Noeud(x.A).Ville).Nom
+				}
+				vue.Clients = append(vue.Clients, c)
 			}
 		}
 	}

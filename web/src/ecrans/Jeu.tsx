@@ -118,6 +118,7 @@ export function Jeu() {
               onReconduire={(produit, reconduit) => donner(ordres.reconduction({ batiment: batiment.id, produit, reconduit }))}
               onNegoce={(de, a, parJour) => donner(ordres.negoce({ de, a, parJour }))}
               onGros={(prix) => donner(ordres.gros({ batiment: batiment.id, prix }))}
+              onExclure={(ville, exclue) => donner(ordres.exclusion({ ville, exclue }))}
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
           )}
           {surLaCarte && choisi && <FicheRoute key={choisi} routes={etat.routes.filter((r) => cleDeRoute(r) === choisi)} onRoute={expedier} onEntrer={entrer} onFermer={() => ouvrir(null)} />}

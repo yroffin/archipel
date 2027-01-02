@@ -20,6 +20,8 @@ type projet struct {
 	depart   string  // l'atelier d'une autre ville qui la livrera par la route, ou rien
 	parJour  int     // par cette route
 	places   []Place // celles que le projet choisit, sa boutique d'abord
+	vendeur  string  // le bâtiment du joueur qui garnira ce rayon en gros, ou rien
+	km       int     // jusqu'à lui
 	distance int     // de sa boutique à ses clients, si elle est posée
 	cout     Centimes
 	gain     Centimes // par jour, une fois les frais payés
@@ -57,6 +59,7 @@ type etude struct {
 	places    map[string]*Place      // des villes
 	sols      map[string]*sol        // là où l'on choisit sa place
 	ids       []string               // des prochains bâtiments posés
+	offres    []OffreEnGros          // du joueur
 }
 
 // sEtendre laisse chaque concurrent décider, à son rythme, une fois la journée finie pour tous. Comme un ordre du joueur, cela vaut dès le lendemain.
@@ -68,8 +71,11 @@ func (m *Monde) sEtendre(c Catalogue) {
 		}
 		if x := m.caractere(c, a.Id); x.Rythme > 0 && m.Jour%x.Rythme == 0 {
 			m.agrandirLesFreins(c, a, x)
-			if p, existe := m.etudier(c, a, x).meilleur(); existe && m.financer(c, a, x, p.cout) {
-				m.entreprendre(c, a, p)
+			for _, p := range m.etudier(c, a, x).preferes() {
+				if m.financer(c, a, x, p.cout) {
+					m.entreprendre(c, a, p)
+					break
+				}
 			}
 		}
 	}
@@ -79,6 +85,7 @@ func (m *Monde) etudier(c Catalogue, a *Maison, x Caractere) *etude {
 	e := &etude{m: m, c: c, a: a, x: x, ou: m.Plateaux(), villes: map[string]*Ville{}, mene: map[string][]Lien{}, vitrines: map[lieu]vitrine{}, terrains: map[string][]Noeud{},
 		ouverts: map[string]int{}, siens: map[string][]*Batiment{}, ateliers: map[string][]*Batiment{}, restes: map[string]int{}, commandes: map[string]bool{}, remplir: map[lieu]Centimes{}, couts: map[string]Centimes{}, places: map[string]*Place{}, ids: []string{}}
 	e.sols = m.sols(c, e.ou)
+	e.offres = m.offresDe(m.maison(m.Carte.joueur()))
 	niveaux := m.Carte.DeuxNiveaux()
 	comptoirs := map[cle]Centimes{} // les prix affichés par les autres
 	miens := map[string]bool{}
@@ -251,13 +258,22 @@ func (e *etude) tientUnRayonDePlus(b *Batiment) bool {
 // clients estime ce qu'une boutique de plus vendrait chaque jour de ce produit, une fois retiré ce qu'elle prendrait aux siennes, et à quel prix. Les parts affichées
 // disent ce que pèsent ceux qui sont déjà là : moins une ville est bien servie, plus il reste à prendre.
 func (e *etude) clients(mene []Lien, p Produit, qualite float64) (parJour float64, prix Centimes) {
-	prix = p.PrixReference
+	return e.clientsAu(max(e.affichable(mene, p), e.couts[p.Id]*Centimes(e.x.Marge)/100), mene, p, qualite)
+}
+
+// affichable est le prix qu'il mettrait en rayon s'il ne regardait pas ses coûts : l'habituel, ou un peu moins que le moins cher des autres.
+func (e *etude) affichable(mene []Lien, p Produit) Centimes {
+	prix := p.PrixReference
 	for _, l := range mene {
 		if bas := e.vitrines[lieu{l.A, p.Id}].bas; bas > 0 {
 			prix = min(prix, bas*pressionSurLesPrix/100)
 		}
 	}
-	prix = max(prix, e.couts[p.Id]*Centimes(e.x.Marge)/100)
+	return prix
+}
+
+func (e *etude) clientsAu(prix Centimes, mene []Lien, p Produit, qualite float64) (float64, Centimes) {
+	parJour := 0.0
 	for _, l := range mene {
 		v, x := e.villes[l.A], e.vitrines[lieu{l.A, p.Id}]
 		attrait := p.attrait(qualite, e.a.Reputation, prix) + e.c.Publicite.Renommee(v.Notoriete(e.a.Id).Part, e.a.Reputation) - peineDistance*float64(l.Distance-1)
@@ -265,6 +281,24 @@ func (e *etude) clients(mene []Lien, p Produit, qualite float64) (parJour float6
 		parJour += v.Besoin(p) * ((x.sienne*autres+poids)/(autres+poids) - x.sienne)
 	}
 	return parJour, prix
+}
+
+// preferes donne ce que la maison entreprendrait, puis ce qu'elle ferait si elle ne pouvait pas le payer. Revendre ce que fait le joueur ne demande rien à
+// construire : cela passe devant dès que le gain n'est pas trop loin de celui de son meilleur projet.
+func (e *etude) preferes() (projets []projet) {
+	meilleur, existe := e.meilleur()
+	if existe {
+		projets = append(projets, meilleur)
+	}
+	revente, trouve := e.acheterEnGros()
+	switch {
+	case !trouve:
+	case existe && revente.valeur(e.x)*100 < meilleur.valeur(e.x)*Centimes(e.c.Gros.Seuil):
+		projets = append(projets, revente)
+	default:
+		projets = slices.Insert(projets, 0, revente)
+	}
+	return projets
 }
 
 // meilleur compare tout ce que la maison peut entreprendre, et garde ce qui rapporte le plus. À égalité, le premier de la map.
@@ -483,7 +517,9 @@ func (m *Monde) entreprendre(c Catalogue, a *Maison, p projet) {
 	produit, _ := c.Produit(p.produit)
 	if p.rayon {
 		b := m.batiment(p.boutique)
-		b.Rayons = append(b.Rayons, nouveauRayon(produit))
+		r := nouveauRayon(produit)
+		r.Achete = p.vendeur != ""
+		b.Rayons = append(b.Rayons, r)
 		b.Reprise = max(b.Reprise, m.Jour)
 		relies = append(relies, p.boutique)
 	}
@@ -491,6 +527,11 @@ func (m *Monde) entreprendre(c Catalogue, a *Maison, p projet) {
 	m.relier(relies...)
 	if p.depart != "" {
 		m.tracer(a, p.depart, p.boutique, p.produit, p.parJour)
+	}
+	if p.vendeur != "" {
+		m.Negoces = append(m.Negoces, Negoce{De: p.vendeur, A: p.boutique, Produit: p.produit, ParJour: p.parJour, Km: p.km})
+		m.annoncerClient(c, a, m.Negoces[len(m.Negoces)-1])
+		return
 	}
 	if !m.joueurPresent(p.plateau) {
 		return

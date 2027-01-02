@@ -113,6 +113,8 @@ type Rayon struct {
 	Demande int // les clients de la veille
 	Fait    int // ceux qui ont été servis
 	Part    float64
+	// Achete dit qu'un concurrent a ouvert ce rayon pour vendre ce qu'il achète en gros (décision 0036).
+	Achete bool `json:",omitempty"`
 	// CoutVendu est ce qu'avait coûté ce qui leur a été vendu.
 	CoutVendu Centimes
 }
@@ -220,6 +222,16 @@ func (b *Batiment) reserve(c Catalogue, produit string) (s *Stock, place int) {
 		}
 	}
 	return nil, 0
+}
+
+// rayon donne celui d'un produit, ou rien.
+func (b *Batiment) rayon(produit string) *Rayon {
+	for i := range b.Rayons {
+		if b.Rayons[i].Produit == produit {
+			return &b.Rayons[i]
+		}
+	}
+	return nil
 }
 
 // Recoit dit s'il a besoin d'un produit, ou s'il le vend.

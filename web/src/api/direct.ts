@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePlacement, DemandePriorite, DemandePrix, DemandeProduit, DemandeReconduction, DemandePublicite, DemandeRayon, DemandeRayonEnGros, DemandeRemboursement, DemandeRoute, DemandeRythme, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre, VuePlace } from './contrat'
+import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeExclusion, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePlacement, DemandePriorite, DemandePrix, DemandeProduit, DemandeReconduction, DemandePublicite, DemandeRayon, DemandeRayonEnGros, DemandeRemboursement, DemandeRoute, DemandeRythme, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre, VuePlace, VuePrixDeGros } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -38,6 +38,7 @@ export const ordres = {
   reconduction: (demande: DemandeReconduction) => envoyer('reconduction', demande),
   gros: (demande: DemandeGros) => envoyer('gros', demande),
   negoce: (demande: DemandeNegoce) => envoyer('negoce', demande),
+  exclusion: (demande: DemandeExclusion) => envoyer('exclusion', demande),
   rayonEnGros: (demande: DemandeRayonEnGros) => envoyer('rayon-en-gros', demande),
   vente: (demande: DemandeVente) => envoyer('vente', demande),
   commande: (demande: DemandeCommande) => envoyer('commande', demande),
@@ -90,6 +91,9 @@ export const lirePublicite = ({ ville, budget }: DemandePublicite) => chiffrer<V
 
 /** Ce que donnerait une route, avant de l'ouvrir. */
 export const lireRoute = ({ de, a, parJour }: DemandeRoute) => chiffrer<VueOffreRoute>('route', { de, a, parJour: String(parJour) })
+
+/** Qui achèterait à ce prix de gros, avant de le fixer. */
+export const lireGros = (batiment: string, prix: number) => chiffrer<VuePrixDeGros>('gros', { batiment, prix: String(prix) })
 
 /** Où une route peut partir d'un bâtiment, le plus proche d'abord. */
 export const lireDestinations = (batiment: string) => chiffrer<readonly VueDestination[]>('destinations', { batiment })

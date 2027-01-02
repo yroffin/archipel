@@ -281,7 +281,16 @@ export interface VueClientEnGros {
   readonly batiment: string
   readonly nom: string
   readonly maison: string
-  readonly recu: number
+  readonly ville: string
+  readonly vendu: number
+  readonly enRoute: number
+  readonly fin: number
+}
+
+export interface VueVilleDeGros {
+  readonly id: string
+  readonly nom: string
+  readonly exclue: boolean
 }
 
 export interface VueVenteEnGros {
@@ -295,6 +304,7 @@ export interface VueVenteEnGros {
   readonly vendu: number
   readonly recette: number
   readonly clients: readonly VueClientEnGros[]
+  readonly villes: readonly VueVilleDeGros[]
 }
 
 export interface VueDetails {
@@ -918,6 +928,25 @@ export interface VueOffreRoute {
   readonly marge: number | null
 }
 
+export interface VueVilleAcheteuse {
+  readonly nom: string
+  readonly km: number
+  readonly boutiques: number
+}
+
+export interface VueEpuisement {
+  readonly nom: string
+  readonly avant: number
+  readonly apres: number
+}
+
+export interface VuePrixDeGros {
+  readonly vendable: boolean
+  readonly villes: readonly VueVilleAcheteuse[]
+  readonly prixMax: number
+  readonly gisements: readonly VueEpuisement[]
+}
+
 export interface VuePlace {
   readonly refus: string
   readonly zone: NomDeZone
@@ -985,6 +1014,11 @@ export interface DemandeReconduction {
 export interface DemandeGros {
   readonly batiment: string
   readonly prix: number
+}
+
+export interface DemandeExclusion {
+  readonly ville: string
+  readonly exclue: boolean
 }
 
 export interface DemandeLien {
