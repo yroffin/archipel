@@ -1,7 +1,9 @@
 package main
 
 import (
+	"maps"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/yroffin/archipel/cartes"
@@ -66,7 +68,8 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 	}
 }
 
-// Les rivaux et les terrains se partagent les quatorze chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
+// Les rivaux et les terrains se partagent les chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle. Celles de la grande industrie ne sont
+// qu'aux rivaux, là où est leur matière.
 func TestLesChainesSePartagentLesVilles(t *testing.T) {
 	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
@@ -74,9 +77,12 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 	}
 	rivaux, terrains := map[string]map[string]bool{}, map[string]int{}
 	for rang := range 13 { // autant que de chaînes qui tournent
-		for _, chezSoi := range []bool{true, false} {
+		for _, cas := range []struct {
+			chezSoi bool
+			rares   []string
+		}{{chezSoi: true}, {}, {rares: []string{"petrole"}}, {rares: []string{"fer"}}, {rares: []string{"lithium", "fer"}}} {
 			fabrique := map[string]bool{}
-			tous := partager(rang, 60_000, 10, chezSoi, c)
+			tous := partager(rang, 60_000, 10, cas.chezSoi, cas.rares, c)
 			for _, q := range tous {
 				fabrique[q.proprietaire()+q.dernier.produit] = true
 				if q.libre {
@@ -103,6 +109,61 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 	for _, p := range []string{"pain", "fromage", "brioche", "vin", "manteau", "vaisselle", "carafe", "confiture", "biscuit", "soupe", "meuble", "fauteuil", "chaussures", "livre"} {
 		if len(rivaux[p]) != 2 || terrains[p] == 0 {
 			t.Errorf("%s : %v, %d terrains", p, rivaux[p], terrains[p])
+		}
+	}
+	for _, p := range []string{"jouet", "outils", "lampe"} {
+		if len(rivaux[p]) != 2 {
+			t.Errorf("%s : %v", p, rivaux[p])
+		}
+	}
+}
+
+// Chaque ville d'une matière rare en a un gisement à vendre, limité, et les concurrents l'exploitent. La map reste jouable avec moins ou plus de chaînes, même
+// quand le joueur commence dans l'une d'elles.
+func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parMatiere := map[string]int{}
+	var communes []ville
+	for i, nom := range slices.Sorted(maps.Keys(rares)) {
+		communes = append(communes, commune(nom, "75", 900_000-i*50_000, -7+float64(i), 47))
+		for _, matiere := range rares[nom] {
+			parMatiere[matiere]++
+		}
+	}
+	for _, p := range c.Produits {
+		if p.Rare != (parMatiere[p.Id] > 0) || parMatiere[p.Id] > 6 {
+			t.Errorf("%s : rare %v, dans %d villes", p.Id, p.Rare, parMatiere[p.Id])
+		}
+	}
+	if parMatiere["lithium"] > 3 {
+		t.Errorf("du lithium dans %d villes", parMatiere["lithium"])
+	}
+	villes := choisir(communes, len(communes), 60)
+	for boutiques := 6; boutiques <= len(quartiers); boutiques++ {
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, boutiques, []string{villes[0].Nom}, "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}, c), "essai", c)
+		if err != nil {
+			t.Fatalf("%d boutiques : %v", boutiques, err)
+		}
+		for i, v := range villes {
+			for _, matiere := range rares[v.Nom] {
+				aVendre, tenus := 0, map[string]bool{}
+				for _, n := range k.Noeuds {
+					if n.Ville != identifiant(v.Nom) || n.Produit != matiere {
+						continue
+					}
+					if n.AVendre > 0 && n.Gisement > 0 {
+						aVendre++
+					} else {
+						tenus[n.Maison] = true
+					}
+				}
+				if aVendre != 1 || (boutiques == 10 && i > 0 && len(tenus) != 2) {
+					t.Errorf("%d boutiques, %s, %s : %d à vendre, exploité par %v", boutiques, v.Nom, matiere, aVendre, tenus)
+				}
+			}
 		}
 	}
 }

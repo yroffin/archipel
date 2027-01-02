@@ -42,7 +42,7 @@ Ce qui tranche en cas de doute :
 | 0009 | Livrer une autre ville, avec un coût et un délai | grande | 0002 | fait |
 | **3. Échanger et industrialiser** | | | | |
 | 0010 | Acheter et vendre en gros à un rival | moyenne | 0002 | fait |
-| 0011 | Lancer la grande industrie : pétrole, fer, lithium, 41 produits | moyenne | 0005, 0009, 0010 | à faire |
+| 0011 | Lancer la grande industrie : pétrole, fer, lithium, 41 produits | moyenne | 0005, 0009, 0010 | fait |
 | 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | à faire |
 | **4. Conquérir** | | | | |
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
@@ -105,19 +105,19 @@ avec des erreurs claires.
 - La conduite de chaque véhicule, et le multijoueur.
 
 ## À surveiller partout
-- Un jour de jeu doit rester sous 10 ms. Il en prend 5 depuis l'étape 0009, même avec 22 produits vendus au catalogue ou des routes entre toutes les villes
+- Un jour de jeu doit rester sous 10 ms. Il en prend 4 à 5 depuis l'étape 0009, même avec 22 produits vendus au catalogue ou des routes entre toutes les villes
   du départ.
 - Presque toutes les étapes changent `Monde` : nouveau `format`, conversion, puis `make temoin`.
 - Les montants des demandes sont des propositions de départ, à régler en jouant.
 
 ## La comparaison avec les deux jeux
 
-À jour de `develop` (9376240, version 0.13), après les étapes 0000 à 0005, 0016, 0017, 0019 et 0020. Un numéro renvoie à une étape du plan.
+À jour de `develop` (62425ef, version 0.18), une fois livrées les deux premières vagues et l'étape 0010. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
-| Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 32 produits dont 14 vendus, deux transformations au plus | en partie ; suite en 0011, 0012 |
-| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sable, argile et gaz, des gisements qui se vident | acquis (0004) ; pétrole, fer et lithium en 0011 |
+| Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 41 produits dont 17 vendus, trois transformations d'affilée au plus | en partie ; suite en 0012 |
+| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | six matières et des gisements qui se vident ; pétrole, fer et lithium dans quelques villes seulement | acquis (0004, 0011) |
 | Acheter hors de chez soi | des ports importent, parfois sans garantie de durée | non vérifié | contrat avec un producteur de la ville, ou importation | acquis (0020), pour les matières premières |
 | Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
@@ -127,65 +127,73 @@ avec des erreurs claires.
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix, agrandissent, vendent leur excédent en gros | en retard, 0007 |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | aucun, on s'arrête à la faillite | en retard, 0008 |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
+| Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) ; les rivaux achètent peu avant 0007 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0015 |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
-| Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | non | en retard, 0018 : c'est la prochaine étape |
+| Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | une offre tous les 6 jours, 12 jours pour livrer, 20 % de prime ou de pénalité | acquis (0018) |
 | Événements | émeutes, maladies, découvertes | événements économiques | foire, mode, canicule, panne | acquis (0019) |
 | Villes | réglages par ville | grandissent si elles sont bien servies | population fixe | plus tard |
 | Éditeur de map | oui | éditeur de scénarios : villes, ressources, commerces | fichier YAML | acquis, sans écran d'édition |
 | Pollution | absente du manuel | oui | non | écarté |
 
 Ce que l'on en retient :
-- **Produire et se fournir se comparent aux deux autres jeux, avec moins de produits.** On choisit quoi vendre, où construire, d'où vient la matière,
-  et combien la payer quand elle manque.
-- **Le monde bouge, mais ne demande encore rien au joueur.** Les événements s'attendent ou s'ignorent. Les commandes (0018) seront la première
-  chose à accepter ou à refuser, et à tenir.
-- **Le plus gros retard reste ce qui résiste au joueur** : des rivaux qui s'étendent et un but à atteindre. C'est la dernière vague, par choix.
-- **On sait enfin ce que rapporte chaque produit** (0021), comme dans les deux autres jeux : ses ventes, son coût réel et sa part des frais.
+- **Gérer sa maison se compare aux deux autres jeux, avec moins de produits.** Produire, se fournir, transporter, emprunter, vendre en gros et
+  lire ses comptes sont acquis. Les commandes et les événements donnent quelque chose à décider chaque semaine.
+- **Il manque surtout des adversaires.** On peut leur acheter (0010), mais pas encore leur prendre des clients par la publicité (0013), les
+  racheter (0015), ni les voir s'étendre (0007). D'ici là, ils achètent très peu.
+- **Et une fin.** Les deux autres jeux ont des objectifs. L'étape 0008 est petite, et plus rien ne la retient : elle peut remonter à tout moment.
 
 ## Ce que montrent les chiffres
-Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours. La ligne avec un emprunt date de l'étape 0014.
+Mesuré le 2027-01-02 après l'étape 0010 (62425ef), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.
 
 | Le joueur… | Au jour 120 | Au bout d'un an |
 | --- | --- | --- |
 | ne fait rien | 123 000 € | 12 000 → 401 000 € |
-| ouvre la vaisselle le premier jour, avec ses gisements | 143 000 € | 482 000 € |
+| n'achète rien, mais accepte toutes les commandes qu'il sait faire | 177 000 € | 534 000 € |
+| ouvre la vaisselle le premier jour, avec ses gisements | faillite au jour 9 | |
 | ouvre la vaisselle le premier jour, en important tout | 126 000 € | 428 000 € |
-| ouvre la carafe le premier jour, avec ses gisements | faillite au jour 6 | |
-| emprunte 5 000 € sur un an et ouvre la carafe le premier jour, avec ses gisements | 159 000 € | 542 000 € |
-| ouvre la carafe le premier jour, en important tout | 145 000 € | 511 000 € |
-| ouvre la carafe au jour 60, avec ses gisements | 130 000 € | 515 000 € |
+| ouvre la carafe le premier jour, avec ses gisements | faillite au jour 5 | |
+| ouvre la carafe le premier jour, en important tout | faillite au jour 12 | |
+| ouvre la carafe au jour 60, avec ses gisements | 129 000 € | 515 000 € |
 | ouvre la carafe au jour 60, en important tout | 124 000 € | 491 000 € |
-| achète la chaîne du vin le premier jour | faillite au jour 7 | |
+| emprunte 5 000 € et ouvre la vaisselle le premier jour, avec ses gisements | 147 000 € | 481 000 € |
+| emprunte 5 000 € et ouvre la carafe le premier jour, en important tout | 150 000 € | 512 000 € |
+| emprunte 5 000 € et ouvre la carafe le premier jour, avec ses gisements | 159 000 € | 540 000 € |
+| fait de même, et la livre au Mans et à Angers dès le jour 30 | 176 000 € | 559 000 € |
+| fait de même, et accepte aussi les commandes dès le jour 30 | 204 000 € | 705 000 € |
+| ouvre à Tours, au jour 60, une boutique garnie en gros : manteau, fromage, vin | 135 000 € | 486 000 € |
+| fait de même à Angers au jour 90 et au Mans au jour 120 | 140 000 € | 646 000 € |
+| réunit emprunt, carafe, routes, commandes et ces trois boutiques | 219 000 € | 906 000 € |
+| achète la chaîne du vin le premier jour | faillite au jour 6 | |
 | achète la chaîne de la brioche le premier jour | faillite au jour 8 | |
 | achète la chaîne du vin au jour 30 | 101 000 € | 367 000 € |
 | passe tout au niveau 2 au jour 60 | faillite au jour 61 | |
 
-- **Importer ouvre une vraie voie** : sans acheter de gisement, une chaîne trop chère au départ devient possible dès le premier jour. La
-  carafe importée gagne 110 000 € de plus que l'attente, mais la caisse passe brièvement à 741 € de découvert. À date égale, avoir ses
-  gisements rapporte davantage : 24 000 € de plus en dix mois.
-- **Emprunter permet de voir grand tout de suite** (0014) : 5 000 € suffisent à passer le cap des réserves de la carafe, pour 243 € d'intérêts. C'est la
-  meilleure des ouvertures essayées ici.
-- **Attendre rapporte toujours beaucoup** : la caisse est multipliée par 33 en un an, sans un seul ordre. Les événements n'y changent rien : de
-  395 000 à 415 000 € selon la graine, sur quatre graines.
-- **Grandir trop tôt ruine encore**, parce que remplir des réserves neuves coûte souvent plus que la caisse. Depuis l'étape 0003, la fiche
-  prévient avant l'achat.
+- **Jouer rapporte enfin bien plus qu'attendre** : en réunissant tout, on finit avec plus du double de celui qui ne fait rien. Attendre reste confortable : de 395 000 à 415 000 € selon la graine, sur quatre graines.
+- **Revendre les produits des rivaux rapporte trop** : une boutique à 2 400 €, garnie en gros, ajoute 86 000 € en dix mois. Ouvrir sa propre chaîne
+  de manteaux en ajoute 18 000. Le gros coûte 30 % de plus que le coût de revient, alors qu'un manteau se vend plus du double. À 60 % de plus, la
+  même boutique ajoute encore 53 000 € ; à 80 %, 31 000 €. Cela se règle par `gros.prix`, dans `config/fournisseurs.yaml`.
+- **Les commandes rapportent beaucoup, et sans danger.** Les accepter toutes ajoute de 17 à 33 % selon la graine, et aucune n'a été livrée en
+  retard sur 154. La pénalité n'a donc jamais compté : à régler dans `config/commandes.yaml` si cela se confirme en jouant.
+- **L'emprunt est devenu la clé du premier jour** (0014) : sans lui, toutes les chaînes essayées ce jour-là mènent à la faillite, sauf la
+  vaisselle importée.
+- **Une bonne terre peut coûter cher au départ** : Le Mans récolte 20 % de lait en plus, que personne n'y achète encore, mais qu'il faut payer.
+  La caisse du début descend à 5 500 €, au lieu de 6 900 €. Cela suffit à ruiner deux ouvertures qui passaient avant l'étape 0009.
 - **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse. C'est l'étape 0006.
-- **Les rivaux dorment sur leur argent** : 1,9 et 2,6 millions d'euros au bout d'un an, et 731 terrains toujours à vendre. C'est l'étape 0007.
+- **Les rivaux dorment sur leur argent** : 2,0 et 2,6 millions d'euros au bout d'un an, et 731 terrains toujours à vendre. C'est l'étape 0007.
 
-Limite : une seule graine, sauf pour l'attente, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances
-sont nettes, les montants exacts ne
-le sont pas.
+Limite : une seule graine, sauf pour l'attente et les commandes, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont
+nettes, les montants exacts ne le sont pas.
 
 ## Sources
 - Capitalism Plus : [Wikipédia](https://en.wikipedia.org/wiki/Capitalism_(video_game)), [GOG](https://www.gog.com/en/game/capitalism_plus),
   [GameSpot](https://www.gamespot.com/pc/strategy/capitalismplus/review.html), et le
   [manuel de Capitalism](https://discmaster.textfiles.com/file/22564/GAMBLERCD27B.BIN/Manual/cap.pdf), le jeu de 1995 qu'il prolonge :
-  transport, réserves, guide des fabrications, accord de prix, ports et rapports
-  viennent de lui.
+  transport, réserves, guide des fabrications, accord de prix, ports, climat et
+  rapports viennent de lui.
 - Rise of Industry : [Steam](https://store.steampowered.com/app/671440/Rise_of_Industry/),
   [Wikipédia](https://en.wikipedia.org/wiki/Rise_of_Industry), [PC Gamer](https://www.pcgamer.com/uk/rise-of-industry-review),
   [Wccftech](https://wccftech.com/review/rise-of-industry-business-before-pleasure/),

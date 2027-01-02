@@ -3,7 +3,7 @@ import { lireCatalogue } from './catalogue.essai'
 import { chaine, croisements, type Places, ranger } from './rangement'
 
 const tout = lireCatalogue()
-/** Seize produits dont les liens peuvent ne pas se croiser. Les trente-deux du jeu ne le peuvent pas : le blé et le lait vont ensemble à deux d'entre eux. */
+/** Seize produits dont les liens peuvent ne pas se croiser. Ceux du jeu ne le peuvent pas tous : le blé et le lait vont ensemble à deux d'entre eux. */
 const SEIZE = ['ble', 'lait', 'raisin', 'laine', 'sable', 'argile', 'gaz', 'drap', 'verre', 'pain', 'fromage', 'brioche', 'vin', 'manteau', 'vaisselle', 'carafe']
 const produits = tout.filter((p) => SEIZE.includes(p.id))
 
@@ -14,13 +14,20 @@ it('ne croise pas deux liens quand c’est possible', () => {
   expect([...places.values()].every((p) => p.rang === 0)).toBe(true)
 })
 
-it('range les 32 produits du jeu, en quinconce au-delà de huit par gradin', () => {
-  const debut = performance.now(), places = ranger(tout)
+/** Les neuf de la grande industrie, qui croisent le gaz, le verre et la planche avec le reste. */
+const INDUSTRIE = ['petrole', 'fer', 'lithium', 'acier', 'plastique', 'batterie', 'jouet', 'outils', 'lampe']
+const sansIndustrie = tout.filter((p) => !INDUSTRIE.includes(p.id))
+
+it.each([
+  { nom: 'les 41 produits du jeu', catalogue: tout, croises: 19, parGradin: [15, 9, 17] },
+  { nom: 'les 32 d’avant la grande industrie', catalogue: sansIndustrie, croises: 11, parGradin: [12, 6, 14] },
+])('range $nom, en quinconce au-delà de huit par gradin', ({ catalogue, croises, parGradin }) => {
+  const debut = performance.now(), places = ranger(catalogue)
   expect(performance.now() - debut).toBeLessThan(1500)
-  expect(places.size).toBe(32)
-  expect(croisements(tout, places)).toBeLessThanOrEqual(11)
+  expect(places.size).toBe(catalogue.length)
+  expect(croisements(catalogue, places)).toBeLessThanOrEqual(croises)
   const gradins = [0, 1, 2].map((g) => [...places.values()].filter((p) => p.gradin === g).sort((a, b) => a.x - b.x))
-  expect(gradins.map((g) => g.length)).toEqual([12, 6, 14])
+  expect(gradins.map((g) => g.length)).toEqual(parGradin)
   for (const gradin of gradins) {
     gradin.forEach((p, i) => expect(p.rang).toBe(gradin.length > 8 ? i % 2 : 0))
     for (const rang of [0, 1]) {

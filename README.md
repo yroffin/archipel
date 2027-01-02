@@ -3,8 +3,8 @@
 Un jeu de gestion en 3D dans le navigateur : vous dirigez une maison de commerce en France, face à des concurrents
 gérés par l'ordinateur.
 
-**État** : un premier prototype. Un graphe en 3D : des fermes, des carrières et des puits, des ateliers, des boutiques et des centres-villes, décrits dans
-un fichier YAML par map, avec des nœuds qui apparaissent en cours de partie ; sept chaînes de produits, de la matière à la boutique ; des prix à fixer, des
+**État** : un premier prototype. Un graphe en 3D : des fermes, des carrières, des puits et des mines, des ateliers, des boutiques et des centres-villes, décrits dans
+un fichier YAML par map, avec des nœuds qui apparaissent en cours de partie ; dix-sept chaînes de produits, de la matière à la boutique ; des prix à fixer, des
 bâtiments à agrandir, et des rivaux qui cassent les prix. La map « France » a deux niveaux : la carte avec 40 villes, puis chaque ville
 avec ses 10 boutiques.
 

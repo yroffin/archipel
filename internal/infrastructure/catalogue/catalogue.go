@@ -27,6 +27,7 @@ type fichierProduits struct {
 		Famille       string  `yaml:"famille"`
 		Taille        int     `yaml:"taille"`
 		Site          string  `yaml:"site"`
+		Rare          bool    `yaml:"rare"`
 	} `yaml:"produits"`
 }
 
@@ -147,7 +148,7 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 		return c, err
 	}
 	for _, p := range p.Produits {
-		produit := domaine.Produit{Id: p.Id, Nom: p.Nom, Travail: centimes(p.Travail), PrixReference: centimes(p.PrixReference), Besoin: p.Besoin, Regard: domaine.Regard(p.Clients), Famille: domaine.Famille(p.Famille), Taille: p.Taille, Site: p.Site}
+		produit := domaine.Produit{Id: p.Id, Nom: p.Nom, Travail: centimes(p.Travail), PrixReference: centimes(p.PrixReference), Besoin: p.Besoin, Regard: domaine.Regard(p.Clients), Famille: domaine.Famille(p.Famille), Taille: p.Taille, Site: p.Site, Rare: p.Rare}
 		for _, i := range p.Recette {
 			produit.Recette = append(produit.Recette, domaine.Ingredient{Produit: i.Produit, Quantite: i.Quantite})
 		}

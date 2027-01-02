@@ -56,7 +56,7 @@ var lieuxDits = []string{"du Moulin", "de l'Écluse", "du Verger", "de la Collin
 var gisements = []int{60_000, 100_000, 80_000, 140_000, 120_000}
 
 // carreaux nomme les gisements à vendre hors des chaînes.
-var carreaux = []string{"des Genêts", "du Coteau", "de la Lande"}
+var carreaux = []string{"des Genêts", "du Coteau", "de la Lande", "du Ravin", "de la Crête"}
 
 // terres donne ce qui se récolte mieux autour d'une ville, en pourcentage : les vignes, les plaines à blé et les élevages connus de chacune.
 var terres = map[string]map[string]int{
@@ -95,6 +95,21 @@ var terres = map[string]map[string]int{
 	"Metz":                  {"fruit": 20, "bois": 20},
 	"Mulhouse":              {"bois": 30},
 	"Grenoble":              {"bois": 20},
+}
+
+// rares donne les matières rares du sol de quelques villes. Les concurrents ne se livrent pas d'une ville à l'autre : celles du lithium ont aussi le fer
+// qu'il faut à une lampe.
+var rares = map[string][]string{
+	"Clermont-Ferrand":      {"lithium", "fer"},
+	"Strasbourg":            {"lithium", "fer"},
+	"Brest":                 {"lithium", "fer"},
+	"Metz":                  {"fer"},
+	"Cherbourg-en-Cotentin": {"fer"},
+	"Perpignan":             {"fer"},
+	"Bordeaux":              {"petrole"},
+	"Troyes":                {"petrole"},
+	"Le Havre":              {"petrole"},
+	"Avignon":               {"petrole"},
 }
 
 type ville struct {
@@ -308,6 +323,16 @@ var (
 	sellerie     = maillon{"atelier", "fauteuil", "Sellerie"}
 	cordonnerie  = maillon{"atelier", "chaussures", "Cordonnerie"}
 	imprimerie   = maillon{"atelier", "livre", "Imprimerie"}
+
+	forage       = maillon{"extraction", "petrole", "Forage"}
+	mineDeFer    = maillon{"extraction", "fer", "Mine de fer"}
+	lithiniere   = maillon{"extraction", "lithium", "Mine de lithium"}
+	acierie      = maillon{"atelier", "acier", "Aciérie"}
+	plasturgie   = maillon{"atelier", "plastique", "Plasturgie"}
+	accumulateur = maillon{"atelier", "batterie", "Usine de batteries"}
+	jouets       = maillon{"atelier", "jouet", "Fabrique de jouets"}
+	taillanderie = maillon{"atelier", "outils", "Taillanderie"}
+	luminaires   = maillon{"atelier", "lampe", "Fabrique de lampes"}
 )
 
 // chaine fabrique un produit : son dernier atelier, et ce qui est derrière lui, rang après rang. Un rang a deux maillons au plus : un
@@ -333,7 +358,16 @@ var (
 	fauteuil   = chaine{sellerie, [][]maillon{{scierie, tannerie}, {foret, elevage}}}
 	chaussures = chaine{cordonnerie, [][]maillon{{filature, tannerie}, {bergerie, elevage}}}
 	livre      = chaine{imprimerie, [][]maillon{{papeterie}, {foret}}}
+	jouet      = chaine{jouets, [][]maillon{{plasturgie}, {forage}}}
+	outils     = chaine{taillanderie, [][]maillon{{acierie, scierie}, {mineDeFer, foret}, {puits}}}
+	lampe      = chaine{luminaires, [][]maillon{{accumulateur, verrerie}, {acierie, sabliere}, {mineDeFer, puits}, {lithiniere}}}
 )
+
+// industries donne, pour une matière rare, ce que les concurrents en font dans ses villes, et le site à vendre.
+var industries = map[string]struct {
+	chaine
+	site maillon
+}{"petrole": {jouet, forage}, "fer": {outils, mineDeFer}, "lithium": {lampe, lithiniere}}
 
 // quartierDeVille est une chaîne posée dans une ville, avec sa boutique.
 type quartierDeVille struct {
@@ -362,12 +396,15 @@ var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "lib
 
 // partager donne les chaînes d'une ville : celles du joueur, puis celles des concurrents, puis les terrains. Les deux concurrents
 // vendent les mêmes produits et se disputent les clients. Dans ses villes de départ, le joueur a du pain et du fromage face à un
-// concurrent pour chacun, et peut acheter le reste. Ailleurs, les terrains offrent d'abord ce que personne ne vend. La
-// dernière chaîne à vendre de chaque ville devient des terrains libres, aux mêmes places.
-func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue) []quartierDeVille {
+// concurrent pour chacun, et peut acheter le reste. Ailleurs, les terrains offrent d'abord ce que personne ne vend, et les concurrents exploitent la
+// première matière rare de la ville, s'il y en a une. La dernière chaîne à vendre de chaque ville devient des terrains libres, aux mêmes places.
+func partager(rang, habitants, boutiques int, chezSoi bool, rares []string, c domaine.Catalogue) []quartierDeVille {
 	tourner := func(l ...chaine) []chaine { return append(l[rang%len(l):], l[:rang%len(l)]...) }
 	joueur, terrains := 0, 4
 	o := append([]chaine{pain}, tourner(fromage, vaisselle, brioche, confiture, vin, meuble, biscuit, manteau, soupe, carafe, livre, chaussures, fauteuil)...)
+	if len(rares) > 0 {
+		o = slices.Insert(o, 1, industries[rares[0]].chaine)
+	}
 	rivales := []chaine{o[0], o[0], o[1], o[1], o[2], o[2], o[3], o[3]}
 	aVendre := []chaine{o[3], o[4], o[0], o[1]}
 	if chezSoi {
@@ -419,12 +456,16 @@ func partager(rang, habitants, boutiques int, chezSoi bool, c domaine.Catalogue)
 }
 
 // aExtraire donne les gisements à vendre d'une ville, hors de ses chaînes : ils alimentent ce que le joueur construit, ou remplacent
-// celui qu'il a vidé. Il y a du gaz partout, et du sable ou de l'argile. Les villes de départ ont les trois.
-func aExtraire(rang int, chezSoi bool) []maillon {
+// celui qu'il a vidé. Il y a du gaz partout, et du sable ou de l'argile. Les villes de départ ont les trois. S'y ajoutent les matières rares de la ville.
+func aExtraire(rang int, chezSoi bool, rares []string) []maillon {
+	sites := []maillon{puits, []maillon{argiliere, sabliere}[rang%2]}
 	if chezSoi {
-		return []maillon{puits, argiliere, sabliere}
+		sites = []maillon{puits, argiliere, sabliere}
 	}
-	return []maillon{puits, []maillon{argiliere, sabliere}[rang%2]}
+	for _, matiere := range rares {
+		sites = append(sites, industries[matiere].site)
+	}
+	return sites
 }
 
 // placer met une chaîne sur un rayon de la ville : la boutique près du centre, son atelier, puis ce qui est derrière, côte à côte.
@@ -445,7 +486,7 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		habitants := int(math.Round(populationJeu*math.Sqrt(float64(v.Population)/populationMediane)/1000)) * 1000
 		fmt.Fprintf(&noeuds, "\n  # %s, %d habitants en réalité\n", v.Nom, v.Population)
 		fmt.Fprintf(&noeuds, "  - { id: %s, genre: ville, nom: %q, habitants: %d, position: [%.1f, %.1f]%s }\n", id, v.Nom, habitants, v.x, v.z, recoltes(v.Nom))
-		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), c)
+		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), rares[v.Nom], c)
 		de := func(quoi string, i int) string { return fmt.Sprintf("%s-%s-%d", id, quoi, i+1) }
 		sites := rang // les villes ne commencent pas toutes par la même quantité
 		contenance := func() string {
@@ -503,7 +544,7 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 			fmt.Fprintf(&liens, "  - { de: %s, a: %s, distance: 1 }\n", de("boutique", i), id)
 		}
 		// Entre les derniers quartiers, près des terrains libres et de la première chaîne.
-		for i, m := range aExtraire(rang, slices.Contains(depart, v.Nom)) {
+		for i, m := range aExtraire(rang, slices.Contains(depart, v.Nom), rares[v.Nom]) {
 			x, z := placer(float64(len(tous)-i)-0.5, len(tous), 2.5, 0, 1)
 			fmt.Fprintf(&noeuds, "  - { id: %s-gisement-%d, ville: %s, genre: %s, nom: %s %s, produit: %s, a_vendre: %d%s, position: [%.1f, %.1f] }\n",
 				id, i+1, id, m.genre, m.nom, carreaux[i], m.produit, prix[m.genre], contenance(), x, z)

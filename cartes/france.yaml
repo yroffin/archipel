@@ -339,35 +339,45 @@ noeuds:
   - { id: strasbourg, genre: ville, nom: "Strasbourg", habitants: 88000, position: [50.4, -28.8], recoltes: { raisin: 20 } }
   - { id: strasbourg-ble-1, ville: strasbourg, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 4, position: [0.0, 22.9] }
   - { id: strasbourg-pain-1, ville: strasbourg, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 4, position: [0.0, 15.9] }
-  - { id: strasbourg-boutique-1, ville: strasbourg, genre: boutique, nom: Boutique du Marché, produits: [pain, manteau, soupe], maison: vantour, niveau: 2, position: [0.0, 8.9] }
+  - { id: strasbourg-boutique-1, ville: strasbourg, genre: boutique, nom: Boutique du Marché, produits: [pain, lampe, manteau], maison: vantour, position: [0.0, 8.9] }
   - { id: strasbourg-ble-2, ville: strasbourg, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 4, position: [-13.5, 18.5] }
   - { id: strasbourg-pain-2, ville: strasbourg, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 4, position: [-9.3, 12.9] }
-  - { id: strasbourg-boutique-2, ville: strasbourg, genre: boutique, nom: Boutique de la Gare, produits: [pain, manteau, soupe], maison: brumeval, niveau: 2, position: [-5.2, 7.2] }
-  - { id: strasbourg-laine-3, ville: strasbourg, genre: ferme, nom: Bergerie des Halles, produit: laine, maison: vantour, position: [-20.9, 9.8] }
-  - { id: strasbourg-drap-3, ville: strasbourg, genre: atelier, nom: Filature des Halles, produit: drap, maison: vantour, position: [-22.7, 4.3] }
-  - { id: strasbourg-manteau-3, ville: strasbourg, genre: atelier, nom: Confection des Halles, produit: manteau, maison: vantour, position: [-15.1, 4.9] }
-  - { id: strasbourg-boutique-3, ville: strasbourg, genre: boutique, nom: Boutique des Halles, produits: [pain, manteau, soupe], maison: vantour, niveau: 2, position: [-8.5, 2.8] }
-  - { id: strasbourg-laine-4, ville: strasbourg, genre: ferme, nom: Bergerie du Pont, produit: laine, maison: brumeval, position: [-22.7, -4.3] }
-  - { id: strasbourg-drap-4, ville: strasbourg, genre: atelier, nom: Filature du Pont, produit: drap, maison: brumeval, position: [-20.9, -9.8] }
-  - { id: strasbourg-manteau-4, ville: strasbourg, genre: atelier, nom: Confection du Pont, produit: manteau, maison: brumeval, position: [-15.1, -4.9] }
-  - { id: strasbourg-boutique-4, ville: strasbourg, genre: boutique, nom: Boutique du Pont, produits: [pain, manteau, soupe], maison: brumeval, niveau: 2, position: [-8.5, -2.7] }
-  - { id: strasbourg-legume-5, ville: strasbourg, genre: ferme, nom: Potager du Parc, produit: legume, maison: vantour, position: [-15.8, -16.8] }
-  - { id: strasbourg-lait-5, ville: strasbourg, genre: ferme, nom: Étable du Parc, produit: lait, maison: vantour, position: [-11.1, -20.2] }
-  - { id: strasbourg-soupe-5, ville: strasbourg, genre: atelier, nom: Cuisine du Parc, produit: soupe, maison: vantour, position: [-9.3, -12.9] }
-  - { id: strasbourg-boutique-5, ville: strasbourg, genre: boutique, nom: Boutique du Parc, produits: [pain, manteau, soupe], maison: vantour, niveau: 2, position: [-5.2, -7.2] }
-  - { id: strasbourg-legume-6, ville: strasbourg, genre: ferme, nom: Potager du Théâtre, produit: legume, maison: brumeval, position: [-2.9, -22.9] }
-  - { id: strasbourg-lait-6, ville: strasbourg, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: brumeval, position: [2.9, -22.9] }
-  - { id: strasbourg-soupe-6, ville: strasbourg, genre: atelier, nom: Cuisine du Théâtre, produit: soupe, maison: brumeval, position: [0.0, -15.9] }
-  - { id: strasbourg-boutique-6, ville: strasbourg, genre: boutique, nom: Boutique du Théâtre, produits: [pain, manteau, soupe], maison: brumeval, niveau: 2, position: [0.0, -8.9] }
-  - { id: strasbourg-verre-7, ville: strasbourg, genre: atelier, nom: Verrerie des Remparts, produit: verre, a_vendre: 2800, position: [13.5, -18.5] }
-  - { id: strasbourg-sable-7, ville: strasbourg, genre: extraction, nom: Carrière des Remparts, produit: sable, a_vendre: 3200, gisement: 140000, position: [15.2, -25.9] }
-  - { id: strasbourg-gaz-7, ville: strasbourg, genre: extraction, nom: Puits des Remparts, produit: gaz, a_vendre: 3200, gisement: 120000, position: [19.9, -22.5] }
-  - { id: strasbourg-carafe-7, ville: strasbourg, genre: atelier, nom: Taillerie des Remparts, produit: carafe, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: strasbourg-boutique-7, ville: strasbourg, genre: boutique, nom: Boutique des Remparts, produit: carafe, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: strasbourg-papier-8, ville: strasbourg, genre: atelier, nom: Papeterie du Lavoir, produit: papier, a_vendre: 2800, position: [21.8, -7.1] }
-  - { id: strasbourg-bois-8, ville: strasbourg, genre: ferme, nom: Forêt du Lavoir, produit: bois, a_vendre: 1800, position: [28.4, -9.2] }
-  - { id: strasbourg-livre-8, ville: strasbourg, genre: atelier, nom: Imprimerie du Lavoir, produit: livre, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: strasbourg-boutique-8, ville: strasbourg, genre: boutique, nom: Boutique du Lavoir, produit: livre, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: strasbourg-boutique-2, ville: strasbourg, genre: boutique, nom: Boutique de la Gare, produits: [pain, lampe, manteau], maison: brumeval, position: [-5.2, 7.2] }
+  - { id: strasbourg-batterie-3, ville: strasbourg, genre: atelier, nom: Usine de batteries des Halles, produit: batterie, maison: vantour, position: [-20.9, 9.8] }
+  - { id: strasbourg-verre-3, ville: strasbourg, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: vantour, position: [-22.7, 4.3] }
+  - { id: strasbourg-acier-3, ville: strasbourg, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: vantour, position: [-27.5, 12.0] }
+  - { id: strasbourg-sable-3, ville: strasbourg, genre: extraction, nom: Carrière des Halles, produit: sable, maison: vantour, position: [-29.3, 6.5] }
+  - { id: strasbourg-fer-3, ville: strasbourg, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: vantour, position: [-34.2, 14.2] }
+  - { id: strasbourg-gaz-3, ville: strasbourg, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, position: [-36.0, 8.6] }
+  - { id: strasbourg-lithium-3, ville: strasbourg, genre: extraction, nom: Mine de lithium des Halles, produit: lithium, maison: vantour, position: [-41.8, 13.6] }
+  - { id: strasbourg-lampe-3, ville: strasbourg, genre: atelier, nom: Fabrique de lampes des Halles, produit: lampe, maison: vantour, position: [-15.1, 4.9] }
+  - { id: strasbourg-boutique-3, ville: strasbourg, genre: boutique, nom: Boutique des Halles, produits: [pain, lampe, manteau], maison: vantour, position: [-8.5, 2.8] }
+  - { id: strasbourg-batterie-4, ville: strasbourg, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: brumeval, position: [-22.7, -4.3] }
+  - { id: strasbourg-verre-4, ville: strasbourg, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: brumeval, position: [-20.9, -9.8] }
+  - { id: strasbourg-acier-4, ville: strasbourg, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: brumeval, position: [-29.3, -6.5] }
+  - { id: strasbourg-sable-4, ville: strasbourg, genre: extraction, nom: Carrière du Pont, produit: sable, maison: brumeval, position: [-27.5, -12.0] }
+  - { id: strasbourg-fer-4, ville: strasbourg, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: brumeval, position: [-36.0, -8.6] }
+  - { id: strasbourg-gaz-4, ville: strasbourg, genre: extraction, nom: Puits du Pont, produit: gaz, maison: brumeval, position: [-34.2, -14.2] }
+  - { id: strasbourg-lithium-4, ville: strasbourg, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: brumeval, position: [-41.8, -13.6] }
+  - { id: strasbourg-lampe-4, ville: strasbourg, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: brumeval, position: [-15.1, -4.9] }
+  - { id: strasbourg-boutique-4, ville: strasbourg, genre: boutique, nom: Boutique du Pont, produits: [pain, lampe, manteau], maison: brumeval, position: [-8.5, -2.7] }
+  - { id: strasbourg-laine-5, ville: strasbourg, genre: ferme, nom: Bergerie du Parc, produit: laine, maison: vantour, position: [-15.8, -16.8] }
+  - { id: strasbourg-drap-5, ville: strasbourg, genre: atelier, nom: Filature du Parc, produit: drap, maison: vantour, position: [-11.1, -20.2] }
+  - { id: strasbourg-manteau-5, ville: strasbourg, genre: atelier, nom: Confection du Parc, produit: manteau, maison: vantour, position: [-9.3, -12.9] }
+  - { id: strasbourg-boutique-5, ville: strasbourg, genre: boutique, nom: Boutique du Parc, produits: [pain, lampe, manteau], maison: vantour, position: [-5.2, -7.2] }
+  - { id: strasbourg-laine-6, ville: strasbourg, genre: ferme, nom: Bergerie du Théâtre, produit: laine, maison: brumeval, position: [-2.9, -22.9] }
+  - { id: strasbourg-drap-6, ville: strasbourg, genre: atelier, nom: Filature du Théâtre, produit: drap, maison: brumeval, position: [2.9, -22.9] }
+  - { id: strasbourg-manteau-6, ville: strasbourg, genre: atelier, nom: Confection du Théâtre, produit: manteau, maison: brumeval, position: [0.0, -15.9] }
+  - { id: strasbourg-boutique-6, ville: strasbourg, genre: boutique, nom: Boutique du Théâtre, produits: [pain, lampe, manteau], maison: brumeval, position: [0.0, -8.9] }
+  - { id: strasbourg-legume-7, ville: strasbourg, genre: ferme, nom: Potager des Remparts, produit: legume, a_vendre: 1800, position: [11.1, -20.2] }
+  - { id: strasbourg-lait-7, ville: strasbourg, genre: ferme, nom: Étable des Remparts, produit: lait, a_vendre: 1800, position: [15.8, -16.8] }
+  - { id: strasbourg-soupe-7, ville: strasbourg, genre: atelier, nom: Cuisine des Remparts, produit: soupe, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: strasbourg-boutique-7, ville: strasbourg, genre: boutique, nom: Boutique des Remparts, produit: soupe, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: strasbourg-verre-8, ville: strasbourg, genre: atelier, nom: Verrerie du Lavoir, produit: verre, a_vendre: 2800, position: [21.8, -7.1] }
+  - { id: strasbourg-sable-8, ville: strasbourg, genre: extraction, nom: Carrière du Lavoir, produit: sable, a_vendre: 3200, gisement: 140000, position: [27.5, -12.0] }
+  - { id: strasbourg-gaz-8, ville: strasbourg, genre: extraction, nom: Puits du Lavoir, produit: gaz, a_vendre: 3200, gisement: 120000, position: [29.3, -6.5] }
+  - { id: strasbourg-carafe-8, ville: strasbourg, genre: atelier, nom: Taillerie du Lavoir, produit: carafe, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: strasbourg-boutique-8, ville: strasbourg, genre: boutique, nom: Boutique du Lavoir, produit: carafe, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: strasbourg-ble-9, ville: strasbourg, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: strasbourg-pain-9, ville: strasbourg, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: strasbourg-boutique-9, ville: strasbourg, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
@@ -375,54 +385,55 @@ noeuds:
   - { id: strasbourg-libre-2, ville: strasbourg, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
   - { id: strasbourg-libre-3, ville: strasbourg, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
   - { id: strasbourg-libre-4, ville: strasbourg, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
+  - { id: strasbourg-libre-5, ville: strasbourg, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
   - { id: strasbourg-gisement-1, ville: strasbourg, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
   - { id: strasbourg-gisement-2, ville: strasbourg, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
+  - { id: strasbourg-gisement-3, ville: strasbourg, genre: extraction, nom: Mine de lithium de la Lande, produit: lithium, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
+  - { id: strasbourg-gisement-4, ville: strasbourg, genre: extraction, nom: Mine de fer du Ravin, produit: fer, a_vendre: 3200, gisement: 140000, position: [21.4, -15.5] }
 
   # Bordeaux, 267991 habitants en réalité
   - { id: bordeaux, genre: ville, nom: "Bordeaux", habitants: 84000, position: [-29.5, 22.8], recoltes: { raisin: 40 } }
   - { id: bordeaux-ble-1, ville: bordeaux, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: bordeaux-pain-1, ville: bordeaux, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
-  - { id: bordeaux-boutique-1, ville: bordeaux, genre: boutique, nom: Boutique du Marché, produits: [pain, soupe, carafe], maison: brumeval, niveau: 2, position: [0.0, 8.9] }
+  - { id: bordeaux-boutique-1, ville: bordeaux, genre: boutique, nom: Boutique du Marché, produits: [pain, jouet, soupe], maison: brumeval, niveau: 2, position: [0.0, 8.9] }
   - { id: bordeaux-ble-2, ville: bordeaux, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 3, position: [-13.5, 18.5] }
   - { id: bordeaux-pain-2, ville: bordeaux, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 3, position: [-9.3, 12.9] }
-  - { id: bordeaux-boutique-2, ville: bordeaux, genre: boutique, nom: Boutique de la Gare, produits: [pain, soupe, carafe], maison: vantour, niveau: 2, position: [-5.2, 7.2] }
-  - { id: bordeaux-legume-3, ville: bordeaux, genre: ferme, nom: Potager des Halles, produit: legume, maison: brumeval, position: [-20.9, 9.8] }
-  - { id: bordeaux-lait-3, ville: bordeaux, genre: ferme, nom: Étable des Halles, produit: lait, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: bordeaux-soupe-3, ville: bordeaux, genre: atelier, nom: Cuisine des Halles, produit: soupe, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: bordeaux-boutique-3, ville: bordeaux, genre: boutique, nom: Boutique des Halles, produits: [pain, soupe, carafe], maison: brumeval, niveau: 2, position: [-8.5, 2.8] }
-  - { id: bordeaux-legume-4, ville: bordeaux, genre: ferme, nom: Potager du Pont, produit: legume, maison: vantour, position: [-22.7, -4.3] }
-  - { id: bordeaux-lait-4, ville: bordeaux, genre: ferme, nom: Étable du Pont, produit: lait, maison: vantour, position: [-20.9, -9.8] }
-  - { id: bordeaux-soupe-4, ville: bordeaux, genre: atelier, nom: Cuisine du Pont, produit: soupe, maison: vantour, position: [-15.1, -4.9] }
-  - { id: bordeaux-boutique-4, ville: bordeaux, genre: boutique, nom: Boutique du Pont, produits: [pain, soupe, carafe], maison: vantour, niveau: 2, position: [-8.5, -2.7] }
-  - { id: bordeaux-verre-5, ville: bordeaux, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: brumeval, position: [-13.5, -18.5] }
-  - { id: bordeaux-sable-5, ville: bordeaux, genre: extraction, nom: Carrière du Parc, produit: sable, maison: brumeval, position: [-19.9, -22.5] }
-  - { id: bordeaux-gaz-5, ville: bordeaux, genre: extraction, nom: Puits du Parc, produit: gaz, maison: brumeval, position: [-15.2, -25.9] }
-  - { id: bordeaux-carafe-5, ville: bordeaux, genre: atelier, nom: Taillerie du Parc, produit: carafe, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: bordeaux-boutique-5, ville: bordeaux, genre: boutique, nom: Boutique du Parc, produits: [pain, soupe, carafe], maison: brumeval, niveau: 2, position: [-5.2, -7.2] }
-  - { id: bordeaux-verre-6, ville: bordeaux, genre: atelier, nom: Verrerie du Théâtre, produit: verre, maison: vantour, position: [0.0, -22.9] }
-  - { id: bordeaux-sable-6, ville: bordeaux, genre: extraction, nom: Carrière du Théâtre, produit: sable, maison: vantour, position: [-2.9, -29.9] }
-  - { id: bordeaux-gaz-6, ville: bordeaux, genre: extraction, nom: Puits du Théâtre, produit: gaz, maison: vantour, position: [2.9, -29.9] }
-  - { id: bordeaux-carafe-6, ville: bordeaux, genre: atelier, nom: Taillerie du Théâtre, produit: carafe, maison: vantour, position: [0.0, -15.9] }
-  - { id: bordeaux-boutique-6, ville: bordeaux, genre: boutique, nom: Boutique du Théâtre, produits: [pain, soupe, carafe], maison: vantour, niveau: 2, position: [0.0, -8.9] }
-  - { id: bordeaux-papier-7, ville: bordeaux, genre: atelier, nom: Papeterie des Remparts, produit: papier, a_vendre: 2800, position: [13.5, -18.5] }
-  - { id: bordeaux-bois-7, ville: bordeaux, genre: ferme, nom: Forêt des Remparts, produit: bois, a_vendre: 1800, position: [17.6, -24.2] }
-  - { id: bordeaux-livre-7, ville: bordeaux, genre: atelier, nom: Imprimerie des Remparts, produit: livre, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: bordeaux-boutique-7, ville: bordeaux, genre: boutique, nom: Boutique des Remparts, produit: livre, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: bordeaux-drap-8, ville: bordeaux, genre: atelier, nom: Filature du Lavoir, produit: drap, a_vendre: 2800, position: [20.9, -9.8] }
-  - { id: bordeaux-cuir-8, ville: bordeaux, genre: atelier, nom: Tannerie du Lavoir, produit: cuir, a_vendre: 2800, position: [22.7, -4.3] }
-  - { id: bordeaux-laine-8, ville: bordeaux, genre: ferme, nom: Bergerie du Lavoir, produit: laine, a_vendre: 1800, position: [27.5, -12.0] }
-  - { id: bordeaux-peau-8, ville: bordeaux, genre: ferme, nom: Élevage du Lavoir, produit: peau, a_vendre: 1800, position: [29.3, -6.5] }
-  - { id: bordeaux-chaussures-8, ville: bordeaux, genre: atelier, nom: Cordonnerie du Lavoir, produit: chaussures, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: bordeaux-boutique-8, ville: bordeaux, genre: boutique, nom: Boutique du Lavoir, produit: chaussures, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: bordeaux-boutique-2, ville: bordeaux, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, soupe], maison: vantour, niveau: 2, position: [-5.2, 7.2] }
+  - { id: bordeaux-plastique-3, ville: bordeaux, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: brumeval, position: [-21.8, 7.1] }
+  - { id: bordeaux-petrole-3, ville: bordeaux, genre: extraction, nom: Forage des Halles, produit: petrole, maison: brumeval, position: [-28.4, 9.2] }
+  - { id: bordeaux-jouet-3, ville: bordeaux, genre: atelier, nom: Fabrique de jouets des Halles, produit: jouet, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: bordeaux-boutique-3, ville: bordeaux, genre: boutique, nom: Boutique des Halles, produits: [pain, jouet, soupe], maison: brumeval, niveau: 2, position: [-8.5, 2.8] }
+  - { id: bordeaux-plastique-4, ville: bordeaux, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: vantour, position: [-21.8, -7.1] }
+  - { id: bordeaux-petrole-4, ville: bordeaux, genre: extraction, nom: Forage du Pont, produit: petrole, maison: vantour, position: [-28.4, -9.2] }
+  - { id: bordeaux-jouet-4, ville: bordeaux, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: vantour, position: [-15.1, -4.9] }
+  - { id: bordeaux-boutique-4, ville: bordeaux, genre: boutique, nom: Boutique du Pont, produits: [pain, jouet, soupe], maison: vantour, niveau: 2, position: [-8.5, -2.7] }
+  - { id: bordeaux-legume-5, ville: bordeaux, genre: ferme, nom: Potager du Parc, produit: legume, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: bordeaux-lait-5, ville: bordeaux, genre: ferme, nom: Étable du Parc, produit: lait, maison: brumeval, position: [-11.1, -20.2] }
+  - { id: bordeaux-soupe-5, ville: bordeaux, genre: atelier, nom: Cuisine du Parc, produit: soupe, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: bordeaux-boutique-5, ville: bordeaux, genre: boutique, nom: Boutique du Parc, produits: [pain, jouet, soupe], maison: brumeval, niveau: 2, position: [-5.2, -7.2] }
+  - { id: bordeaux-legume-6, ville: bordeaux, genre: ferme, nom: Potager du Théâtre, produit: legume, maison: vantour, position: [-2.9, -22.9] }
+  - { id: bordeaux-lait-6, ville: bordeaux, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: vantour, position: [2.9, -22.9] }
+  - { id: bordeaux-soupe-6, ville: bordeaux, genre: atelier, nom: Cuisine du Théâtre, produit: soupe, maison: vantour, position: [0.0, -15.9] }
+  - { id: bordeaux-boutique-6, ville: bordeaux, genre: boutique, nom: Boutique du Théâtre, produits: [pain, jouet, soupe], maison: vantour, niveau: 2, position: [0.0, -8.9] }
+  - { id: bordeaux-verre-7, ville: bordeaux, genre: atelier, nom: Verrerie des Remparts, produit: verre, a_vendre: 2800, position: [13.5, -18.5] }
+  - { id: bordeaux-sable-7, ville: bordeaux, genre: extraction, nom: Carrière des Remparts, produit: sable, a_vendre: 3200, gisement: 120000, position: [15.2, -25.9] }
+  - { id: bordeaux-gaz-7, ville: bordeaux, genre: extraction, nom: Puits des Remparts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [19.9, -22.5] }
+  - { id: bordeaux-carafe-7, ville: bordeaux, genre: atelier, nom: Taillerie des Remparts, produit: carafe, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: bordeaux-boutique-7, ville: bordeaux, genre: boutique, nom: Boutique des Remparts, produit: carafe, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: bordeaux-papier-8, ville: bordeaux, genre: atelier, nom: Papeterie du Lavoir, produit: papier, a_vendre: 2800, position: [21.8, -7.1] }
+  - { id: bordeaux-bois-8, ville: bordeaux, genre: ferme, nom: Forêt du Lavoir, produit: bois, a_vendre: 1800, position: [28.4, -9.2] }
+  - { id: bordeaux-livre-8, ville: bordeaux, genre: atelier, nom: Imprimerie du Lavoir, produit: livre, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: bordeaux-boutique-8, ville: bordeaux, genre: boutique, nom: Boutique du Lavoir, produit: livre, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: bordeaux-ble-9, ville: bordeaux, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: bordeaux-pain-9, ville: bordeaux, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: bordeaux-boutique-9, ville: bordeaux, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: bordeaux-libre-1, ville: bordeaux, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: bordeaux-libre-2, ville: bordeaux, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: bordeaux-libre-3, ville: bordeaux, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
-  - { id: bordeaux-libre-4, ville: bordeaux, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
-  - { id: bordeaux-gisement-1, ville: bordeaux, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 120000, position: [8.2, 25.1] }
-  - { id: bordeaux-gisement-2, ville: bordeaux, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
+  - { id: bordeaux-libre-3, ville: bordeaux, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
+  - { id: bordeaux-libre-4, ville: bordeaux, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
+  - { id: bordeaux-gisement-1, ville: bordeaux, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 100000, position: [8.2, 25.1] }
+  - { id: bordeaux-gisement-2, ville: bordeaux, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
+  - { id: bordeaux-gisement-3, ville: bordeaux, genre: extraction, nom: Forage de la Lande, produit: petrole, a_vendre: 3200, gisement: 140000, position: [26.4, 0.0] }
 
   # Lille, 238246 habitants en réalité
   - { id: lille, genre: ville, nom: "Lille", habitants: 79000, position: [5.2, -57.5], recoltes: { betterave: 30, legume: 20 } }
@@ -574,46 +585,47 @@ noeuds:
   - { id: le-havre, genre: ville, nom: "Le Havre", habitants: 66000, position: [-22.7, -41.7] }
   - { id: le-havre-ble-1, ville: le-havre, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: le-havre-pain-1, ville: le-havre, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
-  - { id: le-havre-boutique-1, ville: le-havre, genre: boutique, nom: Boutique du Marché, produits: [pain, fauteuil, fromage], maison: brumeval, position: [0.0, 8.9] }
+  - { id: le-havre-boutique-1, ville: le-havre, genre: boutique, nom: Boutique du Marché, produits: [pain, jouet, fauteuil], maison: brumeval, position: [0.0, 8.9] }
   - { id: le-havre-ble-2, ville: le-havre, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 3, position: [-13.5, 18.5] }
   - { id: le-havre-pain-2, ville: le-havre, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 3, position: [-9.3, 12.9] }
-  - { id: le-havre-boutique-2, ville: le-havre, genre: boutique, nom: Boutique de la Gare, produits: [pain, fauteuil, fromage], maison: vantour, position: [-5.2, 7.2] }
-  - { id: le-havre-planche-3, ville: le-havre, genre: atelier, nom: Scierie des Halles, produit: planche, maison: brumeval, position: [-20.9, 9.8] }
-  - { id: le-havre-cuir-3, ville: le-havre, genre: atelier, nom: Tannerie des Halles, produit: cuir, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: le-havre-bois-3, ville: le-havre, genre: ferme, nom: Forêt des Halles, produit: bois, maison: brumeval, position: [-27.5, 12.0] }
-  - { id: le-havre-peau-3, ville: le-havre, genre: ferme, nom: Élevage des Halles, produit: peau, maison: brumeval, position: [-29.3, 6.5] }
-  - { id: le-havre-fauteuil-3, ville: le-havre, genre: atelier, nom: Sellerie des Halles, produit: fauteuil, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: le-havre-boutique-3, ville: le-havre, genre: boutique, nom: Boutique des Halles, produits: [pain, fauteuil, fromage], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: le-havre-planche-4, ville: le-havre, genre: atelier, nom: Scierie du Pont, produit: planche, maison: vantour, position: [-22.7, -4.3] }
-  - { id: le-havre-cuir-4, ville: le-havre, genre: atelier, nom: Tannerie du Pont, produit: cuir, maison: vantour, position: [-20.9, -9.8] }
-  - { id: le-havre-bois-4, ville: le-havre, genre: ferme, nom: Forêt du Pont, produit: bois, maison: vantour, position: [-29.3, -6.5] }
-  - { id: le-havre-peau-4, ville: le-havre, genre: ferme, nom: Élevage du Pont, produit: peau, maison: vantour, position: [-27.5, -12.0] }
-  - { id: le-havre-fauteuil-4, ville: le-havre, genre: atelier, nom: Sellerie du Pont, produit: fauteuil, maison: vantour, position: [-15.1, -4.9] }
-  - { id: le-havre-boutique-4, ville: le-havre, genre: boutique, nom: Boutique du Pont, produits: [pain, fauteuil, fromage], maison: vantour, position: [-8.5, -2.7] }
-  - { id: le-havre-lait-5, ville: le-havre, genre: ferme, nom: Étable du Parc, produit: lait, maison: brumeval, position: [-13.5, -18.5] }
-  - { id: le-havre-fromage-5, ville: le-havre, genre: atelier, nom: Fromagerie du Parc, produit: fromage, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: le-havre-boutique-5, ville: le-havre, genre: boutique, nom: Boutique du Parc, produits: [pain, fauteuil, fromage], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: le-havre-lait-6, ville: le-havre, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: vantour, position: [0.0, -22.9] }
-  - { id: le-havre-fromage-6, ville: le-havre, genre: atelier, nom: Fromagerie du Théâtre, produit: fromage, maison: vantour, position: [0.0, -15.9] }
-  - { id: le-havre-boutique-6, ville: le-havre, genre: boutique, nom: Boutique du Théâtre, produits: [pain, fauteuil, fromage], maison: vantour, position: [0.0, -8.9] }
-  - { id: le-havre-argile-7, ville: le-havre, genre: extraction, nom: Carrière des Remparts, produit: argile, a_vendre: 3200, gisement: 140000, position: [11.1, -20.2] }
-  - { id: le-havre-gaz-7, ville: le-havre, genre: extraction, nom: Puits des Remparts, produit: gaz, a_vendre: 3200, gisement: 120000, position: [15.8, -16.8] }
-  - { id: le-havre-vaisselle-7, ville: le-havre, genre: atelier, nom: Poterie des Remparts, produit: vaisselle, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: le-havre-boutique-7, ville: le-havre, genre: boutique, nom: Boutique des Remparts, produit: vaisselle, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: le-havre-ble-8, ville: le-havre, genre: ferme, nom: Ferme du Lavoir, produit: ble, a_vendre: 1800, position: [20.9, -9.8] }
-  - { id: le-havre-lait-8, ville: le-havre, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [22.7, -4.3] }
-  - { id: le-havre-brioche-8, ville: le-havre, genre: atelier, nom: Pâtisserie du Lavoir, produit: brioche, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: le-havre-boutique-8, ville: le-havre, genre: boutique, nom: Boutique du Lavoir, produit: brioche, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: le-havre-boutique-2, ville: le-havre, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, fauteuil], maison: vantour, position: [-5.2, 7.2] }
+  - { id: le-havre-plastique-3, ville: le-havre, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: brumeval, position: [-21.8, 7.1] }
+  - { id: le-havre-petrole-3, ville: le-havre, genre: extraction, nom: Forage des Halles, produit: petrole, maison: brumeval, position: [-28.4, 9.2] }
+  - { id: le-havre-jouet-3, ville: le-havre, genre: atelier, nom: Fabrique de jouets des Halles, produit: jouet, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: le-havre-boutique-3, ville: le-havre, genre: boutique, nom: Boutique des Halles, produits: [pain, jouet, fauteuil], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: le-havre-plastique-4, ville: le-havre, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: vantour, position: [-21.8, -7.1] }
+  - { id: le-havre-petrole-4, ville: le-havre, genre: extraction, nom: Forage du Pont, produit: petrole, maison: vantour, position: [-28.4, -9.2] }
+  - { id: le-havre-jouet-4, ville: le-havre, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: vantour, position: [-15.1, -4.9] }
+  - { id: le-havre-boutique-4, ville: le-havre, genre: boutique, nom: Boutique du Pont, produits: [pain, jouet, fauteuil], maison: vantour, position: [-8.5, -2.7] }
+  - { id: le-havre-planche-5, ville: le-havre, genre: atelier, nom: Scierie du Parc, produit: planche, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: le-havre-cuir-5, ville: le-havre, genre: atelier, nom: Tannerie du Parc, produit: cuir, maison: brumeval, position: [-11.1, -20.2] }
+  - { id: le-havre-bois-5, ville: le-havre, genre: ferme, nom: Forêt du Parc, produit: bois, maison: brumeval, position: [-19.9, -22.5] }
+  - { id: le-havre-peau-5, ville: le-havre, genre: ferme, nom: Élevage du Parc, produit: peau, maison: brumeval, position: [-15.2, -25.9] }
+  - { id: le-havre-fauteuil-5, ville: le-havre, genre: atelier, nom: Sellerie du Parc, produit: fauteuil, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: le-havre-boutique-5, ville: le-havre, genre: boutique, nom: Boutique du Parc, produits: [pain, jouet, fauteuil], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: le-havre-planche-6, ville: le-havre, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, position: [-2.9, -22.9] }
+  - { id: le-havre-cuir-6, ville: le-havre, genre: atelier, nom: Tannerie du Théâtre, produit: cuir, maison: vantour, position: [2.9, -22.9] }
+  - { id: le-havre-bois-6, ville: le-havre, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, position: [-2.9, -29.9] }
+  - { id: le-havre-peau-6, ville: le-havre, genre: ferme, nom: Élevage du Théâtre, produit: peau, maison: vantour, position: [2.9, -29.9] }
+  - { id: le-havre-fauteuil-6, ville: le-havre, genre: atelier, nom: Sellerie du Théâtre, produit: fauteuil, maison: vantour, position: [0.0, -15.9] }
+  - { id: le-havre-boutique-6, ville: le-havre, genre: boutique, nom: Boutique du Théâtre, produits: [pain, jouet, fauteuil], maison: vantour, position: [0.0, -8.9] }
+  - { id: le-havre-lait-7, ville: le-havre, genre: ferme, nom: Étable des Remparts, produit: lait, a_vendre: 1800, position: [13.5, -18.5] }
+  - { id: le-havre-fromage-7, ville: le-havre, genre: atelier, nom: Fromagerie des Remparts, produit: fromage, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: le-havre-boutique-7, ville: le-havre, genre: boutique, nom: Boutique des Remparts, produit: fromage, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: le-havre-argile-8, ville: le-havre, genre: extraction, nom: Carrière du Lavoir, produit: argile, a_vendre: 3200, gisement: 140000, position: [20.9, -9.8] }
+  - { id: le-havre-gaz-8, ville: le-havre, genre: extraction, nom: Puits du Lavoir, produit: gaz, a_vendre: 3200, gisement: 120000, position: [22.7, -4.3] }
+  - { id: le-havre-vaisselle-8, ville: le-havre, genre: atelier, nom: Poterie du Lavoir, produit: vaisselle, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: le-havre-boutique-8, ville: le-havre, genre: boutique, nom: Boutique du Lavoir, produit: vaisselle, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: le-havre-ble-9, ville: le-havre, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: le-havre-pain-9, ville: le-havre, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: le-havre-boutique-9, ville: le-havre, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: le-havre-libre-1, ville: le-havre, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: le-havre-libre-2, ville: le-havre, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: le-havre-libre-3, ville: le-havre, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
-  - { id: le-havre-libre-4, ville: le-havre, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
-  - { id: le-havre-libre-5, ville: le-havre, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
+  - { id: le-havre-libre-3, ville: le-havre, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
+  - { id: le-havre-libre-4, ville: le-havre, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
   - { id: le-havre-gisement-1, ville: le-havre, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
   - { id: le-havre-gisement-2, ville: le-havre, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
+  - { id: le-havre-gisement-3, ville: le-havre, genre: extraction, nom: Forage de la Lande, produit: petrole, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
 
   # Dijon, 161830 habitants en réalité
   - { id: dijon, genre: ville, nom: "Dijon", habitants: 65000, position: [24.3, -11.6], recoltes: { raisin: 30 } }
@@ -752,42 +764,51 @@ noeuds:
   - { id: clermont-ferrand, genre: ville, nom: "Clermont-Ferrand", habitants: 62000, position: [5.9, 9.9], recoltes: { lait: 20, peau: 20 } }
   - { id: clermont-ferrand-ble-1, ville: clermont-ferrand, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: clermont-ferrand-pain-1, ville: clermont-ferrand, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
-  - { id: clermont-ferrand-boutique-1, ville: clermont-ferrand, genre: boutique, nom: Boutique du Marché, produits: [pain, confiture, vin], maison: brumeval, position: [0.0, 8.9] }
+  - { id: clermont-ferrand-boutique-1, ville: clermont-ferrand, genre: boutique, nom: Boutique du Marché, produits: [pain, lampe, confiture], maison: brumeval, position: [0.0, 8.9] }
   - { id: clermont-ferrand-ble-2, ville: clermont-ferrand, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 3, position: [-13.5, 18.5] }
   - { id: clermont-ferrand-pain-2, ville: clermont-ferrand, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 3, position: [-9.3, 12.9] }
-  - { id: clermont-ferrand-boutique-2, ville: clermont-ferrand, genre: boutique, nom: Boutique de la Gare, produits: [pain, confiture, vin], maison: vantour, position: [-5.2, 7.2] }
-  - { id: clermont-ferrand-sucre-3, ville: clermont-ferrand, genre: atelier, nom: Sucrerie des Halles, produit: sucre, maison: brumeval, position: [-20.9, 9.8] }
+  - { id: clermont-ferrand-boutique-2, ville: clermont-ferrand, genre: boutique, nom: Boutique de la Gare, produits: [pain, lampe, confiture], maison: vantour, position: [-5.2, 7.2] }
+  - { id: clermont-ferrand-batterie-3, ville: clermont-ferrand, genre: atelier, nom: Usine de batteries des Halles, produit: batterie, maison: brumeval, position: [-20.9, 9.8] }
   - { id: clermont-ferrand-verre-3, ville: clermont-ferrand, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: clermont-ferrand-betterave-3, ville: clermont-ferrand, genre: ferme, nom: Champ des Halles, produit: betterave, maison: brumeval, position: [-27.5, 12.0] }
+  - { id: clermont-ferrand-acier-3, ville: clermont-ferrand, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: brumeval, position: [-27.5, 12.0] }
   - { id: clermont-ferrand-sable-3, ville: clermont-ferrand, genre: extraction, nom: Carrière des Halles, produit: sable, maison: brumeval, position: [-29.3, 6.5] }
-  - { id: clermont-ferrand-fruit-3, ville: clermont-ferrand, genre: ferme, nom: Verger des Halles, produit: fruit, maison: brumeval, position: [-34.2, 14.2] }
+  - { id: clermont-ferrand-fer-3, ville: clermont-ferrand, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: brumeval, position: [-34.2, 14.2] }
   - { id: clermont-ferrand-gaz-3, ville: clermont-ferrand, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, position: [-36.0, 8.6] }
-  - { id: clermont-ferrand-confiture-3, ville: clermont-ferrand, genre: atelier, nom: Confiturerie des Halles, produit: confiture, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: clermont-ferrand-boutique-3, ville: clermont-ferrand, genre: boutique, nom: Boutique des Halles, produits: [pain, confiture, vin], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: clermont-ferrand-sucre-4, ville: clermont-ferrand, genre: atelier, nom: Sucrerie du Pont, produit: sucre, maison: vantour, position: [-22.7, -4.3] }
+  - { id: clermont-ferrand-lithium-3, ville: clermont-ferrand, genre: extraction, nom: Mine de lithium des Halles, produit: lithium, maison: brumeval, position: [-41.8, 13.6] }
+  - { id: clermont-ferrand-lampe-3, ville: clermont-ferrand, genre: atelier, nom: Fabrique de lampes des Halles, produit: lampe, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: clermont-ferrand-boutique-3, ville: clermont-ferrand, genre: boutique, nom: Boutique des Halles, produits: [pain, lampe, confiture], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: clermont-ferrand-batterie-4, ville: clermont-ferrand, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: vantour, position: [-22.7, -4.3] }
   - { id: clermont-ferrand-verre-4, ville: clermont-ferrand, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: vantour, position: [-20.9, -9.8] }
-  - { id: clermont-ferrand-betterave-4, ville: clermont-ferrand, genre: ferme, nom: Champ du Pont, produit: betterave, maison: vantour, position: [-29.3, -6.5] }
+  - { id: clermont-ferrand-acier-4, ville: clermont-ferrand, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: vantour, position: [-29.3, -6.5] }
   - { id: clermont-ferrand-sable-4, ville: clermont-ferrand, genre: extraction, nom: Carrière du Pont, produit: sable, maison: vantour, position: [-27.5, -12.0] }
-  - { id: clermont-ferrand-fruit-4, ville: clermont-ferrand, genre: ferme, nom: Verger du Pont, produit: fruit, maison: vantour, position: [-36.0, -8.6] }
+  - { id: clermont-ferrand-fer-4, ville: clermont-ferrand, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: vantour, position: [-36.0, -8.6] }
   - { id: clermont-ferrand-gaz-4, ville: clermont-ferrand, genre: extraction, nom: Puits du Pont, produit: gaz, maison: vantour, position: [-34.2, -14.2] }
-  - { id: clermont-ferrand-confiture-4, ville: clermont-ferrand, genre: atelier, nom: Confiturerie du Pont, produit: confiture, maison: vantour, position: [-15.1, -4.9] }
-  - { id: clermont-ferrand-boutique-4, ville: clermont-ferrand, genre: boutique, nom: Boutique du Pont, produits: [pain, confiture, vin], maison: vantour, position: [-8.5, -2.7] }
-  - { id: clermont-ferrand-raisin-5, ville: clermont-ferrand, genre: ferme, nom: Vigne du Parc, produit: raisin, maison: brumeval, position: [-13.5, -18.5] }
-  - { id: clermont-ferrand-vin-5, ville: clermont-ferrand, genre: atelier, nom: Chai du Parc, produit: vin, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: clermont-ferrand-boutique-5, ville: clermont-ferrand, genre: boutique, nom: Boutique du Parc, produits: [pain, confiture, vin], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: clermont-ferrand-raisin-6, ville: clermont-ferrand, genre: ferme, nom: Vigne du Théâtre, produit: raisin, maison: vantour, position: [0.0, -22.9] }
-  - { id: clermont-ferrand-vin-6, ville: clermont-ferrand, genre: atelier, nom: Chai du Théâtre, produit: vin, maison: vantour, position: [0.0, -15.9] }
-  - { id: clermont-ferrand-boutique-6, ville: clermont-ferrand, genre: boutique, nom: Boutique du Théâtre, produits: [pain, confiture, vin], maison: vantour, position: [0.0, -8.9] }
-  - { id: clermont-ferrand-planche-7, ville: clermont-ferrand, genre: atelier, nom: Scierie des Remparts, produit: planche, a_vendre: 2800, position: [13.5, -18.5] }
-  - { id: clermont-ferrand-bois-7, ville: clermont-ferrand, genre: ferme, nom: Forêt des Remparts, produit: bois, a_vendre: 1800, position: [17.6, -24.2] }
-  - { id: clermont-ferrand-meuble-7, ville: clermont-ferrand, genre: atelier, nom: Ébénisterie des Remparts, produit: meuble, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: clermont-ferrand-boutique-7, ville: clermont-ferrand, genre: boutique, nom: Boutique des Remparts, produit: meuble, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: clermont-ferrand-sucre-8, ville: clermont-ferrand, genre: atelier, nom: Sucrerie du Lavoir, produit: sucre, a_vendre: 2800, position: [20.9, -9.8] }
-  - { id: clermont-ferrand-ble-8, ville: clermont-ferrand, genre: ferme, nom: Ferme du Lavoir, produit: ble, a_vendre: 1800, position: [22.7, -4.3] }
-  - { id: clermont-ferrand-betterave-8, ville: clermont-ferrand, genre: ferme, nom: Champ du Lavoir, produit: betterave, a_vendre: 1800, position: [27.5, -12.0] }
-  - { id: clermont-ferrand-lait-8, ville: clermont-ferrand, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [29.3, -6.5] }
-  - { id: clermont-ferrand-biscuit-8, ville: clermont-ferrand, genre: atelier, nom: Biscuiterie du Lavoir, produit: biscuit, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: clermont-ferrand-boutique-8, ville: clermont-ferrand, genre: boutique, nom: Boutique du Lavoir, produit: biscuit, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: clermont-ferrand-lithium-4, ville: clermont-ferrand, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: vantour, position: [-41.8, -13.6] }
+  - { id: clermont-ferrand-lampe-4, ville: clermont-ferrand, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: vantour, position: [-15.1, -4.9] }
+  - { id: clermont-ferrand-boutique-4, ville: clermont-ferrand, genre: boutique, nom: Boutique du Pont, produits: [pain, lampe, confiture], maison: vantour, position: [-8.5, -2.7] }
+  - { id: clermont-ferrand-sucre-5, ville: clermont-ferrand, genre: atelier, nom: Sucrerie du Parc, produit: sucre, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: clermont-ferrand-verre-5, ville: clermont-ferrand, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: brumeval, position: [-11.1, -20.2] }
+  - { id: clermont-ferrand-betterave-5, ville: clermont-ferrand, genre: ferme, nom: Champ du Parc, produit: betterave, maison: brumeval, position: [-19.9, -22.5] }
+  - { id: clermont-ferrand-sable-5, ville: clermont-ferrand, genre: extraction, nom: Carrière du Parc, produit: sable, maison: brumeval, position: [-15.2, -25.9] }
+  - { id: clermont-ferrand-fruit-5, ville: clermont-ferrand, genre: ferme, nom: Verger du Parc, produit: fruit, maison: brumeval, position: [-24.0, -28.1] }
+  - { id: clermont-ferrand-gaz-5, ville: clermont-ferrand, genre: extraction, nom: Puits du Parc, produit: gaz, maison: brumeval, position: [-19.3, -31.6] }
+  - { id: clermont-ferrand-confiture-5, ville: clermont-ferrand, genre: atelier, nom: Confiturerie du Parc, produit: confiture, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: clermont-ferrand-boutique-5, ville: clermont-ferrand, genre: boutique, nom: Boutique du Parc, produits: [pain, lampe, confiture], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: clermont-ferrand-sucre-6, ville: clermont-ferrand, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: vantour, position: [-2.9, -22.9] }
+  - { id: clermont-ferrand-verre-6, ville: clermont-ferrand, genre: atelier, nom: Verrerie du Théâtre, produit: verre, maison: vantour, position: [2.9, -22.9] }
+  - { id: clermont-ferrand-betterave-6, ville: clermont-ferrand, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: vantour, position: [-2.9, -29.9] }
+  - { id: clermont-ferrand-sable-6, ville: clermont-ferrand, genre: extraction, nom: Carrière du Théâtre, produit: sable, maison: vantour, position: [2.9, -29.9] }
+  - { id: clermont-ferrand-fruit-6, ville: clermont-ferrand, genre: ferme, nom: Verger du Théâtre, produit: fruit, maison: vantour, position: [-2.9, -36.9] }
+  - { id: clermont-ferrand-gaz-6, ville: clermont-ferrand, genre: extraction, nom: Puits du Théâtre, produit: gaz, maison: vantour, position: [2.9, -36.9] }
+  - { id: clermont-ferrand-confiture-6, ville: clermont-ferrand, genre: atelier, nom: Confiturerie du Théâtre, produit: confiture, maison: vantour, position: [0.0, -15.9] }
+  - { id: clermont-ferrand-boutique-6, ville: clermont-ferrand, genre: boutique, nom: Boutique du Théâtre, produits: [pain, lampe, confiture], maison: vantour, position: [0.0, -8.9] }
+  - { id: clermont-ferrand-raisin-7, ville: clermont-ferrand, genre: ferme, nom: Vigne des Remparts, produit: raisin, a_vendre: 1800, position: [13.5, -18.5] }
+  - { id: clermont-ferrand-vin-7, ville: clermont-ferrand, genre: atelier, nom: Chai des Remparts, produit: vin, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: clermont-ferrand-boutique-7, ville: clermont-ferrand, genre: boutique, nom: Boutique des Remparts, produit: vin, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: clermont-ferrand-planche-8, ville: clermont-ferrand, genre: atelier, nom: Scierie du Lavoir, produit: planche, a_vendre: 2800, position: [21.8, -7.1] }
+  - { id: clermont-ferrand-bois-8, ville: clermont-ferrand, genre: ferme, nom: Forêt du Lavoir, produit: bois, a_vendre: 1800, position: [28.4, -9.2] }
+  - { id: clermont-ferrand-meuble-8, ville: clermont-ferrand, genre: atelier, nom: Ébénisterie du Lavoir, produit: meuble, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: clermont-ferrand-boutique-8, ville: clermont-ferrand, genre: boutique, nom: Boutique du Lavoir, produit: meuble, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: clermont-ferrand-ble-9, ville: clermont-ferrand, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: clermont-ferrand-pain-9, ville: clermont-ferrand, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: clermont-ferrand-boutique-9, ville: clermont-ferrand, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
@@ -798,6 +819,8 @@ noeuds:
   - { id: clermont-ferrand-libre-5, ville: clermont-ferrand, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
   - { id: clermont-ferrand-gisement-1, ville: clermont-ferrand, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 80000, position: [8.2, 25.1] }
   - { id: clermont-ferrand-gisement-2, ville: clermont-ferrand, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
+  - { id: clermont-ferrand-gisement-3, ville: clermont-ferrand, genre: extraction, nom: Mine de lithium de la Lande, produit: lithium, a_vendre: 3200, gisement: 120000, position: [26.4, 0.0] }
+  - { id: clermont-ferrand-gisement-4, ville: clermont-ferrand, genre: extraction, nom: Mine de fer du Ravin, produit: fer, a_vendre: 3200, gisement: 60000, position: [21.4, -15.5] }
 
   # Le Mans, 146249 habitants en réalité
   - { id: le-mans, genre: ville, nom: "Le Mans", habitants: 62000, position: [-22.1, -20.6], recoltes: { legume: 20 } }
@@ -844,47 +867,58 @@ noeuds:
   - { id: brest, genre: ville, nom: "Brest", habitants: 61000, position: [-67.0, -26.6], recoltes: { lait: 20, legume: 30 } }
   - { id: brest-ble-1, ville: brest, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: brest-pain-1, ville: brest, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
-  - { id: brest-boutique-1, ville: brest, genre: boutique, nom: Boutique du Marché, produits: [pain, meuble, biscuit], maison: brumeval, position: [0.0, 8.9] }
+  - { id: brest-boutique-1, ville: brest, genre: boutique, nom: Boutique du Marché, produits: [pain, lampe, meuble], maison: brumeval, position: [0.0, 8.9] }
   - { id: brest-ble-2, ville: brest, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 3, position: [-13.5, 18.5] }
   - { id: brest-pain-2, ville: brest, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 3, position: [-9.3, 12.9] }
-  - { id: brest-boutique-2, ville: brest, genre: boutique, nom: Boutique de la Gare, produits: [pain, meuble, biscuit], maison: vantour, position: [-5.2, 7.2] }
-  - { id: brest-planche-3, ville: brest, genre: atelier, nom: Scierie des Halles, produit: planche, maison: brumeval, niveau: 2, position: [-21.8, 7.1] }
-  - { id: brest-bois-3, ville: brest, genre: ferme, nom: Forêt des Halles, produit: bois, maison: brumeval, niveau: 2, position: [-28.4, 9.2] }
-  - { id: brest-meuble-3, ville: brest, genre: atelier, nom: Ébénisterie des Halles, produit: meuble, maison: brumeval, niveau: 2, position: [-15.1, 4.9] }
-  - { id: brest-boutique-3, ville: brest, genre: boutique, nom: Boutique des Halles, produits: [pain, meuble, biscuit], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: brest-planche-4, ville: brest, genre: atelier, nom: Scierie du Pont, produit: planche, maison: vantour, niveau: 2, position: [-21.8, -7.1] }
-  - { id: brest-bois-4, ville: brest, genre: ferme, nom: Forêt du Pont, produit: bois, maison: vantour, niveau: 2, position: [-28.4, -9.2] }
-  - { id: brest-meuble-4, ville: brest, genre: atelier, nom: Ébénisterie du Pont, produit: meuble, maison: vantour, niveau: 2, position: [-15.1, -4.9] }
-  - { id: brest-boutique-4, ville: brest, genre: boutique, nom: Boutique du Pont, produits: [pain, meuble, biscuit], maison: vantour, position: [-8.5, -2.7] }
-  - { id: brest-sucre-5, ville: brest, genre: atelier, nom: Sucrerie du Parc, produit: sucre, maison: brumeval, position: [-15.8, -16.8] }
-  - { id: brest-ble-5, ville: brest, genre: ferme, nom: Ferme du Parc, produit: ble, maison: brumeval, position: [-11.1, -20.2] }
-  - { id: brest-betterave-5, ville: brest, genre: ferme, nom: Champ du Parc, produit: betterave, maison: brumeval, position: [-19.9, -22.5] }
-  - { id: brest-lait-5, ville: brest, genre: ferme, nom: Étable du Parc, produit: lait, maison: brumeval, position: [-15.2, -25.9] }
-  - { id: brest-biscuit-5, ville: brest, genre: atelier, nom: Biscuiterie du Parc, produit: biscuit, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: brest-boutique-5, ville: brest, genre: boutique, nom: Boutique du Parc, produits: [pain, meuble, biscuit], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: brest-sucre-6, ville: brest, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: vantour, position: [-2.9, -22.9] }
-  - { id: brest-ble-6, ville: brest, genre: ferme, nom: Ferme du Théâtre, produit: ble, maison: vantour, position: [2.9, -22.9] }
-  - { id: brest-betterave-6, ville: brest, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: vantour, position: [-2.9, -29.9] }
-  - { id: brest-lait-6, ville: brest, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: vantour, position: [2.9, -29.9] }
-  - { id: brest-biscuit-6, ville: brest, genre: atelier, nom: Biscuiterie du Théâtre, produit: biscuit, maison: vantour, position: [0.0, -15.9] }
-  - { id: brest-boutique-6, ville: brest, genre: boutique, nom: Boutique du Théâtre, produits: [pain, meuble, biscuit], maison: vantour, position: [0.0, -8.9] }
-  - { id: brest-laine-7, ville: brest, genre: ferme, nom: Bergerie des Remparts, produit: laine, a_vendre: 1800, position: [11.1, -20.2] }
-  - { id: brest-drap-7, ville: brest, genre: atelier, nom: Filature des Remparts, produit: drap, a_vendre: 2800, position: [15.8, -16.8] }
-  - { id: brest-manteau-7, ville: brest, genre: atelier, nom: Confection des Remparts, produit: manteau, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: brest-boutique-7, ville: brest, genre: boutique, nom: Boutique des Remparts, produit: manteau, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: brest-legume-8, ville: brest, genre: ferme, nom: Potager du Lavoir, produit: legume, a_vendre: 1800, position: [20.9, -9.8] }
-  - { id: brest-lait-8, ville: brest, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [22.7, -4.3] }
-  - { id: brest-soupe-8, ville: brest, genre: atelier, nom: Cuisine du Lavoir, produit: soupe, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: brest-boutique-8, ville: brest, genre: boutique, nom: Boutique du Lavoir, produit: soupe, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: brest-boutique-2, ville: brest, genre: boutique, nom: Boutique de la Gare, produits: [pain, lampe, meuble], maison: vantour, position: [-5.2, 7.2] }
+  - { id: brest-batterie-3, ville: brest, genre: atelier, nom: Usine de batteries des Halles, produit: batterie, maison: brumeval, position: [-20.9, 9.8] }
+  - { id: brest-verre-3, ville: brest, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: brumeval, position: [-22.7, 4.3] }
+  - { id: brest-acier-3, ville: brest, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: brumeval, position: [-27.5, 12.0] }
+  - { id: brest-sable-3, ville: brest, genre: extraction, nom: Carrière des Halles, produit: sable, maison: brumeval, position: [-29.3, 6.5] }
+  - { id: brest-fer-3, ville: brest, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: brumeval, position: [-34.2, 14.2] }
+  - { id: brest-gaz-3, ville: brest, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, position: [-36.0, 8.6] }
+  - { id: brest-lithium-3, ville: brest, genre: extraction, nom: Mine de lithium des Halles, produit: lithium, maison: brumeval, position: [-41.8, 13.6] }
+  - { id: brest-lampe-3, ville: brest, genre: atelier, nom: Fabrique de lampes des Halles, produit: lampe, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: brest-boutique-3, ville: brest, genre: boutique, nom: Boutique des Halles, produits: [pain, lampe, meuble], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: brest-batterie-4, ville: brest, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: vantour, position: [-22.7, -4.3] }
+  - { id: brest-verre-4, ville: brest, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: vantour, position: [-20.9, -9.8] }
+  - { id: brest-acier-4, ville: brest, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: vantour, position: [-29.3, -6.5] }
+  - { id: brest-sable-4, ville: brest, genre: extraction, nom: Carrière du Pont, produit: sable, maison: vantour, position: [-27.5, -12.0] }
+  - { id: brest-fer-4, ville: brest, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: vantour, position: [-36.0, -8.6] }
+  - { id: brest-gaz-4, ville: brest, genre: extraction, nom: Puits du Pont, produit: gaz, maison: vantour, position: [-34.2, -14.2] }
+  - { id: brest-lithium-4, ville: brest, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: vantour, position: [-41.8, -13.6] }
+  - { id: brest-lampe-4, ville: brest, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: vantour, position: [-15.1, -4.9] }
+  - { id: brest-boutique-4, ville: brest, genre: boutique, nom: Boutique du Pont, produits: [pain, lampe, meuble], maison: vantour, position: [-8.5, -2.7] }
+  - { id: brest-planche-5, ville: brest, genre: atelier, nom: Scierie du Parc, produit: planche, maison: brumeval, niveau: 2, position: [-13.5, -18.5] }
+  - { id: brest-bois-5, ville: brest, genre: ferme, nom: Forêt du Parc, produit: bois, maison: brumeval, niveau: 2, position: [-17.6, -24.2] }
+  - { id: brest-meuble-5, ville: brest, genre: atelier, nom: Ébénisterie du Parc, produit: meuble, maison: brumeval, niveau: 2, position: [-9.3, -12.9] }
+  - { id: brest-boutique-5, ville: brest, genre: boutique, nom: Boutique du Parc, produits: [pain, lampe, meuble], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: brest-planche-6, ville: brest, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, niveau: 2, position: [0.0, -22.9] }
+  - { id: brest-bois-6, ville: brest, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, niveau: 2, position: [0.0, -29.9] }
+  - { id: brest-meuble-6, ville: brest, genre: atelier, nom: Ébénisterie du Théâtre, produit: meuble, maison: vantour, niveau: 2, position: [0.0, -15.9] }
+  - { id: brest-boutique-6, ville: brest, genre: boutique, nom: Boutique du Théâtre, produits: [pain, lampe, meuble], maison: vantour, position: [0.0, -8.9] }
+  - { id: brest-sucre-7, ville: brest, genre: atelier, nom: Sucrerie des Remparts, produit: sucre, a_vendre: 2800, position: [11.1, -20.2] }
+  - { id: brest-ble-7, ville: brest, genre: ferme, nom: Ferme des Remparts, produit: ble, a_vendre: 1800, position: [15.8, -16.8] }
+  - { id: brest-betterave-7, ville: brest, genre: ferme, nom: Champ des Remparts, produit: betterave, a_vendre: 1800, position: [15.2, -25.9] }
+  - { id: brest-lait-7, ville: brest, genre: ferme, nom: Étable des Remparts, produit: lait, a_vendre: 1800, position: [19.9, -22.5] }
+  - { id: brest-biscuit-7, ville: brest, genre: atelier, nom: Biscuiterie des Remparts, produit: biscuit, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: brest-boutique-7, ville: brest, genre: boutique, nom: Boutique des Remparts, produit: biscuit, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: brest-laine-8, ville: brest, genre: ferme, nom: Bergerie du Lavoir, produit: laine, a_vendre: 1800, position: [20.9, -9.8] }
+  - { id: brest-drap-8, ville: brest, genre: atelier, nom: Filature du Lavoir, produit: drap, a_vendre: 2800, position: [22.7, -4.3] }
+  - { id: brest-manteau-8, ville: brest, genre: atelier, nom: Confection du Lavoir, produit: manteau, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: brest-boutique-8, ville: brest, genre: boutique, nom: Boutique du Lavoir, produit: manteau, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: brest-ble-9, ville: brest, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: brest-pain-9, ville: brest, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: brest-boutique-9, ville: brest, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: brest-libre-1, ville: brest, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: brest-libre-2, ville: brest, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: brest-libre-3, ville: brest, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
-  - { id: brest-libre-4, ville: brest, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
+  - { id: brest-libre-3, ville: brest, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: brest-libre-4, ville: brest, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
+  - { id: brest-libre-5, ville: brest, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
   - { id: brest-gisement-1, ville: brest, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 120000, position: [8.2, 25.1] }
   - { id: brest-gisement-2, ville: brest, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
+  - { id: brest-gisement-3, ville: brest, genre: extraction, nom: Mine de lithium de la Lande, produit: lithium, a_vendre: 3200, gisement: 100000, position: [26.4, 0.0] }
+  - { id: brest-gisement-4, ville: brest, genre: extraction, nom: Mine de fer du Ravin, produit: fer, a_vendre: 3200, gisement: 80000, position: [21.4, -15.5] }
 
   # Tours, 139259 habitants en réalité
   - { id: tours, genre: ville, nom: "Tours", habitants: 61000, position: [-17.3, -12.4], recoltes: { raisin: 20 } }
@@ -1067,88 +1101,99 @@ noeuds:
   - { id: metz, genre: ville, nom: "Metz", habitants: 57000, position: [35.4, -36.2], recoltes: { bois: 20, fruit: 20 } }
   - { id: metz-ble-1, ville: metz, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: metz-pain-1, ville: metz, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
-  - { id: metz-boutique-1, ville: metz, genre: boutique, nom: Boutique du Marché, produits: [pain, livre, chaussures], maison: vantour, position: [0.0, 8.9] }
+  - { id: metz-boutique-1, ville: metz, genre: boutique, nom: Boutique du Marché, produits: [pain, outils, livre], maison: vantour, position: [0.0, 8.9] }
   - { id: metz-ble-2, ville: metz, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 2, position: [-13.5, 18.5] }
   - { id: metz-pain-2, ville: metz, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 2, position: [-9.3, 12.9] }
-  - { id: metz-boutique-2, ville: metz, genre: boutique, nom: Boutique de la Gare, produits: [pain, livre, chaussures], maison: brumeval, position: [-5.2, 7.2] }
-  - { id: metz-papier-3, ville: metz, genre: atelier, nom: Papeterie des Halles, produit: papier, maison: vantour, position: [-21.8, 7.1] }
-  - { id: metz-bois-3, ville: metz, genre: ferme, nom: Forêt des Halles, produit: bois, maison: vantour, position: [-28.4, 9.2] }
-  - { id: metz-livre-3, ville: metz, genre: atelier, nom: Imprimerie des Halles, produit: livre, maison: vantour, position: [-15.1, 4.9] }
-  - { id: metz-boutique-3, ville: metz, genre: boutique, nom: Boutique des Halles, produits: [pain, livre, chaussures], maison: vantour, position: [-8.5, 2.8] }
-  - { id: metz-papier-4, ville: metz, genre: atelier, nom: Papeterie du Pont, produit: papier, maison: brumeval, position: [-21.8, -7.1] }
-  - { id: metz-bois-4, ville: metz, genre: ferme, nom: Forêt du Pont, produit: bois, maison: brumeval, position: [-28.4, -9.2] }
-  - { id: metz-livre-4, ville: metz, genre: atelier, nom: Imprimerie du Pont, produit: livre, maison: brumeval, position: [-15.1, -4.9] }
-  - { id: metz-boutique-4, ville: metz, genre: boutique, nom: Boutique du Pont, produits: [pain, livre, chaussures], maison: brumeval, position: [-8.5, -2.7] }
-  - { id: metz-drap-5, ville: metz, genre: atelier, nom: Filature du Parc, produit: drap, maison: vantour, position: [-15.8, -16.8] }
-  - { id: metz-cuir-5, ville: metz, genre: atelier, nom: Tannerie du Parc, produit: cuir, maison: vantour, position: [-11.1, -20.2] }
-  - { id: metz-laine-5, ville: metz, genre: ferme, nom: Bergerie du Parc, produit: laine, maison: vantour, position: [-19.9, -22.5] }
-  - { id: metz-peau-5, ville: metz, genre: ferme, nom: Élevage du Parc, produit: peau, maison: vantour, position: [-15.2, -25.9] }
-  - { id: metz-chaussures-5, ville: metz, genre: atelier, nom: Cordonnerie du Parc, produit: chaussures, maison: vantour, position: [-9.3, -12.9] }
-  - { id: metz-boutique-5, ville: metz, genre: boutique, nom: Boutique du Parc, produits: [pain, livre, chaussures], maison: vantour, position: [-5.2, -7.2] }
-  - { id: metz-drap-6, ville: metz, genre: atelier, nom: Filature du Théâtre, produit: drap, maison: brumeval, position: [-2.9, -22.9] }
-  - { id: metz-cuir-6, ville: metz, genre: atelier, nom: Tannerie du Théâtre, produit: cuir, maison: brumeval, position: [2.9, -22.9] }
-  - { id: metz-laine-6, ville: metz, genre: ferme, nom: Bergerie du Théâtre, produit: laine, maison: brumeval, position: [-2.9, -29.9] }
-  - { id: metz-peau-6, ville: metz, genre: ferme, nom: Élevage du Théâtre, produit: peau, maison: brumeval, position: [2.9, -29.9] }
-  - { id: metz-chaussures-6, ville: metz, genre: atelier, nom: Cordonnerie du Théâtre, produit: chaussures, maison: brumeval, position: [0.0, -15.9] }
-  - { id: metz-boutique-6, ville: metz, genre: boutique, nom: Boutique du Théâtre, produits: [pain, livre, chaussures], maison: brumeval, position: [0.0, -8.9] }
-  - { id: metz-planche-7, ville: metz, genre: atelier, nom: Scierie des Remparts, produit: planche, a_vendre: 2800, position: [11.1, -20.2] }
+  - { id: metz-boutique-2, ville: metz, genre: boutique, nom: Boutique de la Gare, produits: [pain, outils, livre], maison: brumeval, position: [-5.2, 7.2] }
+  - { id: metz-acier-3, ville: metz, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: vantour, position: [-20.9, 9.8] }
+  - { id: metz-planche-3, ville: metz, genre: atelier, nom: Scierie des Halles, produit: planche, maison: vantour, position: [-22.7, 4.3] }
+  - { id: metz-fer-3, ville: metz, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: vantour, position: [-27.5, 12.0] }
+  - { id: metz-bois-3, ville: metz, genre: ferme, nom: Forêt des Halles, produit: bois, maison: vantour, position: [-29.3, 6.5] }
+  - { id: metz-gaz-3, ville: metz, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, position: [-35.1, 11.4] }
+  - { id: metz-outils-3, ville: metz, genre: atelier, nom: Taillanderie des Halles, produit: outils, maison: vantour, position: [-15.1, 4.9] }
+  - { id: metz-boutique-3, ville: metz, genre: boutique, nom: Boutique des Halles, produits: [pain, outils, livre], maison: vantour, position: [-8.5, 2.8] }
+  - { id: metz-acier-4, ville: metz, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: brumeval, position: [-22.7, -4.3] }
+  - { id: metz-planche-4, ville: metz, genre: atelier, nom: Scierie du Pont, produit: planche, maison: brumeval, position: [-20.9, -9.8] }
+  - { id: metz-fer-4, ville: metz, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: brumeval, position: [-29.3, -6.5] }
+  - { id: metz-bois-4, ville: metz, genre: ferme, nom: Forêt du Pont, produit: bois, maison: brumeval, position: [-27.5, -12.0] }
+  - { id: metz-gaz-4, ville: metz, genre: extraction, nom: Puits du Pont, produit: gaz, maison: brumeval, position: [-35.1, -11.4] }
+  - { id: metz-outils-4, ville: metz, genre: atelier, nom: Taillanderie du Pont, produit: outils, maison: brumeval, position: [-15.1, -4.9] }
+  - { id: metz-boutique-4, ville: metz, genre: boutique, nom: Boutique du Pont, produits: [pain, outils, livre], maison: brumeval, position: [-8.5, -2.7] }
+  - { id: metz-papier-5, ville: metz, genre: atelier, nom: Papeterie du Parc, produit: papier, maison: vantour, position: [-13.5, -18.5] }
+  - { id: metz-bois-5, ville: metz, genre: ferme, nom: Forêt du Parc, produit: bois, maison: vantour, position: [-17.6, -24.2] }
+  - { id: metz-livre-5, ville: metz, genre: atelier, nom: Imprimerie du Parc, produit: livre, maison: vantour, position: [-9.3, -12.9] }
+  - { id: metz-boutique-5, ville: metz, genre: boutique, nom: Boutique du Parc, produits: [pain, outils, livre], maison: vantour, position: [-5.2, -7.2] }
+  - { id: metz-papier-6, ville: metz, genre: atelier, nom: Papeterie du Théâtre, produit: papier, maison: brumeval, position: [0.0, -22.9] }
+  - { id: metz-bois-6, ville: metz, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: brumeval, position: [0.0, -29.9] }
+  - { id: metz-livre-6, ville: metz, genre: atelier, nom: Imprimerie du Théâtre, produit: livre, maison: brumeval, position: [0.0, -15.9] }
+  - { id: metz-boutique-6, ville: metz, genre: boutique, nom: Boutique du Théâtre, produits: [pain, outils, livre], maison: brumeval, position: [0.0, -8.9] }
+  - { id: metz-drap-7, ville: metz, genre: atelier, nom: Filature des Remparts, produit: drap, a_vendre: 2800, position: [11.1, -20.2] }
   - { id: metz-cuir-7, ville: metz, genre: atelier, nom: Tannerie des Remparts, produit: cuir, a_vendre: 2800, position: [15.8, -16.8] }
-  - { id: metz-bois-7, ville: metz, genre: ferme, nom: Forêt des Remparts, produit: bois, a_vendre: 1800, position: [15.2, -25.9] }
+  - { id: metz-laine-7, ville: metz, genre: ferme, nom: Bergerie des Remparts, produit: laine, a_vendre: 1800, position: [15.2, -25.9] }
   - { id: metz-peau-7, ville: metz, genre: ferme, nom: Élevage des Remparts, produit: peau, a_vendre: 1800, position: [19.9, -22.5] }
-  - { id: metz-fauteuil-7, ville: metz, genre: atelier, nom: Sellerie des Remparts, produit: fauteuil, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: metz-boutique-7, ville: metz, genre: boutique, nom: Boutique des Remparts, produit: fauteuil, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: metz-lait-8, ville: metz, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [21.8, -7.1] }
-  - { id: metz-fromage-8, ville: metz, genre: atelier, nom: Fromagerie du Lavoir, produit: fromage, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: metz-boutique-8, ville: metz, genre: boutique, nom: Boutique du Lavoir, produit: fromage, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: metz-chaussures-7, ville: metz, genre: atelier, nom: Cordonnerie des Remparts, produit: chaussures, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: metz-boutique-7, ville: metz, genre: boutique, nom: Boutique des Remparts, produit: chaussures, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: metz-planche-8, ville: metz, genre: atelier, nom: Scierie du Lavoir, produit: planche, a_vendre: 2800, position: [20.9, -9.8] }
+  - { id: metz-cuir-8, ville: metz, genre: atelier, nom: Tannerie du Lavoir, produit: cuir, a_vendre: 2800, position: [22.7, -4.3] }
+  - { id: metz-bois-8, ville: metz, genre: ferme, nom: Forêt du Lavoir, produit: bois, a_vendre: 1800, position: [27.5, -12.0] }
+  - { id: metz-peau-8, ville: metz, genre: ferme, nom: Élevage du Lavoir, produit: peau, a_vendre: 1800, position: [29.3, -6.5] }
+  - { id: metz-fauteuil-8, ville: metz, genre: atelier, nom: Sellerie du Lavoir, produit: fauteuil, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: metz-boutique-8, ville: metz, genre: boutique, nom: Boutique du Lavoir, produit: fauteuil, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: metz-ble-9, ville: metz, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: metz-pain-9, ville: metz, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: metz-boutique-9, ville: metz, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: metz-libre-1, ville: metz, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: metz-libre-2, ville: metz, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: metz-libre-3, ville: metz, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
-  - { id: metz-libre-4, ville: metz, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
+  - { id: metz-libre-3, ville: metz, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: metz-libre-4, ville: metz, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
+  - { id: metz-libre-5, ville: metz, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
   - { id: metz-gisement-1, ville: metz, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 120000, position: [8.2, 25.1] }
   - { id: metz-gisement-2, ville: metz, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
+  - { id: metz-gisement-3, ville: metz, genre: extraction, nom: Mine de fer de la Lande, produit: fer, a_vendre: 3200, gisement: 100000, position: [26.4, 0.0] }
 
   # Perpignan, 121616 habitants en réalité
   - { id: perpignan, genre: ville, nom: "Perpignan", habitants: 57000, position: [3.9, 52.9], recoltes: { fruit: 30, raisin: 20 } }
   - { id: perpignan-ble-1, ville: perpignan, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: perpignan-pain-1, ville: perpignan, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
-  - { id: perpignan-boutique-1, ville: perpignan, genre: boutique, nom: Boutique du Marché, produits: [pain, chaussures, fauteuil], maison: brumeval, position: [0.0, 8.9] }
+  - { id: perpignan-boutique-1, ville: perpignan, genre: boutique, nom: Boutique du Marché, produits: [pain, outils, chaussures], maison: brumeval, position: [0.0, 8.9] }
   - { id: perpignan-ble-2, ville: perpignan, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 2, position: [-13.5, 18.5] }
   - { id: perpignan-pain-2, ville: perpignan, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 2, position: [-9.3, 12.9] }
-  - { id: perpignan-boutique-2, ville: perpignan, genre: boutique, nom: Boutique de la Gare, produits: [pain, chaussures, fauteuil], maison: vantour, position: [-5.2, 7.2] }
-  - { id: perpignan-drap-3, ville: perpignan, genre: atelier, nom: Filature des Halles, produit: drap, maison: brumeval, position: [-20.9, 9.8] }
-  - { id: perpignan-cuir-3, ville: perpignan, genre: atelier, nom: Tannerie des Halles, produit: cuir, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: perpignan-laine-3, ville: perpignan, genre: ferme, nom: Bergerie des Halles, produit: laine, maison: brumeval, position: [-27.5, 12.0] }
-  - { id: perpignan-peau-3, ville: perpignan, genre: ferme, nom: Élevage des Halles, produit: peau, maison: brumeval, position: [-29.3, 6.5] }
-  - { id: perpignan-chaussures-3, ville: perpignan, genre: atelier, nom: Cordonnerie des Halles, produit: chaussures, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: perpignan-boutique-3, ville: perpignan, genre: boutique, nom: Boutique des Halles, produits: [pain, chaussures, fauteuil], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: perpignan-drap-4, ville: perpignan, genre: atelier, nom: Filature du Pont, produit: drap, maison: vantour, position: [-22.7, -4.3] }
-  - { id: perpignan-cuir-4, ville: perpignan, genre: atelier, nom: Tannerie du Pont, produit: cuir, maison: vantour, position: [-20.9, -9.8] }
-  - { id: perpignan-laine-4, ville: perpignan, genre: ferme, nom: Bergerie du Pont, produit: laine, maison: vantour, position: [-29.3, -6.5] }
-  - { id: perpignan-peau-4, ville: perpignan, genre: ferme, nom: Élevage du Pont, produit: peau, maison: vantour, position: [-27.5, -12.0] }
-  - { id: perpignan-chaussures-4, ville: perpignan, genre: atelier, nom: Cordonnerie du Pont, produit: chaussures, maison: vantour, position: [-15.1, -4.9] }
-  - { id: perpignan-boutique-4, ville: perpignan, genre: boutique, nom: Boutique du Pont, produits: [pain, chaussures, fauteuil], maison: vantour, position: [-8.5, -2.7] }
-  - { id: perpignan-planche-5, ville: perpignan, genre: atelier, nom: Scierie du Parc, produit: planche, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: perpignan-boutique-2, ville: perpignan, genre: boutique, nom: Boutique de la Gare, produits: [pain, outils, chaussures], maison: vantour, position: [-5.2, 7.2] }
+  - { id: perpignan-acier-3, ville: perpignan, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: brumeval, position: [-20.9, 9.8] }
+  - { id: perpignan-planche-3, ville: perpignan, genre: atelier, nom: Scierie des Halles, produit: planche, maison: brumeval, position: [-22.7, 4.3] }
+  - { id: perpignan-fer-3, ville: perpignan, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: brumeval, position: [-27.5, 12.0] }
+  - { id: perpignan-bois-3, ville: perpignan, genre: ferme, nom: Forêt des Halles, produit: bois, maison: brumeval, position: [-29.3, 6.5] }
+  - { id: perpignan-gaz-3, ville: perpignan, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, position: [-35.1, 11.4] }
+  - { id: perpignan-outils-3, ville: perpignan, genre: atelier, nom: Taillanderie des Halles, produit: outils, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: perpignan-boutique-3, ville: perpignan, genre: boutique, nom: Boutique des Halles, produits: [pain, outils, chaussures], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: perpignan-acier-4, ville: perpignan, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: vantour, position: [-22.7, -4.3] }
+  - { id: perpignan-planche-4, ville: perpignan, genre: atelier, nom: Scierie du Pont, produit: planche, maison: vantour, position: [-20.9, -9.8] }
+  - { id: perpignan-fer-4, ville: perpignan, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: vantour, position: [-29.3, -6.5] }
+  - { id: perpignan-bois-4, ville: perpignan, genre: ferme, nom: Forêt du Pont, produit: bois, maison: vantour, position: [-27.5, -12.0] }
+  - { id: perpignan-gaz-4, ville: perpignan, genre: extraction, nom: Puits du Pont, produit: gaz, maison: vantour, position: [-35.1, -11.4] }
+  - { id: perpignan-outils-4, ville: perpignan, genre: atelier, nom: Taillanderie du Pont, produit: outils, maison: vantour, position: [-15.1, -4.9] }
+  - { id: perpignan-boutique-4, ville: perpignan, genre: boutique, nom: Boutique du Pont, produits: [pain, outils, chaussures], maison: vantour, position: [-8.5, -2.7] }
+  - { id: perpignan-drap-5, ville: perpignan, genre: atelier, nom: Filature du Parc, produit: drap, maison: brumeval, position: [-15.8, -16.8] }
   - { id: perpignan-cuir-5, ville: perpignan, genre: atelier, nom: Tannerie du Parc, produit: cuir, maison: brumeval, position: [-11.1, -20.2] }
-  - { id: perpignan-bois-5, ville: perpignan, genre: ferme, nom: Forêt du Parc, produit: bois, maison: brumeval, position: [-19.9, -22.5] }
+  - { id: perpignan-laine-5, ville: perpignan, genre: ferme, nom: Bergerie du Parc, produit: laine, maison: brumeval, position: [-19.9, -22.5] }
   - { id: perpignan-peau-5, ville: perpignan, genre: ferme, nom: Élevage du Parc, produit: peau, maison: brumeval, position: [-15.2, -25.9] }
-  - { id: perpignan-fauteuil-5, ville: perpignan, genre: atelier, nom: Sellerie du Parc, produit: fauteuil, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: perpignan-boutique-5, ville: perpignan, genre: boutique, nom: Boutique du Parc, produits: [pain, chaussures, fauteuil], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: perpignan-planche-6, ville: perpignan, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, position: [-2.9, -22.9] }
+  - { id: perpignan-chaussures-5, ville: perpignan, genre: atelier, nom: Cordonnerie du Parc, produit: chaussures, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: perpignan-boutique-5, ville: perpignan, genre: boutique, nom: Boutique du Parc, produits: [pain, outils, chaussures], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: perpignan-drap-6, ville: perpignan, genre: atelier, nom: Filature du Théâtre, produit: drap, maison: vantour, position: [-2.9, -22.9] }
   - { id: perpignan-cuir-6, ville: perpignan, genre: atelier, nom: Tannerie du Théâtre, produit: cuir, maison: vantour, position: [2.9, -22.9] }
-  - { id: perpignan-bois-6, ville: perpignan, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, position: [-2.9, -29.9] }
+  - { id: perpignan-laine-6, ville: perpignan, genre: ferme, nom: Bergerie du Théâtre, produit: laine, maison: vantour, position: [-2.9, -29.9] }
   - { id: perpignan-peau-6, ville: perpignan, genre: ferme, nom: Élevage du Théâtre, produit: peau, maison: vantour, position: [2.9, -29.9] }
-  - { id: perpignan-fauteuil-6, ville: perpignan, genre: atelier, nom: Sellerie du Théâtre, produit: fauteuil, maison: vantour, position: [0.0, -15.9] }
-  - { id: perpignan-boutique-6, ville: perpignan, genre: boutique, nom: Boutique du Théâtre, produits: [pain, chaussures, fauteuil], maison: vantour, position: [0.0, -8.9] }
-  - { id: perpignan-lait-7, ville: perpignan, genre: ferme, nom: Étable des Remparts, produit: lait, a_vendre: 1800, position: [13.5, -18.5] }
-  - { id: perpignan-fromage-7, ville: perpignan, genre: atelier, nom: Fromagerie des Remparts, produit: fromage, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: perpignan-boutique-7, ville: perpignan, genre: boutique, nom: Boutique des Remparts, produit: fromage, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: perpignan-argile-8, ville: perpignan, genre: extraction, nom: Carrière du Lavoir, produit: argile, a_vendre: 3200, gisement: 60000, position: [20.9, -9.8] }
-  - { id: perpignan-gaz-8, ville: perpignan, genre: extraction, nom: Puits du Lavoir, produit: gaz, a_vendre: 3200, gisement: 100000, position: [22.7, -4.3] }
-  - { id: perpignan-vaisselle-8, ville: perpignan, genre: atelier, nom: Poterie du Lavoir, produit: vaisselle, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: perpignan-boutique-8, ville: perpignan, genre: boutique, nom: Boutique du Lavoir, produit: vaisselle, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: perpignan-chaussures-6, ville: perpignan, genre: atelier, nom: Cordonnerie du Théâtre, produit: chaussures, maison: vantour, position: [0.0, -15.9] }
+  - { id: perpignan-boutique-6, ville: perpignan, genre: boutique, nom: Boutique du Théâtre, produits: [pain, outils, chaussures], maison: vantour, position: [0.0, -8.9] }
+  - { id: perpignan-planche-7, ville: perpignan, genre: atelier, nom: Scierie des Remparts, produit: planche, a_vendre: 2800, position: [11.1, -20.2] }
+  - { id: perpignan-cuir-7, ville: perpignan, genre: atelier, nom: Tannerie des Remparts, produit: cuir, a_vendre: 2800, position: [15.8, -16.8] }
+  - { id: perpignan-bois-7, ville: perpignan, genre: ferme, nom: Forêt des Remparts, produit: bois, a_vendre: 1800, position: [15.2, -25.9] }
+  - { id: perpignan-peau-7, ville: perpignan, genre: ferme, nom: Élevage des Remparts, produit: peau, a_vendre: 1800, position: [19.9, -22.5] }
+  - { id: perpignan-fauteuil-7, ville: perpignan, genre: atelier, nom: Sellerie des Remparts, produit: fauteuil, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: perpignan-boutique-7, ville: perpignan, genre: boutique, nom: Boutique des Remparts, produit: fauteuil, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: perpignan-lait-8, ville: perpignan, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [21.8, -7.1] }
+  - { id: perpignan-fromage-8, ville: perpignan, genre: atelier, nom: Fromagerie du Lavoir, produit: fromage, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: perpignan-boutique-8, ville: perpignan, genre: boutique, nom: Boutique du Lavoir, produit: fromage, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: perpignan-ble-9, ville: perpignan, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: perpignan-pain-9, ville: perpignan, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: perpignan-boutique-9, ville: perpignan, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
@@ -1157,8 +1202,9 @@ noeuds:
   - { id: perpignan-libre-3, ville: perpignan, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
   - { id: perpignan-libre-4, ville: perpignan, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
   - { id: perpignan-libre-5, ville: perpignan, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
-  - { id: perpignan-gisement-1, ville: perpignan, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 80000, position: [8.2, 25.1] }
-  - { id: perpignan-gisement-2, ville: perpignan, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
+  - { id: perpignan-gisement-1, ville: perpignan, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
+  - { id: perpignan-gisement-2, ville: perpignan, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
+  - { id: perpignan-gisement-3, ville: perpignan, genre: extraction, nom: Mine de fer de la Lande, produit: fer, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
 
   # Besançon, 118489 habitants en réalité
   - { id: besancon, genre: ville, nom: "Besançon", habitants: 56000, position: [33.6, -10.6], recoltes: { bois: 20, lait: 30 } }
@@ -1346,52 +1392,51 @@ noeuds:
   - { id: avignon, genre: ville, nom: "Avignon", habitants: 49000, position: [22.3, 35.6], recoltes: { fruit: 30, legume: 30 } }
   - { id: avignon-ble-1, ville: avignon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: avignon-pain-1, ville: avignon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
-  - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, confiture, vin], maison: vantour, position: [0.0, 8.9] }
+  - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, jouet, confiture], maison: vantour, position: [0.0, 8.9] }
   - { id: avignon-ble-2, ville: avignon, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 2, position: [-13.5, 18.5] }
   - { id: avignon-pain-2, ville: avignon, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 2, position: [-9.3, 12.9] }
-  - { id: avignon-boutique-2, ville: avignon, genre: boutique, nom: Boutique de la Gare, produits: [pain, confiture, vin], maison: brumeval, position: [-5.2, 7.2] }
-  - { id: avignon-sucre-3, ville: avignon, genre: atelier, nom: Sucrerie des Halles, produit: sucre, maison: vantour, position: [-20.9, 9.8] }
-  - { id: avignon-verre-3, ville: avignon, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: vantour, position: [-22.7, 4.3] }
-  - { id: avignon-betterave-3, ville: avignon, genre: ferme, nom: Champ des Halles, produit: betterave, maison: vantour, position: [-27.5, 12.0] }
-  - { id: avignon-sable-3, ville: avignon, genre: extraction, nom: Carrière des Halles, produit: sable, maison: vantour, position: [-29.3, 6.5] }
-  - { id: avignon-fruit-3, ville: avignon, genre: ferme, nom: Verger des Halles, produit: fruit, maison: vantour, position: [-34.2, 14.2] }
-  - { id: avignon-gaz-3, ville: avignon, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, position: [-36.0, 8.6] }
-  - { id: avignon-confiture-3, ville: avignon, genre: atelier, nom: Confiturerie des Halles, produit: confiture, maison: vantour, position: [-15.1, 4.9] }
-  - { id: avignon-boutique-3, ville: avignon, genre: boutique, nom: Boutique des Halles, produits: [pain, confiture, vin], maison: vantour, position: [-8.5, 2.8] }
-  - { id: avignon-sucre-4, ville: avignon, genre: atelier, nom: Sucrerie du Pont, produit: sucre, maison: brumeval, position: [-22.7, -4.3] }
-  - { id: avignon-verre-4, ville: avignon, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: brumeval, position: [-20.9, -9.8] }
-  - { id: avignon-betterave-4, ville: avignon, genre: ferme, nom: Champ du Pont, produit: betterave, maison: brumeval, position: [-29.3, -6.5] }
-  - { id: avignon-sable-4, ville: avignon, genre: extraction, nom: Carrière du Pont, produit: sable, maison: brumeval, position: [-27.5, -12.0] }
-  - { id: avignon-fruit-4, ville: avignon, genre: ferme, nom: Verger du Pont, produit: fruit, maison: brumeval, position: [-36.0, -8.6] }
-  - { id: avignon-gaz-4, ville: avignon, genre: extraction, nom: Puits du Pont, produit: gaz, maison: brumeval, position: [-34.2, -14.2] }
-  - { id: avignon-confiture-4, ville: avignon, genre: atelier, nom: Confiturerie du Pont, produit: confiture, maison: brumeval, position: [-15.1, -4.9] }
-  - { id: avignon-boutique-4, ville: avignon, genre: boutique, nom: Boutique du Pont, produits: [pain, confiture, vin], maison: brumeval, position: [-8.5, -2.7] }
-  - { id: avignon-raisin-5, ville: avignon, genre: ferme, nom: Vigne du Parc, produit: raisin, maison: vantour, position: [-13.5, -18.5] }
-  - { id: avignon-vin-5, ville: avignon, genre: atelier, nom: Chai du Parc, produit: vin, maison: vantour, position: [-9.3, -12.9] }
-  - { id: avignon-boutique-5, ville: avignon, genre: boutique, nom: Boutique du Parc, produits: [pain, confiture, vin], maison: vantour, position: [-5.2, -7.2] }
-  - { id: avignon-raisin-6, ville: avignon, genre: ferme, nom: Vigne du Théâtre, produit: raisin, maison: brumeval, position: [0.0, -22.9] }
-  - { id: avignon-vin-6, ville: avignon, genre: atelier, nom: Chai du Théâtre, produit: vin, maison: brumeval, position: [0.0, -15.9] }
-  - { id: avignon-boutique-6, ville: avignon, genre: boutique, nom: Boutique du Théâtre, produits: [pain, confiture, vin], maison: brumeval, position: [0.0, -8.9] }
-  - { id: avignon-planche-7, ville: avignon, genre: atelier, nom: Scierie des Remparts, produit: planche, a_vendre: 2800, position: [13.5, -18.5] }
-  - { id: avignon-bois-7, ville: avignon, genre: ferme, nom: Forêt des Remparts, produit: bois, a_vendre: 1800, position: [17.6, -24.2] }
-  - { id: avignon-meuble-7, ville: avignon, genre: atelier, nom: Ébénisterie des Remparts, produit: meuble, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: avignon-boutique-7, ville: avignon, genre: boutique, nom: Boutique des Remparts, produit: meuble, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: avignon-sucre-8, ville: avignon, genre: atelier, nom: Sucrerie du Lavoir, produit: sucre, a_vendre: 2800, position: [20.9, -9.8] }
-  - { id: avignon-ble-8, ville: avignon, genre: ferme, nom: Ferme du Lavoir, produit: ble, a_vendre: 1800, position: [22.7, -4.3] }
-  - { id: avignon-betterave-8, ville: avignon, genre: ferme, nom: Champ du Lavoir, produit: betterave, a_vendre: 1800, position: [27.5, -12.0] }
-  - { id: avignon-lait-8, ville: avignon, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [29.3, -6.5] }
-  - { id: avignon-biscuit-8, ville: avignon, genre: atelier, nom: Biscuiterie du Lavoir, produit: biscuit, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: avignon-boutique-8, ville: avignon, genre: boutique, nom: Boutique du Lavoir, produit: biscuit, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: avignon-boutique-2, ville: avignon, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, confiture], maison: brumeval, position: [-5.2, 7.2] }
+  - { id: avignon-plastique-3, ville: avignon, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: vantour, position: [-21.8, 7.1] }
+  - { id: avignon-petrole-3, ville: avignon, genre: extraction, nom: Forage des Halles, produit: petrole, maison: vantour, position: [-28.4, 9.2] }
+  - { id: avignon-jouet-3, ville: avignon, genre: atelier, nom: Fabrique de jouets des Halles, produit: jouet, maison: vantour, position: [-15.1, 4.9] }
+  - { id: avignon-boutique-3, ville: avignon, genre: boutique, nom: Boutique des Halles, produits: [pain, jouet, confiture], maison: vantour, position: [-8.5, 2.8] }
+  - { id: avignon-plastique-4, ville: avignon, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: brumeval, position: [-21.8, -7.1] }
+  - { id: avignon-petrole-4, ville: avignon, genre: extraction, nom: Forage du Pont, produit: petrole, maison: brumeval, position: [-28.4, -9.2] }
+  - { id: avignon-jouet-4, ville: avignon, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: brumeval, position: [-15.1, -4.9] }
+  - { id: avignon-boutique-4, ville: avignon, genre: boutique, nom: Boutique du Pont, produits: [pain, jouet, confiture], maison: brumeval, position: [-8.5, -2.7] }
+  - { id: avignon-sucre-5, ville: avignon, genre: atelier, nom: Sucrerie du Parc, produit: sucre, maison: vantour, position: [-15.8, -16.8] }
+  - { id: avignon-verre-5, ville: avignon, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: vantour, position: [-11.1, -20.2] }
+  - { id: avignon-betterave-5, ville: avignon, genre: ferme, nom: Champ du Parc, produit: betterave, maison: vantour, position: [-19.9, -22.5] }
+  - { id: avignon-sable-5, ville: avignon, genre: extraction, nom: Carrière du Parc, produit: sable, maison: vantour, position: [-15.2, -25.9] }
+  - { id: avignon-fruit-5, ville: avignon, genre: ferme, nom: Verger du Parc, produit: fruit, maison: vantour, position: [-24.0, -28.1] }
+  - { id: avignon-gaz-5, ville: avignon, genre: extraction, nom: Puits du Parc, produit: gaz, maison: vantour, position: [-19.3, -31.6] }
+  - { id: avignon-confiture-5, ville: avignon, genre: atelier, nom: Confiturerie du Parc, produit: confiture, maison: vantour, position: [-9.3, -12.9] }
+  - { id: avignon-boutique-5, ville: avignon, genre: boutique, nom: Boutique du Parc, produits: [pain, jouet, confiture], maison: vantour, position: [-5.2, -7.2] }
+  - { id: avignon-sucre-6, ville: avignon, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: brumeval, position: [-2.9, -22.9] }
+  - { id: avignon-verre-6, ville: avignon, genre: atelier, nom: Verrerie du Théâtre, produit: verre, maison: brumeval, position: [2.9, -22.9] }
+  - { id: avignon-betterave-6, ville: avignon, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: brumeval, position: [-2.9, -29.9] }
+  - { id: avignon-sable-6, ville: avignon, genre: extraction, nom: Carrière du Théâtre, produit: sable, maison: brumeval, position: [2.9, -29.9] }
+  - { id: avignon-fruit-6, ville: avignon, genre: ferme, nom: Verger du Théâtre, produit: fruit, maison: brumeval, position: [-2.9, -36.9] }
+  - { id: avignon-gaz-6, ville: avignon, genre: extraction, nom: Puits du Théâtre, produit: gaz, maison: brumeval, position: [2.9, -36.9] }
+  - { id: avignon-confiture-6, ville: avignon, genre: atelier, nom: Confiturerie du Théâtre, produit: confiture, maison: brumeval, position: [0.0, -15.9] }
+  - { id: avignon-boutique-6, ville: avignon, genre: boutique, nom: Boutique du Théâtre, produits: [pain, jouet, confiture], maison: brumeval, position: [0.0, -8.9] }
+  - { id: avignon-raisin-7, ville: avignon, genre: ferme, nom: Vigne des Remparts, produit: raisin, a_vendre: 1800, position: [13.5, -18.5] }
+  - { id: avignon-vin-7, ville: avignon, genre: atelier, nom: Chai des Remparts, produit: vin, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: avignon-boutique-7, ville: avignon, genre: boutique, nom: Boutique des Remparts, produit: vin, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: avignon-planche-8, ville: avignon, genre: atelier, nom: Scierie du Lavoir, produit: planche, a_vendre: 2800, position: [21.8, -7.1] }
+  - { id: avignon-bois-8, ville: avignon, genre: ferme, nom: Forêt du Lavoir, produit: bois, a_vendre: 1800, position: [28.4, -9.2] }
+  - { id: avignon-meuble-8, ville: avignon, genre: atelier, nom: Ébénisterie du Lavoir, produit: meuble, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: avignon-boutique-8, ville: avignon, genre: boutique, nom: Boutique du Lavoir, produit: meuble, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: avignon-ble-9, ville: avignon, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: avignon-pain-9, ville: avignon, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: avignon-boutique-9, ville: avignon, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: avignon-libre-1, ville: avignon, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: avignon-libre-2, ville: avignon, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: avignon-libre-3, ville: avignon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
-  - { id: avignon-libre-4, ville: avignon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
-  - { id: avignon-libre-5, ville: avignon, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
+  - { id: avignon-libre-3, ville: avignon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
+  - { id: avignon-libre-4, ville: avignon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
   - { id: avignon-gisement-1, ville: avignon, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
   - { id: avignon-gisement-2, ville: avignon, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
+  - { id: avignon-gisement-3, ville: avignon, genre: extraction, nom: Forage de la Lande, produit: petrole, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
 
   # Poitiers, 89916 habitants en réalité
   - { id: poitiers, genre: ville, nom: "Poitiers", habitants: 49000, position: [-20.4, -1.2], recoltes: { ble: 20 } }
@@ -1575,38 +1620,41 @@ noeuds:
   - { id: cherbourg-en-cotentin, genre: ville, nom: "Cherbourg-en-Cotentin", habitants: 46000, position: [-39.6, -43.5], recoltes: { lait: 30 } }
   - { id: cherbourg-en-cotentin-ble-1, ville: cherbourg-en-cotentin, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: cherbourg-en-cotentin-pain-1, ville: cherbourg-en-cotentin, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
-  - { id: cherbourg-en-cotentin-boutique-1, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Marché, produits: [pain, soupe, carafe], maison: brumeval, position: [0.0, 8.9] }
+  - { id: cherbourg-en-cotentin-boutique-1, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Marché, produits: [pain, outils, soupe], maison: brumeval, position: [0.0, 8.9] }
   - { id: cherbourg-en-cotentin-ble-2, ville: cherbourg-en-cotentin, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 2, position: [-13.5, 18.5] }
   - { id: cherbourg-en-cotentin-pain-2, ville: cherbourg-en-cotentin, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 2, position: [-9.3, 12.9] }
-  - { id: cherbourg-en-cotentin-boutique-2, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique de la Gare, produits: [pain, soupe, carafe], maison: vantour, position: [-5.2, 7.2] }
-  - { id: cherbourg-en-cotentin-legume-3, ville: cherbourg-en-cotentin, genre: ferme, nom: Potager des Halles, produit: legume, maison: brumeval, position: [-20.9, 9.8] }
-  - { id: cherbourg-en-cotentin-lait-3, ville: cherbourg-en-cotentin, genre: ferme, nom: Étable des Halles, produit: lait, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: cherbourg-en-cotentin-soupe-3, ville: cherbourg-en-cotentin, genre: atelier, nom: Cuisine des Halles, produit: soupe, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: cherbourg-en-cotentin-boutique-3, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique des Halles, produits: [pain, soupe, carafe], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: cherbourg-en-cotentin-legume-4, ville: cherbourg-en-cotentin, genre: ferme, nom: Potager du Pont, produit: legume, maison: vantour, position: [-22.7, -4.3] }
-  - { id: cherbourg-en-cotentin-lait-4, ville: cherbourg-en-cotentin, genre: ferme, nom: Étable du Pont, produit: lait, maison: vantour, position: [-20.9, -9.8] }
-  - { id: cherbourg-en-cotentin-soupe-4, ville: cherbourg-en-cotentin, genre: atelier, nom: Cuisine du Pont, produit: soupe, maison: vantour, position: [-15.1, -4.9] }
-  - { id: cherbourg-en-cotentin-boutique-4, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Pont, produits: [pain, soupe, carafe], maison: vantour, position: [-8.5, -2.7] }
-  - { id: cherbourg-en-cotentin-verre-5, ville: cherbourg-en-cotentin, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: brumeval, position: [-13.5, -18.5] }
-  - { id: cherbourg-en-cotentin-sable-5, ville: cherbourg-en-cotentin, genre: extraction, nom: Carrière du Parc, produit: sable, maison: brumeval, position: [-19.9, -22.5] }
-  - { id: cherbourg-en-cotentin-gaz-5, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits du Parc, produit: gaz, maison: brumeval, position: [-15.2, -25.9] }
-  - { id: cherbourg-en-cotentin-carafe-5, ville: cherbourg-en-cotentin, genre: atelier, nom: Taillerie du Parc, produit: carafe, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: cherbourg-en-cotentin-boutique-5, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Parc, produits: [pain, soupe, carafe], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: cherbourg-en-cotentin-verre-6, ville: cherbourg-en-cotentin, genre: atelier, nom: Verrerie du Théâtre, produit: verre, maison: vantour, position: [0.0, -22.9] }
-  - { id: cherbourg-en-cotentin-sable-6, ville: cherbourg-en-cotentin, genre: extraction, nom: Carrière du Théâtre, produit: sable, maison: vantour, position: [-2.9, -29.9] }
-  - { id: cherbourg-en-cotentin-gaz-6, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits du Théâtre, produit: gaz, maison: vantour, position: [2.9, -29.9] }
-  - { id: cherbourg-en-cotentin-carafe-6, ville: cherbourg-en-cotentin, genre: atelier, nom: Taillerie du Théâtre, produit: carafe, maison: vantour, position: [0.0, -15.9] }
-  - { id: cherbourg-en-cotentin-boutique-6, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Théâtre, produits: [pain, soupe, carafe], maison: vantour, position: [0.0, -8.9] }
-  - { id: cherbourg-en-cotentin-papier-7, ville: cherbourg-en-cotentin, genre: atelier, nom: Papeterie des Remparts, produit: papier, a_vendre: 2800, position: [13.5, -18.5] }
-  - { id: cherbourg-en-cotentin-bois-7, ville: cherbourg-en-cotentin, genre: ferme, nom: Forêt des Remparts, produit: bois, a_vendre: 1800, position: [17.6, -24.2] }
-  - { id: cherbourg-en-cotentin-livre-7, ville: cherbourg-en-cotentin, genre: atelier, nom: Imprimerie des Remparts, produit: livre, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: cherbourg-en-cotentin-boutique-7, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique des Remparts, produit: livre, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: cherbourg-en-cotentin-drap-8, ville: cherbourg-en-cotentin, genre: atelier, nom: Filature du Lavoir, produit: drap, a_vendre: 2800, position: [20.9, -9.8] }
-  - { id: cherbourg-en-cotentin-cuir-8, ville: cherbourg-en-cotentin, genre: atelier, nom: Tannerie du Lavoir, produit: cuir, a_vendre: 2800, position: [22.7, -4.3] }
-  - { id: cherbourg-en-cotentin-laine-8, ville: cherbourg-en-cotentin, genre: ferme, nom: Bergerie du Lavoir, produit: laine, a_vendre: 1800, position: [27.5, -12.0] }
-  - { id: cherbourg-en-cotentin-peau-8, ville: cherbourg-en-cotentin, genre: ferme, nom: Élevage du Lavoir, produit: peau, a_vendre: 1800, position: [29.3, -6.5] }
-  - { id: cherbourg-en-cotentin-chaussures-8, ville: cherbourg-en-cotentin, genre: atelier, nom: Cordonnerie du Lavoir, produit: chaussures, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: cherbourg-en-cotentin-boutique-8, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Lavoir, produit: chaussures, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: cherbourg-en-cotentin-boutique-2, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique de la Gare, produits: [pain, outils, soupe], maison: vantour, position: [-5.2, 7.2] }
+  - { id: cherbourg-en-cotentin-acier-3, ville: cherbourg-en-cotentin, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: brumeval, position: [-20.9, 9.8] }
+  - { id: cherbourg-en-cotentin-planche-3, ville: cherbourg-en-cotentin, genre: atelier, nom: Scierie des Halles, produit: planche, maison: brumeval, position: [-22.7, 4.3] }
+  - { id: cherbourg-en-cotentin-fer-3, ville: cherbourg-en-cotentin, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: brumeval, position: [-27.5, 12.0] }
+  - { id: cherbourg-en-cotentin-bois-3, ville: cherbourg-en-cotentin, genre: ferme, nom: Forêt des Halles, produit: bois, maison: brumeval, position: [-29.3, 6.5] }
+  - { id: cherbourg-en-cotentin-gaz-3, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, position: [-35.1, 11.4] }
+  - { id: cherbourg-en-cotentin-outils-3, ville: cherbourg-en-cotentin, genre: atelier, nom: Taillanderie des Halles, produit: outils, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: cherbourg-en-cotentin-boutique-3, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique des Halles, produits: [pain, outils, soupe], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: cherbourg-en-cotentin-acier-4, ville: cherbourg-en-cotentin, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: vantour, position: [-22.7, -4.3] }
+  - { id: cherbourg-en-cotentin-planche-4, ville: cherbourg-en-cotentin, genre: atelier, nom: Scierie du Pont, produit: planche, maison: vantour, position: [-20.9, -9.8] }
+  - { id: cherbourg-en-cotentin-fer-4, ville: cherbourg-en-cotentin, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: vantour, position: [-29.3, -6.5] }
+  - { id: cherbourg-en-cotentin-bois-4, ville: cherbourg-en-cotentin, genre: ferme, nom: Forêt du Pont, produit: bois, maison: vantour, position: [-27.5, -12.0] }
+  - { id: cherbourg-en-cotentin-gaz-4, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits du Pont, produit: gaz, maison: vantour, position: [-35.1, -11.4] }
+  - { id: cherbourg-en-cotentin-outils-4, ville: cherbourg-en-cotentin, genre: atelier, nom: Taillanderie du Pont, produit: outils, maison: vantour, position: [-15.1, -4.9] }
+  - { id: cherbourg-en-cotentin-boutique-4, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Pont, produits: [pain, outils, soupe], maison: vantour, position: [-8.5, -2.7] }
+  - { id: cherbourg-en-cotentin-legume-5, ville: cherbourg-en-cotentin, genre: ferme, nom: Potager du Parc, produit: legume, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: cherbourg-en-cotentin-lait-5, ville: cherbourg-en-cotentin, genre: ferme, nom: Étable du Parc, produit: lait, maison: brumeval, position: [-11.1, -20.2] }
+  - { id: cherbourg-en-cotentin-soupe-5, ville: cherbourg-en-cotentin, genre: atelier, nom: Cuisine du Parc, produit: soupe, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: cherbourg-en-cotentin-boutique-5, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Parc, produits: [pain, outils, soupe], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: cherbourg-en-cotentin-legume-6, ville: cherbourg-en-cotentin, genre: ferme, nom: Potager du Théâtre, produit: legume, maison: vantour, position: [-2.9, -22.9] }
+  - { id: cherbourg-en-cotentin-lait-6, ville: cherbourg-en-cotentin, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: vantour, position: [2.9, -22.9] }
+  - { id: cherbourg-en-cotentin-soupe-6, ville: cherbourg-en-cotentin, genre: atelier, nom: Cuisine du Théâtre, produit: soupe, maison: vantour, position: [0.0, -15.9] }
+  - { id: cherbourg-en-cotentin-boutique-6, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Théâtre, produits: [pain, outils, soupe], maison: vantour, position: [0.0, -8.9] }
+  - { id: cherbourg-en-cotentin-verre-7, ville: cherbourg-en-cotentin, genre: atelier, nom: Verrerie des Remparts, produit: verre, a_vendre: 2800, position: [13.5, -18.5] }
+  - { id: cherbourg-en-cotentin-sable-7, ville: cherbourg-en-cotentin, genre: extraction, nom: Carrière des Remparts, produit: sable, a_vendre: 3200, gisement: 60000, position: [15.2, -25.9] }
+  - { id: cherbourg-en-cotentin-gaz-7, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits des Remparts, produit: gaz, a_vendre: 3200, gisement: 100000, position: [19.9, -22.5] }
+  - { id: cherbourg-en-cotentin-carafe-7, ville: cherbourg-en-cotentin, genre: atelier, nom: Taillerie des Remparts, produit: carafe, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: cherbourg-en-cotentin-boutique-7, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique des Remparts, produit: carafe, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: cherbourg-en-cotentin-papier-8, ville: cherbourg-en-cotentin, genre: atelier, nom: Papeterie du Lavoir, produit: papier, a_vendre: 2800, position: [21.8, -7.1] }
+  - { id: cherbourg-en-cotentin-bois-8, ville: cherbourg-en-cotentin, genre: ferme, nom: Forêt du Lavoir, produit: bois, a_vendre: 1800, position: [28.4, -9.2] }
+  - { id: cherbourg-en-cotentin-livre-8, ville: cherbourg-en-cotentin, genre: atelier, nom: Imprimerie du Lavoir, produit: livre, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: cherbourg-en-cotentin-boutique-8, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Lavoir, produit: livre, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: cherbourg-en-cotentin-ble-9, ville: cherbourg-en-cotentin, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: cherbourg-en-cotentin-pain-9, ville: cherbourg-en-cotentin, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: cherbourg-en-cotentin-boutique-9, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
@@ -1614,8 +1662,10 @@ noeuds:
   - { id: cherbourg-en-cotentin-libre-2, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
   - { id: cherbourg-en-cotentin-libre-3, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
   - { id: cherbourg-en-cotentin-libre-4, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
-  - { id: cherbourg-en-cotentin-gisement-1, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
-  - { id: cherbourg-en-cotentin-gisement-2, ville: cherbourg-en-cotentin, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
+  - { id: cherbourg-en-cotentin-libre-5, ville: cherbourg-en-cotentin, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
+  - { id: cherbourg-en-cotentin-gisement-1, ville: cherbourg-en-cotentin, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 80000, position: [8.2, 25.1] }
+  - { id: cherbourg-en-cotentin-gisement-2, ville: cherbourg-en-cotentin, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
+  - { id: cherbourg-en-cotentin-gisement-3, ville: cherbourg-en-cotentin, genre: extraction, nom: Mine de fer de la Lande, produit: fer, a_vendre: 3200, gisement: 120000, position: [26.4, 0.0] }
 
   # Ajaccio, 76320 habitants en réalité
   - { id: ajaccio, genre: ville, nom: "Ajaccio", habitants: 45000, position: [59.4, 63.7], recoltes: { fruit: 20, laine: 20 } }
@@ -1767,46 +1817,47 @@ noeuds:
   - { id: troyes, genre: ville, nom: "Troyes", habitants: 41000, position: [15.1, -24.9], recoltes: { ble: 20, raisin: 20 } }
   - { id: troyes-ble-1, ville: troyes, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: troyes-pain-1, ville: troyes, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
-  - { id: troyes-boutique-1, ville: troyes, genre: boutique, nom: Boutique du Marché, produits: [pain, fauteuil, fromage], maison: brumeval, position: [0.0, 8.9] }
+  - { id: troyes-boutique-1, ville: troyes, genre: boutique, nom: Boutique du Marché, produits: [pain, jouet, fauteuil], maison: brumeval, position: [0.0, 8.9] }
   - { id: troyes-ble-2, ville: troyes, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 2, position: [-13.5, 18.5] }
   - { id: troyes-pain-2, ville: troyes, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 2, position: [-9.3, 12.9] }
-  - { id: troyes-boutique-2, ville: troyes, genre: boutique, nom: Boutique de la Gare, produits: [pain, fauteuil, fromage], maison: vantour, position: [-5.2, 7.2] }
-  - { id: troyes-planche-3, ville: troyes, genre: atelier, nom: Scierie des Halles, produit: planche, maison: brumeval, position: [-20.9, 9.8] }
-  - { id: troyes-cuir-3, ville: troyes, genre: atelier, nom: Tannerie des Halles, produit: cuir, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: troyes-bois-3, ville: troyes, genre: ferme, nom: Forêt des Halles, produit: bois, maison: brumeval, position: [-27.5, 12.0] }
-  - { id: troyes-peau-3, ville: troyes, genre: ferme, nom: Élevage des Halles, produit: peau, maison: brumeval, position: [-29.3, 6.5] }
-  - { id: troyes-fauteuil-3, ville: troyes, genre: atelier, nom: Sellerie des Halles, produit: fauteuil, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: troyes-boutique-3, ville: troyes, genre: boutique, nom: Boutique des Halles, produits: [pain, fauteuil, fromage], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: troyes-planche-4, ville: troyes, genre: atelier, nom: Scierie du Pont, produit: planche, maison: vantour, position: [-22.7, -4.3] }
-  - { id: troyes-cuir-4, ville: troyes, genre: atelier, nom: Tannerie du Pont, produit: cuir, maison: vantour, position: [-20.9, -9.8] }
-  - { id: troyes-bois-4, ville: troyes, genre: ferme, nom: Forêt du Pont, produit: bois, maison: vantour, position: [-29.3, -6.5] }
-  - { id: troyes-peau-4, ville: troyes, genre: ferme, nom: Élevage du Pont, produit: peau, maison: vantour, position: [-27.5, -12.0] }
-  - { id: troyes-fauteuil-4, ville: troyes, genre: atelier, nom: Sellerie du Pont, produit: fauteuil, maison: vantour, position: [-15.1, -4.9] }
-  - { id: troyes-boutique-4, ville: troyes, genre: boutique, nom: Boutique du Pont, produits: [pain, fauteuil, fromage], maison: vantour, position: [-8.5, -2.7] }
-  - { id: troyes-lait-5, ville: troyes, genre: ferme, nom: Étable du Parc, produit: lait, maison: brumeval, position: [-13.5, -18.5] }
-  - { id: troyes-fromage-5, ville: troyes, genre: atelier, nom: Fromagerie du Parc, produit: fromage, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: troyes-boutique-5, ville: troyes, genre: boutique, nom: Boutique du Parc, produits: [pain, fauteuil, fromage], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: troyes-lait-6, ville: troyes, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: vantour, position: [0.0, -22.9] }
-  - { id: troyes-fromage-6, ville: troyes, genre: atelier, nom: Fromagerie du Théâtre, produit: fromage, maison: vantour, position: [0.0, -15.9] }
-  - { id: troyes-boutique-6, ville: troyes, genre: boutique, nom: Boutique du Théâtre, produits: [pain, fauteuil, fromage], maison: vantour, position: [0.0, -8.9] }
-  - { id: troyes-argile-7, ville: troyes, genre: extraction, nom: Carrière des Remparts, produit: argile, a_vendre: 3200, gisement: 120000, position: [11.1, -20.2] }
-  - { id: troyes-gaz-7, ville: troyes, genre: extraction, nom: Puits des Remparts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [15.8, -16.8] }
-  - { id: troyes-vaisselle-7, ville: troyes, genre: atelier, nom: Poterie des Remparts, produit: vaisselle, a_vendre: 2800, position: [9.3, -12.9] }
-  - { id: troyes-boutique-7, ville: troyes, genre: boutique, nom: Boutique des Remparts, produit: vaisselle, a_vendre: 2400, position: [5.2, -7.2] }
-  - { id: troyes-ble-8, ville: troyes, genre: ferme, nom: Ferme du Lavoir, produit: ble, a_vendre: 1800, position: [20.9, -9.8] }
-  - { id: troyes-lait-8, ville: troyes, genre: ferme, nom: Étable du Lavoir, produit: lait, a_vendre: 1800, position: [22.7, -4.3] }
-  - { id: troyes-brioche-8, ville: troyes, genre: atelier, nom: Pâtisserie du Lavoir, produit: brioche, a_vendre: 2800, position: [15.1, -4.9] }
-  - { id: troyes-boutique-8, ville: troyes, genre: boutique, nom: Boutique du Lavoir, produit: brioche, a_vendre: 2400, position: [8.5, -2.8] }
+  - { id: troyes-boutique-2, ville: troyes, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, fauteuil], maison: vantour, position: [-5.2, 7.2] }
+  - { id: troyes-plastique-3, ville: troyes, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: brumeval, position: [-21.8, 7.1] }
+  - { id: troyes-petrole-3, ville: troyes, genre: extraction, nom: Forage des Halles, produit: petrole, maison: brumeval, position: [-28.4, 9.2] }
+  - { id: troyes-jouet-3, ville: troyes, genre: atelier, nom: Fabrique de jouets des Halles, produit: jouet, maison: brumeval, position: [-15.1, 4.9] }
+  - { id: troyes-boutique-3, ville: troyes, genre: boutique, nom: Boutique des Halles, produits: [pain, jouet, fauteuil], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: troyes-plastique-4, ville: troyes, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: vantour, position: [-21.8, -7.1] }
+  - { id: troyes-petrole-4, ville: troyes, genre: extraction, nom: Forage du Pont, produit: petrole, maison: vantour, position: [-28.4, -9.2] }
+  - { id: troyes-jouet-4, ville: troyes, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: vantour, position: [-15.1, -4.9] }
+  - { id: troyes-boutique-4, ville: troyes, genre: boutique, nom: Boutique du Pont, produits: [pain, jouet, fauteuil], maison: vantour, position: [-8.5, -2.7] }
+  - { id: troyes-planche-5, ville: troyes, genre: atelier, nom: Scierie du Parc, produit: planche, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: troyes-cuir-5, ville: troyes, genre: atelier, nom: Tannerie du Parc, produit: cuir, maison: brumeval, position: [-11.1, -20.2] }
+  - { id: troyes-bois-5, ville: troyes, genre: ferme, nom: Forêt du Parc, produit: bois, maison: brumeval, position: [-19.9, -22.5] }
+  - { id: troyes-peau-5, ville: troyes, genre: ferme, nom: Élevage du Parc, produit: peau, maison: brumeval, position: [-15.2, -25.9] }
+  - { id: troyes-fauteuil-5, ville: troyes, genre: atelier, nom: Sellerie du Parc, produit: fauteuil, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: troyes-boutique-5, ville: troyes, genre: boutique, nom: Boutique du Parc, produits: [pain, jouet, fauteuil], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: troyes-planche-6, ville: troyes, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, position: [-2.9, -22.9] }
+  - { id: troyes-cuir-6, ville: troyes, genre: atelier, nom: Tannerie du Théâtre, produit: cuir, maison: vantour, position: [2.9, -22.9] }
+  - { id: troyes-bois-6, ville: troyes, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, position: [-2.9, -29.9] }
+  - { id: troyes-peau-6, ville: troyes, genre: ferme, nom: Élevage du Théâtre, produit: peau, maison: vantour, position: [2.9, -29.9] }
+  - { id: troyes-fauteuil-6, ville: troyes, genre: atelier, nom: Sellerie du Théâtre, produit: fauteuil, maison: vantour, position: [0.0, -15.9] }
+  - { id: troyes-boutique-6, ville: troyes, genre: boutique, nom: Boutique du Théâtre, produits: [pain, jouet, fauteuil], maison: vantour, position: [0.0, -8.9] }
+  - { id: troyes-lait-7, ville: troyes, genre: ferme, nom: Étable des Remparts, produit: lait, a_vendre: 1800, position: [13.5, -18.5] }
+  - { id: troyes-fromage-7, ville: troyes, genre: atelier, nom: Fromagerie des Remparts, produit: fromage, a_vendre: 2800, position: [9.3, -12.9] }
+  - { id: troyes-boutique-7, ville: troyes, genre: boutique, nom: Boutique des Remparts, produit: fromage, a_vendre: 2400, position: [5.2, -7.2] }
+  - { id: troyes-argile-8, ville: troyes, genre: extraction, nom: Carrière du Lavoir, produit: argile, a_vendre: 3200, gisement: 120000, position: [20.9, -9.8] }
+  - { id: troyes-gaz-8, ville: troyes, genre: extraction, nom: Puits du Lavoir, produit: gaz, a_vendre: 3200, gisement: 60000, position: [22.7, -4.3] }
+  - { id: troyes-vaisselle-8, ville: troyes, genre: atelier, nom: Poterie du Lavoir, produit: vaisselle, a_vendre: 2800, position: [15.1, -4.9] }
+  - { id: troyes-boutique-8, ville: troyes, genre: boutique, nom: Boutique du Lavoir, produit: vaisselle, a_vendre: 2400, position: [8.5, -2.8] }
   - { id: troyes-ble-9, ville: troyes, genre: ferme, nom: Ferme de la Fontaine, produit: ble, a_vendre: 1800, position: [21.8, 7.1] }
   - { id: troyes-pain-9, ville: troyes, genre: atelier, nom: Fournil de la Fontaine, produit: pain, a_vendre: 2800, position: [15.1, 4.9] }
   - { id: troyes-boutique-9, ville: troyes, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: troyes-libre-1, ville: troyes, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: troyes-libre-2, ville: troyes, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: troyes-libre-3, ville: troyes, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
-  - { id: troyes-libre-4, ville: troyes, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
-  - { id: troyes-libre-5, ville: troyes, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
+  - { id: troyes-libre-3, ville: troyes, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
+  - { id: troyes-libre-4, ville: troyes, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
   - { id: troyes-gisement-1, ville: troyes, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 100000, position: [8.2, 25.1] }
   - { id: troyes-gisement-2, ville: troyes, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
+  - { id: troyes-gisement-3, ville: troyes, genre: extraction, nom: Forage de la Lande, produit: petrole, a_vendre: 3200, gisement: 140000, position: [26.4, 0.0] }
 
   # Lorient, 58329 habitants en réalité
   - { id: lorient, genre: ville, nom: "Lorient", habitants: 39000, position: [-56.3, -17.4], recoltes: { lait: 20, legume: 20 } }
@@ -2237,6 +2288,7 @@ liens:
   - { de: strasbourg-libre-2, a: strasbourg, distance: 1 }
   - { de: strasbourg-libre-3, a: strasbourg, distance: 1 }
   - { de: strasbourg-libre-4, a: strasbourg, distance: 1 }
+  - { de: strasbourg-libre-5, a: strasbourg, distance: 1 }
   - { de: strasbourg-ble-1, a: strasbourg-pain-1 }
   - { de: strasbourg-pain-1, a: strasbourg-boutique-1 }
   - { de: strasbourg-pain-1, a: strasbourg-boutique-3 }
@@ -2245,33 +2297,47 @@ liens:
   - { de: strasbourg-pain-2, a: strasbourg-boutique-2 }
   - { de: strasbourg-pain-2, a: strasbourg-boutique-4 }
   - { de: strasbourg-pain-2, a: strasbourg-boutique-6 }
-  - { de: strasbourg-manteau-3, a: strasbourg-boutique-1 }
-  - { de: strasbourg-laine-3, a: strasbourg-drap-3 }
-  - { de: strasbourg-drap-3, a: strasbourg-manteau-3 }
-  - { de: strasbourg-manteau-3, a: strasbourg-boutique-3 }
-  - { de: strasbourg-manteau-3, a: strasbourg-boutique-5 }
-  - { de: strasbourg-manteau-4, a: strasbourg-boutique-2 }
-  - { de: strasbourg-laine-4, a: strasbourg-drap-4 }
-  - { de: strasbourg-drap-4, a: strasbourg-manteau-4 }
-  - { de: strasbourg-manteau-4, a: strasbourg-boutique-4 }
-  - { de: strasbourg-manteau-4, a: strasbourg-boutique-6 }
-  - { de: strasbourg-soupe-5, a: strasbourg-boutique-1 }
-  - { de: strasbourg-soupe-5, a: strasbourg-boutique-3 }
-  - { de: strasbourg-legume-5, a: strasbourg-soupe-5 }
-  - { de: strasbourg-lait-5, a: strasbourg-soupe-5 }
-  - { de: strasbourg-soupe-5, a: strasbourg-boutique-5 }
-  - { de: strasbourg-soupe-6, a: strasbourg-boutique-2 }
-  - { de: strasbourg-soupe-6, a: strasbourg-boutique-4 }
-  - { de: strasbourg-legume-6, a: strasbourg-soupe-6 }
-  - { de: strasbourg-lait-6, a: strasbourg-soupe-6 }
-  - { de: strasbourg-soupe-6, a: strasbourg-boutique-6 }
-  - { de: strasbourg-verre-7, a: strasbourg-carafe-7 }
-  - { de: strasbourg-sable-7, a: strasbourg-verre-7 }
-  - { de: strasbourg-gaz-7, a: strasbourg-verre-7 }
-  - { de: strasbourg-carafe-7, a: strasbourg-boutique-7 }
-  - { de: strasbourg-papier-8, a: strasbourg-livre-8 }
-  - { de: strasbourg-bois-8, a: strasbourg-papier-8 }
-  - { de: strasbourg-livre-8, a: strasbourg-boutique-8 }
+  - { de: strasbourg-lampe-3, a: strasbourg-boutique-1 }
+  - { de: strasbourg-batterie-3, a: strasbourg-lampe-3 }
+  - { de: strasbourg-verre-3, a: strasbourg-lampe-3 }
+  - { de: strasbourg-acier-3, a: strasbourg-lampe-3 }
+  - { de: strasbourg-acier-3, a: strasbourg-batterie-3 }
+  - { de: strasbourg-sable-3, a: strasbourg-verre-3 }
+  - { de: strasbourg-fer-3, a: strasbourg-acier-3 }
+  - { de: strasbourg-gaz-3, a: strasbourg-verre-3 }
+  - { de: strasbourg-gaz-3, a: strasbourg-acier-3 }
+  - { de: strasbourg-lithium-3, a: strasbourg-batterie-3 }
+  - { de: strasbourg-lampe-3, a: strasbourg-boutique-3 }
+  - { de: strasbourg-lampe-3, a: strasbourg-boutique-5 }
+  - { de: strasbourg-lampe-4, a: strasbourg-boutique-2 }
+  - { de: strasbourg-batterie-4, a: strasbourg-lampe-4 }
+  - { de: strasbourg-verre-4, a: strasbourg-lampe-4 }
+  - { de: strasbourg-acier-4, a: strasbourg-lampe-4 }
+  - { de: strasbourg-acier-4, a: strasbourg-batterie-4 }
+  - { de: strasbourg-sable-4, a: strasbourg-verre-4 }
+  - { de: strasbourg-fer-4, a: strasbourg-acier-4 }
+  - { de: strasbourg-gaz-4, a: strasbourg-verre-4 }
+  - { de: strasbourg-gaz-4, a: strasbourg-acier-4 }
+  - { de: strasbourg-lithium-4, a: strasbourg-batterie-4 }
+  - { de: strasbourg-lampe-4, a: strasbourg-boutique-4 }
+  - { de: strasbourg-lampe-4, a: strasbourg-boutique-6 }
+  - { de: strasbourg-manteau-5, a: strasbourg-boutique-1 }
+  - { de: strasbourg-manteau-5, a: strasbourg-boutique-3 }
+  - { de: strasbourg-laine-5, a: strasbourg-drap-5 }
+  - { de: strasbourg-drap-5, a: strasbourg-manteau-5 }
+  - { de: strasbourg-manteau-5, a: strasbourg-boutique-5 }
+  - { de: strasbourg-manteau-6, a: strasbourg-boutique-2 }
+  - { de: strasbourg-manteau-6, a: strasbourg-boutique-4 }
+  - { de: strasbourg-laine-6, a: strasbourg-drap-6 }
+  - { de: strasbourg-drap-6, a: strasbourg-manteau-6 }
+  - { de: strasbourg-manteau-6, a: strasbourg-boutique-6 }
+  - { de: strasbourg-legume-7, a: strasbourg-soupe-7 }
+  - { de: strasbourg-lait-7, a: strasbourg-soupe-7 }
+  - { de: strasbourg-soupe-7, a: strasbourg-boutique-7 }
+  - { de: strasbourg-verre-8, a: strasbourg-carafe-8 }
+  - { de: strasbourg-sable-8, a: strasbourg-verre-8 }
+  - { de: strasbourg-gaz-8, a: strasbourg-verre-8 }
+  - { de: strasbourg-carafe-8, a: strasbourg-boutique-8 }
   - { de: strasbourg-ble-9, a: strasbourg-pain-9 }
   - { de: strasbourg-pain-9, a: strasbourg-boutique-9 }
   - { de: bordeaux-boutique-1, a: bordeaux, distance: 1 }
@@ -2295,36 +2361,33 @@ liens:
   - { de: bordeaux-pain-2, a: bordeaux-boutique-2 }
   - { de: bordeaux-pain-2, a: bordeaux-boutique-4 }
   - { de: bordeaux-pain-2, a: bordeaux-boutique-6 }
-  - { de: bordeaux-soupe-3, a: bordeaux-boutique-1 }
-  - { de: bordeaux-legume-3, a: bordeaux-soupe-3 }
-  - { de: bordeaux-lait-3, a: bordeaux-soupe-3 }
-  - { de: bordeaux-soupe-3, a: bordeaux-boutique-3 }
-  - { de: bordeaux-soupe-3, a: bordeaux-boutique-5 }
-  - { de: bordeaux-soupe-4, a: bordeaux-boutique-2 }
-  - { de: bordeaux-legume-4, a: bordeaux-soupe-4 }
-  - { de: bordeaux-lait-4, a: bordeaux-soupe-4 }
-  - { de: bordeaux-soupe-4, a: bordeaux-boutique-4 }
-  - { de: bordeaux-soupe-4, a: bordeaux-boutique-6 }
-  - { de: bordeaux-carafe-5, a: bordeaux-boutique-1 }
-  - { de: bordeaux-carafe-5, a: bordeaux-boutique-3 }
-  - { de: bordeaux-verre-5, a: bordeaux-carafe-5 }
-  - { de: bordeaux-sable-5, a: bordeaux-verre-5 }
-  - { de: bordeaux-gaz-5, a: bordeaux-verre-5 }
-  - { de: bordeaux-carafe-5, a: bordeaux-boutique-5 }
-  - { de: bordeaux-carafe-6, a: bordeaux-boutique-2 }
-  - { de: bordeaux-carafe-6, a: bordeaux-boutique-4 }
-  - { de: bordeaux-verre-6, a: bordeaux-carafe-6 }
-  - { de: bordeaux-sable-6, a: bordeaux-verre-6 }
-  - { de: bordeaux-gaz-6, a: bordeaux-verre-6 }
-  - { de: bordeaux-carafe-6, a: bordeaux-boutique-6 }
-  - { de: bordeaux-papier-7, a: bordeaux-livre-7 }
-  - { de: bordeaux-bois-7, a: bordeaux-papier-7 }
-  - { de: bordeaux-livre-7, a: bordeaux-boutique-7 }
-  - { de: bordeaux-drap-8, a: bordeaux-chaussures-8 }
-  - { de: bordeaux-cuir-8, a: bordeaux-chaussures-8 }
-  - { de: bordeaux-laine-8, a: bordeaux-drap-8 }
-  - { de: bordeaux-peau-8, a: bordeaux-cuir-8 }
-  - { de: bordeaux-chaussures-8, a: bordeaux-boutique-8 }
+  - { de: bordeaux-jouet-3, a: bordeaux-boutique-1 }
+  - { de: bordeaux-plastique-3, a: bordeaux-jouet-3 }
+  - { de: bordeaux-petrole-3, a: bordeaux-plastique-3 }
+  - { de: bordeaux-jouet-3, a: bordeaux-boutique-3 }
+  - { de: bordeaux-jouet-3, a: bordeaux-boutique-5 }
+  - { de: bordeaux-jouet-4, a: bordeaux-boutique-2 }
+  - { de: bordeaux-plastique-4, a: bordeaux-jouet-4 }
+  - { de: bordeaux-petrole-4, a: bordeaux-plastique-4 }
+  - { de: bordeaux-jouet-4, a: bordeaux-boutique-4 }
+  - { de: bordeaux-jouet-4, a: bordeaux-boutique-6 }
+  - { de: bordeaux-soupe-5, a: bordeaux-boutique-1 }
+  - { de: bordeaux-soupe-5, a: bordeaux-boutique-3 }
+  - { de: bordeaux-legume-5, a: bordeaux-soupe-5 }
+  - { de: bordeaux-lait-5, a: bordeaux-soupe-5 }
+  - { de: bordeaux-soupe-5, a: bordeaux-boutique-5 }
+  - { de: bordeaux-soupe-6, a: bordeaux-boutique-2 }
+  - { de: bordeaux-soupe-6, a: bordeaux-boutique-4 }
+  - { de: bordeaux-legume-6, a: bordeaux-soupe-6 }
+  - { de: bordeaux-lait-6, a: bordeaux-soupe-6 }
+  - { de: bordeaux-soupe-6, a: bordeaux-boutique-6 }
+  - { de: bordeaux-verre-7, a: bordeaux-carafe-7 }
+  - { de: bordeaux-sable-7, a: bordeaux-verre-7 }
+  - { de: bordeaux-gaz-7, a: bordeaux-verre-7 }
+  - { de: bordeaux-carafe-7, a: bordeaux-boutique-7 }
+  - { de: bordeaux-papier-8, a: bordeaux-livre-8 }
+  - { de: bordeaux-bois-8, a: bordeaux-papier-8 }
+  - { de: bordeaux-livre-8, a: bordeaux-boutique-8 }
   - { de: bordeaux-ble-9, a: bordeaux-pain-9 }
   - { de: bordeaux-pain-9, a: bordeaux-boutique-9 }
   - { de: lille-boutique-1, a: lille, distance: 1 }
@@ -2507,7 +2570,6 @@ liens:
   - { de: le-havre-libre-2, a: le-havre, distance: 1 }
   - { de: le-havre-libre-3, a: le-havre, distance: 1 }
   - { de: le-havre-libre-4, a: le-havre, distance: 1 }
-  - { de: le-havre-libre-5, a: le-havre, distance: 1 }
   - { de: le-havre-ble-1, a: le-havre-pain-1 }
   - { de: le-havre-pain-1, a: le-havre-boutique-1 }
   - { de: le-havre-pain-1, a: le-havre-boutique-3 }
@@ -2516,34 +2578,35 @@ liens:
   - { de: le-havre-pain-2, a: le-havre-boutique-2 }
   - { de: le-havre-pain-2, a: le-havre-boutique-4 }
   - { de: le-havre-pain-2, a: le-havre-boutique-6 }
-  - { de: le-havre-fauteuil-3, a: le-havre-boutique-1 }
-  - { de: le-havre-planche-3, a: le-havre-fauteuil-3 }
-  - { de: le-havre-cuir-3, a: le-havre-fauteuil-3 }
-  - { de: le-havre-bois-3, a: le-havre-planche-3 }
-  - { de: le-havre-peau-3, a: le-havre-cuir-3 }
-  - { de: le-havre-fauteuil-3, a: le-havre-boutique-3 }
-  - { de: le-havre-fauteuil-3, a: le-havre-boutique-5 }
-  - { de: le-havre-fauteuil-4, a: le-havre-boutique-2 }
-  - { de: le-havre-planche-4, a: le-havre-fauteuil-4 }
-  - { de: le-havre-cuir-4, a: le-havre-fauteuil-4 }
-  - { de: le-havre-bois-4, a: le-havre-planche-4 }
-  - { de: le-havre-peau-4, a: le-havre-cuir-4 }
-  - { de: le-havre-fauteuil-4, a: le-havre-boutique-4 }
-  - { de: le-havre-fauteuil-4, a: le-havre-boutique-6 }
-  - { de: le-havre-fromage-5, a: le-havre-boutique-1 }
-  - { de: le-havre-fromage-5, a: le-havre-boutique-3 }
-  - { de: le-havre-lait-5, a: le-havre-fromage-5 }
-  - { de: le-havre-fromage-5, a: le-havre-boutique-5 }
-  - { de: le-havre-fromage-6, a: le-havre-boutique-2 }
-  - { de: le-havre-fromage-6, a: le-havre-boutique-4 }
-  - { de: le-havre-lait-6, a: le-havre-fromage-6 }
-  - { de: le-havre-fromage-6, a: le-havre-boutique-6 }
-  - { de: le-havre-argile-7, a: le-havre-vaisselle-7 }
-  - { de: le-havre-gaz-7, a: le-havre-vaisselle-7 }
-  - { de: le-havre-vaisselle-7, a: le-havre-boutique-7 }
-  - { de: le-havre-ble-8, a: le-havre-brioche-8 }
-  - { de: le-havre-lait-8, a: le-havre-brioche-8 }
-  - { de: le-havre-brioche-8, a: le-havre-boutique-8 }
+  - { de: le-havre-jouet-3, a: le-havre-boutique-1 }
+  - { de: le-havre-plastique-3, a: le-havre-jouet-3 }
+  - { de: le-havre-petrole-3, a: le-havre-plastique-3 }
+  - { de: le-havre-jouet-3, a: le-havre-boutique-3 }
+  - { de: le-havre-jouet-3, a: le-havre-boutique-5 }
+  - { de: le-havre-jouet-4, a: le-havre-boutique-2 }
+  - { de: le-havre-plastique-4, a: le-havre-jouet-4 }
+  - { de: le-havre-petrole-4, a: le-havre-plastique-4 }
+  - { de: le-havre-jouet-4, a: le-havre-boutique-4 }
+  - { de: le-havre-jouet-4, a: le-havre-boutique-6 }
+  - { de: le-havre-fauteuil-5, a: le-havre-boutique-1 }
+  - { de: le-havre-fauteuil-5, a: le-havre-boutique-3 }
+  - { de: le-havre-planche-5, a: le-havre-fauteuil-5 }
+  - { de: le-havre-cuir-5, a: le-havre-fauteuil-5 }
+  - { de: le-havre-bois-5, a: le-havre-planche-5 }
+  - { de: le-havre-peau-5, a: le-havre-cuir-5 }
+  - { de: le-havre-fauteuil-5, a: le-havre-boutique-5 }
+  - { de: le-havre-fauteuil-6, a: le-havre-boutique-2 }
+  - { de: le-havre-fauteuil-6, a: le-havre-boutique-4 }
+  - { de: le-havre-planche-6, a: le-havre-fauteuil-6 }
+  - { de: le-havre-cuir-6, a: le-havre-fauteuil-6 }
+  - { de: le-havre-bois-6, a: le-havre-planche-6 }
+  - { de: le-havre-peau-6, a: le-havre-cuir-6 }
+  - { de: le-havre-fauteuil-6, a: le-havre-boutique-6 }
+  - { de: le-havre-lait-7, a: le-havre-fromage-7 }
+  - { de: le-havre-fromage-7, a: le-havre-boutique-7 }
+  - { de: le-havre-argile-8, a: le-havre-vaisselle-8 }
+  - { de: le-havre-gaz-8, a: le-havre-vaisselle-8 }
+  - { de: le-havre-vaisselle-8, a: le-havre-boutique-8 }
   - { de: le-havre-ble-9, a: le-havre-pain-9 }
   - { de: le-havre-pain-9, a: le-havre-boutique-9 }
   - { de: dijon-boutique-1, a: dijon, distance: 1 }
@@ -2721,40 +2784,53 @@ liens:
   - { de: clermont-ferrand-pain-2, a: clermont-ferrand-boutique-2 }
   - { de: clermont-ferrand-pain-2, a: clermont-ferrand-boutique-4 }
   - { de: clermont-ferrand-pain-2, a: clermont-ferrand-boutique-6 }
-  - { de: clermont-ferrand-confiture-3, a: clermont-ferrand-boutique-1 }
-  - { de: clermont-ferrand-sucre-3, a: clermont-ferrand-confiture-3 }
-  - { de: clermont-ferrand-verre-3, a: clermont-ferrand-confiture-3 }
-  - { de: clermont-ferrand-betterave-3, a: clermont-ferrand-sucre-3 }
+  - { de: clermont-ferrand-lampe-3, a: clermont-ferrand-boutique-1 }
+  - { de: clermont-ferrand-batterie-3, a: clermont-ferrand-lampe-3 }
+  - { de: clermont-ferrand-verre-3, a: clermont-ferrand-lampe-3 }
+  - { de: clermont-ferrand-acier-3, a: clermont-ferrand-lampe-3 }
+  - { de: clermont-ferrand-acier-3, a: clermont-ferrand-batterie-3 }
   - { de: clermont-ferrand-sable-3, a: clermont-ferrand-verre-3 }
-  - { de: clermont-ferrand-fruit-3, a: clermont-ferrand-confiture-3 }
+  - { de: clermont-ferrand-fer-3, a: clermont-ferrand-acier-3 }
   - { de: clermont-ferrand-gaz-3, a: clermont-ferrand-verre-3 }
-  - { de: clermont-ferrand-confiture-3, a: clermont-ferrand-boutique-3 }
-  - { de: clermont-ferrand-confiture-3, a: clermont-ferrand-boutique-5 }
-  - { de: clermont-ferrand-confiture-4, a: clermont-ferrand-boutique-2 }
-  - { de: clermont-ferrand-sucre-4, a: clermont-ferrand-confiture-4 }
-  - { de: clermont-ferrand-verre-4, a: clermont-ferrand-confiture-4 }
-  - { de: clermont-ferrand-betterave-4, a: clermont-ferrand-sucre-4 }
+  - { de: clermont-ferrand-gaz-3, a: clermont-ferrand-acier-3 }
+  - { de: clermont-ferrand-lithium-3, a: clermont-ferrand-batterie-3 }
+  - { de: clermont-ferrand-lampe-3, a: clermont-ferrand-boutique-3 }
+  - { de: clermont-ferrand-lampe-3, a: clermont-ferrand-boutique-5 }
+  - { de: clermont-ferrand-lampe-4, a: clermont-ferrand-boutique-2 }
+  - { de: clermont-ferrand-batterie-4, a: clermont-ferrand-lampe-4 }
+  - { de: clermont-ferrand-verre-4, a: clermont-ferrand-lampe-4 }
+  - { de: clermont-ferrand-acier-4, a: clermont-ferrand-lampe-4 }
+  - { de: clermont-ferrand-acier-4, a: clermont-ferrand-batterie-4 }
   - { de: clermont-ferrand-sable-4, a: clermont-ferrand-verre-4 }
-  - { de: clermont-ferrand-fruit-4, a: clermont-ferrand-confiture-4 }
+  - { de: clermont-ferrand-fer-4, a: clermont-ferrand-acier-4 }
   - { de: clermont-ferrand-gaz-4, a: clermont-ferrand-verre-4 }
-  - { de: clermont-ferrand-confiture-4, a: clermont-ferrand-boutique-4 }
-  - { de: clermont-ferrand-confiture-4, a: clermont-ferrand-boutique-6 }
-  - { de: clermont-ferrand-vin-5, a: clermont-ferrand-boutique-1 }
-  - { de: clermont-ferrand-vin-5, a: clermont-ferrand-boutique-3 }
-  - { de: clermont-ferrand-raisin-5, a: clermont-ferrand-vin-5 }
-  - { de: clermont-ferrand-vin-5, a: clermont-ferrand-boutique-5 }
-  - { de: clermont-ferrand-vin-6, a: clermont-ferrand-boutique-2 }
-  - { de: clermont-ferrand-vin-6, a: clermont-ferrand-boutique-4 }
-  - { de: clermont-ferrand-raisin-6, a: clermont-ferrand-vin-6 }
-  - { de: clermont-ferrand-vin-6, a: clermont-ferrand-boutique-6 }
-  - { de: clermont-ferrand-planche-7, a: clermont-ferrand-meuble-7 }
-  - { de: clermont-ferrand-bois-7, a: clermont-ferrand-planche-7 }
-  - { de: clermont-ferrand-meuble-7, a: clermont-ferrand-boutique-7 }
-  - { de: clermont-ferrand-sucre-8, a: clermont-ferrand-biscuit-8 }
-  - { de: clermont-ferrand-ble-8, a: clermont-ferrand-biscuit-8 }
-  - { de: clermont-ferrand-betterave-8, a: clermont-ferrand-sucre-8 }
-  - { de: clermont-ferrand-lait-8, a: clermont-ferrand-biscuit-8 }
-  - { de: clermont-ferrand-biscuit-8, a: clermont-ferrand-boutique-8 }
+  - { de: clermont-ferrand-gaz-4, a: clermont-ferrand-acier-4 }
+  - { de: clermont-ferrand-lithium-4, a: clermont-ferrand-batterie-4 }
+  - { de: clermont-ferrand-lampe-4, a: clermont-ferrand-boutique-4 }
+  - { de: clermont-ferrand-lampe-4, a: clermont-ferrand-boutique-6 }
+  - { de: clermont-ferrand-confiture-5, a: clermont-ferrand-boutique-1 }
+  - { de: clermont-ferrand-confiture-5, a: clermont-ferrand-boutique-3 }
+  - { de: clermont-ferrand-sucre-5, a: clermont-ferrand-confiture-5 }
+  - { de: clermont-ferrand-verre-5, a: clermont-ferrand-confiture-5 }
+  - { de: clermont-ferrand-betterave-5, a: clermont-ferrand-sucre-5 }
+  - { de: clermont-ferrand-sable-5, a: clermont-ferrand-verre-5 }
+  - { de: clermont-ferrand-fruit-5, a: clermont-ferrand-confiture-5 }
+  - { de: clermont-ferrand-gaz-5, a: clermont-ferrand-verre-5 }
+  - { de: clermont-ferrand-confiture-5, a: clermont-ferrand-boutique-5 }
+  - { de: clermont-ferrand-confiture-6, a: clermont-ferrand-boutique-2 }
+  - { de: clermont-ferrand-confiture-6, a: clermont-ferrand-boutique-4 }
+  - { de: clermont-ferrand-sucre-6, a: clermont-ferrand-confiture-6 }
+  - { de: clermont-ferrand-verre-6, a: clermont-ferrand-confiture-6 }
+  - { de: clermont-ferrand-betterave-6, a: clermont-ferrand-sucre-6 }
+  - { de: clermont-ferrand-sable-6, a: clermont-ferrand-verre-6 }
+  - { de: clermont-ferrand-fruit-6, a: clermont-ferrand-confiture-6 }
+  - { de: clermont-ferrand-gaz-6, a: clermont-ferrand-verre-6 }
+  - { de: clermont-ferrand-confiture-6, a: clermont-ferrand-boutique-6 }
+  - { de: clermont-ferrand-raisin-7, a: clermont-ferrand-vin-7 }
+  - { de: clermont-ferrand-vin-7, a: clermont-ferrand-boutique-7 }
+  - { de: clermont-ferrand-planche-8, a: clermont-ferrand-meuble-8 }
+  - { de: clermont-ferrand-bois-8, a: clermont-ferrand-planche-8 }
+  - { de: clermont-ferrand-meuble-8, a: clermont-ferrand-boutique-8 }
   - { de: clermont-ferrand-ble-9, a: clermont-ferrand-pain-9 }
   - { de: clermont-ferrand-pain-9, a: clermont-ferrand-boutique-9 }
   - { de: le-mans-boutique-1, a: le-mans, distance: 1 }
@@ -2817,6 +2893,7 @@ liens:
   - { de: brest-libre-2, a: brest, distance: 1 }
   - { de: brest-libre-3, a: brest, distance: 1 }
   - { de: brest-libre-4, a: brest, distance: 1 }
+  - { de: brest-libre-5, a: brest, distance: 1 }
   - { de: brest-ble-1, a: brest-pain-1 }
   - { de: brest-pain-1, a: brest-boutique-1 }
   - { de: brest-pain-1, a: brest-boutique-3 }
@@ -2825,36 +2902,48 @@ liens:
   - { de: brest-pain-2, a: brest-boutique-2 }
   - { de: brest-pain-2, a: brest-boutique-4 }
   - { de: brest-pain-2, a: brest-boutique-6 }
-  - { de: brest-meuble-3, a: brest-boutique-1 }
-  - { de: brest-planche-3, a: brest-meuble-3 }
-  - { de: brest-bois-3, a: brest-planche-3 }
-  - { de: brest-meuble-3, a: brest-boutique-3 }
-  - { de: brest-meuble-3, a: brest-boutique-5 }
-  - { de: brest-meuble-4, a: brest-boutique-2 }
-  - { de: brest-planche-4, a: brest-meuble-4 }
-  - { de: brest-bois-4, a: brest-planche-4 }
-  - { de: brest-meuble-4, a: brest-boutique-4 }
-  - { de: brest-meuble-4, a: brest-boutique-6 }
-  - { de: brest-biscuit-5, a: brest-boutique-1 }
-  - { de: brest-biscuit-5, a: brest-boutique-3 }
-  - { de: brest-sucre-5, a: brest-biscuit-5 }
-  - { de: brest-ble-5, a: brest-biscuit-5 }
-  - { de: brest-betterave-5, a: brest-sucre-5 }
-  - { de: brest-lait-5, a: brest-biscuit-5 }
-  - { de: brest-biscuit-5, a: brest-boutique-5 }
-  - { de: brest-biscuit-6, a: brest-boutique-2 }
-  - { de: brest-biscuit-6, a: brest-boutique-4 }
-  - { de: brest-sucre-6, a: brest-biscuit-6 }
-  - { de: brest-ble-6, a: brest-biscuit-6 }
-  - { de: brest-betterave-6, a: brest-sucre-6 }
-  - { de: brest-lait-6, a: brest-biscuit-6 }
-  - { de: brest-biscuit-6, a: brest-boutique-6 }
-  - { de: brest-laine-7, a: brest-drap-7 }
-  - { de: brest-drap-7, a: brest-manteau-7 }
-  - { de: brest-manteau-7, a: brest-boutique-7 }
-  - { de: brest-legume-8, a: brest-soupe-8 }
-  - { de: brest-lait-8, a: brest-soupe-8 }
-  - { de: brest-soupe-8, a: brest-boutique-8 }
+  - { de: brest-lampe-3, a: brest-boutique-1 }
+  - { de: brest-batterie-3, a: brest-lampe-3 }
+  - { de: brest-verre-3, a: brest-lampe-3 }
+  - { de: brest-acier-3, a: brest-lampe-3 }
+  - { de: brest-acier-3, a: brest-batterie-3 }
+  - { de: brest-sable-3, a: brest-verre-3 }
+  - { de: brest-fer-3, a: brest-acier-3 }
+  - { de: brest-gaz-3, a: brest-verre-3 }
+  - { de: brest-gaz-3, a: brest-acier-3 }
+  - { de: brest-lithium-3, a: brest-batterie-3 }
+  - { de: brest-lampe-3, a: brest-boutique-3 }
+  - { de: brest-lampe-3, a: brest-boutique-5 }
+  - { de: brest-lampe-4, a: brest-boutique-2 }
+  - { de: brest-batterie-4, a: brest-lampe-4 }
+  - { de: brest-verre-4, a: brest-lampe-4 }
+  - { de: brest-acier-4, a: brest-lampe-4 }
+  - { de: brest-acier-4, a: brest-batterie-4 }
+  - { de: brest-sable-4, a: brest-verre-4 }
+  - { de: brest-fer-4, a: brest-acier-4 }
+  - { de: brest-gaz-4, a: brest-verre-4 }
+  - { de: brest-gaz-4, a: brest-acier-4 }
+  - { de: brest-lithium-4, a: brest-batterie-4 }
+  - { de: brest-lampe-4, a: brest-boutique-4 }
+  - { de: brest-lampe-4, a: brest-boutique-6 }
+  - { de: brest-meuble-5, a: brest-boutique-1 }
+  - { de: brest-meuble-5, a: brest-boutique-3 }
+  - { de: brest-planche-5, a: brest-meuble-5 }
+  - { de: brest-bois-5, a: brest-planche-5 }
+  - { de: brest-meuble-5, a: brest-boutique-5 }
+  - { de: brest-meuble-6, a: brest-boutique-2 }
+  - { de: brest-meuble-6, a: brest-boutique-4 }
+  - { de: brest-planche-6, a: brest-meuble-6 }
+  - { de: brest-bois-6, a: brest-planche-6 }
+  - { de: brest-meuble-6, a: brest-boutique-6 }
+  - { de: brest-sucre-7, a: brest-biscuit-7 }
+  - { de: brest-ble-7, a: brest-biscuit-7 }
+  - { de: brest-betterave-7, a: brest-sucre-7 }
+  - { de: brest-lait-7, a: brest-biscuit-7 }
+  - { de: brest-biscuit-7, a: brest-boutique-7 }
+  - { de: brest-laine-8, a: brest-drap-8 }
+  - { de: brest-drap-8, a: brest-manteau-8 }
+  - { de: brest-manteau-8, a: brest-boutique-8 }
   - { de: brest-ble-9, a: brest-pain-9 }
   - { de: brest-pain-9, a: brest-boutique-9 }
   - { de: tours-boutique-1, a: tours, distance: 1 }
@@ -3074,6 +3163,7 @@ liens:
   - { de: metz-libre-2, a: metz, distance: 1 }
   - { de: metz-libre-3, a: metz, distance: 1 }
   - { de: metz-libre-4, a: metz, distance: 1 }
+  - { de: metz-libre-5, a: metz, distance: 1 }
   - { de: metz-ble-1, a: metz-pain-1 }
   - { de: metz-pain-1, a: metz-boutique-1 }
   - { de: metz-pain-1, a: metz-boutique-3 }
@@ -3082,37 +3172,42 @@ liens:
   - { de: metz-pain-2, a: metz-boutique-2 }
   - { de: metz-pain-2, a: metz-boutique-4 }
   - { de: metz-pain-2, a: metz-boutique-6 }
-  - { de: metz-livre-3, a: metz-boutique-1 }
-  - { de: metz-papier-3, a: metz-livre-3 }
-  - { de: metz-bois-3, a: metz-papier-3 }
-  - { de: metz-livre-3, a: metz-boutique-3 }
-  - { de: metz-livre-3, a: metz-boutique-5 }
-  - { de: metz-livre-4, a: metz-boutique-2 }
-  - { de: metz-papier-4, a: metz-livre-4 }
-  - { de: metz-bois-4, a: metz-papier-4 }
-  - { de: metz-livre-4, a: metz-boutique-4 }
-  - { de: metz-livre-4, a: metz-boutique-6 }
-  - { de: metz-chaussures-5, a: metz-boutique-1 }
-  - { de: metz-chaussures-5, a: metz-boutique-3 }
-  - { de: metz-drap-5, a: metz-chaussures-5 }
-  - { de: metz-cuir-5, a: metz-chaussures-5 }
-  - { de: metz-laine-5, a: metz-drap-5 }
-  - { de: metz-peau-5, a: metz-cuir-5 }
-  - { de: metz-chaussures-5, a: metz-boutique-5 }
-  - { de: metz-chaussures-6, a: metz-boutique-2 }
-  - { de: metz-chaussures-6, a: metz-boutique-4 }
-  - { de: metz-drap-6, a: metz-chaussures-6 }
-  - { de: metz-cuir-6, a: metz-chaussures-6 }
-  - { de: metz-laine-6, a: metz-drap-6 }
-  - { de: metz-peau-6, a: metz-cuir-6 }
-  - { de: metz-chaussures-6, a: metz-boutique-6 }
-  - { de: metz-planche-7, a: metz-fauteuil-7 }
-  - { de: metz-cuir-7, a: metz-fauteuil-7 }
-  - { de: metz-bois-7, a: metz-planche-7 }
+  - { de: metz-outils-3, a: metz-boutique-1 }
+  - { de: metz-acier-3, a: metz-outils-3 }
+  - { de: metz-planche-3, a: metz-outils-3 }
+  - { de: metz-fer-3, a: metz-acier-3 }
+  - { de: metz-bois-3, a: metz-planche-3 }
+  - { de: metz-gaz-3, a: metz-acier-3 }
+  - { de: metz-outils-3, a: metz-boutique-3 }
+  - { de: metz-outils-3, a: metz-boutique-5 }
+  - { de: metz-outils-4, a: metz-boutique-2 }
+  - { de: metz-acier-4, a: metz-outils-4 }
+  - { de: metz-planche-4, a: metz-outils-4 }
+  - { de: metz-fer-4, a: metz-acier-4 }
+  - { de: metz-bois-4, a: metz-planche-4 }
+  - { de: metz-gaz-4, a: metz-acier-4 }
+  - { de: metz-outils-4, a: metz-boutique-4 }
+  - { de: metz-outils-4, a: metz-boutique-6 }
+  - { de: metz-livre-5, a: metz-boutique-1 }
+  - { de: metz-livre-5, a: metz-boutique-3 }
+  - { de: metz-papier-5, a: metz-livre-5 }
+  - { de: metz-bois-5, a: metz-papier-5 }
+  - { de: metz-livre-5, a: metz-boutique-5 }
+  - { de: metz-livre-6, a: metz-boutique-2 }
+  - { de: metz-livre-6, a: metz-boutique-4 }
+  - { de: metz-papier-6, a: metz-livre-6 }
+  - { de: metz-bois-6, a: metz-papier-6 }
+  - { de: metz-livre-6, a: metz-boutique-6 }
+  - { de: metz-drap-7, a: metz-chaussures-7 }
+  - { de: metz-cuir-7, a: metz-chaussures-7 }
+  - { de: metz-laine-7, a: metz-drap-7 }
   - { de: metz-peau-7, a: metz-cuir-7 }
-  - { de: metz-fauteuil-7, a: metz-boutique-7 }
-  - { de: metz-lait-8, a: metz-fromage-8 }
-  - { de: metz-fromage-8, a: metz-boutique-8 }
+  - { de: metz-chaussures-7, a: metz-boutique-7 }
+  - { de: metz-planche-8, a: metz-fauteuil-8 }
+  - { de: metz-cuir-8, a: metz-fauteuil-8 }
+  - { de: metz-bois-8, a: metz-planche-8 }
+  - { de: metz-peau-8, a: metz-cuir-8 }
+  - { de: metz-fauteuil-8, a: metz-boutique-8 }
   - { de: metz-ble-9, a: metz-pain-9 }
   - { de: metz-pain-9, a: metz-boutique-9 }
   - { de: perpignan-boutique-1, a: perpignan, distance: 1 }
@@ -3137,39 +3232,43 @@ liens:
   - { de: perpignan-pain-2, a: perpignan-boutique-2 }
   - { de: perpignan-pain-2, a: perpignan-boutique-4 }
   - { de: perpignan-pain-2, a: perpignan-boutique-6 }
-  - { de: perpignan-chaussures-3, a: perpignan-boutique-1 }
-  - { de: perpignan-drap-3, a: perpignan-chaussures-3 }
-  - { de: perpignan-cuir-3, a: perpignan-chaussures-3 }
-  - { de: perpignan-laine-3, a: perpignan-drap-3 }
-  - { de: perpignan-peau-3, a: perpignan-cuir-3 }
-  - { de: perpignan-chaussures-3, a: perpignan-boutique-3 }
-  - { de: perpignan-chaussures-3, a: perpignan-boutique-5 }
-  - { de: perpignan-chaussures-4, a: perpignan-boutique-2 }
-  - { de: perpignan-drap-4, a: perpignan-chaussures-4 }
-  - { de: perpignan-cuir-4, a: perpignan-chaussures-4 }
-  - { de: perpignan-laine-4, a: perpignan-drap-4 }
-  - { de: perpignan-peau-4, a: perpignan-cuir-4 }
-  - { de: perpignan-chaussures-4, a: perpignan-boutique-4 }
-  - { de: perpignan-chaussures-4, a: perpignan-boutique-6 }
-  - { de: perpignan-fauteuil-5, a: perpignan-boutique-1 }
-  - { de: perpignan-fauteuil-5, a: perpignan-boutique-3 }
-  - { de: perpignan-planche-5, a: perpignan-fauteuil-5 }
-  - { de: perpignan-cuir-5, a: perpignan-fauteuil-5 }
-  - { de: perpignan-bois-5, a: perpignan-planche-5 }
+  - { de: perpignan-outils-3, a: perpignan-boutique-1 }
+  - { de: perpignan-acier-3, a: perpignan-outils-3 }
+  - { de: perpignan-planche-3, a: perpignan-outils-3 }
+  - { de: perpignan-fer-3, a: perpignan-acier-3 }
+  - { de: perpignan-bois-3, a: perpignan-planche-3 }
+  - { de: perpignan-gaz-3, a: perpignan-acier-3 }
+  - { de: perpignan-outils-3, a: perpignan-boutique-3 }
+  - { de: perpignan-outils-3, a: perpignan-boutique-5 }
+  - { de: perpignan-outils-4, a: perpignan-boutique-2 }
+  - { de: perpignan-acier-4, a: perpignan-outils-4 }
+  - { de: perpignan-planche-4, a: perpignan-outils-4 }
+  - { de: perpignan-fer-4, a: perpignan-acier-4 }
+  - { de: perpignan-bois-4, a: perpignan-planche-4 }
+  - { de: perpignan-gaz-4, a: perpignan-acier-4 }
+  - { de: perpignan-outils-4, a: perpignan-boutique-4 }
+  - { de: perpignan-outils-4, a: perpignan-boutique-6 }
+  - { de: perpignan-chaussures-5, a: perpignan-boutique-1 }
+  - { de: perpignan-chaussures-5, a: perpignan-boutique-3 }
+  - { de: perpignan-drap-5, a: perpignan-chaussures-5 }
+  - { de: perpignan-cuir-5, a: perpignan-chaussures-5 }
+  - { de: perpignan-laine-5, a: perpignan-drap-5 }
   - { de: perpignan-peau-5, a: perpignan-cuir-5 }
-  - { de: perpignan-fauteuil-5, a: perpignan-boutique-5 }
-  - { de: perpignan-fauteuil-6, a: perpignan-boutique-2 }
-  - { de: perpignan-fauteuil-6, a: perpignan-boutique-4 }
-  - { de: perpignan-planche-6, a: perpignan-fauteuil-6 }
-  - { de: perpignan-cuir-6, a: perpignan-fauteuil-6 }
-  - { de: perpignan-bois-6, a: perpignan-planche-6 }
+  - { de: perpignan-chaussures-5, a: perpignan-boutique-5 }
+  - { de: perpignan-chaussures-6, a: perpignan-boutique-2 }
+  - { de: perpignan-chaussures-6, a: perpignan-boutique-4 }
+  - { de: perpignan-drap-6, a: perpignan-chaussures-6 }
+  - { de: perpignan-cuir-6, a: perpignan-chaussures-6 }
+  - { de: perpignan-laine-6, a: perpignan-drap-6 }
   - { de: perpignan-peau-6, a: perpignan-cuir-6 }
-  - { de: perpignan-fauteuil-6, a: perpignan-boutique-6 }
-  - { de: perpignan-lait-7, a: perpignan-fromage-7 }
-  - { de: perpignan-fromage-7, a: perpignan-boutique-7 }
-  - { de: perpignan-argile-8, a: perpignan-vaisselle-8 }
-  - { de: perpignan-gaz-8, a: perpignan-vaisselle-8 }
-  - { de: perpignan-vaisselle-8, a: perpignan-boutique-8 }
+  - { de: perpignan-chaussures-6, a: perpignan-boutique-6 }
+  - { de: perpignan-planche-7, a: perpignan-fauteuil-7 }
+  - { de: perpignan-cuir-7, a: perpignan-fauteuil-7 }
+  - { de: perpignan-bois-7, a: perpignan-planche-7 }
+  - { de: perpignan-peau-7, a: perpignan-cuir-7 }
+  - { de: perpignan-fauteuil-7, a: perpignan-boutique-7 }
+  - { de: perpignan-lait-8, a: perpignan-fromage-8 }
+  - { de: perpignan-fromage-8, a: perpignan-boutique-8 }
   - { de: perpignan-ble-9, a: perpignan-pain-9 }
   - { de: perpignan-pain-9, a: perpignan-boutique-9 }
   - { de: besancon-boutique-1, a: besancon, distance: 1 }
@@ -3395,7 +3494,6 @@ liens:
   - { de: avignon-libre-2, a: avignon, distance: 1 }
   - { de: avignon-libre-3, a: avignon, distance: 1 }
   - { de: avignon-libre-4, a: avignon, distance: 1 }
-  - { de: avignon-libre-5, a: avignon, distance: 1 }
   - { de: avignon-ble-1, a: avignon-pain-1 }
   - { de: avignon-pain-1, a: avignon-boutique-1 }
   - { de: avignon-pain-1, a: avignon-boutique-3 }
@@ -3404,40 +3502,39 @@ liens:
   - { de: avignon-pain-2, a: avignon-boutique-2 }
   - { de: avignon-pain-2, a: avignon-boutique-4 }
   - { de: avignon-pain-2, a: avignon-boutique-6 }
-  - { de: avignon-confiture-3, a: avignon-boutique-1 }
-  - { de: avignon-sucre-3, a: avignon-confiture-3 }
-  - { de: avignon-verre-3, a: avignon-confiture-3 }
-  - { de: avignon-betterave-3, a: avignon-sucre-3 }
-  - { de: avignon-sable-3, a: avignon-verre-3 }
-  - { de: avignon-fruit-3, a: avignon-confiture-3 }
-  - { de: avignon-gaz-3, a: avignon-verre-3 }
-  - { de: avignon-confiture-3, a: avignon-boutique-3 }
-  - { de: avignon-confiture-3, a: avignon-boutique-5 }
-  - { de: avignon-confiture-4, a: avignon-boutique-2 }
-  - { de: avignon-sucre-4, a: avignon-confiture-4 }
-  - { de: avignon-verre-4, a: avignon-confiture-4 }
-  - { de: avignon-betterave-4, a: avignon-sucre-4 }
-  - { de: avignon-sable-4, a: avignon-verre-4 }
-  - { de: avignon-fruit-4, a: avignon-confiture-4 }
-  - { de: avignon-gaz-4, a: avignon-verre-4 }
-  - { de: avignon-confiture-4, a: avignon-boutique-4 }
-  - { de: avignon-confiture-4, a: avignon-boutique-6 }
-  - { de: avignon-vin-5, a: avignon-boutique-1 }
-  - { de: avignon-vin-5, a: avignon-boutique-3 }
-  - { de: avignon-raisin-5, a: avignon-vin-5 }
-  - { de: avignon-vin-5, a: avignon-boutique-5 }
-  - { de: avignon-vin-6, a: avignon-boutique-2 }
-  - { de: avignon-vin-6, a: avignon-boutique-4 }
-  - { de: avignon-raisin-6, a: avignon-vin-6 }
-  - { de: avignon-vin-6, a: avignon-boutique-6 }
-  - { de: avignon-planche-7, a: avignon-meuble-7 }
-  - { de: avignon-bois-7, a: avignon-planche-7 }
-  - { de: avignon-meuble-7, a: avignon-boutique-7 }
-  - { de: avignon-sucre-8, a: avignon-biscuit-8 }
-  - { de: avignon-ble-8, a: avignon-biscuit-8 }
-  - { de: avignon-betterave-8, a: avignon-sucre-8 }
-  - { de: avignon-lait-8, a: avignon-biscuit-8 }
-  - { de: avignon-biscuit-8, a: avignon-boutique-8 }
+  - { de: avignon-jouet-3, a: avignon-boutique-1 }
+  - { de: avignon-plastique-3, a: avignon-jouet-3 }
+  - { de: avignon-petrole-3, a: avignon-plastique-3 }
+  - { de: avignon-jouet-3, a: avignon-boutique-3 }
+  - { de: avignon-jouet-3, a: avignon-boutique-5 }
+  - { de: avignon-jouet-4, a: avignon-boutique-2 }
+  - { de: avignon-plastique-4, a: avignon-jouet-4 }
+  - { de: avignon-petrole-4, a: avignon-plastique-4 }
+  - { de: avignon-jouet-4, a: avignon-boutique-4 }
+  - { de: avignon-jouet-4, a: avignon-boutique-6 }
+  - { de: avignon-confiture-5, a: avignon-boutique-1 }
+  - { de: avignon-confiture-5, a: avignon-boutique-3 }
+  - { de: avignon-sucre-5, a: avignon-confiture-5 }
+  - { de: avignon-verre-5, a: avignon-confiture-5 }
+  - { de: avignon-betterave-5, a: avignon-sucre-5 }
+  - { de: avignon-sable-5, a: avignon-verre-5 }
+  - { de: avignon-fruit-5, a: avignon-confiture-5 }
+  - { de: avignon-gaz-5, a: avignon-verre-5 }
+  - { de: avignon-confiture-5, a: avignon-boutique-5 }
+  - { de: avignon-confiture-6, a: avignon-boutique-2 }
+  - { de: avignon-confiture-6, a: avignon-boutique-4 }
+  - { de: avignon-sucre-6, a: avignon-confiture-6 }
+  - { de: avignon-verre-6, a: avignon-confiture-6 }
+  - { de: avignon-betterave-6, a: avignon-sucre-6 }
+  - { de: avignon-sable-6, a: avignon-verre-6 }
+  - { de: avignon-fruit-6, a: avignon-confiture-6 }
+  - { de: avignon-gaz-6, a: avignon-verre-6 }
+  - { de: avignon-confiture-6, a: avignon-boutique-6 }
+  - { de: avignon-raisin-7, a: avignon-vin-7 }
+  - { de: avignon-vin-7, a: avignon-boutique-7 }
+  - { de: avignon-planche-8, a: avignon-meuble-8 }
+  - { de: avignon-bois-8, a: avignon-planche-8 }
+  - { de: avignon-meuble-8, a: avignon-boutique-8 }
   - { de: avignon-ble-9, a: avignon-pain-9 }
   - { de: avignon-pain-9, a: avignon-boutique-9 }
   - { de: poitiers-boutique-1, a: poitiers, distance: 1 }
@@ -3659,6 +3756,7 @@ liens:
   - { de: cherbourg-en-cotentin-libre-2, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-libre-3, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-libre-4, a: cherbourg-en-cotentin, distance: 1 }
+  - { de: cherbourg-en-cotentin-libre-5, a: cherbourg-en-cotentin, distance: 1 }
   - { de: cherbourg-en-cotentin-ble-1, a: cherbourg-en-cotentin-pain-1 }
   - { de: cherbourg-en-cotentin-pain-1, a: cherbourg-en-cotentin-boutique-1 }
   - { de: cherbourg-en-cotentin-pain-1, a: cherbourg-en-cotentin-boutique-3 }
@@ -3667,36 +3765,39 @@ liens:
   - { de: cherbourg-en-cotentin-pain-2, a: cherbourg-en-cotentin-boutique-2 }
   - { de: cherbourg-en-cotentin-pain-2, a: cherbourg-en-cotentin-boutique-4 }
   - { de: cherbourg-en-cotentin-pain-2, a: cherbourg-en-cotentin-boutique-6 }
-  - { de: cherbourg-en-cotentin-soupe-3, a: cherbourg-en-cotentin-boutique-1 }
-  - { de: cherbourg-en-cotentin-legume-3, a: cherbourg-en-cotentin-soupe-3 }
-  - { de: cherbourg-en-cotentin-lait-3, a: cherbourg-en-cotentin-soupe-3 }
-  - { de: cherbourg-en-cotentin-soupe-3, a: cherbourg-en-cotentin-boutique-3 }
-  - { de: cherbourg-en-cotentin-soupe-3, a: cherbourg-en-cotentin-boutique-5 }
-  - { de: cherbourg-en-cotentin-soupe-4, a: cherbourg-en-cotentin-boutique-2 }
-  - { de: cherbourg-en-cotentin-legume-4, a: cherbourg-en-cotentin-soupe-4 }
-  - { de: cherbourg-en-cotentin-lait-4, a: cherbourg-en-cotentin-soupe-4 }
-  - { de: cherbourg-en-cotentin-soupe-4, a: cherbourg-en-cotentin-boutique-4 }
-  - { de: cherbourg-en-cotentin-soupe-4, a: cherbourg-en-cotentin-boutique-6 }
-  - { de: cherbourg-en-cotentin-carafe-5, a: cherbourg-en-cotentin-boutique-1 }
-  - { de: cherbourg-en-cotentin-carafe-5, a: cherbourg-en-cotentin-boutique-3 }
-  - { de: cherbourg-en-cotentin-verre-5, a: cherbourg-en-cotentin-carafe-5 }
-  - { de: cherbourg-en-cotentin-sable-5, a: cherbourg-en-cotentin-verre-5 }
-  - { de: cherbourg-en-cotentin-gaz-5, a: cherbourg-en-cotentin-verre-5 }
-  - { de: cherbourg-en-cotentin-carafe-5, a: cherbourg-en-cotentin-boutique-5 }
-  - { de: cherbourg-en-cotentin-carafe-6, a: cherbourg-en-cotentin-boutique-2 }
-  - { de: cherbourg-en-cotentin-carafe-6, a: cherbourg-en-cotentin-boutique-4 }
-  - { de: cherbourg-en-cotentin-verre-6, a: cherbourg-en-cotentin-carafe-6 }
-  - { de: cherbourg-en-cotentin-sable-6, a: cherbourg-en-cotentin-verre-6 }
-  - { de: cherbourg-en-cotentin-gaz-6, a: cherbourg-en-cotentin-verre-6 }
-  - { de: cherbourg-en-cotentin-carafe-6, a: cherbourg-en-cotentin-boutique-6 }
-  - { de: cherbourg-en-cotentin-papier-7, a: cherbourg-en-cotentin-livre-7 }
-  - { de: cherbourg-en-cotentin-bois-7, a: cherbourg-en-cotentin-papier-7 }
-  - { de: cherbourg-en-cotentin-livre-7, a: cherbourg-en-cotentin-boutique-7 }
-  - { de: cherbourg-en-cotentin-drap-8, a: cherbourg-en-cotentin-chaussures-8 }
-  - { de: cherbourg-en-cotentin-cuir-8, a: cherbourg-en-cotentin-chaussures-8 }
-  - { de: cherbourg-en-cotentin-laine-8, a: cherbourg-en-cotentin-drap-8 }
-  - { de: cherbourg-en-cotentin-peau-8, a: cherbourg-en-cotentin-cuir-8 }
-  - { de: cherbourg-en-cotentin-chaussures-8, a: cherbourg-en-cotentin-boutique-8 }
+  - { de: cherbourg-en-cotentin-outils-3, a: cherbourg-en-cotentin-boutique-1 }
+  - { de: cherbourg-en-cotentin-acier-3, a: cherbourg-en-cotentin-outils-3 }
+  - { de: cherbourg-en-cotentin-planche-3, a: cherbourg-en-cotentin-outils-3 }
+  - { de: cherbourg-en-cotentin-fer-3, a: cherbourg-en-cotentin-acier-3 }
+  - { de: cherbourg-en-cotentin-bois-3, a: cherbourg-en-cotentin-planche-3 }
+  - { de: cherbourg-en-cotentin-gaz-3, a: cherbourg-en-cotentin-acier-3 }
+  - { de: cherbourg-en-cotentin-outils-3, a: cherbourg-en-cotentin-boutique-3 }
+  - { de: cherbourg-en-cotentin-outils-3, a: cherbourg-en-cotentin-boutique-5 }
+  - { de: cherbourg-en-cotentin-outils-4, a: cherbourg-en-cotentin-boutique-2 }
+  - { de: cherbourg-en-cotentin-acier-4, a: cherbourg-en-cotentin-outils-4 }
+  - { de: cherbourg-en-cotentin-planche-4, a: cherbourg-en-cotentin-outils-4 }
+  - { de: cherbourg-en-cotentin-fer-4, a: cherbourg-en-cotentin-acier-4 }
+  - { de: cherbourg-en-cotentin-bois-4, a: cherbourg-en-cotentin-planche-4 }
+  - { de: cherbourg-en-cotentin-gaz-4, a: cherbourg-en-cotentin-acier-4 }
+  - { de: cherbourg-en-cotentin-outils-4, a: cherbourg-en-cotentin-boutique-4 }
+  - { de: cherbourg-en-cotentin-outils-4, a: cherbourg-en-cotentin-boutique-6 }
+  - { de: cherbourg-en-cotentin-soupe-5, a: cherbourg-en-cotentin-boutique-1 }
+  - { de: cherbourg-en-cotentin-soupe-5, a: cherbourg-en-cotentin-boutique-3 }
+  - { de: cherbourg-en-cotentin-legume-5, a: cherbourg-en-cotentin-soupe-5 }
+  - { de: cherbourg-en-cotentin-lait-5, a: cherbourg-en-cotentin-soupe-5 }
+  - { de: cherbourg-en-cotentin-soupe-5, a: cherbourg-en-cotentin-boutique-5 }
+  - { de: cherbourg-en-cotentin-soupe-6, a: cherbourg-en-cotentin-boutique-2 }
+  - { de: cherbourg-en-cotentin-soupe-6, a: cherbourg-en-cotentin-boutique-4 }
+  - { de: cherbourg-en-cotentin-legume-6, a: cherbourg-en-cotentin-soupe-6 }
+  - { de: cherbourg-en-cotentin-lait-6, a: cherbourg-en-cotentin-soupe-6 }
+  - { de: cherbourg-en-cotentin-soupe-6, a: cherbourg-en-cotentin-boutique-6 }
+  - { de: cherbourg-en-cotentin-verre-7, a: cherbourg-en-cotentin-carafe-7 }
+  - { de: cherbourg-en-cotentin-sable-7, a: cherbourg-en-cotentin-verre-7 }
+  - { de: cherbourg-en-cotentin-gaz-7, a: cherbourg-en-cotentin-verre-7 }
+  - { de: cherbourg-en-cotentin-carafe-7, a: cherbourg-en-cotentin-boutique-7 }
+  - { de: cherbourg-en-cotentin-papier-8, a: cherbourg-en-cotentin-livre-8 }
+  - { de: cherbourg-en-cotentin-bois-8, a: cherbourg-en-cotentin-papier-8 }
+  - { de: cherbourg-en-cotentin-livre-8, a: cherbourg-en-cotentin-boutique-8 }
   - { de: cherbourg-en-cotentin-ble-9, a: cherbourg-en-cotentin-pain-9 }
   - { de: cherbourg-en-cotentin-pain-9, a: cherbourg-en-cotentin-boutique-9 }
   - { de: ajaccio-boutique-1, a: ajaccio, distance: 1 }
@@ -3879,7 +3980,6 @@ liens:
   - { de: troyes-libre-2, a: troyes, distance: 1 }
   - { de: troyes-libre-3, a: troyes, distance: 1 }
   - { de: troyes-libre-4, a: troyes, distance: 1 }
-  - { de: troyes-libre-5, a: troyes, distance: 1 }
   - { de: troyes-ble-1, a: troyes-pain-1 }
   - { de: troyes-pain-1, a: troyes-boutique-1 }
   - { de: troyes-pain-1, a: troyes-boutique-3 }
@@ -3888,34 +3988,35 @@ liens:
   - { de: troyes-pain-2, a: troyes-boutique-2 }
   - { de: troyes-pain-2, a: troyes-boutique-4 }
   - { de: troyes-pain-2, a: troyes-boutique-6 }
-  - { de: troyes-fauteuil-3, a: troyes-boutique-1 }
-  - { de: troyes-planche-3, a: troyes-fauteuil-3 }
-  - { de: troyes-cuir-3, a: troyes-fauteuil-3 }
-  - { de: troyes-bois-3, a: troyes-planche-3 }
-  - { de: troyes-peau-3, a: troyes-cuir-3 }
-  - { de: troyes-fauteuil-3, a: troyes-boutique-3 }
-  - { de: troyes-fauteuil-3, a: troyes-boutique-5 }
-  - { de: troyes-fauteuil-4, a: troyes-boutique-2 }
-  - { de: troyes-planche-4, a: troyes-fauteuil-4 }
-  - { de: troyes-cuir-4, a: troyes-fauteuil-4 }
-  - { de: troyes-bois-4, a: troyes-planche-4 }
-  - { de: troyes-peau-4, a: troyes-cuir-4 }
-  - { de: troyes-fauteuil-4, a: troyes-boutique-4 }
-  - { de: troyes-fauteuil-4, a: troyes-boutique-6 }
-  - { de: troyes-fromage-5, a: troyes-boutique-1 }
-  - { de: troyes-fromage-5, a: troyes-boutique-3 }
-  - { de: troyes-lait-5, a: troyes-fromage-5 }
-  - { de: troyes-fromage-5, a: troyes-boutique-5 }
-  - { de: troyes-fromage-6, a: troyes-boutique-2 }
-  - { de: troyes-fromage-6, a: troyes-boutique-4 }
-  - { de: troyes-lait-6, a: troyes-fromage-6 }
-  - { de: troyes-fromage-6, a: troyes-boutique-6 }
-  - { de: troyes-argile-7, a: troyes-vaisselle-7 }
-  - { de: troyes-gaz-7, a: troyes-vaisselle-7 }
-  - { de: troyes-vaisselle-7, a: troyes-boutique-7 }
-  - { de: troyes-ble-8, a: troyes-brioche-8 }
-  - { de: troyes-lait-8, a: troyes-brioche-8 }
-  - { de: troyes-brioche-8, a: troyes-boutique-8 }
+  - { de: troyes-jouet-3, a: troyes-boutique-1 }
+  - { de: troyes-plastique-3, a: troyes-jouet-3 }
+  - { de: troyes-petrole-3, a: troyes-plastique-3 }
+  - { de: troyes-jouet-3, a: troyes-boutique-3 }
+  - { de: troyes-jouet-3, a: troyes-boutique-5 }
+  - { de: troyes-jouet-4, a: troyes-boutique-2 }
+  - { de: troyes-plastique-4, a: troyes-jouet-4 }
+  - { de: troyes-petrole-4, a: troyes-plastique-4 }
+  - { de: troyes-jouet-4, a: troyes-boutique-4 }
+  - { de: troyes-jouet-4, a: troyes-boutique-6 }
+  - { de: troyes-fauteuil-5, a: troyes-boutique-1 }
+  - { de: troyes-fauteuil-5, a: troyes-boutique-3 }
+  - { de: troyes-planche-5, a: troyes-fauteuil-5 }
+  - { de: troyes-cuir-5, a: troyes-fauteuil-5 }
+  - { de: troyes-bois-5, a: troyes-planche-5 }
+  - { de: troyes-peau-5, a: troyes-cuir-5 }
+  - { de: troyes-fauteuil-5, a: troyes-boutique-5 }
+  - { de: troyes-fauteuil-6, a: troyes-boutique-2 }
+  - { de: troyes-fauteuil-6, a: troyes-boutique-4 }
+  - { de: troyes-planche-6, a: troyes-fauteuil-6 }
+  - { de: troyes-cuir-6, a: troyes-fauteuil-6 }
+  - { de: troyes-bois-6, a: troyes-planche-6 }
+  - { de: troyes-peau-6, a: troyes-cuir-6 }
+  - { de: troyes-fauteuil-6, a: troyes-boutique-6 }
+  - { de: troyes-lait-7, a: troyes-fromage-7 }
+  - { de: troyes-fromage-7, a: troyes-boutique-7 }
+  - { de: troyes-argile-8, a: troyes-vaisselle-8 }
+  - { de: troyes-gaz-8, a: troyes-vaisselle-8 }
+  - { de: troyes-vaisselle-8, a: troyes-boutique-8 }
   - { de: troyes-ble-9, a: troyes-pain-9 }
   - { de: troyes-pain-9, a: troyes-boutique-9 }
   - { de: lorient-boutique-1, a: lorient, distance: 1 }

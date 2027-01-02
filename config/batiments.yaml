@@ -8,7 +8,7 @@ batiments:
     travaux: 2400       # pour passer au niveau 2
     terrain: 1800
     niveau_max: 5
-  - genre: extraction    # une carrière ou un puits
+  - genre: extraction    # une carrière, un puits, un forage ou une mine
     capacite: 1000
     frais: 60
     travaux: 4200

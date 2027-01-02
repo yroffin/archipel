@@ -80,7 +80,7 @@ function Commande({ batiment, matieres, voulue, onPret, onFournir }: { batiment:
       <div className="choix" role="group" aria-label="Vendeur">
         {(['contrat', 'importation'] as const).map((v) => <button key={v} type="button" aria-pressed={v === voie} disabled={v === 'contrat' && !contrat} onClick={() => { setPreferee(v); setSaisie(null) }}>{voies[v]}</button>)}
       </div>
-      {signe ? <p className="discret">Votre contrat court encore.</p> : !contrat && <p className="discret">Le producteur de la ville n’a plus rien à offrir.</p>}
+      {signe ? <p className="discret">Votre contrat court encore.</p> : !contrat && <p className="discret">{m.produite ? 'Le producteur de la ville n’a plus rien à offrir.' : 'Aucun gisement dans cette ville, donc aucun producteur : faites-en venir par une route, ou de l’étranger.'}</p>}
       <p className="discret">{voie === 'contrat'
         ? `Un producteur de la ville livre dès demain, ${nombre(m.offre)} par jour au plus. Pendant ${duree(m.duree)}, tout se paie, même ce qui ne tient pas en réserve.`
         : `La première livraison arrive ${duree(m.delai)} après la commande. Seul ce que vos bâtiments ne livrent pas part, et se paie au départ. Le prix change chaque semaine ; vous arrêtez quand vous voulez.`}</p>

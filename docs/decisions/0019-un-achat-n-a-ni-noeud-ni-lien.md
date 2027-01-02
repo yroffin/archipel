@@ -5,6 +5,7 @@ n'a rien à montrer.
 
 - **Un achat vit dans `Monde.Achats`** et arrive droit dans la réserve de l'atelier. « Tout ce qui circule passe par un lien » vaut entre les
   bâtiments du graphe. Un nœud pour l'étranger aurait demandé un lien vers chaque atelier, et changé toutes les maps.
+- **Toute ville a un producteur pour chaque matière.** *Depuis la décision 0025, une matière rare en demande un gisement dans la ville.*
 - **Il passe après les liens** : les bâtiments du joueur livrent d'abord, puis le contrat, puis ce qui arrive de l'étranger.
 - **Une importation se paie au départ**, pour ce que l'atelier consomme, moins ce qu'il a reçu la veille de ses fournisseurs et de son contrat. Ce
   qui est en route est donc toujours payé, et il n'en part jamais plus que la réserve n'en prendra.

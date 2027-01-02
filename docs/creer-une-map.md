@@ -75,8 +75,8 @@ plus chère en demande davantage.
 
 ## Les gisements
 
-Une matière qui a un `site` dans `config/produits.yaml`, comme le sable, l'argile et le gaz, ne vient que d'une `extraction`, jamais d'une
-`ferme`. Une extraction est à une maison, ou à vendre. Sans `nom`, elle prend celui du site : Carrière ou Puits.
+Une matière qui a un `site` dans `config/produits.yaml`, comme le sable, l'argile, le gaz ou le fer, ne vient que d'une `extraction`, jamais d'une
+`ferme`. Une extraction est à une maison, ou à vendre. Sans `nom`, elle prend celui du site : Carrière, Puits, Forage ou Mine.
 
 ```yaml
   - { id: ma-carriere, genre: extraction, maison: moi, produit: argile, gisement: 90000 }
@@ -85,6 +85,10 @@ Une matière qui a un `site` dans `config/produits.yaml`, comme le sable, l'argi
 
 Au niveau 1, un site en sort 250 unités par jour : 90 000 durent un an. Un concurrent ne sait pas remplacer un gisement vidé : lui en donner un
 grand, ou sans fin.
+
+Le pétrole, le fer et le lithium sont marqués `rare` dans le même fichier. Un producteur n'en vend sous contrat que dans une ville où la map met une
+`extraction` de cette matière. Partout ailleurs, il faut une route ou l'étranger. Un concurrent n'ouvre pas de route : lui donner toute sa chaîne dans la même
+ville.
 
 ## Une map à deux niveaux
 

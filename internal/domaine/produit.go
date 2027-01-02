@@ -44,6 +44,8 @@ type Produit struct {
 	Taille int
 	// Site est le nom du bâtiment qui l'extrait du sol, « Carrière » ou « Puits ». Vide, il se cultive ou se fabrique.
 	Site string
+	// Rare dit que seules quelques villes en ont : ailleurs, aucun producteur n'en vend sous contrat.
+	Rare bool
 	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas.
 	PrixReference Centimes
 	Besoin        int
@@ -208,6 +210,9 @@ func (c Catalogue) verifierProduits() error {
 		}
 		if p.Site != "" && len(p.Recette) > 0 {
 			return fmt.Errorf("%s : ce qui a un site s'extrait du sol, et n'a pas de recette", p.Id)
+		}
+		if p.Rare && p.Site == "" {
+			return fmt.Errorf("%s : rare ne sert que pour ce qui s'extrait du sol", p.Id)
 		}
 		for _, i := range p.Recette {
 			if _, connu := avant.Produit(i.Produit); !connu || i.Quantite <= 0 {

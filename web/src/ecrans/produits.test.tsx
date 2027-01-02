@@ -60,9 +60,10 @@ it('pose un vrai bouton par produit du catalogue, et n’éclaire que la chaîne
 
 it('garde d’une famille ses produits vendus, et toute leur chaîne', () => {
   const ids = (famille: Parameters<typeof deLaFamille>[1]) => deLaFamille(lireCatalogue(), famille).map((p) => p.id).sort()
-  expect(ids('loisirs')).toEqual(['bois', 'livre', 'papier'])
+  expect(ids('loisirs')).toEqual(['bois', 'jouet', 'livre', 'papier', 'petrole', 'plastique'])
+  expect(ids('equipement')).toEqual(['acier', 'bois', 'fer', 'gaz', 'outils', 'planche'])
   expect(ids('habillement')).toEqual(['chaussures', 'cuir', 'drap', 'laine', 'manteau', 'peau'])
-  expect(ids(null)).toHaveLength(32)
+  expect(ids(null)).toHaveLength(41)
 })
 
 it('montre ce qu’a vraiment coûté le stock du joueur, et la marge qui reste', () => {

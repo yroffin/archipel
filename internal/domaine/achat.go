@@ -81,6 +81,7 @@ var (
 	ErrFerme    = errors.New("cet atelier est fermé pour l'instant")
 	ErrQuantite = errors.New("cette quantité n'est pas possible")
 	ErrOffre    = errors.New("le producteur de la ville n'en offre pas autant")
+	ErrRare     = errors.New("aucun producteur de la ville n'en a : il faut un gisement ici")
 	ErrContrat  = errors.New("ce contrat court encore : il se renouvelle tel quel, dans ses derniers jours")
 	ErrEngage   = errors.New("un contrat ne se rompt pas")
 )
@@ -113,8 +114,23 @@ func (m Monde) PrixImport(c Catalogue, produit string) Centimes {
 	return Centimes(math.Round(float64(c.Cout(produit)) * pour / 100))
 }
 
+// Produite dit si un producteur de la ville d'un atelier peut avoir cette matière. Une matière rare demande un gisement dans la ville, à n'importe qui.
+func (m Monde) Produite(c Catalogue, atelier, produit string) bool {
+	p, _ := c.Produit(produit)
+	if !p.Rare {
+		return true
+	}
+	ville := m.Carte.Noeud(atelier).Ville
+	return slices.ContainsFunc(m.Carte.Noeuds, func(n Noeud) bool {
+		return n.Genre == Extraction && n.Produit == produit && n.Ville == ville && n.Apparait <= m.Jour
+	})
+}
+
 // Offre est ce que le producteur d'une ville peut encore livrer chaque jour d'une matière, sans compter le contrat de cet atelier.
 func (m Monde) Offre(c Catalogue, atelier, produit string) int {
+	if !m.Produite(c, atelier, produit) {
+		return 0
+	}
 	plein := 0
 	for _, p := range c.Produits {
 		for _, i := range p.Recette {
@@ -166,6 +182,9 @@ func Fournir(c Catalogue, avant Monde, atelier, produit string, voie Voie, parJo
 		if voie == Contrat {
 			if deja != nil && (!m.Renouvelable(c, *deja) || parJour != deja.ParJour) {
 				return ErrContrat
+			}
+			if !m.Produite(c, atelier, produit) {
+				return ErrRare
 			}
 			if parJour > m.Offre(c, atelier, produit) {
 				return ErrOffre

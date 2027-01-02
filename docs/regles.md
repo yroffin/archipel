@@ -30,9 +30,13 @@ Un jour dure 2 secondes à la vitesse ×1.
 | Manteau | habillement | 2 draps | 55,00 € | 26,00 € | 1 | la qualité |
 | Chaussures | habillement | 1 cuir, 1 drap | 36,00 € | 18,00 € | 2 | le prix |
 | Livre | loisirs | 2 papiers | 13,00 € | 6,50 € | 2 | la qualité |
+| Jouet | loisirs | 1 plastique | 15,00 € | 7,00 € | 2 | le prix |
+| Outils | équipement | 2 aciers, 1 planche | 34,00 € | 16,00 € | 1 | le prix |
+| Lampe | maison | 1 verre, 1 acier, 1 batterie | 54,00 € | 25,00 € | 1 | la qualité |
 
-Six ingrédients se fabriquent eux-mêmes en atelier : le sucre avec 2 betteraves, le verre avec 2 sables et 1 gaz, le drap avec 2 laines, la
-planche avec 2 bois, le papier avec 1 bois, le cuir avec 1 peau.
+Neuf ingrédients se fabriquent eux-mêmes en atelier : le sucre avec 2 betteraves, le verre avec 2 sables et 1 gaz, le drap avec 2 laines, la
+planche avec 2 bois, le papier avec 1 bois, le cuir avec 1 peau, l'acier avec 2 minerais de fer et 1 gaz, le plastique avec 2 pétroles, la batterie
+avec 1 lithium et 1 acier.
 
 Le besoin est celui de 1 000 habitants par jour. Un gros produit demande plus de place et de travail : sa taille divise ce qu'une ferme, une
 extraction ou un atelier fait en un jour, et ce que tient un stock.
@@ -41,15 +45,15 @@ extraction ou un atelier fait en un jour, et ce que tient un stock.
 | --- | --- |
 | 20 | meuble |
 | 10 | manteau, fauteuil |
-| 5 | laine, drap, peau, cuir, chaussures |
-| 4 | bois, planche, sable, argile, gaz, verre, vaisselle, carafe, confiture, livre |
+| 8 | outils, lampe |
+| 5 | laine, drap, peau, cuir, chaussures, lithium, batterie |
+| 4 | bois, planche, sable, argile, gaz, pétrole, minerai de fer, verre, acier, plastique, vaisselle, carafe, confiture, livre, jouet |
 | 2 | raisin, vin, papier |
 | 1 | tous les autres |
 
 Tout cela se règle dans `config/produits.yaml`.
 
-Ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou équipement. Sans elle, le fichier est refusé. Rien n'est encore
-de la famille équipement. Le marché d'une ville, la page des produits et les comptes par produit se filtrent par famille. Le choix vaut pour les trois, et reste d'une
+Ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou équipement. Sans elle, le fichier est refusé. Le marché d'une ville, la page des produits et les comptes par produit se filtrent par famille. Le choix vaut pour les trois, et reste d'une
 ville à l'autre. Un bouton n'apparaît que si sa famille a quelque chose à montrer.
 
 La page « Produits » montre tout le catalogue sur trois gradins : ce qui vient du sol et des champs, ce qui se transforme encore, ce qui se
@@ -116,8 +120,8 @@ La capacité, les frais et le coût du niveau suivant sont multipliés par le ni
 ingrédients et à 40 % de l'atelier.
 
 ## Les gisements
-Le sable, l'argile et le gaz ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle s'appelle carrière pour le sable et
-l'argile, puits pour le gaz. La map dit où sont les gisements et ce que chacun contient ; sans quantité, il est sans fin.
+Le sable, l'argile, le gaz, le pétrole, le minerai de fer et le lithium ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle
+s'appelle carrière pour le sable et l'argile, puits pour le gaz, forage pour le pétrole, mine pour le fer et le lithium. La map dit où sont les gisements et ce que chacun contient ; sans quantité, il est sans fin.
 - **Ce qui est sorti l'est pour de bon** : un site revendu puis racheté contient ce qui restait. La fiche du site, ou du terrain, le dit.
 - **La durée** est ce qui reste, divisé par ce qui est sorti la veille. Un terrain la donne à pleine capacité. Sous 90 jours, le journal
   prévient, une seule fois par gisement.
@@ -129,6 +133,16 @@ Sur la France, du gaz est à vendre dans chaque ville, avec de l'argile ou du sa
 contiennent de 60 000 à 140 000 unités : au niveau 1, de huit mois à un an et demi de travail. Ceux des concurrents sont sans fin. Leurs
 emplacements sont inventés.
 
+**Trois matières sont rares** : seules quelques villes de France en ont. Chacune de ces villes a un gisement à vendre par matière.
+
+| Matière | Villes | Ce qu'en font les concurrents |
+| --- | --- | --- |
+| Lithium | Brest, Clermont-Ferrand, Strasbourg | des lampes |
+| Minerai de fer | les trois mêmes, Cherbourg-en-Cotentin, Metz, Perpignan | des outils dans les trois dernières |
+| Pétrole | Avignon, Bordeaux, Le Havre, Troyes | des jouets |
+
+Ailleurs, elles arrivent par une route ou de l'étranger. Dans ces villes, les deux concurrents les exploitent, et vendent en gros ce qu'ils ont en trop.
+
 ## Se fournir ailleurs
 Un atelier du joueur peut acheter les matières premières de sa recette, mais pas un produit déjà transformé.
 
@@ -139,6 +153,7 @@ Un atelier du joueur peut acheter les matières premières de sa recette, mais p
 | Première livraison | le lendemain | 10 jours après la commande |
 | Quantité par jour | la moitié de ce qu'un atelier de niveau 1 consomme, pour tous les ateliers de la ville | libre |
 | Engagement | 60 jours, tout est payé | aucun : ce qui est en route arrive |
+| Matière rare | seulement dans une ville qui en a un gisement, à n'importe qui et même vidé | partout |
 
 - **Ce qui vient du joueur passe d'abord.** Une importation ne fait partir que ce qui manque pour travailler un jour à plein, et se paie au départ. Si
   la caisse n'y suffit pas, rien ne part, et le journal le dit.

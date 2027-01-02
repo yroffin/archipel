@@ -180,6 +180,7 @@ export interface VueMatiere {
   readonly livre: number
   readonly manque: number
   readonly offre: number
+  readonly produite: boolean
   readonly duree: number
   readonly delai: number
   readonly prixContrat: number

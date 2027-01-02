@@ -384,7 +384,7 @@ func TestPersonneNeFaitFailliteEnUnAnSurLaFrance(t *testing.T) {
 	}
 }
 
-// Dès le premier jour, chacun des quatorze produits est vendu par au moins un rival, et une chaîne complète le fabrique.
+// Dès le premier jour, chacun des dix-sept produits est vendu par au moins un rival, et une chaîne complète le fabrique.
 func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
@@ -405,7 +405,7 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 				}
 			}
 		}
-		if len(vendus) != 14 {
+		if len(vendus) != 17 {
 			t.Errorf("%d produits vendus", len(vendus))
 		}
 		for _, p := range c.Produits {

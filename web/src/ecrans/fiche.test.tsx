@@ -242,7 +242,7 @@ it('prévient dans la fiche des bâtiments qu’un événement gêne, et dit qua
   expect(html).not.toContain('etat evenement')
 })
 
-const gaz: VueMatiere = { id: 'gaz', nom: 'Gaz', consommation: 500, livre: 0, manque: 500, offre: 250, duree: 60, delai: 10, prixContrat: 135, prixImport: 182, achats: [] }
+const gaz: VueMatiere = { id: 'gaz', nom: 'Gaz', consommation: 500, livre: 0, manque: 500, offre: 250, produite: true, duree: 60, delai: 10, prixContrat: 135, prixImport: 182, achats: [] }
 const contrat = { voie: 'contrat' as const, parJour: 100, prix: 135, fin: 61, jours: 12, renouvelable: false, arretee: false, arrivee: 0, enRoute: 0, bloquee: false, recu: 100, perdu: 0 }
 const importe = { ...contrat, voie: 'importation' as const, prix: 182, fin: 0, jours: 0, arrivee: 21, enRoute: 800 }
 const poterie = (plus: Partial<VueMatiere>, details = {}): VueBatiment => ({ ...boutique, genre: 'atelier', produit: 'Vaisselle', rayons: [], details: { ...boutique.details!, etat: 'marche', matieres: [{ ...gaz, ...plus }], ...details } })
@@ -268,6 +268,9 @@ it('n’ouvre la commande que si une matière manque, ou si l’on vient la cher
   expect(venu).toMatch(/aria-pressed="true">Contrat local.*250 par jour au plus\. Pendant 60 jours, tout se paie.*value="250".*disabled=""[^>]*>Signer pour 60 jours/) // rien ne se signe avant d'avoir vu le prix
   const epuise = net(page(maison, poterie({ offre: 0 }), [], [], 'Gaz'))
   expect(epuise).toMatch(/disabled="">Contrat local.*n’a plus rien à offrir.*arrive 10 jours après.*value="500".*Commander/)
+  const rare = net(page(maison, poterie({ offre: 0, produite: false }), [], [], 'Gaz'))
+  expect(rare).toMatch(/disabled="">Contrat local.*Aucun gisement dans cette ville.*par une route, ou de l’étranger.*Commander/)
+  expect(rare).not.toContain('n’a plus rien à offrir')
   // Par défaut, seulement ce qui manque.
   expect(net(page(maison, poterie({ livre: 380, manque: 120 }), [], [], 'Gaz'))).toMatch(/il en faut 500, vous en livrez 380.*value="120"/)
   expect(page(maison, boutique)).not.toContain('Se fournir ailleurs')
