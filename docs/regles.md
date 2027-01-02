@@ -4,6 +4,7 @@
 1. Les nœuds de la map prévus ce jour apparaissent, et les événements du jour commencent ou finissent. Puis les stocks suivent les liens,
    dans la limite de la place : trois jours de travail. Ce que les villes ont commandé part avant tout le reste. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
    atelier à livrer d'abord. Les routes du joueur livrent alors ce qui arrive et prennent ce qui reste. Ce que ses ateliers achètent ailleurs arrive ensuite.
+   Une fois chaque maison servie par les siens, ce qui se vend en gros passe d'une maison à l'autre, et se paie aussitôt.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo, et davantage sur une bonne terre. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
@@ -149,10 +150,28 @@ Un atelier du joueur peut acheter les matières premières de sa recette, mais p
 
 Avant de valider, la fiche de l'atelier propose la quantité qui manque. Elle donne le prix, ce que deviennent le coût et la marge de ce qu'il
 fait si tout sert, et ce qui serait de trop. Elle montre ensuite chaque
-achat en cours. Tout cela se règle dans `config/fournisseurs.yaml`. Les concurrents n'achètent rien ailleurs.
+achat en cours. Tout cela se règle dans `config/fournisseurs.yaml`. Les concurrents n'achètent rien de cette façon.
 
 **Le coût de revient** compte ce que les matières ont vraiment coûté, et suit chaque stock jusqu'en rayon. Une boutique montre celui de ce
 qu'elle a en rayon, et la page Produits la moyenne de tous les stocks du joueur. Sans stock, c'est celui du catalogue.
+
+## Le gros
+Une ferme, une extraction ou un atelier met son excédent en vente à un prix de gros, ou le réserve à sa maison. Un atelier ou une boutique se fournit
+chez une autre maison, dans la même ville : matières, produits transformés et produits finis.
+
+- **Les siens passent d'abord**, pour celui qui vend comme pour celui qui achète. L'excédent est ce qui reste après les liens, les commandes et les routes.
+  Et seul ce qui manque encore est acheté, dans la limite choisie par jour.
+- **L'excédent se partage également entre les bâtiments qui achètent.** Ce qui ne se divise pas reste au vendeur. Une part que l'un ne prend pas va aux autres.
+- **Tout se paie à la livraison**, au prix du jour. Si la caisse ne suffit pas, le bâtiment reçoit ce qu'elle peut payer, et sa fiche le dit.
+- **Un prix** va jusqu'à trois fois le coût du catalogue, et change quand le vendeur le veut. L'acheteur arrête quand il veut.
+- **Un vendeur qui arrête livre encore ses clients 7 jours**. Une offre retirée n'est plus à prendre. D'ici là, son bâtiment ne se vend pas et
+  ne change pas de produit. Sans client, il arrête aussitôt.
+- **Une faillite arrête tout le jour même**, et le journal le dit.
+- **Une offre réservée ne se voit pas**, et un refus ne dit pas pourquoi. Ce que deux concurrents s'échangent se voit sur le plateau, sans quantité.
+
+Le marché d'une ville donne toutes les offres : le vendeur, le prix, la qualité et la quantité. La fiche d'un concurrent qui vend mène à ceux des bâtiments du
+joueur qui peuvent s'en servir. « Se fournir en gros », dans la fiche d'un atelier ou d'une boutique, montre la marge avant d'acheter. L'onglet « Liens » met
+en vente, propose un prix et nomme les clients. Tout cela se règle dans `config/fournisseurs.yaml`.
 
 ## Les routes
 Sur une map à deux niveaux, le joueur ouvre une route d'une de ses fermes, extractions ou ateliers vers un de ses bâtiments d'une autre ville qui a besoin
@@ -215,8 +234,8 @@ un seul volet à la fois : une fiche, les commandes, les comptes, la banque, le 
   commande leur a pris ;
 - **Manque de…** : un atelier n'a pas eu assez d'un ingrédient ;
 - **Trop petite** : une boutique a plus de clients qu'elle ne peut en servir ;
-- **Bientôt plus de…** : un gisement sera vide dans moins de 90 jours, et un atelier qu'il livre n'achète encore rien ailleurs ;
-- **Trop de…** : la réserve d'un atelier est pleine, ses boutiques vendent moins qu'il ne fait.
+- **Bientôt plus de…** : un gisement sera vide dans moins de 90 jours, et un atelier qu'il livre n'en achète encore à personne ;
+- **Trop de…** : la réserve d'un atelier est pleine, ses boutiques et ses clients en gros prennent moins qu'il ne fait.
 
 Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouvre l'atelier sur de quoi l'acheter.
 
@@ -224,24 +243,25 @@ Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouv
 ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les trois premiers genres.
 
 **Vos chaînes**, dans une ville, suit chaque produit que le joueur y vend, de la matière à la boutique, avec l'état de chaque étape. Un bâtiment qui
-sert deux produits est dans les deux chaînes. Ce qui vient d'une autre ville y est « par la route ». **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
+sert deux produits est dans les deux chaînes. Ce qui vient d'une autre ville y est « par la route », et ce que seule une autre maison livre, « en gros ». **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
 
 **Le marché d'une ville** a une ligne par produit demandé : qui le vend, le prix du joueur et le plus bas des concurrents. Un clic sur la ligne
-montre les boutiques. Ce que personne ne vend est signalé.
+montre les boutiques. Ce que personne ne vend est signalé. Les offres de gros sont dessous.
 
 **Un prix** se règle face à deux repères : le coût de revient, et le concurrent le moins cher là où mène la boutique. Il ne change qu'avec le
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
 
 ## Les comptes
-Le résultat d'une journée est ce que les boutiques et les commandes encaissent, moins les frais, la production, les achats de matières, le transport, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
+Le résultat d'une journée est ce que les boutiques, les commandes et les ventes en gros encaissent, moins les frais, la production, les achats, en gros ou ailleurs, le transport, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
 investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Ce qui est emprunté ou rendu à la banque est aussi à part. Les intérêts ne sont à aucune ville : ils ont leur ligne. La page « Comptes » montre les ventes, les dépenses et le
 résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats et du transport, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
-Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
-c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Ce qui part par la route passe, au
+Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent que ce qu'ils
+vendent en gros : pour le reste, c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Ce qui part par la route passe, au
 coût réel et avec son transport, des dépenses de sa ville à celles de la ville où il va. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
 
 **Par produit**, la même page partage ce résultat, sur les mêmes 30 jours, entre les produits vendus, du meilleur au pire :
-- **Le coût** est ce qu'a vraiment coûté ce qui est vendu, achats ailleurs compris.
+- **Le coût** est ce qu'a vraiment coûté ce qui est vendu, achats en gros et ailleurs compris.
+- **Ce qui est vendu en gros** compte comme le reste, même une matière.
 - **Les frais** d'un bâtiment vont aux produits vendus qu'il a servis ce jour-là, selon les quantités. Ceux d'un puits suivent le verre jusqu'à la
   carafe. La pénalité d'une commande manquée va dans les frais de son produit.
 - **Une commande** compte le jour où elle est payée, avec le coût de tout ce qui a été livré.
@@ -293,18 +313,26 @@ bandeau dit combien il reste avant la faillite.
   limite de sa place, et les autres se partagent également ce qui reste. Sans choix, chacun reçoit la même part. Le choix s'oublie quand le
   lien est coupé, ou quand l'un des deux bâtiments change de produit ou se vend.
 - **Le produit** : une ferme ou un atelier, mais pas une extraction, peut en changer, sans changer de genre. Il perd son stock et ferme 10 jours, pendant lesquels
-  il ne reçoit rien et paie ses frais.
+  il ne reçoit rien et paie ses frais. Ce qu'il achetait en gros s'arrête.
 - **Les rayons** : une boutique en ajoute ou en retire un sans fermer, et en garde de un à quatre. Un nouveau rayon est au prix habituel.
-  Le stock d'un rayon retiré est perdu.
+  Le stock d'un rayon retiré est perdu, et ses achats en gros s'arrêtent.
 - **Vendre** : un bâtiment se revend la moitié de ce qu'il a coûté, terrain et travaux. Son stock est perdu, et son terrain revient en
   vente au même prix, avec l'usage que lui donne la map. Un bâtiment du début vaut le prix de son genre : 1 800 euros pour une ferme,
   3 200 pour une extraction, 2 800 pour un atelier, 2 400 pour une boutique.
 
 ## Les concurrents
 Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas
-des autres maisons dans les villes où mène sa boutique, sans descendre sous 115 % de son coût de revient. Le journal ne raconte que les
+des autres maisons dans les villes où mène sa boutique, sans descendre sous 115 % de ce que lui a coûté ce qu'il a en rayon. Le journal ne raconte que les
 changements de prix face au joueur. S'il ne suit pas la demande, il monte le prix de 4 %. Chaque mois, si une boutique est freinée
 et sa caisse suffisante, il agrandit son bâtiment le plus petit. Il peut aussi prendre une commande que le joueur laisse attendre.
+
+Chaque semaine aussi, il vend et achète en gros :
+- **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 30 % de plus que ce que cela lui a
+  coûté, et jamais moins que ce coût. Dès qu'un des siens en manque, il le garde, avec le même préavis que le joueur.
+- **Il achète ce dont il manque** : un rayon vide, ou un ingrédient qui a arrêté un atelier. Il prend l'offre la moins chère, sans dépasser 150 % du coût du
+  catalogue, ni perdre sa marge en rayon. Il lâche un fournisseur devenu trop cher, ou qui ne livre plus rien.
+
+Le journal dit ce qui touche le joueur.
 
 Sur la France, les deux concurrents vendent les mêmes produits dans une même ville. Le pain est partout, les autres changent d'une ville à
 l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois à cinq terrains libres.

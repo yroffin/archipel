@@ -36,6 +36,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			b.Ventes, b.Depenses, b.Achats, b.Honore = 0, 0, 0, 0
+			b.Gros.Vendu, b.Gros.Recette, b.Gros.Cout = 0, 0, 0
 			if b.Etat == Arret && m.Jour >= b.Reprise {
 				b.Etat = Marche
 				m.noter("%s rouvre.", m.situer(b.Id))
@@ -49,6 +50,13 @@ func Journee(c Catalogue, avant Monde) Monde {
 		if a.Joueur {
 			m.transporter(c, a)
 			m.approvisionner(c, a)
+		}
+	}
+	m.commercer(c)
+	for i := range m.Maisons {
+		a := &m.Maisons[i]
+		if a.Faillite {
+			continue
 		}
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
@@ -94,8 +102,10 @@ func Journee(c Catalogue, avant Monde) Monde {
 		if a.Tresorerie < -Euros(decouvertPermis) {
 			a.Faillite = true
 			m.noter("%s : faillite.", a.Nom)
+			m.fermerLeGros(c, a)
 		}
 	}
+	m.deciderLeGros(c)
 	return m
 }
 

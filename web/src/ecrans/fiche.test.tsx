@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { Famille, VueAlea, VueAlerte, VueBatiment, VueBesoin, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille, VueMatiere, VueOffreAchat, VueRoute } from '../api/contrat'
+import type { Famille, VueAlea, VueAlerte, VueBatiment, VueBesoin, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille, VueMatiere, VueOffreAchat, VueOffreEnGros, VueRoute } from '../api/contrat'
 import { Chiffres } from './Ailleurs'
 import { Fiche } from './Fiche'
 import { ChoixDesRayons, FicheTerrain } from './FicheTerrain'
@@ -13,12 +13,12 @@ const vin: VueRayon = { id: 'vin', produit: 'Vin', regard: 'qualite', famille: '
 const boutique: VueBatiment = {
   id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, rayons: [pain],
   details: { etat: 'manque', fait: 500, capacite: 600, bonus: 0, clients: 616, perdus: 116, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false,
-    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], du: 0, enRoute: 0 },
+    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], fournisseurs: [], enGros: null, du: 0, enRoute: 0 },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [boutique] }
-const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [] }
+const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [] }
 const rien = () => {}
-const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} onFournir={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
+const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} acheteurs={[boutique]} onNegoce={rien} onGros={rien} onFournir={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
 
 it('explique ce qui coince et bloque les travaux trop chers', () => {
   const html = page(maison, boutique)
@@ -161,7 +161,7 @@ it('laisse choisir l’atelier livré d’abord, quand il y en a plusieurs', () 
   expect(voir([])).not.toContain('Livrer d’abord')
 })
 it('dit d’abord la cause, et mène au bâtiment en cause', () => {
-  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '', commande: 0, parRoute: false }
+  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '', commande: 0, parRoute: false, enGros: false }
   const html = page(maison, boutique, [alerte, { ...alerte, batiment: 'z', nom: 'Ailleurs', touches: ['y'] }])
   expect(html).toMatch(/Plus de pain en rayon.*Fournil du Marché : 500 par jour, pour 758 demandés\..*Voir Fournil du Marché.*116 clients sont repartis sans rien hier.*Encaissé hier/)
   expect(html).not.toContain('Ailleurs')
@@ -287,7 +287,7 @@ it('annonce ce que coûtera un contrat à solder, et mène du puits à l’ateli
   // Le détail d'une confirmation n'est montré qu'après un clic : son texte se vérifie à part.
   expect(net(solder({ du: 648000, enRoute: 800 }))).toBe(' Ses contrats se paient jusqu’au bout, tout de suite : 6 480 €. Ce qui est en route, 800 unités, est perdu.')
   expect(solder({ du: 0, enRoute: 0 })).toBe('')
-  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p', commande: 0, parRoute: false }
+  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p', commande: 0, parRoute: false, enGros: false }
   const puits = net(page(maison, { ...boutique, genre: 'extraction', rayons: [] }, [alerte]))
   expect(puits).toMatch(/class="etat plein".*Bientôt plus de gaz.*Puits : vide dans 19 jours, à 500 par jour.*Se fournir ailleurs/)
 })
@@ -298,4 +298,19 @@ it('dit ce que la terre ajoute à une ferme et à sa ville, seulement quand elle
   expect(marche({ ...lanterne, recoltes: [{ produit: 'Raisin', bonus: 30 }, { produit: 'Betterave', bonus: 20 }] })).toContain('raisin +30 %, betterave +20 %')
   expect(marche(lanterne)).not.toContain('Bonne terre')
   expect(ficheTerrain({ ...phare, usages: [{ ...usage, genre: 'ferme', bonus: 30, capacite: 1300 }] })).toMatch(/1\s300<small> \(bonne terre, \+30 %\)/)
+})
+
+it('ne vend ni ne transforme un bâtiment qui livre encore un client en gros', () => {
+  const details = { ...boutique.details!, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation' as const, bonus: 0 }],
+    enGros: { prix: 130, cout: 100, conseille: 130, prixMaximal: 300, excedent: 0, avis: 7, fin: 0, vendu: 50, recette: 6500, clients: [{ batiment: 'h', nom: 'Les Halles', maison: 'Régie', recu: 50 }] } }
+  const atelier = { ...boutique, genre: 'atelier' as const, rayons: [], details }
+  const html = page(maison, atelier)
+  expect(html).toMatch(/Il livre un client en gros.*7 jours plus tard/)
+  expect(html).not.toMatch(/Vendre pour|Passer au produit/)
+  expect(page(maison, { ...atelier, details: { ...details, enGros: { ...details.enGros, clients: [] } } })).toMatch(/Passer au produit.*Vendre pour/)
+})
+it('montre ce qu’un rival vend en gros, sans rien dire du reste', () => {
+  const offre = { batiment: 'f', nom: 'Fournil', maison: 'Régie', teinte: 'rival' as const, produit: 'Pain', prix: 130, qualite: 0.7, quantite: 900 }
+  const html = page({ ...maison, joueur: false }, { ...boutique, id: 'f', genre: 'atelier', rayons: [], details: null }, [], [], '', null, offre)
+  expect(html).toMatch(/restent secrets.*Il vend en gros.*1,30 €.*En acheter pour Boutique/)
 })

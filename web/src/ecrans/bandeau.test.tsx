@@ -28,7 +28,7 @@ it('porte le nom du jeu, et mène à chaque page', () => {
 })
 it('dit où l’on est, et ramène à la carte', () => {
   const ici = (e: Partial<Etat>) => renderToStaticMarkup(<Bandeau etat={{ ...etat, ...e }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />)
-  const angers = { id: 'angers', nom: 'Angers', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [], evenement: null, recoltes: [] }
+  const angers = { id: 'angers', nom: 'Angers', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [], evenement: null, recoltes: [], gros: [] }
   expect(ici({ ville: 'angers', villes: [angers] })).toMatch(/<button type="button">France<\/button> › <strong>Angers</)
   expect(ici({})).toMatch(/<strong>France<\/strong><\/p>/)
 })

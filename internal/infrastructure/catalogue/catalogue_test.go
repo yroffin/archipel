@@ -91,8 +91,8 @@ func TestEvenementsRefuses(t *testing.T) {
 func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
 	bon := string(config.Fournisseurs)
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
-	if err != nil || c.Fournisseurs != (domaine.Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}) {
-		t.Fatalf("%+v, %v", c.Fournisseurs, err)
+	if err != nil || c.Fournisseurs != (domaine.Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}) || c.Gros != (domaine.ReglesDuGros{Avis: 7, Prix: 130, Plafond: 150}) {
+		t.Fatalf("%+v, %+v, %v", c.Fournisseurs, c.Gros, err)
 	}
 	for _, x := range [][3]string{
 		{"prix: 150", "prix: 0", "un prix pour chaque voie"},
@@ -101,6 +101,9 @@ func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
 		{"ecart: 15", "ecart: 100", "un écart de 0 à 99"},
 		{"delai: 10", "delai: 0", "un délai"},
 		{"delai: 10", "delais: 10", "fournisseurs.yaml"},
+		{"prix: 130", "prix: 100", "au-dessus de son coût de revient"},
+		{"plafond: 150", "plafond: 90", "le plafond"},
+		{"gros: ", "grossiste: ", "fournisseurs.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
 		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, []byte(source), config.Commandes, config.Banque, config.Transport); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {

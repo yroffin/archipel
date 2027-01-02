@@ -44,7 +44,7 @@ func (m *Monde) revoirPrix(c Catalogue, h marche, a *Maison) {
 			} else if existe {
 				voulu = autre * 97 / 100
 			}
-			voulu = max(c.Cout(r.Produit)*margeMinimale/100, min(voulu, p.PrixReference*3/2))
+			voulu = max(r.CoutDeRevient(c)*margeMinimale/100, min(voulu, p.PrixReference*3/2))
 			if voulu == r.Prix {
 				continue
 			}

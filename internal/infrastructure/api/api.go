@@ -108,6 +108,19 @@ type DemandeRoute struct {
 	ParJour int    `json:"parJour"` // au plus
 }
 
+// DemandeGros met en vente l'excédent d'un bâtiment, ou le réserve à la maison avec 0.
+type DemandeGros struct {
+	Batiment string           `json:"batiment"`
+	Prix     domaine.Centimes `json:"prix"`
+}
+
+// DemandeNegoce achète en gros au bâtiment d'une autre maison, change la quantité, ou arrête avec 0.
+type DemandeNegoce struct {
+	De      string `json:"de"`
+	A       string `json:"a"`
+	ParJour int    `json:"parJour"` // au plus
+}
+
 // DemandePartie commence une partie sur une map.
 type DemandePartie struct {
 	Carte string `json:"carte"`
@@ -138,6 +151,8 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/emprunt", recevoir(func(d DemandeEmprunt) error { return monde.Emprunter(d.Montant, d.Ans) }))
 	mux.HandleFunc("POST /api/remboursement", recevoir(func(d DemandeRemboursement) error { return monde.Rembourser(d.Numero) }))
 	mux.HandleFunc("POST /api/route", recevoir(func(d DemandeRoute) error { return monde.Expedier(d.De, d.A, d.ParJour) }))
+	mux.HandleFunc("POST /api/gros", recevoir(func(d DemandeGros) error { return monde.VendreEnGros(d.Batiment, d.Prix) }))
+	mux.HandleFunc("POST /api/negoce", recevoir(func(d DemandeNegoce) error { return monde.SeFournir(d.De, d.A, d.ParJour) }))
 	// « ?de=&a=&parJour= » : ce que donnerait une route, avant de l'ouvrir.
 	mux.HandleFunc("GET /api/route", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()

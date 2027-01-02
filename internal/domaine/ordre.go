@@ -166,6 +166,9 @@ func (m Monde) PrixDeRevente(c Catalogue, b Batiment) Centimes {
 // Revendre ferme un bâtiment du joueur et perd son stock. Son terrain revient en vente, avec l'usage que lui donne la map.
 func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
+		if m.ClientsEnGros(id) > 0 {
+			return ErrPreavis
+		}
 		prix := m.PrixDeRevente(c, *b)
 		a.payer(-prix)
 		if err := m.solder(a, id); err != nil {
@@ -185,6 +188,7 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 		m.oublierPriorites(touche)
 		a.oublierFlux(id)
 		m.quitterLaRoute(id, "")
+		m.quitterLeGros(id, "")
 		return nil
 	})
 }
@@ -201,12 +205,16 @@ func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error)
 		if b.Produit == produit {
 			return ErrDeja
 		}
+		if m.ClientsEnGros(id) > 0 {
+			return ErrPreavis
+		}
 		if err := m.solder(a, id); err != nil {
 			return err
 		}
 		p, _ := c.Produit(produit)
 		b.equiper(p)
-		b.Etat, b.Fait, b.Reprise = Arret, 0, m.Jour+JoursDArret+1
+		b.Etat, b.Fait, b.Reprise, b.Gros = Arret, 0, m.Jour+JoursDArret+1, EnGros{}
+		m.quitterLeGros(id, "")
 		a.oublierFlux(id)
 		m.quitterLaRoute(id, "")
 		m.oublierPriorites(func(l Lien) bool { return l.De == id || l.A == id })
@@ -253,6 +261,7 @@ func RetirerRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 			v.Routes = slices.DeleteFunc(v.Routes, func(r Route) bool { return r.Boutique == id && r.Produit == produit })
 		}
 		m.quitterLaRoute(id, produit)
+		m.quitterLeGros(id, produit)
 		p, _ := c.Produit(produit)
 		m.noter("%s : plus de rayon %s.", m.situer(id), minuscule(p.Nom))
 		return nil

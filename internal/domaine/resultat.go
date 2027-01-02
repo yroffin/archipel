@@ -48,6 +48,9 @@ func (v *CompteDeVille) compterParProduit(c Catalogue, l livraisons, b *Batiment
 			v.vendre(r.Produit, r.Fait, Centimes(r.Fait)*r.Prix, r.CoutVendu)
 		}
 	}
+	if g := b.Gros; g.Vendu > 0 {
+		v.vendre(b.Produit, g.Vendu, g.Recette, g.Cout)
+	}
 	l.partager(b, frais, func(produit string, part Centimes) { v.produit(produit).Frais += part })
 }
 
@@ -106,6 +109,7 @@ func (l livraisons) partager(b *Batiment, frais Centimes, donner func(produit st
 		servir(servi{produit: r.Produit, quantite: r.Fait})
 	}
 	servir(servi{produit: b.Produit, quantite: b.Honore})
+	servir(servi{produit: b.Produit, quantite: b.Gros.Vendu})
 	for _, f := range l.departs[b.Id] {
 		vers := l.batiments[f.A]
 		if vers.Genre == Boutique {

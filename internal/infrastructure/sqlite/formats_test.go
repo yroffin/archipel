@@ -23,7 +23,7 @@ nom: Témoin
 echelle: 50
 maisons:
   - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
-  - { id: rival, nom: Les Frères Corbin, tresorerie: 4000 }
+  - { id: rival, nom: Les Frères Corbin, tresorerie: 40000 }
 noeuds:
   - { id: port, genre: ville, nom: Le Port, habitants: 15000, position: [-10, 0] }
   - { id: ma-ferme, ville: port, genre: ferme, maison: moi, produit: ble }
@@ -95,6 +95,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Genre   domaine.Genre
 				Entrees []domaine.Stock
 				Rayons  []domaine.Rayon
+				Gros    domaine.EnGros
 			}
 			var avant struct {
 				Jour    int
@@ -118,6 +119,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Commandes []domaine.Commande
 				// Les routes et ce qu'elles portent.
 				Trajets []domaine.Trajet
+				// Ce qui se vend d'une maison à l'autre.
+				Negoces []domaine.Negoce
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -244,6 +247,22 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				e.Routes[0].ParJour != attendues[0].ParJour || e.Routes[0].Km != attendues[0].Km)) {
 				t.Errorf("routes reprises : %+v ; attendu : %+v", e.Routes, attendues)
 			}
+			fournisseurs, offerts := 0, 0
+			for i, b := range e.Maisons[0].Batiments {
+				for _, f := range b.Details.Fournisseurs {
+					if slices.ContainsFunc(avant.Negoces, func(x domaine.Negoce) bool {
+						return x.De == f.Offre.Batiment && x.A == b.Id && x.ParJour == f.ParJour && x.Recu == f.Recu
+					}) {
+						fournisseurs++
+					}
+				}
+				if prix := avant.Maisons[0].Batiments[i].Gros.Prix; prix > 0 && b.Details.EnGros.Prix == prix {
+					offerts++
+				}
+			}
+			if forme >= 17 && (fournisseurs == 0 || offerts == 0) || forme < 17 && len(avant.Negoces) > 0 {
+				t.Errorf("format %d : %d fournisseurs en gros, %d offres ; attendu : %+v", forme, fournisseurs, offerts, avant.Negoces)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -285,7 +304,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	c.Commandes.Intervalle, c.Commandes.ChanceRival = 2, 0
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
-	for jour := range 40 {
+	for jour := range 42 {
 		switch jour {
 		case 5:
 			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, []string{"brioche"})
@@ -315,9 +334,20 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Construire(c, m, "jetee", domaine.Atelier, []string{"vaisselle"})
 		case 29:
 			m, err = domaine.Expedier(c, m, "ma-carriere", "jetee", 30)
-		case 37:
+		case 38:
+			m, err = domaine.VendreEnGros(c, m, "ma-ferme", 60)
+			for _, o := range m.OffresEnGros("port") {
+				for _, b := range m.Maisons[0].Batiments {
+					if x, refus := domaine.SeFournir(c, m, o.Batiment.Id, b.Id, 40); refus == nil {
+						m = x
+					}
+				}
+			}
+		case 40, 41: // avant que le concurrent ne les prenne
 			for _, x := range m.Commandes {
-				m, err = domaine.Accepter(c, m, x.Parue)
+				if x.Maison == "" && err == nil {
+					m, err = domaine.Accepter(c, m, x.Parue)
+				}
 			}
 		}
 		if err != nil {

@@ -12,14 +12,14 @@ Source unique des règles pour les agents de code. CLAUDE.md ne fait que l'impor
 ## Le jeu
 - Tout est en français : code, commentaires, documentation, textes à l'écran. Les identifiants du code n'ont pas d'accent.
 - C'est un jeu original : ses noms, ses lieux, ses graphismes et ses textes ne viennent d'aucun autre jeu, même provisoirement.
-- Le monde est un graphe : tout ce qui circule entre ses bâtiments passe par un lien, ou par une route entre deux villes (décision 0023 ; un achat à l'extérieur et une commande n'en ont pas, décisions
+- Le monde est un graphe : tout ce qui circule entre ses bâtiments passe par un lien, ou par une route entre deux villes (décision 0023) ou un achat en gros entre deux maisons (décision 0024 ; un achat à l'extérieur et une commande n'en ont pas, décisions
   0019 et 0020), et un nœud de plus ne demande pas de toucher à la vue.
 - Le serveur décide de tout. La page affiche et envoie des ordres, elle ne calcule aucune règle.
 - Les concurrents suivent les mêmes règles que le joueur et ne connaissent que ce qui est public.
 - L'argent est en centimes entiers (`Centimes`), jamais en nombre à virgule.
 - Même graine et mêmes ordres, même partie : le hasard passe par `Tirer`, et aucune règle ne boucle sur une map.
 - Les produits sont dans `config/produits.yaml`, les chiffres des bâtiments dans `config/batiments.yaml`, les événements dans
-  `config/evenements.yaml`, les achats dans `config/fournisseurs.yaml`, les commandes dans `config/commandes.yaml`, la banque dans `config/banque.yaml`, les routes dans `config/transport.yaml`, chaque map dans un fichier de `cartes/`. L'id d'un produit ne change
+  `config/evenements.yaml`, les achats et la vente en gros dans `config/fournisseurs.yaml`, les commandes dans `config/commandes.yaml`, la banque dans `config/banque.yaml`, les routes dans `config/transport.yaml`, chaque map dans un fichier de `cartes/`. L'id d'un produit ne change
   plus : les parties enregistrées s'en servent. Une partie garde sa propre copie de la map.
 - Aucun id de nœud ni de maison n'est écrit dans le code : tout vient de la map.
 

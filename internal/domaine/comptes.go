@@ -16,7 +16,7 @@ type JourDeCompte struct {
 	Caisse   Centimes // le soir
 	Ventes   Centimes
 	Depenses Centimes
-	Achats   Centimes        // la part des dépenses payée à d'autres, pour des matières
+	Achats   Centimes        // la part des dépenses payée à d'autres, pour des matières ou des marchandises
 	Investi  Centimes        // terrains, travaux et contrats soldés depuis la veille au soir, moins les reventes, hors des dépenses
 	Interets Centimes        // la part des dépenses payée à la banque, qui n'est à aucune ville
 	Emprunte Centimes        // ce que la banque a prêté, moins ce qui lui a été rendu, hors du résultat
@@ -44,13 +44,13 @@ func (a *Maison) depenser(b *Batiment, montant Centimes) {
 	b.Depenses += montant
 }
 
-// acheter paie des matières à d'autres. C'est une dépense de la journée, comptée aussi à part.
+// acheter paie des matières ou des marchandises à d'autres. C'est une dépense de la journée, comptée aussi à part.
 func (a *Maison) acheter(b *Batiment, montant Centimes) {
 	a.depenser(b, montant)
 	b.Achats += montant
 }
 
-// encaisser reçoit l'argent d'une boutique.
+// encaisser reçoit l'argent d'une boutique, ou d'une vente en gros.
 func (a *Maison) encaisser(b *Batiment, montant Centimes) {
 	a.Tresorerie += montant
 	a.Ventes += montant

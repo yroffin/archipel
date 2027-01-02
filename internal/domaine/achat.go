@@ -274,14 +274,14 @@ func (m Monde) Livre(atelier, produit string) (n int) {
 	return n
 }
 
-// Manque est ce qu'il faudrait acheter de plus par jour pour qu'un atelier travaille à plein : ni ce qu'on lui livre, ni son contrat.
+// Manque est ce qu'il faudrait acheter de plus par jour pour qu'un atelier travaille à plein : ni ce qu'on lui livre ou qu'il achète en gros, ni son contrat.
 // Tant que sa réserve tient plus d'un jour, rien ne manque : pleine, elle ne reçoit plus rien, même d'une ferme qui suffit.
 func (m Monde) Manque(c Catalogue, b Batiment, produit string) int {
 	besoin := b.Consommation(c, produit)
 	if s, _ := b.reserve(c, produit); s != nil && s.Quantite >= besoin {
 		return 0
 	}
-	besoin -= m.Livre(b.Id, produit)
+	besoin -= m.Livre(b.Id, produit) + m.RecuEnGros(b.Id, produit)
 	if contrat := m.achat(b.Id, produit, Contrat); contrat != nil {
 		besoin -= contrat.ParJour
 	}
@@ -297,10 +297,10 @@ func (b Batiment) besoinDuJour(c Catalogue, produit string) int {
 	return n
 }
 
-// manque est ce qu'il faut faire partir aujourd'hui : ce que l'atelier consomme, moins ce que le joueur lui a livré lui-même et ce que son
-// contrat lui apporte. Il ne part jamais plus que ce qui tiendra en réserve à l'arrivée.
+// manque est ce qu'il faut faire partir aujourd'hui : ce que l'atelier consomme, moins ce que le joueur lui a livré lui-même, et ce que le
+// gros et son contrat lui apportent. Il ne part jamais plus que ce qui tiendra en réserve à l'arrivée.
 func (m *Monde) manque(c Catalogue, b *Batiment, x Achat, libre int) int {
-	besoin := b.besoinDuJour(c, x.Produit) - m.Livre(b.Id, x.Produit)
+	besoin := b.besoinDuJour(c, x.Produit) - m.Livre(b.Id, x.Produit) - m.RecuEnGros(b.Id, x.Produit) // le gros de la veille : celui du jour passe après
 	if contrat := m.achat(b.Id, x.Produit, Contrat); contrat != nil {
 		besoin -= contrat.ParJour
 	}
@@ -365,11 +365,11 @@ func (f Fournisseurs) verifier() error {
 }
 
 // CoutAvec estime ce que coûtera une unité de ce que fait un atelier, s'il achète tant d'une matière par jour à ce prix et s'en sert en entier. Ce que
-// le joueur lui a livré lui-même la veille complète, au prix de sa réserve. Les autres matières gardent le leur.
+// le joueur lui a livré lui-même la veille, ou qu'il achète en gros, complète, au prix de sa réserve. Les autres matières gardent le leur.
 func (m Monde) CoutAvec(c Catalogue, b Batiment, matiere string, prix Centimes, parJour int) Centimes {
 	besoin := b.Consommation(c, matiere)
 	achete := min(parJour, besoin)
-	siennes := min(m.Livre(b.Id, matiere), besoin-achete)
+	siennes := min(m.Livre(b.Id, matiere)+m.RecuEnGros(b.Id, matiere), besoin-achete)
 	p, _ := c.Produit(b.Produit)
 	cout := p.Travail
 	for i, s := range b.Entrees {

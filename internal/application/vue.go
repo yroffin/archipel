@@ -175,6 +175,8 @@ type VueVille struct {
 	Alertes   int         `json:"alertes"`   // ses boutiques où des clients repartent sans rien
 	Terrains  int         `json:"terrains"`  // à vendre dans cette ville
 	Offres    []VueOffre  `json:"offres"`    // vide sur la carte à deux niveaux
+	// Gros est ce que les maisons y vendent en gros, les offres réservées exceptées. Vide sur la carte à deux niveaux.
+	Gros []VueOffreEnGros `json:"gros"`
 	// Evenement est celui de cette ville, annoncé ou en cours, nul s'il n'y en a pas.
 	Evenement *domaine.Sorte `json:"evenement"`
 	Recoltes  []VueRecolte   `json:"recoltes"` // ce que les fermes y récoltent mieux qu'ailleurs
@@ -275,7 +277,7 @@ type VueCompteVille struct {
 	Nom      string           `json:"nom"`
 	Ventes   domaine.Centimes `json:"ventes"`
 	Depenses domaine.Centimes `json:"depenses"`
-	Achats   domaine.Centimes `json:"achats"` // la part des dépenses payée à d'autres, pour des matières
+	Achats   domaine.Centimes `json:"achats"` // la part des dépenses payée à d'autres, pour des matières ou des marchandises
 	// Transport est la part payée pour ce que les routes y ont amené. La marchandise est dans les dépenses de la ville où elle va.
 	Transport domaine.Centimes `json:"transport"`
 	Resultat  domaine.Centimes `json:"resultat"`
@@ -351,6 +353,9 @@ type VueDetails struct {
 	Manques      []string          `json:"manques"`   // les matières qui ont arrêté un atelier
 	Gisement     *VueGisement      `json:"gisement"`  // nul ailleurs que dans une extraction
 	Matieres     []VueMatiere      `json:"matieres"`  // celles qu'un atelier peut acheter ailleurs
+	// Ce qu'il achète ou peut acheter en gros à une autre maison, et ce qu'il leur vend, nul pour une boutique.
+	Fournisseurs []VueFournisseur `json:"fournisseurs"`
+	EnGros       *VueVenteEnGros  `json:"enGros"`
 	// Ce que perd un bâtiment qui se vend ou change de produit : ce qu'il doit encore à ses contrats, et ce qui est en route pour lui.
 	Du      domaine.Centimes `json:"du"`
 	EnRoute int              `json:"enRoute"`
@@ -474,6 +479,7 @@ func (v *MondeVivant) joueur() domaine.Maison {
 
 func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 	var liaisons []domaine.Liaison
+	var offres []domaine.OffreEnGros
 	var attente domaine.Centimes
 	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite}
 	if m.Joueur {
@@ -483,7 +489,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		}
 		attente = v.monde.ResteARemplir(v.catalogue, m)
 		if pl.niveaux == 1 || pl.ville != "" {
-			liaisons = v.monde.Liaisons(pl.ville)
+			liaisons, offres = v.monde.Liaisons(pl.ville), v.monde.OffresEnGros(pl.ville)
 		}
 	}
 	comptoirs := v.comptoirs()
@@ -495,7 +501,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		}
 		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: v.nommer(b.Produit), Niveau: b.Niveau, Rayons: []VueRayon{}}
 		if m.Joueur {
-			vb.Details = v.voirDetails(m, b, attente, liaisons)
+			vb.Details = v.voirDetails(m, b, attente, liaisons, offres)
 		}
 		if b.Genre == domaine.Boutique {
 			var produits []string
@@ -546,12 +552,12 @@ func (v *MondeVivant) nommer(produits ...string) string {
 	return strings.Join(noms, ", ")
 }
 
-func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison) *VueDetails {
+func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison, offres []domaine.OffreEnGros) *VueDetails {
 	noeud := v.monde.Carte.Noeud(b.Id)
 	terre := v.bonus(noeud, b.Genre, b.Produit)
 	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
 		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}, Priorites: []VuePriorite{},
-		Manques: append([]string{}, b.Manques(v.catalogue)...), Matieres: v.voirMatieres(b)}
+		Manques: append([]string{}, b.Manques(v.catalogue)...), Matieres: v.voirMatieres(b), Fournisseurs: v.voirFournisseurs(b, offres), EnGros: v.voirVenteEnGros(b)}
 	d.Du, d.EnRoute = v.monde.ResteDu(b.Id)
 	if b.Genre == domaine.Boutique {
 		d.Clients = clients(&b)
@@ -782,14 +788,17 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 			terrains[n.Ville]++
 		}
 	}
-	vues, comptoirs := []VueVille{}, v.comptoirs()
+	vues, comptoirs, gros := []VueVille{}, v.comptoirs(), []VueOffreEnGros{}
+	if pl.niveaux == 1 || pl.ville != "" {
+		gros = v.voirOffresEnGros(pl.ville)
+	}
 	for _, ville := range v.monde.Villes {
 		if !pl.montre(ville.Id) {
 			continue
 		}
 		vue := v.voirVille(ville, comptoirs)
 		vue.X, vue.Z = pl.places[ville.Id].X, pl.places[ville.Id].Z
-		vue.Alertes, vue.Terrains = alertes[ville.Id], terrains[ville.Id]
+		vue.Alertes, vue.Terrains, vue.Gros = alertes[ville.Id], terrains[ville.Id], gros
 		if pl.niveaux == 2 && pl.ville == "" {
 			vue.Offres = []VueOffre{}
 			for i := range vue.Besoins {
@@ -867,7 +876,7 @@ func (v *MondeVivant) voirLiens(pl plateau) []VueLien {
 	if pl.niveaux == 2 && pl.ville == "" {
 		return v.relierLesVilles()
 	}
-	liens, ouverts := []VueLien{}, v.monde.LiensOuverts()
+	liens, ouverts := v.relierEnGros(pl), v.monde.LiensOuverts()
 	for _, m := range v.monde.Maisons {
 		for _, l := range ouverts {
 			if !pl.montre(l.De) || !pl.montre(l.A) {

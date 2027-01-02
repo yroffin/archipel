@@ -84,7 +84,7 @@ export function Jeu() {
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
         {!volet && !produits && <>
           {maison && batiment && (
-            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
+            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} offre={etat.villes.flatMap((v) => v.gros).find((o) => o.batiment === batiment.id)} acheteurs={joueur.batiments.filter((b) => b.details?.fournisseurs.some((f) => f.offre.batiment === batiment.id))} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
               onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
@@ -92,6 +92,8 @@ export function Jeu() {
               onLien={(de, a, ouvert) => donner(ordres.lien({ de, a, ouvert }))}
               onPriorite={(a) => donner(ordres.priorite({ de: batiment.id, a }))}
               onFournir={(produit, voie, parJour) => donner(ordres.fourniture({ batiment: batiment.id, produit, voie, parJour }))}
+              onNegoce={(de, a, parJour) => donner(ordres.negoce({ de, a, parJour }))}
+              onGros={(prix) => donner(ordres.gros({ batiment: batiment.id, prix }))}
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
           )}
           {surLaCarte && choisi && <FicheRoute key={choisi} routes={etat.routes.filter((r) => cleDeRoute(r) === choisi)} onRoute={expedier} onEntrer={entrer} onFermer={() => ouvrir(null)} />}

@@ -104,7 +104,7 @@ export function Chaines({ chaines, maison, choisi, onChoisir }: { chaines: reado
               return (
                 <Fragment key={cle}>
                   {i > 0 && c.nom && <span className="vers" aria-hidden="true">›</span>}
-                  <button type="button" className={`maillon ${absent ? (m.parRoute ? 'venu' : 'absent') : m.etat}`} disabled={absent} title={genres[m.genre]} aria-pressed={choisi !== null && m.batiments.includes(choisi)}
+                  <button type="button" className={`maillon ${absent ? (m.parRoute || m.enGros ? 'venu' : 'absent') : m.etat}`} disabled={absent} title={genres[m.genre]} aria-pressed={choisi !== null && m.batiments.includes(choisi)}
                     aria-expanded={plusieurs ? ouvert === cle : undefined} onClick={() => plusieurs ? setOuvert(ouvert === cle ? '' : cle) : onChoisir(m.batiments[0]!)}>
                     <span>{nom}</span>
                     <small>{!absent && grave !== null && <Forme grave={grave} />}{rythme(m)}</small>

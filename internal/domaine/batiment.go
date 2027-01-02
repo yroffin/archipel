@@ -113,11 +113,12 @@ type Batiment struct {
 	Rayons  []Rayon // pour une boutique seulement
 	Etat    Etat
 	Fait    int // produit ou vendu la veille, tous rayons ensemble
-	// Ses comptes de la veille. Seule une boutique a des ventes.
+	// Ses comptes de la veille. Une boutique a des ventes, et ce qui se vend en gros.
 	Ventes   Centimes
 	Depenses Centimes
-	Achats   Centimes // la part des dépenses payée à d'autres, pour ses matières
+	Achats   Centimes // la part des dépenses payée à d'autres, pour ce qu'il consomme ou revend
 	Honore   int      // ce qui est parti la veille pour une commande
+	Gros     EnGros   // ce qu'il vend aux autres maisons, vide pour une boutique
 	// Alerte est le jour du dernier incident raconté dans le journal.
 	Alerte int
 	// Reprise est le jour où il a été construit, agrandi ou transformé pour la dernière fois, 0 s'il est du début. Quand il change de

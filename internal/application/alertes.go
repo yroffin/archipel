@@ -39,6 +39,7 @@ type VueAlerte struct {
 	Fournisseurs int `json:"fournisseurs"`
 	// ParRoute dit qu'une route ouverte en amène d'une autre ville.
 	ParRoute bool `json:"parRoute"`
+	EnGros   bool `json:"enGros"` // une autre maison en vend à l'un d'eux
 	Suffit   bool `json:"suffit"` // ils en font assez : les réserves se remplissent
 	// Commande est ce qu'une commande a pris la veille, avant les boutiques dont le rayon est vide.
 	Commande int `json:"commande"`
@@ -61,9 +62,10 @@ type VueMaillon struct {
 	Batiments []string      `json:"batiments"` // vide s'il reste à ouvrir
 	// ParRoute dit qu'une route relie ici ce maillon à une autre ville : elle en amène le produit, ou l'emporte vers d'autres boutiques.
 	ParRoute bool         `json:"parRoute"`
-	Etat     domaine.Etat `json:"etat"`  // le pire des leurs ; pour des boutiques, celui de ce rayon
-	Fait     int          `json:"fait"`  // produit ou vendu la veille
-	Vides    int          `json:"vides"` // les rayons vides
+	EnGros   bool         `json:"enGros"` // une autre maison livre ici ce produit, qu'aucun de ses bâtiments ne fait
+	Etat     domaine.Etat `json:"etat"`   // le pire des leurs ; pour des boutiques, celui de ce rayon
+	Fait     int          `json:"fait"`   // produit ou vendu la veille
+	Vides    int          `json:"vides"`  // les rayons vides
 }
 
 // quartier est ce que le joueur a dans une ville, ou partout sur une map à un niveau.
@@ -108,7 +110,7 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 		tout = append(tout, pesee{a, a.Voulu - a.Fait})
 	}
 	for _, q := range v.quartiers(pl) {
-		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.monde.Trajets, v.livres(q.id)}
+		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.monde.Trajets, v.monde.Negoces, v.livres(q.id)}
 		ajouter := func(a VueAlerte, perte int) {
 			a.Ville, a.NomVille = q.id, q.nom
 			tout = append(tout, pesee{a, perte})
@@ -152,7 +154,7 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 					ajouter(a, 0)
 				}
 			case b.Genre == domaine.Atelier && b.Etat == domaine.Plein && p.Besoin > 0 && !rompus[p.Id]:
-				vendus := 0
+				vendus := b.Gros.Vendu
 				for _, a := range g.clients([]*domaine.Batiment{b}, p.Id) {
 					if r := rayon(a, p.Id); r != nil {
 						vendus += r.Fait
@@ -194,7 +196,8 @@ func (v *MondeVivant) epuiser(g reseau, b *domaine.Batiment) (VueAlerte, bool) {
 	clients := g.clients([]*domaine.Batiment{b}, p.Id)
 	for _, x := range clients {
 		a.Touches = append(a.Touches, x.Id)
-		achete := slices.ContainsFunc(v.monde.Achats, func(y domaine.Achat) bool { return y.Atelier == x.Id && y.Produit == p.Id && !y.Arretee })
+		achete := slices.ContainsFunc(v.monde.Achats, func(y domaine.Achat) bool { return y.Atelier == x.Id && y.Produit == p.Id && !y.Arretee }) ||
+			slices.ContainsFunc(v.monde.Negoces, func(y domaine.Negoce) bool { return y.A == x.Id && y.Produit == p.Id })
 		if a.Ailleurs == "" && !achete && v.vendu(p) {
 			a.Ailleurs = x.Id
 		}
@@ -209,12 +212,18 @@ type reseau struct {
 	liens     []domaine.Lien
 	achats    []domaine.Achat
 	trajets   []domaine.Trajet
+	negoces   []domaine.Negoce
 	livres    map[string]int // ce que les commandes ont pris la veille de chaque produit
 }
 
-// recu est ce qu'un bâtiment a reçu la veille de ce qu'il achète, et par la route.
+// recu est ce qu'un bâtiment a reçu la veille de ce qu'il achète, en gros ou ailleurs, et par la route.
 func (g reseau) recu(atelier, produit string) (n int) {
 	for _, x := range g.trajets {
+		if x.A == atelier && x.Produit == produit {
+			n += x.Recu
+		}
+	}
+	for _, x := range g.negoces {
 		if x.A == atelier && x.Produit == produit {
 			n += x.Recu
 		}
@@ -277,6 +286,9 @@ func (g reseau) expliquer(souci Souci, p domaine.Produit, touches []*domaine.Bat
 	a.ParRoute = slices.ContainsFunc(g.trajets, func(x domaine.Trajet) bool {
 		return !x.Fermee && x.Produit == p.Id && slices.ContainsFunc(touches, func(b *domaine.Batiment) bool { return b.Id == x.A })
 	})
+	a.EnGros = slices.ContainsFunc(g.negoces, func(x domaine.Negoce) bool {
+		return x.Produit == p.Id && slices.ContainsFunc(touches, func(b *domaine.Batiment) bool { return b.Id == x.A })
+	})
 	a.Suffit = a.Fait > 0 && a.Fait-a.Commande >= a.Voulu
 	for _, b := range touches {
 		if b.Id != a.Batiment {
@@ -334,16 +346,20 @@ func (v *MondeVivant) voirChaines(pl plateau) []VueChaine {
 	for _, q := range v.quartiers(pl) {
 		ranges := map[string]bool{}
 		arrivent, partent := v.parLaRoute(q)
+		enGros, tous := v.achetesEnGros(q), map[string]bool{}
+		for _, p := range v.catalogue.Produits {
+			tous[p.Id] = arrivent[p.Id] || enGros[p.Id]
+		}
 		for _, p := range v.catalogue.Produits {
 			if p.Besoin == 0 || !slices.ContainsFunc(q.batiments, func(b *domaine.Batiment) bool { return b.Produit == p.Id || rayon(b, p.Id) != nil }) {
 				continue
 			}
-			c, utiles := VueChaine{Nom: p.Nom}, v.recettes(p.Id, arrivent)
+			c, utiles := VueChaine{Nom: p.Nom}, v.recettes(p.Id, tous)
 			for _, etape := range v.catalogue.Produits {
 				if utiles[etape.Id] {
 					ranges[etape.Id] = true
 					m := v.maillon(q, etape)
-					m.ParRoute = arrivent[etape.Id]
+					m.ParRoute, m.EnGros = arrivent[etape.Id], enGros[etape.Id]
 					c.Maillons = append(c.Maillons, m)
 				}
 			}
@@ -381,6 +397,20 @@ func (v *MondeVivant) parLaRoute(q quartier) (arrivent, partent map[string]bool)
 		delete(arrivent, b.Produit)
 	}
 	return arrivent, partent
+}
+
+// achetesEnGros donne les produits qu'une autre maison amène dans un quartier sans que rien ne les y fasse.
+func (v *MondeVivant) achetesEnGros(q quartier) map[string]bool {
+	arrivent := map[string]bool{}
+	for _, x := range v.monde.Negoces {
+		for _, b := range q.batiments {
+			arrivent[x.Produit] = arrivent[x.Produit] || b.Id == x.A
+		}
+	}
+	for _, b := range q.batiments {
+		delete(arrivent, b.Produit)
+	}
+	return arrivent
 }
 
 // recettes donne un produit et tout ce qu'il faut pour le faire ici, jusqu'aux matières. Ce qui arrive tout fait n'a besoin de rien.

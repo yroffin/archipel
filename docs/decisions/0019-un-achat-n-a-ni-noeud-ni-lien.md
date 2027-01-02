@@ -14,7 +14,8 @@ n'a rien à montrer.
   sans changer de quantité ; sinon, ce serait une façon de le rompre.
 - **Solder un contrat est un investissement**, comme un terrain : l'ordre se donne entre deux journées, et le résultat du jour n'en dit rien.
 - **Chaque stock connaît ce qu'il a coûté** (`Stock.Valeur`), et le passe à ce qui en est fait. Le reste d'une division va à ce qui part en
-  dernier : aucun centime ne se perd. Le rival, lui, fixe ses prix sur le coût du catalogue, puisqu'il n'achète rien.
+  dernier : aucun centime ne se perd. Le rival, lui, fixe ses prix sur le coût du catalogue, puisqu'il n'achète rien. *Depuis la décision 0024, il
+  achète en gros et compte son coût réel.*
 - **Le catalogue de la page Produits ne change toujours pas.** Les coûts réels viennent avec l'état, et seulement là où ils en diffèrent.
 
 Conséquences :

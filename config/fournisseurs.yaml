@@ -1,4 +1,5 @@
-# Ce que coûte une matière première achetée ailleurs, par un atelier du joueur. Les prix sont en pourcentage de ce qu'elle coûterait chez lui.
+# Ce que coûte une matière première achetée ailleurs, par un atelier du joueur, et ce que les maisons se vendent entre elles. Les prix sont en
+# pourcentage du coût de revient.
 # Un achat en cours garde le prix et la date qui lui ont été donnés.
 contrat:          # un producteur indépendant de la ville, livré le lendemain
   prix: 150
@@ -9,3 +10,7 @@ importation:      # l'étranger, sans engagement
   prix: 200
   ecart: 15       # le prix change chaque semaine, d'autant de points au plus au-dessus ou au-dessous
   delai: 10       # jours entre la commande et la première arrivée
+gros:             # ce que les maisons se vendent entre elles, dans une même ville
+  avis: 7         # jours où un fournisseur qui arrête livre encore ses clients
+  prix: 130       # ce que demande un concurrent, face à ce que cela lui a vraiment coûté ; plus de 100
+  plafond: 150    # ce qu'il accepte de payer, face au coût du catalogue ; en boutique, il garde aussi sa marge

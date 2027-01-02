@@ -97,6 +97,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .offres td { text-align: right; padding: 5px 0; white-space: nowrap; border-top: 1px solid var(--c-bord); }
 .offres td small { display: block; font-size: 12px; color: var(--c-discret); }
 .offres th:first-child, .offres td:first-child { text-align: left; }
+.gros .lien { min-height: 24px; }
 .par-produit td:first-child { white-space: normal; }
 .echeancier .payee { color: var(--c-discret); text-decoration: line-through; }
 .par-produit td + td, .par-produit th + th { padding-left: 8px; }
@@ -143,7 +144,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .marge dt { color: inherit; }
 .achats { list-style: none; display: grid; gap: 8px; }
 .achats li { display: grid; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--c-releve); }
-.achats button { background: var(--c-halo); }
+.achats button:not(.lien) { background: var(--c-halo); }
 .commande { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 4px; }
 .commande dd { white-space: nowrap; }
 .commande dd small { font-weight: 500; }

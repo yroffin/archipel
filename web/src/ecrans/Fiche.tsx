@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
-import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon, VueRoute, Voie } from '../api/contrat'
-import { dire, estGrave, euros, explication, genres, nombre, pourcent, solder } from '../textes'
+import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueOffreEnGros, VueRayon, VueRoute, VueVenteEnGros, Voie } from '../api/contrat'
+import { dire, duree, estGrave, euros, explication, genres, nombre, pourcent, solder } from '../textes'
 import { Ailleurs } from './Ailleurs'
 import { Confirmer } from './Confirmer'
 import { Reglage } from './Curseur'
@@ -9,6 +9,7 @@ import { ListeDeProduits } from './Familles'
 import { Bandeaux } from './Evenements'
 import { Forme } from './Gauche'
 import { Gisement } from './Gisement'
+import { Grossistes, type Negocier, OffreDUnRival, Vente } from './Gros'
 import { type Expedier, Routes } from './Routes'
 import { Onglets, Volet } from './Volet'
 
@@ -25,6 +26,11 @@ interface Props {
   /** Toutes les vôtres, ou rien sur une map sans autre ville où aller. */
   routes: readonly VueRoute[] | null
   onRoute: Expedier
+  /** Ce que vend en gros le bâtiment d'un concurrent, et ceux des vôtres qui peuvent l'acheter. */
+  offre: VueOffreEnGros | undefined
+  acheteurs: readonly VueBatiment[]
+  onNegoce: Negocier
+  onGros: (prix: number) => void
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
   onRayon: (produit: string, ouvert: boolean) => void
@@ -38,7 +44,7 @@ interface Props {
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, acheteurs, onNegoce, onGros, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
   const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
@@ -48,10 +54,12 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
         <Bandeaux evenements={genants} />
         {rayons.length > 0 && <Etals rayons={rayons} />}
         <p className="discret">Ses stocks et ses comptes restent secrets.</p>
+        {offre && <OffreDUnRival offre={offre} acheteurs={acheteurs} onChoisir={onChoisir} />}
       </Volet>
     )
   }
   const boutique = genre === 'boutique'
+  const grossistes = <Grossistes batiment={id} fournisseurs={details.fournisseurs} onNegoce={onNegoce} onChoisir={onChoisir} />
   return (
     <Volet nom="Bâtiment choisi" titre={batiment.nom} detail={detail} teinte={maison.teinte} onFermer={onFermer}>
       <Causes id={id} genre={genre} details={details} alertes={alertes.filter((a) => a.batiment === id || a.touches.includes(id))} onChoisir={onChoisir} />
@@ -62,6 +70,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
           ? { nom: 'Rayons', contenu: <>
             <Rayons id={id} routes={routes} rayons={rayons} stocks={details.stocks} onPrix={onPrix} onRetirer={(p) => onRayon(p, false)} />
             {details.produits.length > 0 && <NouveauRayon produits={details.produits} onAjouter={(p) => onRayon(p, true)} />}
+            {grossistes}
           </> }
           : { nom: 'Production', contenu: <>
             <dl>
@@ -69,22 +78,26 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
               {details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
             </dl>
             <Ailleurs batiment={id} details={details} matiere={matiere} onFournir={onFournir} />
+            {genre === 'atelier' && grossistes}
           </> },
         { nom: 'Liens', contenu: <>
           {details.liens.length > 0 ? <Liens liens={details.liens} onLien={onLien} /> : <p className="discret">Aucun de vos bâtiments de cette ville n’a besoin de lui, ni lui d’eux.</p>}
           {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
+          {details.enGros && <Vente vente={details.enGros} onVendre={onGros} />}
           {routes && <Routes batiment={id} genre={genre} jour={jour} routes={routes} onRoute={onRoute} />}
         </> },
         { nom: 'Bâtiment', contenu: <>
           {details.bonus > 0 && <p>Bonne terre : elle récolte {nombre(details.bonus)} % de plus qu’ailleurs.</p>}
           <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>
           {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
-          {!boutique && details.produits.length > 0 && <AutreProduit details={details} onProduit={onProduit} />}
-          <section>
-            <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
-              ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
-              : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}{solder(details)}</Confirmer>
-          </section>
+          {details.enGros && details.enGros.clients.length > 0 ? <Preavis vente={details.enGros} /> : <>
+            {!boutique && details.produits.length > 0 && <AutreProduit details={details} onProduit={onProduit} />}
+            <section>
+              <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
+                ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
+                : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}{solder(details)}</Confirmer>
+            </section>
+          </>}
         </> },
       ]} />
     </Volet>
@@ -201,6 +214,16 @@ function AutreProduit({ details: { produits, arret, du, enRoute }, onProduit }: 
       <h3>Changer de produit</h3>
       <ListeDeProduits nom="Nouveau produit" produits={produits} choisi={choisi.id} onChoisir={setVoulu} />
       <Confirmer key={choisi.id} libelle={`Passer au produit « ${choisi.nom.toLocaleLowerCase('fr')} »`} onOui={() => onProduit(choisi.id)}>Il ferme {nombre(arret)} jours et perd son stock. Ses frais continuent.{solder({ du, enRoute })}</Confirmer>
+    </section>
+  )
+}
+
+/** Tant qu'il livre un client en gros, un bâtiment ne se vend pas et garde son produit. */
+function Preavis({ vente: { avis, fin } }: { vente: VueVenteEnGros }) {
+  return (
+    <section>
+      <p>Il livre un client en gros : il ne peut ni se vendre ni changer de produit.</p>
+      <p className="discret">{fin > 0 ? `Vous êtes libre après le jour ${nombre(fin)}.` : `Dans l’onglet « Liens », gardez tout pour vous : vous serez libre ${duree(avis)} plus tard.`}</p>
     </section>
   )
 }

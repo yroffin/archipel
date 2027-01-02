@@ -77,6 +77,8 @@ type Monde struct {
 	Achats []Achat
 	// Trajets sont les routes du joueur entre ses villes (décision 0023).
 	Trajets []Trajet
+	// Negoces est ce que les maisons s'achètent entre elles, en gros (décision 0024).
+	Negoces []Negoce
 	// Commandes réunit les offres des villes et celles qui ont été prises, et SortCommandes est leur hasard à elles (décision 0020).
 	Commandes     []Commande
 	SortCommandes uint64
@@ -365,6 +367,7 @@ func (m Monde) Copie() Monde {
 	for i := range m.Achats {
 		m.Achats[i].EnRoute = slices.Clone(m.Achats[i].EnRoute)
 	}
+	m.Negoces = slices.Clone(m.Negoces)
 	m.Trajets = slices.Clone(m.Trajets)
 	for i := range m.Trajets {
 		m.Trajets[i].EnRoute = slices.Clone(m.Trajets[i].EnRoute)

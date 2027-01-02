@@ -187,6 +187,48 @@ export interface VueMatiere {
   readonly achats: readonly VueAchat[]
 }
 
+export interface VueOffreEnGros {
+  readonly batiment: string
+  readonly nom: string
+  readonly maison: string
+  readonly teinte: Teinte
+  readonly produit: string
+  readonly prix: number
+  readonly qualite: number
+  readonly quantite: number
+}
+
+export interface VueFournisseur {
+  readonly offre: VueOffreEnGros
+  readonly besoin: number
+  readonly marge: number | null
+  readonly parJour: number
+  readonly recu: number
+  readonly paye: number
+  readonly bloque: boolean
+  readonly fin: number
+}
+
+export interface VueClientEnGros {
+  readonly batiment: string
+  readonly nom: string
+  readonly maison: string
+  readonly recu: number
+}
+
+export interface VueVenteEnGros {
+  readonly prix: number
+  readonly cout: number
+  readonly conseille: number
+  readonly prixMaximal: number
+  readonly excedent: number
+  readonly avis: number
+  readonly fin: number
+  readonly vendu: number
+  readonly recette: number
+  readonly clients: readonly VueClientEnGros[]
+}
+
 export interface VueDetails {
   readonly etat: EtatBatiment
   readonly fait: number
@@ -210,6 +252,8 @@ export interface VueDetails {
   readonly manques: readonly string[]
   readonly gisement: VueGisement | null
   readonly matieres: readonly VueMatiere[]
+  readonly fournisseurs: readonly VueFournisseur[]
+  readonly enGros: VueVenteEnGros | null
   readonly du: number
   readonly enRoute: number
 }
@@ -303,6 +347,7 @@ export interface VueVille {
   readonly alertes: number
   readonly terrains: number
   readonly offres: readonly VueOffre[]
+  readonly gros: readonly VueOffreEnGros[]
   readonly evenement: Sorte | null
   readonly recoltes: readonly VueRecolte[]
 }
@@ -339,6 +384,7 @@ export interface VueAlerte {
   readonly voulu: number
   readonly fournisseurs: number
   readonly parRoute: boolean
+  readonly enGros: boolean
   readonly suffit: boolean
   readonly commande: number
   readonly touches: readonly string[]
@@ -350,6 +396,7 @@ export interface VueMaillon {
   readonly genre: Genre
   readonly batiments: readonly string[]
   readonly parRoute: boolean
+  readonly enGros: boolean
   readonly etat: EtatBatiment
   readonly fait: number
   readonly vides: number
@@ -581,10 +628,21 @@ export interface DemandeFourniture {
   readonly parJour: number
 }
 
+export interface DemandeGros {
+  readonly batiment: string
+  readonly prix: number
+}
+
 export interface DemandeLien {
   readonly de: string
   readonly a: string
   readonly ouvert: boolean
+}
+
+export interface DemandeNegoce {
+  readonly de: string
+  readonly a: string
+  readonly parJour: number
 }
 
 export interface DemandePartie {

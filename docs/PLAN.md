@@ -41,7 +41,7 @@ Ce qui tranche en cas de doute :
 | 0014 | Emprunter pour grandir dès le début | petite | 0001 | fait |
 | 0009 | Livrer une autre ville, avec un coût et un délai | grande | 0002 | fait |
 | **3. Échanger et industrialiser** | | | | |
-| 0010 | Acheter et vendre en gros à un rival | moyenne | 0002 | à faire |
+| 0010 | Acheter et vendre en gros à un rival | moyenne | 0002 | fait |
 | 0011 | Lancer la grande industrie : pétrole, fer, lithium, 41 produits | moyenne | 0005, 0009, 0010 | à faire |
 | 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | à faire |
 | **4. Conquérir** | | | | |
@@ -88,7 +88,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | fait |
 | Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | fait |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
-| Achats : prix, délais, limites | `config/fournisseurs.yaml` | fait |
+| Achats et gros : prix, délais, limites | `config/fournisseurs.yaml` | fait |
 | Banque : durées, plafond, taux | `config/banque.yaml` | fait |
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
@@ -124,10 +124,10 @@ avec des erreurs claires.
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
-| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix et agrandissent, n'achètent rien | en retard, 0007 |
+| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix, agrandissent, vendent leur excédent en gros | en retard, 0007 |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | aucun, on s'arrête à la faillite | en retard, 0008 |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
-| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | rien entre maisons | en retard, 0010 |
+| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) ; les rivaux achètent peu avant 0007 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0015 |

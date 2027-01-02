@@ -3,6 +3,7 @@ import type { Famille, VueAlea, VueBesoin, VueMaison, VueOffre, VueVille } from 
 import { du, euros, nombre, pourcent } from '../textes'
 import { Bandeaux } from './Evenements'
 import { Familles } from './Familles'
+import { OffresDeGros } from './Gros'
 import { Parts } from './Parts'
 import { BonneTerre } from './Recoltes'
 import { Volet } from './Volet'
@@ -13,7 +14,7 @@ interface Props {
   maisons: readonly Pick<VueMaison, 'id' | 'nom' | 'teinte' | 'joueur'>[]
   famille: Famille | null
   onFamille: (famille: Famille | null) => void
-  onChoisir: (boutique: string) => void
+  onChoisir: (batiment: string) => void
   onFermer: () => void
 }
 
@@ -43,6 +44,7 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
         {maisons.map((m) => <span key={m.id}><span className={`puce ${m.teinte}`} />{m.joueur ? 'Vous' : m.nom}</span>)}
         <span><span className="puce personne" />N’achètent rien</span>
       </p>
+      <OffresDeGros offres={ville.gros} onChoisir={onChoisir} />
     </Volet>
   )
 }
