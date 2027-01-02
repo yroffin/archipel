@@ -8,7 +8,7 @@ import { chercher, Pays } from './Pays'
 const rien = () => {}
 const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '', commande: 0, parRoute: false, enGros: false }
 const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
-const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [], ...plus })
+const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null, ...plus })
 const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', niveau: 1, details: null, rayons: [] })
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [batiment('ferme', 'Ferme du Marché', 'ferme'), batiment('fournil', 'Fournil du Marché', 'atelier'), batiment('marche', 'Boutique du Marché', 'boutique'), batiment('gare', 'Boutique de la Gare', 'boutique')] }
 
@@ -92,7 +92,7 @@ it('mène à la ville d’un événement, mais pas pour une mode vue de la carte
   expect(gauche({})).not.toContain('Événements')
 })
 it('montre sur la carte vos villes et ce qu’elles rapportent, puis un champ pour les autres', () => {
-  const comptes = [{ id: 'angers', nom: 'Angers', ventes: 0, depenses: 0, achats: 0, transport: 0, resultat: 888300 }]
+  const comptes = [{ id: 'angers', nom: 'Angers', ventes: 0, depenses: 0, achats: 0, transport: 0, publicite: 0, resultat: 888300 }]
   const angers = ville('angers', 'Angers', { boutiques: 2, parts: [{ teinte: 'joueur', part: 0.28 }] })
   const html = lire(renderToStaticMarkup(<Pays villes={[ville('lyon', 'Lyon'), angers]} comptes={comptes} jours={30} onEntrer={rien} />))
   expect(html).toMatch(/Vos villes.*Angers.*\+ 8 883 € en 30 jours.*28 % pour vous.*Aller ailleurs.*1 ville<.*type="search"/)

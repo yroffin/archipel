@@ -95,7 +95,7 @@ func (p Produit) PasDePrix() Centimes {
 }
 
 // Catalogue est ce qui se règle sans toucher aux règles : tous les produits, les chiffres des bâtiments, les événements, les
-// fournisseurs, le gros, les commandes, la banque, le transport et la bourse.
+// fournisseurs, le gros, les commandes, la banque, le transport, la bourse et la publicité.
 type Catalogue struct {
 	Produits  []Produit
 	Batiments []Fiche // une par genre
@@ -114,6 +114,8 @@ type Catalogue struct {
 	Gros ReglesDuGros
 	// Bourse dit comment s'échangent les actions des concurrents.
 	Bourse Bourse
+	// Publicite dit comment une maison se fait connaître.
+	Publicite Publicite
 }
 
 // Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Capacite, Frais et Travaux sont multipliés par le niveau.
@@ -176,7 +178,7 @@ func (c Catalogue) Cout(id string) Centimes {
 
 // Verifier refuse un catalogue avec lequel on ne peut pas jouer.
 func (c Catalogue) Verifier() error {
-	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs), c.Banque.verifier(), c.Transport.verifier(), c.Gros.verifier(), c.Bourse.verifier())
+	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs), c.Banque.verifier(), c.Transport.verifier(), c.Gros.verifier(), c.Bourse.verifier(), c.Publicite.verifier())
 }
 
 // Un ingrédient se déclare avant ce qui l'utilise, ce qui interdit les recettes en boucle.

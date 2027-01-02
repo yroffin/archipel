@@ -63,7 +63,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -323,6 +323,20 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					t.Errorf("la bourse a changé : %+v ; attendu : %+v", lue, x)
 				}
 			}
+			// Une partie d'avant la publicité : chaque maison est connue là où elle vend, et nulle part ailleurs.
+			vues := e.Villes[0].Notorietes
+			if forme < 21 {
+				for i, x := range avant.Maisons {
+					vend := !x.Faillite && slices.ContainsFunc(x.Batiments, func(b bati) bool { return b.Genre == domaine.Boutique })
+					connue := slices.ContainsFunc(vues, func(n application.VueNotoriete) bool { return n.Teinte == application.Teintes[i] && n.Part > 0 })
+					if vend != connue {
+						t.Errorf("format %d, maison %d : vend %v, connue %v (%+v)", forme, i, vend, connue, vues)
+					}
+				}
+			} else if n, p := avant.Villes[0].Notoriete("moi"), e.Villes[0].Publicite; n.Budget != domaine.Euros(25) || p == nil || p.Budget != n.Budget || vues[0].Part != n.Part ||
+				vues[1].Part != avant.Villes[0].Notoriete("rival").Part {
+				t.Errorf("la notoriété a changé : %+v, %+v ; attendu : %+v", vues, p, avant.Villes[0].Notorietes)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -375,6 +389,8 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Continuer(m)
 		case 4:
 			m, err = domaine.Emprunter(c, m, domaine.Euros(2_000), 1)
+		case 21:
+			m, err = domaine.Promouvoir(c, m, "port", domaine.Euros(25))
 		case 10:
 			m, err = domaine.Acheter(c, m, "puits")
 		case 20:

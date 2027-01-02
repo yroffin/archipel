@@ -106,7 +106,7 @@ export function Jeu() {
             <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => ouvrir(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
           )}
-          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onFermer={() => ouvrir(null)} />}
+          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onPublicite={(budget) => donner(ordres.publicite({ ville: ville.id, budget }))} onFermer={() => ouvrir(null)} />}
         </>}
       </>}
       {etat?.objectif?.issue?.bilan && joueur?.comptes && !etat.finie && <BilanObjectif objectif={etat.objectif} issue={etat.objectif.issue} comptes={joueur.comptes} dette={etat.banque.dette} onContinuer={() => donner(ordres.suite())} onNouvelle={() => setCartes(true)} />}

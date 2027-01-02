@@ -7,7 +7,8 @@
    Une fois chaque maison servie par les siens, ce qui se vend en gros passe d'une maison à l'autre, et se paie aussitôt.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo, et davantage sur une bonne terre. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
-3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
+3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien. Puis la publicité du jour se paie, et chaque
+   notoriété monte ou baisse : elle compte dès le lendemain.
 4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Le rival décide, puis une maison à plus de 2 000 euros de découvert
    fait faillite. Les concurrents publient leur résultat quand c'est le jour, puis les cours de la bourse bougent. L'objectif de la map, s'il y en a un, est jugé en dernier.
 
@@ -245,6 +246,25 @@ Chaque produit a ses clients. L'attrait d'une offre dépend de ce qu'ils regarde
 l'exponentielle de son attrait, divisée par la somme de toutes celles du même produit, plus 1 pour ceux qui n'achètent pas.
 La part de marché d'un rayon se compte sur les villes où mène sa boutique.
 La réputation est celle de la maison. Elle rejoint lentement la qualité vendue et baisse quand des clients repartent sans rien.
+La notoriété, elle, change d'une ville à l'autre, et ajoute à l'attrait `3 × notoriété × (réputation − 50 %)`.
+
+## La notoriété et la publicité
+Dans chaque ville, une part des habitants connaît une maison, de 0 à 100 %. **La notoriété amplifie la réputation, bonne ou mauvaise** : au-dessus de 50 % de
+réputation, plus on est connu, plus on attire ; en dessous, plus on est connu, plus on perd de clients.
+
+| | |
+| --- | --- |
+| Au début d'une partie | 20 % là où une maison vend déjà, 0 % ailleurs |
+| Sans publicité | elle perd 1,5 % d'elle-même par jour : la moitié en un mois et demi |
+| Budget | par ville et par jour, jusqu'à 10 € pour 1 000 habitants |
+| Gain par jour | `4 % × budget / (budget + 1 € pour 1 000 habitants)`, de ceux qui ne connaissent pas encore la maison |
+
+- **Doubler le budget ne double pas l'effet** : tenu longtemps, 1 € pour 1 000 habitants mène à 57 % de notoriété, 2 € à 64 %, et 10 € à 71 %.
+- **Le joueur en fait dans les villes où il vend.** S'il n'y vend plus rien, sa publicité s'y arrête, et on l'y oublie peu à peu.
+- **Si la caisse n'y suffit pas**, la publicité du jour n'a pas lieu, et le journal le dit. Elle reprend dès que la caisse le permet.
+
+Le marché d'une ville montre la notoriété de chaque maison, mais pas le budget des concurrents. Avant de payer, il donne celle que l'on aura dans 30 jours et au bout du
+compte, et prévient quand la réputation est sous 50 %. Tout cela se règle dans `config/publicite.yaml`.
 
 ## L'objectif
 Une map peut donner un objectif et une échéance. Sans lui, la partie est libre, et ne finit que par une faillite. Il y en a quatre sortes :
@@ -300,15 +320,15 @@ ligne disparaît dès que le problème cesse. La carte réunit toutes les villes
 sert deux produits est dans les deux chaînes. Ce qui vient d'une autre ville y est « par la route », et ce que seule une autre maison livre, « en gros ». **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
 
 **Le marché d'une ville** a une ligne par produit demandé : qui le vend, le prix du joueur et le plus bas des concurrents. Un clic sur la ligne
-montre les boutiques. Ce que personne ne vend est signalé. Les offres de gros sont dessous.
+montre les boutiques. Ce que personne ne vend est signalé. La notoriété de chaque maison, la publicité du joueur et les offres de gros sont dessous.
 
 **Un prix** se règle face à deux repères : le coût de revient, et le concurrent le moins cher là où mène la boutique. Il ne change qu'avec le
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
 
 ## Les comptes
-Le résultat d'une journée est ce que les boutiques, les commandes et les ventes en gros encaissent, moins les frais, la production, les achats, en gros ou ailleurs, le transport, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
+Le résultat d'une journée est ce que les boutiques, les commandes et les ventes en gros encaissent, moins les frais, la production, les achats, en gros ou ailleurs, le transport, la publicité, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
 investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Ce qui est emprunté ou rendu à la banque est aussi à part, comme ce qui est placé en actions, moins ce que les ventes et les dividendes ont rendu. Les intérêts ne sont à aucune ville : ils ont leur ligne. La page « Comptes » montre les ventes, les dépenses et le
-résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats et du transport, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
+résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats, du transport et de la publicité, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent que ce qu'ils
 vendent en gros : pour le reste, c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Ce qui part par la route passe, au
 coût réel et avec son transport, des dépenses de sa ville à celles de la ville où il va. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
@@ -320,7 +340,7 @@ coût réel et avec son transport, des dépenses de sa ville à celles de la vil
   carafe. La pénalité d'une commande manquée va dans les frais de son produit.
 - **Une commande** compte le jour où elle est payée, avec le coût de tout ce qui a été livré.
 - **Non attribué** réunit le reste : les frais des bâtiments qui n'ont rien livré ou de ce qui ne s'est pas vendu, ce qui est entré en réserve ou en
-  est sorti, ce qui est en route, ce qui est perdu, et les intérêts de la banque. Avec lui, le total est celui des villes.
+  est sorti, ce qui est en route, ce qui est perdu, la publicité, et les intérêts de la banque. Avec lui, le total est celui des villes.
 
 Un produit en perte est en rouge, avec un signe. Un produit reste dans la liste 30 jours après sa dernière vente. Le filtre par famille vaut aussi ici,
 et cache alors Non attribué et le total. Un clic sur un produit ouvre sa fiche, qui donne son résultat ville par ville. Dans une partie commencée avant
@@ -409,6 +429,9 @@ Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en ra
 des autres maisons dans les villes où mène sa boutique, sans descendre sous 115 % de ce que lui a coûté ce qu'il a en rayon. Le journal ne raconte que les
 changements de prix face au joueur. S'il ne suit pas la demande, il monte le prix de 4 %. Chaque mois, si une boutique est freinée
 et sa caisse suffisante, il agrandit son bâtiment le plus petit. Tous les 90 jours, il publie son résultat et en verse la moitié à ses actionnaires. Il peut aussi prendre une commande que le joueur laisse attendre.
+
+Chaque semaine encore, il fixe sa publicité, ville par ville : 3 % de ce qu'elle lui a acheté la veille. Il n'en fait plus nulle part quand sa réputation passe sous
+50 %, et n'y met jamais plus que ce que sa caisse peut payer pendant 30 jours.
 
 Chaque semaine aussi, il vend et achète en gros :
 - **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 30 % de plus que ce que cela lui a

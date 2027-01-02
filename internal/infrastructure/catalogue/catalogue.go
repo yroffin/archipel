@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité et les maps.
 package catalogue
 
 import (
@@ -126,8 +126,16 @@ type fichierBourse struct {
 	Plafond     int     `yaml:"plafond"`
 }
 
+type fichierPublicite struct {
+	Gain      float64 `yaml:"gain"`
+	DemiEffet float64 `yaml:"demi_effet"`
+	Maximum   float64 `yaml:"maximum"`
+	Oubli     float64 `yaml:"oubli"`
+	Effet     int     `yaml:"effet"`
+}
+
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
@@ -136,8 +144,9 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	var k fichierBanque
 	var t fichierTransport
 	var a fichierBourse
+	var r fichierPublicite
 	var c domaine.Catalogue
-	errP, errB, errE, errF, errC, errK, errT, errA := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a)
+	errP, errB, errE, errF, errC, errK, errT, errA, errR := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -162,7 +171,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	if errA != nil {
 		errA = fmt.Errorf("bourse.yaml : %w", errA)
 	}
-	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA); err != nil {
+	if errR != nil {
+		errR = fmt.Errorf("publicite.yaml : %w", errR)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -185,6 +197,7 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 		TauxMin: centiemes(k.Taux.Min), TauxMax: centiemes(k.Taux.Max), TauxDecouvert: centiemes(k.Taux.Decouvert)}
 	c.Bourse = domaine.Bourse{Actions: a.Actions, Fondateur: a.Fondateur, Publication: a.Publication, Annees: a.Annees, Approche: a.Approche, Hasard: centiemes(a.Hasard),
 		ParJour: a.ParJour, Frais: centiemes(a.Frais), Poussee: centiemes(a.Poussee), Dividende: a.Dividende, Plafond: a.Plafond}
+	c.Publicite = domaine.Publicite{Gain: centiemes(r.Gain), Oubli: centiemes(r.Oubli), DemiEffet: centimes(r.DemiEffet), Maximum: centimes(r.Maximum), Effet: r.Effet}
 	c.Transport = domaine.Transport{Prix: centimes(t.Prix), Vitesse: t.Vitesse}
 	for _, x := range e.Evenements {
 		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}

@@ -42,3 +42,8 @@ var Transport []byte
 //
 //go:embed bourse.yaml
 var Bourse []byte
+
+// Publicite dit comment une maison se fait connaître d'une ville, et ce que cela change.
+//
+//go:embed publicite.yaml
+var Publicite []byte

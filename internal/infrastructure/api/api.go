@@ -127,6 +127,12 @@ type DemandeActions struct {
 	Actions int    `json:"actions"`
 }
 
+// DemandePublicite fixe ce que le joueur dépense chaque jour pour se faire connaître d'une ville, ou arrête avec 0.
+type DemandePublicite struct {
+	Ville  string           `json:"ville"`
+	Budget domaine.Centimes `json:"budget"`
+}
+
 // DemandeSuite ferme le bilan de l'objectif, et continue la partie.
 type DemandeSuite struct{}
 
@@ -164,6 +170,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/gros", recevoir(func(d DemandeGros) error { return monde.VendreEnGros(d.Batiment, d.Prix) }))
 	mux.HandleFunc("POST /api/negoce", recevoir(func(d DemandeNegoce) error { return monde.SeFournir(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/actions", recevoir(func(d DemandeActions) error { return monde.Echanger(d.Maison, d.Actions) }))
+	mux.HandleFunc("POST /api/publicite", recevoir(func(d DemandePublicite) error { return monde.Promouvoir(d.Ville, d.Budget) }))
 	// « ?maison=&actions= » : ce que donnerait un ordre en bourse, avant de le passer. Une vente a un nombre négatif.
 	mux.HandleFunc("GET /api/actions", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
@@ -201,6 +208,23 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 			return
 		}
 		offre, err := monde.ChiffrerRoute(q.Get("de"), q.Get("a"), parJour)
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(offre)
+	})
+	// « ?ville=&budget= » : ce que donnerait une publicité, avant de la payer.
+	mux.HandleFunc("GET /api/publicite", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		budget, err := strconv.ParseInt(q.Get("budget"), 10, 64)
+		if err != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		offre, err := monde.ChiffrerPublicite(q.Get("ville"), domaine.Centimes(budget))
 		if err != nil {
 			refuser(w, http.StatusConflict, err.Error())
 			return

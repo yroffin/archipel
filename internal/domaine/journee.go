@@ -87,6 +87,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 	}
 	h := m.ouvrirMarche(c)
 	m.vendre(c, h)
+	m.promouvoir(c, h)
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		if a.Faillite {

@@ -55,6 +55,6 @@ it('liste une fois chaque sens entre deux villes', () => {
   expect(renderToStaticMarkup(<ListeDesRoutes routes={[]} choisi={null} onChoisir={rien} />)).toBe('')
 })
 it('donne sur la carte les villes où la terre est bonne', () => {
-  const ville = { id: 'reims', nom: 'Reims', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [], gros: [], evenement: null, recoltes: [{ produit: 'Raisin', bonus: 30 }] }
+  const ville = { id: 'reims', nom: 'Reims', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [], gros: [], evenement: null, notorietes: [], publicite: null, recoltes: [{ produit: 'Raisin', bonus: 30 }] }
   expect(renderToStaticMarkup(<BonnesTerres villes={[ville, { ...ville, id: 'x', nom: 'Paris', recoltes: [], gros: [] }]} onEntrer={rien} />)).toMatch(/1 ville<.*Reims<.*raisin \+30 %/)
 })

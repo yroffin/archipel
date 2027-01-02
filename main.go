@@ -42,7 +42,7 @@ func lancer(adresse, fichier, dossier string) (err error) {
 	ctx, oublier := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer oublier()
 
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite)
 	if err != nil {
 		return fmt.Errorf("dossier config : %w", err)
 	}

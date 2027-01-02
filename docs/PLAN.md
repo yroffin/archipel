@@ -47,7 +47,7 @@ Ce qui tranche en cas de doute :
 | **4. Affronter et gagner** | | | | |
 | 0008 | Gagner une partie : un objectif et une échéance | petite | 0018 | fait |
 | 0022 | Investir chez ses rivaux : cours, graphiques, dividendes | moyenne | 0014 | fait |
-| 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
+| 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | fait |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | à faire |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | à faire |
@@ -93,7 +93,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
 | Bourse : cours, ordres, dividende | `config/bourse.yaml` | fait |
-| Publicité | un fichier dans `config/` | avec son étape |
+| Publicité : gain, oubli, effet, plus grand budget | `config/publicite.yaml` | fait |
 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
 avec des erreurs claires.
@@ -130,7 +130,7 @@ avec des erreurs claires.
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) ; les rivaux achètent peu avant 0007 |
-| Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
+| Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une notoriété par ville, qui amplifie la réputation de la maison ; un budget par ville | acquis (0013), sans choix du média ni marque par produit |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | acheter et vendre les actions des rivaux, avec leurs dividendes ; ni émission, ni contrôle | en retard, 0015 ; détail ci-dessous |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
@@ -143,8 +143,8 @@ avec des erreurs claires.
 Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
-- **Ce qui reste est la rivalité.** Les rivaux vendent et s'enrichissent, mais ne prennent jamais rien au joueur : ni ses clients par la publicité
-  (0013), ni sa maison (0015), ni ses terrains (0007).
+- **Ce qui reste est la rivalité.** Les rivaux vendent, s'enrichissent, et prennent des clients au joueur par la publicité
+  (0013), mais ils ne lui prennent ni sa maison (0015), ni ses terrains (0007).
 - **Recherche, villes qui grandissent et éditeur de map** sont les seuls autres sujets où les deux jeux ont de l'avance. Ils restent sans étape.
 
 ### La bourse, avec un troisième jeu

@@ -15,6 +15,7 @@ const (
 // decider fait agir un concurrent. Il ne connaît que ses propres comptes et les prix affichés en boutique.
 func (m *Monde) decider(c Catalogue, h marche, a *Maison) {
 	if m.Jour%joursEntrePrix == 0 {
+		m.revoirPublicite(c, h, a) // selon les ventes du jour, donc avant de changer les prix
 		m.revoirPrix(c, h, a)
 	}
 	if m.Jour%joursEntreInvestissements == 0 {

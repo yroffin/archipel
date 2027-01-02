@@ -35,6 +35,8 @@ type CompteDeVille struct {
 	Achats   Centimes
 	// Transport est ce qu'a coûté ce qui est parti pour elle. Il est dans ses dépenses, avec la marchandise, qui sort de celles de la ville d'où elle vient.
 	Transport Centimes
+	// Publicite est la part des dépenses qui fait connaître la maison. Elle n'est à aucun bâtiment ni à aucun produit.
+	Publicite Centimes
 	Produits  []CompteDeProduit // vide pour un jour d'avant la décision 0021
 }
 
@@ -134,8 +136,16 @@ func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
 		v.Transport += x.Cout
 		v.produit("").Cout += x.Valeur + x.Cout
 	}
-	// Une commande se compte dans la ville où elle est livrée, mais dans aucun bâtiment.
 	niveaux := m.Carte.DeuxNiveaux()
+	for _, ville := range m.Villes {
+		if paye := ville.Notoriete(a.Id).Paye; paye > 0 {
+			v := compte(m.Carte.plateau(ville.Id, niveaux))
+			v.Depenses += paye
+			v.Publicite += paye
+			v.produit("").Frais += paye
+		}
+	}
+	// Une commande se compte dans la ville où elle est livrée, mais dans aucun bâtiment.
 	for _, x := range m.Commandes {
 		if x.Maison != a.Id || x.Reglee == 0 {
 			continue

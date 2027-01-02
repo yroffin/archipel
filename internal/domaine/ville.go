@@ -11,6 +11,8 @@ type Ville struct {
 	Nom       string
 	Habitants int
 	Routes    []Route
+	// Notorietes est ce qu'elle sait de chaque maison (décision 0029). Il manque celles dont elle n'a jamais entendu parler.
+	Notorietes []Notoriete
 }
 
 // Route relie une ville à un rayon d'une boutique ouverte, et garde ce qui s'y est passé la veille.

@@ -60,7 +60,7 @@ export function Marche({ bourse, caisseVisee = false, periodes, onVoir }: { bour
   const dire = (j: number) => [`Jour ${nombre(j)}`, ...maisons.flatMap((m) => { const c = valeurA(m.courbe, j); return c ? `${m.nom} ${nombre(c.indice)} (${centime(c.cours)})` : [] }),
     ...maisons.flatMap((m) => m.reperes.filter((r) => r.jour === j).map((r) => `${m.nom} : ${minuscule(bouger(r))}`))].join(' · ')
   return (
-    <div className="marche">
+    <div className="page-marche">
       <section className="carte tendances" aria-label="Qui monte, qui baisse">
         <header><div><h2>Qui monte, qui baisse</h2><p className="discret">Les cours ramenés à 100 {jours === 0 || jour - debut < jours ? 'à leur entrée en bourse' : `il y a ${nombre(jours)} jours`} : on compare des évolutions, pas des prix.</p></div>{periodes}</header>
         <Evolution nom="Les cours, de 100 au départ" graduation={nombre} dire={dire}

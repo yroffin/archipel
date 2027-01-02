@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,6 +123,9 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/emprunt", `{"montant":100000,"ans":1}`, "", http.StatusNoContent},
 		{"/api/actions", `{"maison":"brumeval","actions":10}`, "", http.StatusConflict}, // pas avant sa première publication
 		{"/api/actions", `{"maison":"brumeval"`, "", http.StatusBadRequest},
+		{"/api/publicite", `{"ville":"lune","budget":100}`, "", http.StatusConflict},
+		{"/api/publicite", `{"ville":"port-sauge","budget":-1}`, "", http.StatusConflict},
+		{"/api/publicite", `{"ville":"port-sauge","budget":1500}`, "", http.StatusNoContent},
 		{"/api/remboursement", `{"numero":7}`, "", http.StatusConflict},
 		{"/api/remboursement", `{"numero":1}`, "", http.StatusNoContent},
 		{"/api/gros", `{"batiment":"brumeval-ferme","prix":60}`, "", http.StatusConflict},
@@ -203,6 +206,30 @@ func TestUnEmpruntSeChiffreAvantDeSeSigner(t *testing.T) {
 		err = json.NewDecoder(reponse.Body).Decode(&lu)
 		reponse.Body.Close()
 		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Mois == 12 && lu.Mensualite > 0 && lu.Taux != "") || (code == http.StatusOK) != (lu.Message == "") {
+			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
+		}
+	}
+}
+
+func TestUnePubliciteSeChiffreAvantDeSePayer(t *testing.T) {
+	s := serveur(t)
+	for question, code := range map[string]int{
+		"ville=port-sauge&budget=1500":  http.StatusOK,
+		"ville=port-sauge&budget=-1":    http.StatusConflict,
+		"ville=lune&budget=1500":        http.StatusConflict,
+		"ville=port-sauge&budget=assez": http.StatusBadRequest,
+	} {
+		reponse, err := s.Client().Get(s.URL + "/api/publicite?" + question)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lu struct {
+			application.VueOffrePublicite
+			Message string
+		}
+		err = json.NewDecoder(reponse.Body).Decode(&lu)
+		reponse.Body.Close()
+		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Jours == 30 && lu.Alors > lu.Part) || (code == http.StatusOK) != (lu.Message == "") {
 			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
 		}
 	}

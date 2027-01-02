@@ -5,6 +5,7 @@ import { Bandeaux } from './Evenements'
 import { Familles } from './Familles'
 import { OffresDeGros } from './Gros'
 import { Parts } from './Parts'
+import { Publicite } from './Publicite'
 import { BonneTerre } from './Recoltes'
 import { Volet } from './Volet'
 
@@ -15,11 +16,13 @@ interface Props {
   famille: Famille | null
   onFamille: (famille: Famille | null) => void
   onChoisir: (batiment: string) => void
+  /** Fixe ce que l'on dépense ici chaque jour pour se faire connaître, en centimes. */
+  onPublicite: (budget: number) => void
   onFermer: () => void
 }
 
 /** Le marché d'une ville : une ligne par produit. Un clic sur une ligne montre ses boutiques. */
-export function FicheVille({ ville, evenements, maisons, famille, onFamille, onChoisir, onFermer }: Props) {
+export function FicheVille({ ville, evenements, maisons, famille, onFamille, onChoisir, onPublicite, onFermer }: Props) {
   const [ouvert, setOuvert] = useState('')
   const besoins = ville.besoins.filter((b) => !famille || b.famille === famille)
   const part = ville.parts.find((p) => p.teinte === 'joueur')?.part ?? 0
@@ -44,6 +47,7 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
         {maisons.map((m) => <span key={m.id}><span className={`puce ${m.teinte}`} />{m.joueur ? 'Vous' : m.nom}</span>)}
         <span><span className="puce personne" />N’achètent rien</span>
       </p>
+      <Publicite ville={ville} onPublicite={onPublicite} />
       <OffresDeGros offres={ville.gros} onChoisir={onChoisir} />
     </Volet>
   )

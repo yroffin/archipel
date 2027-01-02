@@ -100,6 +100,7 @@ func NouveauMonde(c Catalogue, k Carte, graine uint64) Monde {
 	}
 	m.noter("%s : la partie commence.", k.Nom)
 	m.apparaitre(c)
+	m.FaireConnaitre()
 	m.ouvrirLesComptes(0)
 	return m
 }
@@ -404,7 +405,7 @@ func (m Monde) Copie() Monde {
 func copierVilles(villes []Ville) []Ville {
 	villes = slices.Clone(villes)
 	for i := range villes {
-		villes[i].Routes = slices.Clone(villes[i].Routes)
+		villes[i].Routes, villes[i].Notorietes = slices.Clone(villes[i].Routes), slices.Clone(villes[i].Notorietes)
 	}
 	return villes
 }

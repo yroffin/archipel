@@ -1,0 +1,6 @@
+# La notoriété d'une maison, ville par ville, et la publicité qui la fait monter. Tout vaut dès le lendemain.
+gain: 4             # en pourcentage : ce que gagne au mieux chaque jour une maison que personne ne connaît
+demi_effet: 1       # en euros par jour pour 1 000 habitants : le budget qui donne la moitié de ce gain
+maximum: 10         # en euros par jour pour 1 000 habitants : le plus grand budget
+oubli: 1.5          # en pourcentage : ce qu'une maison perd chaque jour de sa notoriété
+effet: 3            # pour une maison connue de tous, l'écart entre sa réputation et 50 % compte ce nombre de fois en plus

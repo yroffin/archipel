@@ -10,6 +10,8 @@ function fautes(fichier: string, source: string): string[] {
   const trouvees: string[] = []
   if (!fichier.endsWith('theme.css') && /#[0-9a-f]{3,8}\b(?!\w*[(;]?\s*=)|\b0x[0-9a-f]{6}\b|\brgba?\(|\bhsla?\(/i.test(code)) trouvees.push(`${fichier} contient une couleur : theme.css`)
   if (/^rendu[\\/]/.test(fichier) && /from 'react/.test(code)) trouvees.push(`${fichier} utilise React : la vue 3D ne connaît pas les panneaux`)
+  // « marche » ou « plein » nomment un état, posé sur plusieurs éléments : un style pour la classe seule les déforme tous.
+  if (fichier.endsWith('.css') && /(^|[\s,}>])\.(marche|manque|plein|sature|arret|vide|panne)(?=[\s,{:.>])/m.test(code)) trouvees.push(`${fichier} donne un style à un état seul : écrire .maillon.marche, par exemple`)
   return trouvees
 }
 
@@ -20,6 +22,7 @@ it('est respectée par chaque fichier', () => {
 })
 it.each([
   ['index.css', 'a { color: #fff }'],
+  ['index.css', '.marche, .cotee { display: grid }'],
   ['rendu/b.ts', 'const rouge = 0xff0000'],
   ['rendu/c.ts', "import { useState } from 'react'"],
 ])('voit une faute dans %s', (fichier, source) => {

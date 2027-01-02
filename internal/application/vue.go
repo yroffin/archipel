@@ -183,6 +183,9 @@ type VueVille struct {
 	// Evenement est celui de cette ville, annoncé ou en cours, nul s'il n'y en a pas.
 	Evenement *domaine.Sorte `json:"evenement"`
 	Recoltes  []VueRecolte   `json:"recoltes"` // ce que les fermes y récoltent mieux qu'ailleurs
+	// Notorietes est vide et Publicite nulle sur la carte à deux niveaux. Publicite l'est aussi là où le joueur ne vend rien.
+	Notorietes []VueNotoriete `json:"notorietes"`
+	Publicite  *VuePublicite  `json:"publicite"`
 }
 
 // VuePart est la part des clients d'une ville que sert une maison.
@@ -285,6 +288,7 @@ type VueCompteVille struct {
 	Achats   domaine.Centimes `json:"achats"` // la part des dépenses payée à d'autres, pour des matières ou des marchandises
 	// Transport est la part payée pour ce que les routes y ont amené. La marchandise est dans les dépenses de la ville où elle va.
 	Transport domaine.Centimes `json:"transport"`
+	Publicite domaine.Centimes `json:"publicite"` // la part payée pour s'y faire connaître
 	Resultat  domaine.Centimes `json:"resultat"`
 }
 
@@ -663,13 +667,14 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 		b.Interets += j.Interets
 		b.Emprunte += j.Emprunte
 		b.Place += j.Place
-		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats, 0)
+		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats, 0, 0)
 		for _, c := range j.Villes {
 			if comptes[c.Ville] == nil {
 				comptes[c.Ville] = &VueCompteVille{}
 			}
-			comptes[c.Ville].ajouter(c.Ventes, c.Depenses, c.Achats, c.Transport)
+			comptes[c.Ville].ajouter(c.Ventes, c.Depenses, c.Achats, c.Transport, c.Publicite)
 			b.Total.Transport += c.Transport
+			b.Total.Publicite += c.Publicite
 		}
 	}
 	if c := comptes[""]; c != nil { // une map à un niveau : ses bâtiments ne sont à aucune ville
@@ -752,8 +757,9 @@ func (c *VueCompteProduit) ajouter(x domaine.CompteDeProduit) {
 	c.Resultat += x.Resultat()
 }
 
-func (c *VueCompteVille) ajouter(ventes, depenses, achats, transport domaine.Centimes) {
+func (c *VueCompteVille) ajouter(ventes, depenses, achats, transport, publicite domaine.Centimes) {
 	c.Transport += transport
+	c.Publicite += publicite
 	c.Ventes += ventes
 	c.Achats += achats
 	c.Depenses += depenses
@@ -811,11 +817,13 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 		vue.X, vue.Z = pl.places[ville.Id].X, pl.places[ville.Id].Z
 		vue.Alertes, vue.Terrains, vue.Gros = alertes[ville.Id], terrains[ville.Id], gros
 		if pl.niveaux == 2 && pl.ville == "" {
-			vue.Offres = []VueOffre{}
+			vue.Offres, vue.Notorietes = []VueOffre{}, []VueNotoriete{}
 			for i := range vue.Besoins {
 				b := &vue.Besoins[i]
 				b.Parts, b.Prix, b.Rival = []VuePart{}, nil, nil
 			}
+		} else {
+			vue.Notorietes, vue.Publicite = v.voirNotorietes(ville)
 		}
 		vues = append(vues, vue)
 	}

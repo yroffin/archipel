@@ -106,7 +106,7 @@ func (m *Monde) vendre(c Catalogue, h marche) {
 	for i := range m.Villes {
 		for rang, offres := range h.offres[i] {
 			if len(offres) > 0 {
-				m.Villes[i].choisir(c.Produits[rang], h.besoins[i][rang], offres)
+				m.Villes[i].choisir(c.Publicite, c.Produits[rang], h.besoins[i][rang], offres)
 			}
 		}
 	}
@@ -128,7 +128,7 @@ func (m *Monde) vendre(c Catalogue, h marche) {
 }
 
 // choisir partage les clients d'une ville entre les boutiques qui lui vendent un produit.
-func (v *Ville) choisir(p Produit, besoin float64, offres []offre) {
+func (v *Ville) choisir(x Publicite, p Produit, besoin float64, offres []offre) {
 	ouvertes := make([]offre, 0, len(offres))
 	attraits := make([]float64, 0, len(offres))
 	for _, o := range offres {
@@ -137,7 +137,8 @@ func (v *Ville) choisir(p Produit, besoin float64, offres []offre) {
 			continue
 		}
 		ouvertes = append(ouvertes, o)
-		attraits = append(attraits, p.attrait(o.rayon.Qualite, o.maison.Reputation, o.rayon.Prix)-peineDistance*float64(o.route.Distance-1))
+		renommee := x.Renommee(v.Notoriete(o.maison.Id).Part, o.maison.Reputation)
+		attraits = append(attraits, p.attrait(o.rayon.Qualite, o.maison.Reputation, o.rayon.Prix)+renommee-peineDistance*float64(o.route.Distance-1))
 	}
 	for i, part := range Parts(attraits) {
 		o := ouvertes[i]

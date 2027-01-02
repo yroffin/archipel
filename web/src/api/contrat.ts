@@ -73,6 +73,7 @@ export interface VueCompteVille {
   readonly depenses: number
   readonly achats: number
   readonly transport: number
+  readonly publicite: number
   readonly resultat: number
 }
 
@@ -359,6 +360,21 @@ export interface VueRecolte {
   readonly bonus: number
 }
 
+export interface VueNotoriete {
+  readonly maison: string
+  readonly teinte: Teinte
+  readonly part: number
+}
+
+export interface VuePublicite {
+  readonly budget: number
+  readonly maximum: number
+  readonly bloquee: boolean
+  readonly reputation: number
+  readonly moyenne: number
+  readonly nuit: boolean
+}
+
 export interface VueVille {
   readonly id: string
   readonly nom: string
@@ -374,6 +390,8 @@ export interface VueVille {
   readonly gros: readonly VueOffreEnGros[]
   readonly evenement: Sorte | null
   readonly recoltes: readonly VueRecolte[]
+  readonly notorietes: readonly VueNotoriete[]
+  readonly publicite: VuePublicite | null
 }
 
 export interface VueLien {
@@ -751,6 +769,13 @@ export interface VueOffreEmprunt {
   readonly premiere: number
 }
 
+export interface VueOffrePublicite {
+  readonly part: number
+  readonly jours: number
+  readonly alors: number
+  readonly aTerme: number
+}
+
 export interface VueOffreRoute {
   readonly km: number
   readonly jours: number
@@ -836,6 +861,11 @@ export interface DemandePrix {
 export interface DemandeProduit {
   readonly batiment: string
   readonly produit: string
+}
+
+export interface DemandePublicite {
+  readonly ville: string
+  readonly budget: number
 }
 
 export interface DemandeRayon {

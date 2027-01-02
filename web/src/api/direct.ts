@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffreRoute, VueOrdre } from './contrat'
+import type { DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -42,6 +42,7 @@ export const ordres = {
   remboursement: (demande: DemandeRemboursement) => envoyer('remboursement', demande),
   route: (demande: DemandeRoute) => envoyer('route', demande),
   actions: (demande: DemandeActions) => envoyer('actions', demande),
+  publicite: (demande: DemandePublicite) => envoyer('publicite', demande),
   /** Ferme le bilan de l'objectif, et continue la partie. */
   suite: () => envoyer('suite', {}),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
@@ -66,6 +67,9 @@ export const lireOrdre = ({ maison, actions }: DemandeActions) => chiffrer<VueOr
 
 /** Toute la bourse, avec des courbes sur ces derniers jours, ou toute la partie avec 0. */
 export const lireBourse = (jours: number) => chiffrer<VueBourse>('bourse', { jours: String(jours) })
+
+/** Ce que donnerait une publicité, avant de la payer. */
+export const lirePublicite = ({ ville, budget }: DemandePublicite) => chiffrer<VueOffrePublicite>('publicite', { ville, budget: String(budget) })
 
 /** Ce que donnerait une route, avant de l'ouvrir. */
 export const lireRoute = ({ de, a, parJour }: DemandeRoute) => chiffrer<VueOffreRoute>('route', { de, a, parJour: String(parJour) })

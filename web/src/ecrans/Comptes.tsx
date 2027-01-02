@@ -1,4 +1,4 @@
-import type { Famille, VueBilan, VueBilanProduits, VueCompteProduit } from '../api/contrat'
+import type { Famille, VueBilan, VueBilanProduits, VueCompteProduit, VueCompteVille } from '../api/contrat'
 import { euros, nombre, periode } from '../textes'
 import { Courbes } from './Courbes'
 import { Familles } from './Familles'
@@ -50,9 +50,9 @@ function ParVille({ bilan, onEntrer }: Pick<Props, 'bilan' | 'onEntrer'>) {
   )
 }
 
-/** Ce que coûtent les matières achetées ailleurs et le transport se lit sous les dépenses, dont ils font partie. */
-function Montants({ ventes, depenses, achats, transport, resultat }: { ventes: number; depenses: number; achats: number; transport: number; resultat: number }) {
-  return <><td>{euros(ventes)}</td><td>{euros(depenses)}{achats > 0 && <small>dont achats {euros(achats)}</small>}{transport > 0 && <small>dont transport {euros(transport)}</small>}</td><td className={resultat < 0 ? 'alerte' : ''}>{euros(resultat)}</td></>
+/** Ce que coûtent les matières achetées ailleurs, le transport et la publicité se lit sous les dépenses, dont ils font partie. */
+function Montants({ ventes, depenses, achats, transport, publicite, resultat }: Pick<VueCompteVille, 'ventes' | 'depenses' | 'achats' | 'transport' | 'publicite' | 'resultat'>) {
+  return <><td>{euros(ventes)}</td><td>{euros(depenses)}{achats > 0 && <small>dont achats {euros(achats)}</small>}{transport > 0 && <small>dont transport {euros(transport)}</small>}{publicite > 0 && <small>dont publicité {euros(publicite)}</small>}</td><td className={resultat < 0 ? 'alerte' : ''}>{euros(resultat)}</td></>
 }
 
 /** Ce que rapporte chaque produit vendu, du meilleur au pire. Une famille choisie cache le reste et le total, qui ne sont pas à elle. */
@@ -73,7 +73,7 @@ function ParProduit({ bilan, famille, onFamille, onProduit }: PropsProduits & { 
         {!famille && <tfoot><tr><td>{total.nom}</td><Compte {...total} /></tr></tfoot>}
       </table>
       {montres.length === 0 && <p className="discret">Vous n’avez rien vendu{famille ? ' de cette famille' : ''} ces jours-là.</p>}
-      <p className="discret">Le coût est celui de ce qui est vendu. Les frais d’un bâtiment vont aux produits qu’il a servis.{!famille && ' « Non attribué » réunit les bâtiments qui n’ont rien livré, ce qui est entré en réserve ou en est sorti, et les intérêts de la banque.'}</p>
+      <p className="discret">Le coût est celui de ce qui est vendu. Les frais d’un bâtiment vont aux produits qu’il a servis.{!famille && ' « Non attribué » réunit les bâtiments qui n’ont rien livré, ce qui est entré en réserve ou en est sorti, la publicité et les intérêts de la banque.'}</p>
     </>
   )
 }
