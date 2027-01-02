@@ -3,7 +3,8 @@
 # marge       le prix le plus bas en rayon, en pourcentage de ce que le produit a coûté
 # reserve     la caisse qu'elle garde, en jours de ses dépenses
 # retour      jours au plus pour qu'un achat rembourse ce qu'il coûte
-# laisse      part des terrains d'une ville qu'elle laisse en vente, en pourcentage, et toujours un au moins
+# laisse      part des terrains d'une ville qu'elle laisse en vente, en pourcentage, et toujours un au moins. Sur une map à deux niveaux, part des places
+#             que la ville avait de libres au premier jour
 # dette       ce qu'elle accepte de devoir, en pourcentage de ce que la banque lui prêterait
 # publicite   part de ce que lui achète une ville qu'elle y met en publicité, en pourcentage
 # convoite    part de la maison du joueur qu'elle voudrait avoir, en pourcentage : s'il est en bourse, elle en achète au public à chaque décision

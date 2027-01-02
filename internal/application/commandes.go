@@ -34,6 +34,8 @@ type VueCommande struct {
 	Vite bool `json:"vite"`
 	// Ou mène à l'atelier, sinon au terrain où l'ouvrir, sinon au centre de la ville.
 	Ou string `json:"ou"`
+	// APoser est l'id du produit, quand il reste à choisir la place de son atelier. Vide s'il existe, ou si la map a des terrains.
+	APoser string `json:"aPoser"`
 }
 
 // Accepter engage le joueur à livrer une offre.
@@ -81,6 +83,8 @@ func (v *MondeVivant) voirCommande(x domaine.Commande) (vue VueCommande, sienne 
 	ateliers := v.monde.Livreurs(x, joueur)
 	if vue.Ateliers = len(ateliers); vue.Ateliers > 0 {
 		vue.Ou = plusLent(v.catalogue, ateliers).Id
+	} else if v.monde.PlacesLibres(v.catalogue) {
+		vue.APoser = x.Produit
 	} else if n, existe := v.monde.Accueil(v.catalogue, x); existe {
 		vue.Ou = n.Id
 	}

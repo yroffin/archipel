@@ -117,12 +117,12 @@ func (v *MondeVivant) voirRoutes() []VueRoute {
 	vues, carte, joueur, t := []VueRoute{}, v.monde.Carte, v.joueur(), v.catalogue.Transport
 	for _, x := range v.trajets() {
 		p, _ := v.catalogue.Produit(x.Produit)
-		de, a := carte.Noeud(x.De), carte.Noeud(x.A)
+		de, a := v.monde.Noeud(x.De), v.monde.Noeud(x.A)
 		r := VueRoute{De: x.De, A: x.A, VilleDe: de.Ville, VilleA: a.Ville, NomDe: de.Nom, NomA: batiment(joueur, x.A).Nom, NomVilleDe: carte.Noeud(de.Ville).Nom, NomVilleA: carte.Noeud(a.Ville).Nom,
 			Produit: p.Nom, Km: x.Km, Jours: t.Jours(x.Km), ParJour: x.ParJour, ParUnite: t.Cout(p, x.Km, 1), Parti: x.Parti, Cout: x.Cout, Recu: x.Recu, EnRoute: x.Attendu(),
 			Bloquee: x.Bloquee, Fermee: x.Fermee}
 		r.Revient = v.catalogue.Cout(p.Id) + r.ParUnite
-		if b := batiment(joueur, x.De); b != nil { // vendu, il ne reste de lui que son nom sur la map
+		if b := batiment(joueur, x.De); b != nil { // vendu, il ne reste de lui que le nom de son nœud
 			r.NomDe = b.Nom
 			if b.Sortie.Produit == p.Id {
 				r.Revient = b.Sortie.CoutDeRevient(v.catalogue) + r.ParUnite
@@ -140,7 +140,7 @@ func (v *MondeVivant) voirRoutes() []VueRoute {
 func (v *MondeVivant) relierLesVilles() []VueLien {
 	liens := []VueLien{}
 	for _, x := range v.trajets() {
-		de, a := v.monde.Carte.Noeud(x.De).Ville, v.monde.Carte.Noeud(x.A).Ville
+		de, a := v.monde.Noeud(x.De).Ville, v.monde.Noeud(x.A).Ville
 		i := slices.IndexFunc(liens, func(l VueLien) bool { return l.De == de && l.A == a })
 		if i < 0 {
 			i = len(liens)

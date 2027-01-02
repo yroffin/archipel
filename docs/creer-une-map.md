@@ -101,7 +101,7 @@ plusieurs millions d'euros.
 
 | Champ | |
 | --- | --- |
-| `id` | un nom court et unique |
+| `id` | un nom court et unique, qui ne commence pas par `pose:` |
 | `genre` | `ferme`, `extraction`, `atelier`, `boutique`, `ville`, ou `libre` pour un terrain dont le joueur choisit l'usage |
 | `nom` | facultatif, sauf pour une ville |
 | `maison` | à qui est le bâtiment ; pas pour une ville ni un terrain à vendre |
@@ -146,6 +146,9 @@ entre dans l'une d'elles :
   `echelle: 5`, deux villes placées à 40 unités l'une de l'autre sont à 200 km.
 - La `position` d'un bâtiment se compte depuis le centre de sa ville. Sans elle, les boutiques entourent le centre, puis viennent
   les ateliers, les fermes et les extractions : déclarer les chaînes dans le même ordre les met chacune sur un rayon.
+- **On y construit où l'on veut** : seules les `extraction` ont besoin d'un `a_vendre`. Un autre terrain à vendre n'y sert à rien, et son sol est libre.
+  Les zones et le nombre de places viennent de `config/placement.yaml`. Poser les boutiques du début au centre, à moins de 14, les ateliers entre 14 et 22, et
+  les fermes au-delà.
 - `fond` dessine des terres sous les villes. C'est une liste de contours, chacun une liste de points `[x, z]` :
 
 ```yaml
@@ -176,12 +179,12 @@ Laisser le terrain plat à moins de 3 unités d'une ville, sinon son socle s'enf
 
 - **À une date** : `apparait: 30` le fait arriver le jour 30. Cela marche pour tous les genres : une ville, ou toute la chaîne
   d'un nouveau concurrent, nœud par nœud.
-- **Par achat** : `a_vendre: 3000` en fait un terrain, que le joueur ou un concurrent peut construire pour 3 000 euros. Avec `apparait`, il est
+- **Par achat**, sur une map à un niveau, ou pour une extraction : `a_vendre: 3000` en fait un terrain, que le joueur ou un concurrent peut construire pour 3 000 euros. Avec `apparait`, il est
   en vente à partir de ce jour.
   Les liens écrits vers ce terrain ne servent que si les deux bouts sont à la même maison. Un concurrent qui l'achète relie le bâtiment aux siens.
   Il laisse une part des terrains de chaque ville, et toujours un : avec moins de quatre terrains, un concurrent prudent n'en prend aucun.
   Le joueur peut aussi revendre ses bâtiments : le terrain revient en vente tel que la map le décrit.
-- **Au choix du joueur** : un terrain `libre` n'a ni `produit`, ni `niveau`, ni `maison`. Il lui faut un prix, et un lien avec sa
+- **Au choix du joueur**, sur une map à un niveau : un terrain `libre` n'a ni `produit`, ni `niveau`, ni `maison`. Il lui faut un prix, et un lien avec sa
   `distance` vers au moins une ville, qui servira si l'on y construit une boutique. Aucun autre lien : il se relie seul. Un nom qui
   commence par « Terrain » suit le choix : « Terrain du Canal » devient « Atelier du Canal ».
 

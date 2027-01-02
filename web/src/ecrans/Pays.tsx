@@ -51,7 +51,7 @@ function Ailleurs({ villes, onEntrer }: { villes: readonly VueVille[]; onEntrer:
       </form>
       <div role="status">{nom.trim() && trouvees.length === 0 && <p className="discret">Aucune ville de ce nom.</p>}</div>
       <ul className="lieux">
-        {trouvees.slice(0, TROUVEES).map((v) => <li key={v.id}><button type="button" className="lien" onClick={() => onEntrer(v.id)}>{v.nom}</button> <span className="discret">{nombre(v.terrains)} à vendre</span></li>)}
+        {trouvees.slice(0, TROUVEES).map((v) => <li key={v.id}><button type="button" className="lien" onClick={() => onEntrer(v.id)}>{v.nom}</button> {v.terrains > 0 && <span className="discret">{nombre(v.terrains)} gisement{v.terrains > 1 ? 's' : ''} à vendre</span>}</li>)}
       </ul>
     </section>
   )

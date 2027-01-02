@@ -95,7 +95,7 @@ func (p Produit) PasDePrix() Centimes {
 }
 
 // Catalogue est ce qui se règle sans toucher aux règles : tous les produits, les chiffres des bâtiments, les événements, les
-// fournisseurs, le gros, les commandes, la banque, le transport, la bourse, la publicité et les caractères des concurrents.
+// fournisseurs, le gros, les commandes, la banque, le transport, la bourse, la publicité, le placement et les caractères des concurrents.
 type Catalogue struct {
 	Produits  []Produit
 	Batiments []Fiche // une par genre
@@ -116,6 +116,8 @@ type Catalogue struct {
 	Bourse Bourse
 	// Publicite dit comment une maison se fait connaître.
 	Publicite Publicite
+	// Placement dit où l'on construit dans une ville. Vide, seulement sur les terrains de la map.
+	Placement Placement
 	// Caracteres dit comment se conduisent les concurrents. Vide, ils ne s'étendent pas.
 	Caracteres []Caractere
 }
@@ -156,15 +158,19 @@ func (c Catalogue) Produit(id string) (Produit, bool) {
 // PeutFaire dit si un genre de bâtiment peut produire, ou vendre pour une boutique, ce produit.
 func (c Catalogue) PeutFaire(g Genre, produit string) bool {
 	p, connu := c.Produit(produit)
+	return connu && g.peutFaire(p)
+}
+
+func (g Genre) peutFaire(p Produit) bool {
 	switch g {
 	case Ferme:
-		return connu && len(p.Recette) == 0 && p.Site == ""
+		return len(p.Recette) == 0 && p.Site == ""
 	case Extraction:
-		return connu && p.Site != ""
+		return p.Site != ""
 	case Atelier:
-		return connu && len(p.Recette) > 0
+		return len(p.Recette) > 0
 	case Boutique:
-		return connu && p.Besoin > 0
+		return p.Besoin > 0
 	default:
 		return false
 	}
@@ -182,7 +188,7 @@ func (c Catalogue) Cout(id string) Centimes {
 
 // Verifier refuse un catalogue avec lequel on ne peut pas jouer.
 func (c Catalogue) Verifier() error {
-	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs), c.Banque.verifier(), c.Transport.verifier(), c.Gros.verifier(), c.Bourse.verifier(), c.Publicite.verifier(), verifierCaracteres(c.Caracteres))
+	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs), c.Banque.verifier(), c.Transport.verifier(), c.Gros.verifier(), c.Bourse.verifier(), c.Publicite.verifier(), c.Placement.verifier(), verifierCaracteres(c.Caracteres))
 }
 
 // Un ingrédient se déclare avant ce qui l'utilise, ce qui interdit les recettes en boucle.

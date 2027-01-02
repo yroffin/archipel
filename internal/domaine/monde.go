@@ -76,6 +76,9 @@ type Monde struct {
 	Priorites []Lien
 	// Gisements est ce qui est sorti du sol (décision 0014). Il manque celui dont rien n'est sorti, et celui qui est sans fin.
 	Gisements []Gisement
+	// Poses sont les bâtiments dont une maison a choisi la place, et Posees combien il y en a eu : un id ne sert qu'une fois (décision 0035).
+	Poses  []Pose
+	Posees int
 	// Sort est un hasard à part de celui de la météo, et Aleas les événements annoncés ou en cours (décision 0018).
 	Sort  uint64
 	Aleas []Alea
@@ -123,12 +126,16 @@ func (m Monde) Presents() map[string]bool {
 	return la
 }
 
-// Terrains donne les nœuds que n'importe quelle maison peut acheter aujourd'hui, chacun avec son prix. Un gisement vidé n'est plus à vendre.
+// Terrains donne les nœuds que n'importe quelle maison peut acheter aujourd'hui, chacun avec son prix. Un gisement vidé n'est plus à vendre. Là où l'on
+// choisit sa place, il ne reste que des gisements.
 func (m Monde) Terrains(c Catalogue) []Noeud {
 	var terrains []Noeud
-	la := m.Presents()
+	la, choisies := m.Presents(), m.PlacesLibres(c)
 	for _, n := range m.Carte.Noeuds {
 		enVente := (n.AVendre > 0 && n.Apparait <= m.Jour) || slices.Contains(m.Revendus, n.Id)
+		if choisies && n.Genre != Extraction {
+			continue
+		}
 		if enVente && !la[n.Id] && !m.epuise(n) {
 			n.AVendre = prixDuTerrain(c, n)
 			terrains = append(terrains, n)
@@ -153,7 +160,7 @@ func (m *Monde) apparaitre(c Catalogue) {
 			continue
 		}
 		if n.AVendre > 0 {
-			if n.Apparait == m.Jour && m.Jour > 1 {
+			if n.Apparait == m.Jour && m.Jour > 1 && !(n.libere() && m.PlacesLibres(c)) {
 				m.noter("Terrain à vendre : %s, pour %v.", m.localiser(n, n.Titre(c)), n.AVendre)
 			}
 			continue
@@ -199,11 +206,15 @@ func (m *Monde) ouvrirRoutes() {
 			}
 		}
 	}
+	liens := m.versLesVilles()
 	for i := range m.Villes {
 		v := &m.Villes[i]
-		for _, l := range m.Carte.Liens {
+		for _, l := range liens {
+			if l.A != v.Id { // d'abord : il y a des milliers de liens, et des dizaines de villes
+				continue
+			}
 			b := boutiques[l.De]
-			if l.A != v.Id || b == nil {
+			if b == nil {
 				continue
 			}
 			for _, r := range b.Rayons {
@@ -238,7 +249,7 @@ func (n Noeud) Titre(c Catalogue) string {
 
 // situer donne le nom d'un bâtiment ouvert pour le journal. Il vient de lui, car le joueur a pu choisir ce qu'il a construit.
 func (m *Monde) situer(id string) string {
-	return m.localiser(m.Carte.Noeud(id), m.batiment(id).Nom)
+	return m.localiser(m.Noeud(id), m.batiment(id).Nom)
 }
 
 // localiser ajoute la ville d'un nœud à son nom, quand la map a plusieurs plateaux.
@@ -380,6 +391,7 @@ func (m Monde) Copie() Monde {
 	m.Liens, m.Coupes, m.Revendus = slices.Clone(m.Liens), slices.Clone(m.Coupes), slices.Clone(m.Revendus)
 	m.Priorites = slices.Clone(m.Priorites)
 	m.Gisements = slices.Clone(m.Gisements)
+	m.Poses = slices.Clone(m.Poses)
 	m.Aleas = slices.Clone(m.Aleas)
 	m.Commandes = slices.Clone(m.Commandes)
 	m.Achats = slices.Clone(m.Achats)

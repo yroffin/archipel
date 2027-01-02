@@ -52,3 +52,8 @@ var Publicite []byte
 //
 //go:embed caracteres.yaml
 var Caracteres []byte
+
+// Placement dit où l'on construit dans une ville, et combien de bâtiments elle accepte.
+//
+//go:embed placement.yaml
+var Placement []byte

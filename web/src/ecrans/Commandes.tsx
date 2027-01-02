@@ -10,20 +10,22 @@ interface Props {
   onRythme: (numero: number, vite: boolean) => void
   /** Ouvre, dans sa ville, l'atelier d'une commande ou le terrain où l'ouvrir. */
   onVoir: (ville: string, batiment: string) => void
+  /** Mène dans la ville, avec un atelier de ce produit à poser. */
+  onPoser: (ville: string, produit: string) => void
   onFermer: () => void
 }
 
 /** Ce que les villes commandent : ce qui est promis, puis ce qui attend une réponse. */
-export function Commandes({ commandes, onAccepter, onRythme, onVoir, onFermer }: Props) {
+export function Commandes({ commandes, onAccepter, onRythme, onVoir, onPoser, onFermer }: Props) {
   const promises = commandes.filter((c) => c.acceptee), offres = commandes.filter((c) => !c.acceptee)
   return (
     <Volet nom="Commandes" titre="Commandes" detail="Une quantité, une date, une prime" onFermer={onFermer}>
       <p className="discret">Une commande acceptée prend chaque jour de quoi finir un peu en avance. Vos boutiques reçoivent le reste.</p>
-      {promises.length > 0 && <section aria-label="À livrer"><h3>À livrer</h3><ul className="carnet">{promises.map((c) => <Promise key={c.numero} commande={c} onRythme={onRythme} onVoir={onVoir} />)}</ul></section>}
+      {promises.length > 0 && <section aria-label="À livrer"><h3>À livrer</h3><ul className="carnet">{promises.map((c) => <Promise key={c.numero} commande={c} onRythme={onRythme} onVoir={onVoir} onPoser={onPoser} />)}</ul></section>}
       <section aria-label="Offres">
         <h3>Offres</h3>
         {offres.length === 0 ? <p>Aucune offre pour l’instant. Les villes où vous avez un bâtiment en font de temps en temps.</p>
-          : <ul className="carnet">{offres.map((c) => <Offre key={c.numero} commande={c} onAccepter={onAccepter} onVoir={onVoir} />)}</ul>}
+          : <ul className="carnet">{offres.map((c) => <Offre key={c.numero} commande={c} onAccepter={onAccepter} onVoir={onVoir} onPoser={onPoser} />)}</ul>}
       </section>
     </Volet>
   )
@@ -31,7 +33,7 @@ export function Commandes({ commandes, onAccepter, onRythme, onVoir, onFermer }:
 
 const Titre = ({ commande: { produit, nomVille } }: { commande: VueCommande }) => <h4>{produit} pour {nomVille}</h4>
 
-function Promise({ commande, onRythme, onVoir }: { commande: VueCommande; onRythme: Props['onRythme']; onVoir: Props['onVoir'] }) {
+function Promise({ commande, onRythme, onVoir, onPoser }: { commande: VueCommande } & Pick<Props, 'onRythme' | 'onVoir' | 'onPoser'>) {
   const { numero, quantite, livre, montant, penalite, echeance, jours, suffit, vite } = commande
   return (
     <li>
@@ -47,7 +49,7 @@ function Promise({ commande, onRythme, onVoir }: { commande: VueCommande; onRyth
       {jours > 0 && <p className="discret">{demander(commande)}</p>}
       <div className="choix">
         {jours > 0 && <button type="button" onClick={() => onRythme(numero, !vite)}>{vite ? 'Livrer à son rythme' : 'Livrer au plus vite'}</button>}
-        <Acces commande={commande} onVoir={onVoir} />
+        <Acces commande={commande} onVoir={onVoir} onPoser={onPoser} />
       </div>
     </li>
   )
@@ -60,7 +62,7 @@ function demander({ ateliers, parJour, part, vite }: VueCommande) {
   return part < parJour ? `Elle en prendra ${nombre(part)} demain. Vos boutiques auront le reste.` : 'Pour finir à temps, elle prend tout ce qui se fait.'
 }
 
-function Offre({ commande, onAccepter, onVoir }: { commande: VueCommande; onAccepter: Props['onAccepter']; onVoir: Props['onVoir'] }) {
+function Offre({ commande, onAccepter, onVoir, onPoser }: { commande: VueCommande } & Pick<Props, 'onAccepter' | 'onVoir' | 'onPoser'>) {
   const { numero, quantite, montant, prime, penalite, echeance, expire, ateliers, suffit } = commande
   return (
     <li>
@@ -75,7 +77,7 @@ function Offre({ commande, onAccepter, onVoir }: { commande: VueCommande; onAcce
         : !suffit && <p className="alerte">Au rythme d’hier, vous ne finiriez pas à temps.</p>}
       <div className="choix">
         <button type="button" className="principal" onClick={() => onAccepter(numero)}>Accepter</button>
-        <Acces commande={commande} onVoir={onVoir} />
+        <Acces commande={commande} onVoir={onVoir} onPoser={onPoser} />
       </div>
       <p className="discret">Encore {duree(expire)} pour répondre. Un concurrent peut la prendre avant vous.</p>
     </li>
@@ -92,6 +94,6 @@ function Rythme({ commande: { ateliers, parJour, pleins, voulu } }: { commande: 
 
 const Ligne = ({ nom, children }: { nom: string; children: ReactNode }) => <div><dt>{nom}</dt><dd>{children}</dd></div>
 
-function Acces({ commande: { ville, ou, ateliers }, onVoir }: { commande: VueCommande; onVoir: Props['onVoir'] }) {
-  return <button type="button" onClick={() => onVoir(ville, ou)}>{ateliers > 0 ? 'Voir l’atelier' : 'Où l’ouvrir'}</button>
+function Acces({ commande: { ville, ou, aPoser, ateliers }, onVoir, onPoser }: { commande: VueCommande } & Pick<Props, 'onVoir' | 'onPoser'>) {
+  return <button type="button" onClick={() => aPoser ? onPoser(ville, aPoser) : onVoir(ville, ou)}>{ateliers > 0 ? 'Voir l’atelier' : 'Où l’ouvrir'}</button>
 }

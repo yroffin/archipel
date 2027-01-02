@@ -170,6 +170,11 @@ input[type='number'] { width: 110px; min-height: 36px; padding: 0 10px; font: in
 .etapes .discret { margin-left: auto; text-align: right; }
 
 .message { left: calc(50% + var(--colonne) / 2); bottom: 24px; transform: translateX(-50%); text-align: center; max-width: min(420px, calc(100% - 24px)); }
+/* Construire, en bas d'une ville. Un message se pose au-dessus. */
+.poser { left: calc(50% + var(--colonne) / 2); bottom: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; width: max-content; max-width: min(480px, calc(100% - var(--colonne) - 24px)); padding: 8px 12px; text-align: center; }
+.poser > [role='status'] { width: 100%; }
+.poser .choix > * { flex: none; }
+.poser ~ .message:not(.fin) { bottom: 130px; }
 .fin { top: 50%; bottom: auto; transform: translate(-50%, -50%); display: grid; gap: 12px; }
 
 /* Le bilan de l'objectif */
@@ -455,6 +460,11 @@ details[open] > summary { margin-bottom: 6px; }
   .evolution .lecture { padding-bottom: 8px; }
   .bouts { grid-column: 1 / -1; grid-row: 5; display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .bouts > span { position: static; transform: none; }
+  /* Pendant que l'on pose, la fiche prend le bas : le verdict monte au-dessus de la ville. */
+  .poser { bottom: calc(var(--pied) + 8px); }
+  #racine:has(.gauche, .volet) .poser { bottom: calc(var(--pied) + var(--haut-fiche) + 4px); }
+  #racine:has(.volet) .poser:has([role='status']) { top: calc(var(--barre) + 8px); bottom: auto; padding: 6px 10px; font-size: 14px; }
+  .poser [role='status'] ~ * { display: none; }
   .vue, .vitrine { bottom: var(--pied); height: calc(100% - var(--barre) - var(--pied)); }
   :root { --haut-fiche: 46vh; }
   .gauche, .volet, .volet:has(.tableau, .echeancier), .volet:has(.courbes), .volet:has(.par-produit) { inset: auto 0 var(--pied); width: auto; height: var(--haut-fiche); max-height: none; border-width: 1px 0 0; border-radius: 12px 12px 0 0; }

@@ -1,6 +1,7 @@
-import { AmbientLight, CircleGeometry, DirectionalLight, GridHelper, Group, Mesh, type Object3D, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Sprite, Vector2, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, CircleGeometry, DirectionalLight, GridHelper, Group, Mesh, type Object3D, PCFShadowMap, PerspectiveCamera, Plane, Raycaster, Scene, Sprite, Vector2, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import type { Etat, VueLien } from '../api/contrat'
+import type { Etat, VueLien, VuePlace } from '../api/contrat'
+import { Chantier, type Projet } from './chantier'
 import { couleur, matiere } from './couleurs'
 import { Decor } from './decor'
 import { Fond } from './fond'
@@ -11,6 +12,10 @@ import { Toits } from './toits'
 
 /** La durée d'une entrée dans une ville, en secondes. */
 const APPROCHE = 0.6
+/** Un second toucher aussi près du bâtiment le construit : un doigt ne survole rien. */
+const SOUS_LE_DOIGT = 2.5
+/** Les flèches du clavier promènent le bâtiment, d'autant à la fois. */
+const FLECHES: Readonly<Record<string, readonly [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
 /** Le graphe en 3D. Il ne connaît pas React, et ne calcule aucune règle : il montre l'état reçu. */
 export class Vue {
@@ -32,6 +37,8 @@ export class Vue {
   readonly #arrivee = new Vector3()
   readonly #viseur = new Raycaster()
   readonly #souris = new Vector2()
+  readonly #plan = new Plane(new Vector3(0, 1, 0), 0) // le sol où l'on pose
+  readonly #auSol = new Vector3()
   #surLaToile = false // la souris, et non un doigt
   #aViser = false // elle a bougé depuis la dernière image, ou la vue a bougé sous elle
   #survole: string | null = null
@@ -40,6 +47,7 @@ export class Vue {
   readonly #taille: ResizeObserver
   #fond: Fond | null = null
   #decor: Decor | null = null
+  #chantier: Chantier | null = null
   #construit = '' // ce que le décor entoure
   #partie = ''
   #ville = ''
@@ -121,6 +129,25 @@ export class Vue {
     else accorder(this.#liens, this.#aretes, etat.liens, (l) => `${l.de} ${l.a} ${l.produit}`, (l) => new Lien(l, lieux.get(l.de)!, lieux.get(l.a)!, neuf, false), (lien, l) => lien.montrer(l))
     this.#decorer(etat)
   }
+
+  /** Montre les zones de la ville et le bâtiment à poser, ou les retire. Un projet qui en remplace un autre garde sa place. */
+  placer(projet: Projet | null): void {
+    const place = this.#chantier?.place
+    const x = place?.x, z = place?.z
+    if (this.#chantier) {
+      this.#scene.remove(this.#chantier.groupe)
+      this.#chantier.liberer()
+      this.#chantier = null
+    }
+    if (!projet) return
+    this.#survoler(null)
+    this.#chantier = new Chantier(projet)
+    this.#scene.add(this.#chantier.groupe) // pas avec les nœuds : il ne se choisit pas
+    if (x !== undefined && z !== undefined) this.#chantier.deplacer(x, z)
+  }
+
+  /** Le verdict du serveur sur la place visée, qui donne sa couleur à l'anneau. */
+  juger(verdict: VuePlace | null): void { this.#chantier?.juger(verdict) }
 
   /** Les noms du joueur restent, ceux des concurrents suivent la souris et le choix. */
   #nommer(): void {
@@ -211,6 +238,7 @@ export class Vue {
   #vider(): void {
     this.#routes = { routes: [], choisi: null }
     this.#survole = null
+    this.placer(null)
     this.#retirerDecor()
     if (this.#fond) {
       this.#scene.remove(this.#fond.groupe)
@@ -246,7 +274,16 @@ export class Vue {
     toile.addEventListener('pointerup', (e) => {
       if (Math.hypot(e.clientX - debut.x, e.clientY - debut.y) > 5) return
       suivre(e)
-      choisir(this.#viser())
+      if (this.#chantier) { if (e.button === 0) this.#construire(this.#chantier, e.pointerType === 'touch') }
+      else choisir(this.#viser())
+    }, { signal })
+    toile.addEventListener('keydown', (e) => {
+      const chantier = this.#chantier, pas = FLECHES[e.key]
+      if (!chantier || (!pas && e.key !== 'Enter')) return
+      e.preventDefault()
+      if (!pas) return chantier.projet.construire()
+      const { x, z } = chantier.place ?? this.#controles.target
+      chantier.deplacer(x + pas[0], z + pas[1])
     }, { signal })
     toile.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return // un doigt ne survole rien
@@ -266,6 +303,21 @@ export class Vue {
       ?? this.#viseur.intersectObject(this.#aretes, true).find((x) => x.object.userData.noeud))?.object ?? null
     while (touche && !touche.userData.noeud) touche = touche.parent
     return (touche?.userData.noeud as string | undefined) ?? null
+  }
+
+  /** Cherche l'endroit du sol sous la souris. Faux si elle vise le ciel. N'alloue rien. */
+  #toucherLeSol(): boolean {
+    this.#viseur.setFromCamera(this.#souris, this.#camera)
+    return this.#viseur.ray.intersectPlane(this.#plan, this.#auSol) !== null
+  }
+
+  /** Un clic construit sous la souris. Un doigt amène d'abord le bâtiment, puis le touche pour le construire. */
+  #construire(chantier: Chantier, doigt: boolean): void {
+    if (!this.#toucherLeSol()) return
+    const { x, z } = this.#auSol, place = chantier.place
+    const dessus = place !== null && Math.hypot(x - place.x, z - place.z) < SOUS_LE_DOIGT
+    if (!doigt || !dessus) chantier.deplacer(x, z)
+    if (!doigt || dessus) chantier.projet.construire()
   }
 
   #survoler(id: string | null): void {
@@ -301,7 +353,8 @@ export class Vue {
       this.#camera.position.lerpVectors(this.#depart, this.#arrivee, 1 - (1 - this.#approche) ** 3)
     }
     this.#controles.update()
-    if (this.#aViser && this.#surLaToile && this.#batiments.size) this.#survoler(this.#viser()) // une fois par image au plus : la souris bouge plus vite
+    if (this.#chantier) { if (this.#aViser && this.#surLaToile && this.#toucherLeSol()) this.#chantier.deplacer(this.#auSol.x, this.#auSol.z) }
+    else if (this.#aViser && this.#surLaToile && this.#batiments.size) this.#survoler(this.#viser()) // une fois par image au plus : la souris bouge plus vite
     this.#aViser = false
     this.#rendu.render(this.#scene, this.#camera)
   }

@@ -121,7 +121,7 @@ func (m Monde) Produite(c Catalogue, atelier, produit string) bool {
 	if !p.Rare {
 		return true
 	}
-	ville := m.Carte.Noeud(atelier).Ville
+	ville := m.Noeud(atelier).Ville
 	return slices.ContainsFunc(m.Carte.Noeuds, func(n Noeud) bool {
 		return n.Genre == Extraction && n.Produit == produit && n.Ville == ville && n.Apparait <= m.Jour
 	})
@@ -140,9 +140,9 @@ func (m Monde) Offre(c Catalogue, atelier, produit string) int {
 			}
 		}
 	}
-	reste, ville := plein*c.Fournisseurs.Part/100, m.Carte.Noeud(atelier).Ville
+	reste, ville := plein*c.Fournisseurs.Part/100, m.Noeud(atelier).Ville
 	for _, a := range m.Achats {
-		if a.Voie == Contrat && a.Produit == produit && a.Atelier != atelier && m.Carte.Noeud(a.Atelier).Ville == ville {
+		if a.Voie == Contrat && a.Produit == produit && a.Atelier != atelier && m.Noeud(a.Atelier).Ville == ville {
 			reste -= a.ParJour
 		}
 	}

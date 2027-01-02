@@ -43,7 +43,7 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer, onDefendre }: Props)
         : <>
           {joueur && <Chaines chaines={etat.chaines} maison={joueur} choisi={choisi} onChoisir={onChoisir} />}
           <Marches villes={etat.villes} choisi={choisi} onChoisir={onChoisir} />
-          <Terrains terrains={etat.terrains} choisi={choisi} onChoisir={onChoisir} />
+          <Terrains titre={etat.placement ? 'Gisements à vendre' : 'Terrains à vendre'} terrains={etat.terrains} choisi={choisi} onChoisir={onChoisir} />
           <Concurrents maisons={rivaux} choisi={choisi} onChoisir={onChoisir} />
         </>}
     </section>
@@ -144,11 +144,12 @@ function Marches({ villes, choisi, onChoisir }: { villes: readonly VueVille[]; c
   )
 }
 
-function Terrains({ terrains, choisi, onChoisir }: { terrains: readonly VueTerrain[]; choisi: string | null; onChoisir: (id: string) => void }) {
+/** Là où l'on choisit sa place, il ne reste à vendre que des gisements. */
+function Terrains({ titre, terrains, choisi, onChoisir }: { titre: string; terrains: readonly VueTerrain[]; choisi: string | null; onChoisir: (id: string) => void }) {
   if (terrains.length === 0) return null
   return (
     <details>
-      <summary>Terrains à vendre <span className="discret">{nombre(terrains.length)}, dès {euros(Math.min(...terrains.map((t) => t.prix)))}</span></summary>
+      <summary>{titre} <span className="discret">{nombre(terrains.length)}, dès {euros(Math.min(...terrains.map((t) => t.prix)))}</span></summary>
       <ul className="lieux">
         {terrains.map((t) => <li key={t.id}><button type="button" className="lien" aria-pressed={t.id === choisi} onClick={() => onChoisir(t.id)}>{t.nom}</button> <span className="discret">{euros(t.prix)}</span></li>)}
       </ul>

@@ -1,0 +1,55 @@
+# Où l'on construit dans une ville, sur une map à deux niveaux. Une map à un niveau garde ses terrains.
+# places              boutiques et ateliers qu'une ville accepte, toutes maisons comprises. Les fermes et les extractions n'y comptent pas.
+# habitants           une place de plus tous les tant d'habitants
+# zones               du centre vers dehors
+#   rayon             jusqu'où va la zone, depuis le centre de la ville. Il faut 5 entre deux bâtiments.
+#   terrain           en euros, avec son bâtiment
+#   genres            ce que l'on y ouvre
+#   distance          celle d'une boutique à ses clients. À 2, elle gagne un quart de moins ; à 3, elle se ruine.
+# centre              il grandit d'une unité tous les « par » habitants au-delà de « des », sans dépasser « rayon_max »
+# marge               la campagne va toujours plus loin, de cet écart, que le bâtiment ou le gisement le plus éloigné du début
+# noms                pour distinguer les bâtiments : « Atelier des Tilleuls »
+places: 20
+habitants: 5000
+zones:
+  - zone: centre
+    rayon: 14
+    terrain: 3600
+    genres: [boutique]
+    distance: 1
+  - zone: faubourgs
+    rayon: 22
+    terrain: 2400
+    genres: [boutique, atelier]
+    distance: 2
+  - zone: campagne
+    rayon: 34
+    terrain: 1500
+    genres: [atelier, ferme]
+centre: { des: 60000, par: 100000, rayon_max: 15.5 }
+marge: 3
+noms:
+  - des Tilleuls
+  - du Vieux Puits
+  - de la Garenne
+  - des Glycines
+  - du Grand Pré
+  - de la Source
+  - des Merles
+  - du Cadran
+  - de la Passerelle
+  - des Noyers
+  - du Four à Pain
+  - de la Butte
+  - des Roseaux
+  - du Clos
+  - de la Charmille
+  - des Pavés
+  - du Vieux Mur
+  - de la Cour Verte
+  - des Lilas
+  - du Chemin Creux
+  - de la Barrière
+  - des Trois Ormes
+  - du Gué
+  - de la Ruelle

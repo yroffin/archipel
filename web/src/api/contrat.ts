@@ -64,6 +64,32 @@ export interface VueTerrain {
   readonly gisement: VueGisement | null
 }
 
+export type NomDeZone = '' | 'centre' | 'faubourgs' | 'campagne'
+
+export interface VueZone {
+  readonly nom: NomDeZone
+  readonly rayon: number
+  readonly prix: number
+  readonly genres: readonly Genre[]
+  readonly distance: number
+}
+
+export interface VueChoix {
+  readonly genre: Genre
+  readonly produit: string
+  readonly nom: string
+  readonly famille: Famille | null
+  readonly capacite: number
+  readonly bonus: number
+  readonly frais: number
+}
+
+export interface VuePlacement {
+  readonly zones: readonly VueZone[]
+  readonly choix: readonly VueChoix[]
+  readonly rayonsMax: number
+}
+
 export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3' | 'rival-4'
 
 export interface VueCompteVille {
@@ -392,6 +418,8 @@ export interface VueVille {
   readonly boutiques: number
   readonly alertes: number
   readonly terrains: number
+  readonly prises: number
+  readonly limite: number
   readonly offres: readonly VueOffre[]
   readonly gros: readonly VueOffreEnGros[]
   readonly evenement: Sorte | null
@@ -491,6 +519,7 @@ export interface VueCommande {
   readonly part: number
   readonly vite: boolean
   readonly ou: string
+  readonly aPoser: string
 }
 
 export interface VueEcheance {
@@ -594,6 +623,7 @@ export interface Etat {
   readonly relief: VueRelief | null
   readonly cadre: VueCadre
   readonly terrains: readonly VueTerrain[]
+  readonly placement: VuePlacement | null
   readonly jour: number
   readonly vitesse: number
   readonly vitesses: readonly number[]
@@ -868,6 +898,14 @@ export interface VueOffreRoute {
   readonly marge: number | null
 }
 
+export interface VuePlace {
+  readonly refus: string
+  readonly zone: NomDeZone
+  readonly prix: number
+  readonly distance: number
+  readonly devis: VueDevis
+}
+
 export interface VueDestination {
   readonly id: string
   readonly nom: string
@@ -937,6 +975,14 @@ export interface DemandeNegoce {
 
 export interface DemandePartie {
   readonly carte: string
+}
+
+export interface DemandePlacement {
+  readonly ville: string
+  readonly genre: Genre
+  readonly produits: readonly string[]
+  readonly x: number
+  readonly z: number
 }
 
 export interface DemandePriorite {

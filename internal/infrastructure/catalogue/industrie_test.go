@@ -15,7 +15,7 @@ import (
 
 func catalogueDuJeu(t *testing.T) domaine.Catalogue {
 	t.Helper()
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,10 +63,6 @@ noeuds:
   - { id: foret, ville: port, genre: ferme, maison: moi, produit: bois }
   - { id: scierie, ville: port, genre: atelier, maison: moi, produit: planche }
   - { id: outils, ville: port, genre: atelier, maison: moi, produit: outils }
-  - { id: terrain-verre, ville: port, genre: libre, a_vendre: 2400 }
-  - { id: terrain-acier, ville: port, genre: libre, a_vendre: 2400 }
-  - { id: terrain-batterie, ville: port, genre: libre, a_vendre: 2400 }
-  - { id: terrain-lampe, ville: port, genre: libre, a_vendre: 2400 }
   - { id: boutique, ville: port, genre: boutique, maison: moi, produit: outils }
 liens:
   - { de: fer, a: acierie }
@@ -75,10 +71,6 @@ liens:
   - { de: scierie, a: outils }
   - { de: outils, a: boutique }
   - { de: boutique, a: port, distance: 1 }
-  - { de: terrain-verre, a: port, distance: 1 }
-  - { de: terrain-acier, a: port, distance: 1 }
-  - { de: terrain-batterie, a: port, distance: 1 }
-  - { de: terrain-lampe, a: port, distance: 1 }
 `
 
 func auBassin(t *testing.T, c domaine.Catalogue) domaine.Monde {
@@ -120,7 +112,7 @@ func TestLeJeuA50ProduitsDont22Vendus(t *testing.T) {
 
 func TestSeuleUneMatiereDuSolEstRare(t *testing.T) {
 	source := strings.Replace(string(config.Produits), "travail: 0.25", "travail: 0.25, rare: true", 1)
-	if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres); err == nil || !strings.Contains(err.Error(), "betterave : rare ne sert que") {
+	if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err == nil || !strings.Contains(err.Error(), "betterave : rare ne sert que") {
 		t.Errorf("une culture rare : %v", err)
 	}
 }
@@ -160,21 +152,20 @@ func TestLeCoutDesOutilsCompteLeTransportDeLAcier(t *testing.T) {
 func TestUneVilleSansGisementFabriqueDesLampes(t *testing.T) {
 	c := catalogueDuJeu(t)
 	m := auBassin(t, c)
-	construire := func(terrain, produit string) func(domaine.Monde) (domaine.Monde, error) {
-		return func(m domaine.Monde) (domaine.Monde, error) {
-			return domaine.Construire(c, m, terrain, domaine.Atelier, []string{produit})
-		}
+	ateliers := map[string]string{}
+	for _, produit := range []string{"verre", "acier", "batterie", "lampe"} {
+		m, ateliers[produit] = poserQuelquePart(t, c, m, "port", domaine.Atelier, produit)
 	}
 	livrer := func(de, a string) func(domaine.Monde) (domaine.Monde, error) {
 		return func(m domaine.Monde) (domaine.Monde, error) { return domaine.Expedier(c, m, de, a, 1000) }
 	}
-	m = ordonner(t, m, construire("terrain-verre", "verre"), construire("terrain-acier", "acier"), construire("terrain-batterie", "batterie"), construire("terrain-lampe", "lampe"),
+	m = ordonner(t, m,
 		func(m domaine.Monde) (domaine.Monde, error) { return domaine.AjouterRayon(c, m, "boutique", "lampe") },
-		livrer("sable", "terrain-verre"), livrer("gaz", "terrain-verre"), livrer("fer", "terrain-acier"), livrer("gaz", "terrain-acier"), livrer("lithium", "terrain-batterie"))
+		livrer("sable", ateliers["verre"]), livrer("gaz", ateliers["verre"]), livrer("fer", ateliers["acier"]), livrer("gaz", ateliers["acier"]), livrer("lithium", ateliers["batterie"]))
 	lampes, vendues := 0, 0
 	for range 30 {
 		m = domaine.Journee(c, m)
-		lampes += leBatiment(t, m, "terrain-lampe").Fait
+		lampes += leBatiment(t, m, ateliers["lampe"]).Fait
 		for _, r := range leBatiment(t, m, "boutique").Rayons {
 			if r.Produit == "lampe" {
 				vendues += r.Fait
@@ -189,20 +180,18 @@ func TestUneVilleSansGisementFabriqueDesLampes(t *testing.T) {
 // Une matière rare ne se signe sous contrat que là où elle sort du sol. Elle s'importe partout, et les autres matières gardent leurs producteurs.
 func TestUnContratDeMatiereRareDemandeUnGisementDansLaVille(t *testing.T) {
 	c := catalogueDuJeu(t)
-	m := ordonner(t, auBassin(t, c), func(m domaine.Monde) (domaine.Monde, error) {
-		return domaine.Construire(c, m, "terrain-acier", domaine.Atelier, []string{"acier"})
-	})
+	m, neuve := poserQuelquePart(t, c, auBassin(t, c), "port", domaine.Atelier, "acier")
 	signer := func(atelier, matiere string, voie domaine.Voie) error {
 		_, err := domaine.Fournir(c, m, atelier, matiere, voie, 10)
 		return err
 	}
-	if err := signer("terrain-acier", "fer", domaine.Contrat); !errors.Is(err, domaine.ErrRare) || m.Offre(c, "terrain-acier", "fer") != 0 {
+	if err := signer(neuve, "fer", domaine.Contrat); !errors.Is(err, domaine.ErrRare) || m.Offre(c, neuve, "fer") != 0 {
 		t.Errorf("du fer sous contrat au port : %v", err)
 	}
 	for _, x := range []struct {
 		atelier, matiere string
 		voie             domaine.Voie
-	}{{"terrain-acier", "fer", domaine.Importation}, {"terrain-acier", "gaz", domaine.Contrat}, {"acierie", "fer", domaine.Contrat}} {
+	}{{neuve, "fer", domaine.Importation}, {neuve, "gaz", domaine.Contrat}, {"acierie", "fer", domaine.Contrat}} {
 		if err := signer(x.atelier, x.matiere, x.voie); err != nil {
 			t.Errorf("%+v : %v", x, err)
 		}
@@ -228,14 +217,7 @@ func TestLeJoueurSeFournitEnLithiumChezUnRival(t *testing.T) {
 		t.Fatalf("des rivaux exploitent le lithium à %v", villes)
 	}
 	for _, ville := range villes {
-		i := slices.IndexFunc(m.Terrains(c), func(n domaine.Noeud) bool { return n.Ville == ville && n.Genre == domaine.Libre })
-		if i < 0 {
-			t.Fatalf("%s : les rivaux ont pris tous les terrains libres", ville)
-		}
-		atelier := m.Terrains(c)[i].Id
-		essai := ordonner(t, m, func(m domaine.Monde) (domaine.Monde, error) {
-			return domaine.Construire(c, m, atelier, domaine.Atelier, []string{"batterie"})
-		})
+		essai, atelier := poserQuelquePart(t, c, m, ville, domaine.Atelier, "batterie")
 		for _, matiere := range []string{"lithium", "acier"} {
 			offres := essai.OffresEnGros(ville)
 			i := slices.IndexFunc(offres, func(o domaine.OffreEnGros) bool {
@@ -260,11 +242,11 @@ func TestLeJoueurSeFournitEnLithiumChezUnRival(t *testing.T) {
 }
 
 // Une ville peut commander un produit de la grande industrie que le joueur n'y fait pas encore. Même la plus grande commande, acceptée le dernier jour, se livre à
-// temps avec des ateliers de niveau 1 et des matières importées : la radio et le réfrigérateur ont la plus longue chaîne qui tienne sur les terrains libres d'une ville.
+// temps avec des ateliers de niveau 1 et des matières importées : la radio et le réfrigérateur ont la plus longue chaîne.
 func TestUneGrandeCommandeDeLaGrandeIndustrieSeLivreATemps(t *testing.T) {
 	c := catalogueDuJeu(t)
 	k := carteDeFrance(t, c)
-	for produit, ville := range map[string]string{"jouet": "tours", "outils": "tours", "lampe": "tours", "radio": "bourges", "frigo": "bourges"} { // Bourges a cinq terrains libres
+	for produit, ville := range map[string]string{"jouet": "tours", "outils": "tours", "lampe": "tours", "radio": "bourges", "frigo": "bourges"} { // Bourges a huit places libres, le moins de toutes avec Avignon
 		m := domaine.NouveauMonde(c, k, 1)
 		m.Maisons[0].Tresorerie = domaine.Euros(5_000_000)
 		p, _ := c.Produit(produit)

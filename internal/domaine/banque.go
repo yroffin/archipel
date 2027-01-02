@@ -89,7 +89,11 @@ func (m Monde) Credit(c Catalogue, a Maison) Credit {
 		rangs[n.Id] = i
 	}
 	for _, b := range a.Batiments {
-		x.Revente += b.revente(c, m.Carte.Noeuds[rangs[b.Id]])
+		if i, connu := rangs[b.Id]; connu {
+			x.Revente += b.revente(c, m.Carte.Noeuds[i])
+		} else {
+			x.Revente += b.revente(c, m.Noeud(b.Id))
+		}
 	}
 	for _, j := range a.Historique[max(0, len(a.Historique)-JoursDuCredit):] {
 		x.Resultat += j.Resultat()

@@ -1,13 +1,18 @@
-import { type BufferGeometry, Color, Mesh, MeshLambertMaterial, type Object3D, type Scene, Sprite, type Texture } from 'three'
+import { type BufferGeometry, Color, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D, RingGeometry, type Scene, Sprite, type Texture } from 'three'
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { Etat } from '../api/contrat'
+import type { Etat, VueZone } from '../api/contrat'
+import { Arpentage, type Lieu } from '../ecrans/arpenter'
 import { lireCatalogue } from './catalogue.essai'
+import type { Projet } from './chantier'
 import { maquette, MODELES } from './maquettes'
+import type { NoeudAPoser } from './noeud'
 import { chaine, ranger } from './rangement'
 import { cleLien, Vitrine } from './vitrine'
 import { Vue } from './vue'
 
-vi.mock('./couleurs', () => ({ matiere: () => new MeshLambertMaterial(), couleur: () => new Color() }))
+/** Trois couleurs suffisent : celles d'un anneau. Le reste est blanc. */
+const TEINTES: Readonly<Record<string, readonly [number, number, number]>> = vi.hoisted(() => ({ marche: [0, 1, 0], manque: [1, 0, 0], arret: [0, 0, 1] }))
+vi.mock('./couleurs', () => ({ matiere: () => new MeshLambertMaterial(), couleur: (nom: string) => new Color(...TEINTES[nom] ?? [1, 1, 1]) }))
 
 /** Le rendu n'a pas d'écran ici. Il compte ce qui tourne, et ce qu'il a reçu sans qu'on l'ait encore libéré. */
 const carte = vi.hoisted(() => ({ actives: new Set<object>(), contextes: 0, gardes: new Set<object>(), scene: null as Scene | null, boucles: new Map<object, (t: number) => void>() }))
@@ -56,6 +61,8 @@ class Element extends EventTarget {
   constructor(large = 1280, haut = 720) { super(); this.clientWidth = large; this.clientHeight = haut }
   get ownerDocument() { return globalThis.document }
   getRootNode() { return globalThis.document }
+  setPointerCapture() {}
+  releasePointerCapture() {}
   append(e: Element) { this.enfants.add(e); e.parent = this }
   remove() { this.parent?.enfants.delete(this) }
   getBoundingClientRect() { return { left: 0, top: 0, right: this.clientWidth, bottom: this.clientHeight, width: this.clientWidth, height: this.clientHeight } }
@@ -151,6 +158,82 @@ it('montre le nom d’un concurrent sous la souris, ou s’il est choisi, et tou
   expect(noms()).toEqual(['nous'])
   vue.montrer(etat, 'lui')
   expect(noms()).toEqual(['lui', 'nous'])
+  vue.liberer()
+})
+
+it('promène un bâtiment à poser, et son anneau est rouge avant le clic là où l’on ne peut pas construire', async () => {
+  const toile = new Element(), choisis: (string | null)[] = []
+  const vue = new Vue(toile as unknown as HTMLCanvasElement, (id) => choisis.push(id))
+  const etat = { partie: 'p', ville: 'v', niveaux: 2, vitesse: 0, finie: false, fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 33 }, villes: [], liens: [], terrains: [], maisons: [] } as unknown as Etat
+  const zones: VueZone[] = [{ nom: 'centre', rayon: 12, prix: 360000, genres: ['boutique'], distance: 1 }, { nom: 'faubourgs', rayon: 20, prix: 240000, genres: ['boutique', 'atelier'], distance: 2 }]
+  const gestes = (type: string, clientX: number, clientY: number, pointerType = 'mouse') => {
+    toile.dispatchEvent(Object.assign(new Event(type), { clientX, clientY, pointerType, pointerId: 1, button: 0 }))
+    dessiner()
+  }
+  const clic = (x: number, y: number, sorte = 'mouse') => { gestes('pointerdown', x, y, sorte); gestes('pointerup', x, y, sorte) }
+  const anneau = () => {
+    let vu = null as NoeudAPoser['anneau'] | null
+    carte.scene!.traverseVisible((o) => { if (o instanceof Mesh && o.material instanceof MeshBasicMaterial && o.geometry instanceof RingGeometry && o.geometry.parameters.innerRadius === 2.8) vu = o as NoeudAPoser['anneau'] })
+    return vu && { couleur: vu.material.color.toArray(), ...vu.parent!.position }
+  }
+  // Le serveur ne veut rien à gauche.
+  const construits: Lieu[] = []
+  const arpentage = new Arpentage({
+    lire: ({ x }) => Promise.resolve({ refus: x < 0 ? 'c’est trop près' : '', zone: 'centre', prix: 360000, distance: 1, devis: { remplissage: 0, attente: 0, risque: false } }),
+    dire: (v) => vue.juger(v), construire: (lieu) => construits.push(lieu),
+  })
+  const projet: Projet = { genre: 'boutique', produits: ['pain'], zones, viser: (x, z) => arpentage.viser(x, z), construire: () => arpentage.cliquer() }
+  const reponse = async () => { await new Promise((r) => setTimeout(r)); dessiner() }
+
+  vue.montrer(etat, null)
+  dessiner()
+  vue.placer(projet)
+  dessiner()
+  vue.placer(null)
+  const avant = new Set(carte.gardes) // les socles, que tous les bâtiments partagent
+  vue.placer(projet)
+  dessiner()
+  expect(anneau()).toBeNull() // la souris n'est pas encore venue
+  gestes('pointermove', 500, 340)
+  expect(anneau()).toMatchObject({ couleur: TEINTES.arret })
+  await reponse()
+  expect(anneau()).toMatchObject({ couleur: TEINTES.manque })
+  expect(anneau()!.x).toBeLessThan(-1)
+  clic(500, 340)
+  await reponse()
+  expect(construits).toEqual([])
+  gestes('pointermove', 780, 340)
+  await reponse()
+  expect(anneau()).toMatchObject({ couleur: TEINTES.marche })
+  clic(780, 340)
+  await reponse()
+  expect(construits).toHaveLength(1)
+  expect(construits[0]!.x).toBeCloseTo(anneau()!.x, 1)
+
+  // D'autres produits gardent la place. Un doigt l'amène d'abord, puis le touche.
+  const ici = anneau()!.x
+  vue.placer({ ...projet, produits: ['pain', 'fromage'] })
+  dessiner()
+  expect(anneau()!.x).toBe(ici)
+  clic(840, 380, 'touch')
+  await reponse()
+  expect(construits).toHaveLength(1)
+  clic(842, 380, 'touch')
+  await reponse()
+  expect(construits).toHaveLength(2)
+  // Les flèches aussi, puis Entrée.
+  const loin = anneau()!.x
+  for (const key of ['ArrowRight', 'Enter']) toile.dispatchEvent(Object.assign(new Event('keydown'), { key }))
+  await reponse()
+  expect(construits[2]!.x).toBeCloseTo(loin + 1, 1)
+
+  expect(choisis).toEqual([]) // rien ne s'est choisi pendant ce temps
+  vue.placer(null)
+  dessiner()
+  expect(anneau()).toBeNull()
+  expect([...carte.gardes].filter((g) => !avant.has(g) && !(g instanceof MeshLambertMaterial))).toHaveLength(0) // ici chaque matière est neuve
+  clic(780, 340)
+  expect(choisis).toEqual([null])
   vue.liberer()
 })
 

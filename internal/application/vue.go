@@ -21,10 +21,12 @@ type Etat struct {
 	Relief   *VueRelief   `json:"relief"` // nul si les terres sont plates, et dans une ville
 	Cadre    VueCadre     `json:"cadre"`
 	Terrains []VueTerrain `json:"terrains"`
-	Jour     int          `json:"jour"`
-	Vitesse  int          `json:"vitesse"`
-	Vitesses []int        `json:"vitesses"`
-	Finie    bool         `json:"finie"`
+	// Placement est nul là où l'on ne construit que sur des terrains, et sur la carte à deux niveaux.
+	Placement *VuePlacement `json:"placement"`
+	Jour      int           `json:"jour"`
+	Vitesse   int           `json:"vitesse"`
+	Vitesses  []int         `json:"vitesses"`
+	Finie     bool          `json:"finie"`
 	// Acquereur est le rival qui a pris la maison du joueur, vide si aucun ne l'a : une partie finit aussi par une faillite.
 	Acquereur string              `json:"acquereur"`
 	Maisons   []VueMaison         `json:"maisons"`
@@ -181,7 +183,10 @@ type VueVille struct {
 	Boutiques int         `json:"boutiques"` // celles du joueur
 	Alertes   int         `json:"alertes"`   // ses boutiques où des clients repartent sans rien
 	Terrains  int         `json:"terrains"`  // à vendre dans cette ville
-	Offres    []VueOffre  `json:"offres"`    // vide sur la carte à deux niveaux
+	// Prises compte les boutiques et les ateliers de toutes les maisons, et Limite ce que les habitants permettent. Nulles si l'on n'y choisit pas sa place, et sur la carte.
+	Prises int        `json:"prises"`
+	Limite int        `json:"limite"`
+	Offres []VueOffre `json:"offres"` // vide sur la carte à deux niveaux
 	// Gros est ce que les maisons y vendent en gros, les offres réservées exceptées. Vide sur la carte à deux niveaux.
 	Gros []VueOffreEnGros `json:"gros"`
 	// Evenement est celui de cette ville, annoncé ou en cours, nul s'il n'y en a pas.
@@ -428,6 +433,11 @@ func (v *MondeVivant) plateau(ville string) plateau {
 			p.ville = ville
 		}
 	}
+	for _, b := range v.monde.Poses {
+		if b.Ville == p.ville && p.ville != "" {
+			p.places[b.Id] = b.Place
+		}
+	}
 	for _, n := range v.monde.Carte.Noeuds {
 		switch {
 		case n.Id == p.ville:
@@ -476,6 +486,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Banque = v.voirBanque()
 	e.Routes = v.voirRoutes()
 	e.Objectif = v.voirObjectif()
+	e.Placement = v.voirPlacement(p)
 	if a := v.monde.Acquereur(); a != nil {
 		e.Acquereur = a.Nom
 	}
@@ -582,7 +593,7 @@ func (v *MondeVivant) nommer(produits ...string) string {
 }
 
 func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison, offres []domaine.OffreEnGros, sources amont) *VueDetails {
-	noeud := v.monde.Carte.Noeud(b.Id)
+	noeud := v.monde.Noeud(b.Id)
 	terre := v.bonus(noeud, b.Genre, b.Produit)
 	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
 		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}, Priorites: []VuePriorite{},
@@ -807,10 +818,7 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 	// Ce que le joueur a dans chaque ville, sur une map à deux niveaux.
 	alertes, terrains := map[string]int{}, map[string]int{}
 	if pl.niveaux == 2 {
-		ou := map[string]string{}
-		for _, n := range v.monde.Carte.Noeuds {
-			ou[n.Id] = n.Ville
-		}
+		ou := v.monde.Plateaux()
 		for _, m := range v.monde.Maisons {
 			for _, b := range m.Batiments {
 				if m.Joueur && b.Genre == domaine.Boutique && (b.Etat == domaine.Manque || b.Etat == domaine.Sature) {
@@ -841,6 +849,9 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 			}
 		} else {
 			vue.Notorietes, vue.Publicite = v.voirNotorietes(ville)
+		}
+		if v.monde.PlacesLibres(v.catalogue) && pl.ville != "" {
+			vue.Prises, vue.Limite = v.monde.Occupation(v.catalogue, ville.Id)
 		}
 		vues = append(vues, vue)
 	}
@@ -979,6 +990,16 @@ func batiment(m domaine.Maison, id string) *domaine.Batiment {
 }
 
 func (v *MondeVivant) cadre(pl plateau) VueCadre {
+	if pl.ville != "" && v.monde.PlacesLibres(v.catalogue) { // jusqu'où l'on peut construire, et jusqu'où on l'a fait avant les zones
+		zones, batis := v.monde.Zones(v.catalogue, pl.ville), v.monde.Presents()
+		rayon := zones[len(zones)-1].Rayon
+		for id, ou := range pl.places {
+			if batis[id] {
+				rayon = max(rayon, math.Hypot(ou.X, ou.Z))
+			}
+		}
+		return VueCadre{Rayon: rayon + 3}
+	}
 	ouest, est, nord, sud := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
 	entourer := func(ou domaine.Place) {
 		ouest, est, nord, sud = min(ouest, ou.X), max(est, ou.X), min(nord, ou.Z), max(sud, ou.Z)

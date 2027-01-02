@@ -13,8 +13,8 @@ import (
 )
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
-var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueBourse{}, application.VueOrdre{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, application.VueOffrePublicite{}, application.VueOffreRoute{}, application.VueDestination{}, api.DemandeAbsorption{}, api.DemandeAchat{}, api.DemandeActions{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeDividende{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeGros{}, api.DemandeLien{}, api.DemandeNegoce{},
-	api.DemandePartie{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandePublicite{}, api.DemandeRayon{}, api.DemandeRemboursement{}, api.DemandeRoute{}, api.DemandeRythme{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
+var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueBourse{}, application.VueOrdre{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, application.VueOffrePublicite{}, application.VueOffreRoute{}, application.VuePlace{}, application.VueDestination{}, api.DemandeAbsorption{}, api.DemandeAchat{}, api.DemandeActions{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeDividende{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeGros{}, api.DemandeLien{}, api.DemandeNegoce{},
+	api.DemandePartie{}, api.DemandePlacement{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandePublicite{}, api.DemandeRayon{}, api.DemandeRemboursement{}, api.DemandeRoute{}, api.DemandeRythme{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.
 var valeurs = map[reflect.Type]string{
@@ -30,6 +30,7 @@ var valeurs = map[reflect.Type]string{
 	reflect.TypeFor[application.Mouvement](): mots(application.Mouvements),
 	reflect.TypeFor[domaine.Regard]():        mots(domaine.Regards),
 	reflect.TypeFor[domaine.Famille]():       mots(domaine.Familles),
+	reflect.TypeFor[domaine.NomDeZone]():     "'' | " + mots(domaine.NomsDesZones), // vide hors de la ville
 }
 
 // noms évite que deux types Go de même nom se confondent.

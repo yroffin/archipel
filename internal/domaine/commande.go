@@ -196,7 +196,7 @@ type lieu struct{ plateau, produit string }
 // choisit ceux que le joueur n'y fait pas encore, mais qu'il a la place d'ouvrir. Un plateau n'a qu'une commande à la fois d'un produit : ses
 // ateliers n'ont donc jamais à choisir.
 func (m *Monde) clientsPossibles(c Catalogue, neuf bool) []Commande {
-	villes, niveaux := m.Carte.villes(), m.Carte.DeuxNiveaux()
+	villes, niveaux := m.Plateaux(), m.Carte.DeuxNiveaux()
 	present, faits, fixes, libres := map[string]bool{}, map[lieu]bool{}, map[lieu]bool{}, map[string]int{}
 	for _, b := range m.maison(m.Carte.joueur()).Batiments {
 		present[villes[b.Id]] = true
@@ -204,7 +204,9 @@ func (m *Monde) clientsPossibles(c Catalogue, neuf bool) []Commande {
 			faits[lieu{villes[b.Id], b.Produit}] = true
 		}
 	}
+	var sols map[string]*sol
 	if neuf {
+		sols = m.sols(c, villes)
 		for _, n := range m.Terrains(c) {
 			if n.Genre == Libre {
 				libres[n.Ville]++
@@ -232,7 +234,10 @@ func (m *Monde) clientsPossibles(c Catalogue, neuf bool) []Commande {
 				pris := map[string]bool{}
 				fait := func(produit string) bool { return faits[lieu{plateau, produit}] }
 				fixe := func(produit string) bool { return fixes[lieu{plateau, produit}] }
-				if !c.ouvrir(p, fait, fixe, pris) || len(pris) > libres[plateau] {
+				if !c.ouvrir(p, fait, fixe, pris) {
+					continue
+				}
+				if s := sols[plateau]; s != nil && !s.accueille(c, pris) || s == nil && len(pris) > libres[plateau] {
 					continue
 				}
 			}
@@ -242,7 +247,31 @@ func (m *Monde) clientsPossibles(c Catalogue, neuf bool) []Commande {
 	return tous
 }
 
-// ouvrir dit si le joueur peut faire ici ce produit et tous ses ingrédients, et note dans pris ceux qui demandent un terrain libre. fait dit ce
+// accueille dit si une ville a encore la place d'ouvrir tout cela : sous sa limite, et sur son sol.
+func (s *sol) accueille(c Catalogue, produits map[string]bool) bool {
+	var deja []Place
+	comptes := 0
+	for _, p := range c.Produits { // dans l'ordre du catalogue : jamais celui d'une map de Go
+		if !produits[p.Id] {
+			continue
+		}
+		genre := Atelier
+		if len(p.Recette) == 0 {
+			genre = Ferme
+		}
+		if genre.compte() {
+			comptes++
+		}
+		ici, existe := s.trouver(genre, deja)
+		if !existe {
+			return false
+		}
+		deja = append(deja, ici.Place)
+	}
+	return comptes <= s.libres
+}
+
+// ouvrir dit si le joueur peut faire ici ce produit et tous ses ingrédients, et note dans pris ceux qui demandent un terrain libre ou une place. fait dit ce
 // qu'il y fait déjà, et fixe ce qu'un terrain à vendre permet de faire. Une matière première peut aussi s'acheter ailleurs.
 func (c Catalogue) ouvrir(p Produit, fait, fixe func(string) bool, pris map[string]bool) bool {
 	switch {
@@ -276,7 +305,7 @@ func (m Monde) Livreurs(x Commande, maison string) []*Batiment {
 	a, plateau := m.maison(maison), m.Carte.plateau(x.Ville, m.Carte.DeuxNiveaux())
 	var ateliers []*Batiment
 	for i := range a.Batiments {
-		if b := &a.Batiments[i]; b.Genre == Atelier && b.Produit == x.Produit && m.Carte.Noeud(b.Id).Ville == plateau {
+		if b := &a.Batiments[i]; b.Genre == Atelier && b.Produit == x.Produit && m.Noeud(b.Id).Ville == plateau {
 			ateliers = append(ateliers, b)
 		}
 	}

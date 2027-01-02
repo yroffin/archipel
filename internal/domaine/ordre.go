@@ -143,23 +143,29 @@ func construire(c Catalogue, avant Monde, id string, usage func(Noeud) (Noeud, e
 	if a.Tresorerie < n.AVendre {
 		return avant, ErrArgent
 	}
-	m.batir(c, a, n)
+	m.batir(c, a, n, 0)
 	m.ouvrirRoutes()
 	m.relier(id)
 	m.noter("Vous ouvrez : %s.", m.situer(id))
 	return m, nil
 }
 
-// batir paie un terrain et y pose son bâtiment, pour le joueur comme pour un concurrent. Il reste à le relier.
-func (m *Monde) batir(c Catalogue, a *Maison, n Noeud) {
+// batir paie un terrain et y pose son bâtiment, pour le joueur comme pour un concurrent. Il reste à le relier. distance ne sert qu'à une boutique posée, qui n'a
+// pas de lien sur la map.
+func (m *Monde) batir(c Catalogue, a *Maison, n Noeud, distance int) {
 	a.payer(n.AVendre)
+	if strings.HasPrefix(n.Id, prefixePose) {
+		n.Nom = m.baptiser(c, n)
+		m.Posees++
+		m.Poses = append(m.Poses, Pose{Id: n.Id, Nom: n.Nom, Ville: n.Ville, Place: *n.Place, Prix: n.AVendre, Distance: distance})
+	}
 	m.poser(c, n, a.Id)
 	a.Batiments[len(a.Batiments)-1].Reprise = m.Jour
 }
 
 // PrixDeRevente est la moitié de ce qu'un bâtiment a coûté : son terrain, et les travaux faits depuis.
 func (m Monde) PrixDeRevente(c Catalogue, b Batiment) Centimes {
-	return b.revente(c, m.Carte.Noeud(b.Id))
+	return b.revente(c, m.Noeud(b.Id))
 }
 
 func (b Batiment) revente(c Catalogue, n Noeud) Centimes {
@@ -171,7 +177,8 @@ func (b Batiment) revente(c Catalogue, n Noeud) Centimes {
 	return cout / 2
 }
 
-// Revendre ferme un bâtiment du joueur et perd son stock. Son terrain revient en vente, avec l'usage que lui donne la map.
+// Revendre ferme un bâtiment du joueur et perd son stock. Son terrain revient en vente, avec l'usage que lui donne la map. Là où l'on choisit sa place, elle
+// redevient libre, et seul un gisement revient en vente.
 func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
 		if m.ClientsEnGros(id) > 0 {
@@ -183,7 +190,7 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 			return err
 		}
 		m.noter("Vous vendez : %s, pour %v.", m.situer(id), prix)
-		if m.Carte.Noeud(id).AVendre == 0 && !slices.Contains(m.Revendus, id) {
+		if n := m.Carte.noeud(id); n != nil && n.AVendre == 0 && !slices.Contains(m.Revendus, id) {
 			m.Revendus = append(m.Revendus, id)
 		}
 		a.Batiments = slices.DeleteFunc(a.Batiments, func(x Batiment) bool { return x.Id == id })
@@ -197,6 +204,7 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 		a.oublierFlux(id)
 		m.quitterLaRoute(id, "")
 		m.quitterLeGros(id, "")
+		m.oublierPoses()
 		return nil
 	})
 }
@@ -279,7 +287,7 @@ func RetirerRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 // Relier rétablit ou coupe un lien entre deux bâtiments du joueur.
 func Relier(avant Monde, de, a string, ouvert bool) (Monde, error) {
 	return agir(avant, de, func(m *Monde, _ *Maison, _ *Batiment) error {
-		possibles := m.Liaisons(m.Carte.Noeud(de).Ville)
+		possibles := m.Liaisons(m.Noeud(de).Ville)
 		i := slices.IndexFunc(possibles, func(l Liaison) bool { return l.De == de && l.A == a })
 		if i < 0 {
 			return ErrLien
@@ -306,7 +314,7 @@ func Relier(avant Monde, de, a string, ouvert bool) (Monde, error) {
 // Prioriser choisit l'atelier qu'un bâtiment du joueur livre avant les autres. Sans atelier, le partage redevient égal.
 func Prioriser(avant Monde, de, a string) (Monde, error) {
 	return agir(avant, de, func(m *Monde, _ *Maison, _ *Batiment) error {
-		ateliers, premier := m.Choix(de, m.Liaisons(m.Carte.Noeud(de).Ville))
+		ateliers, premier := m.Choix(de, m.Liaisons(m.Noeud(de).Ville))
 		if a == premier {
 			return nil
 		}

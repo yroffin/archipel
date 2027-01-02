@@ -16,7 +16,7 @@ const boutique: VueBatiment = {
     devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], amont: [], revient: null, gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], fournisseurs: [], enGros: null, du: 0, enRoute: 0 },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, absorbee: false, comptes: null, batiments: [boutique] }
-const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null }
+const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, prises: 0, limite: 0, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null }
 const rien = () => {}
 const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} acheteurs={[boutique]} onNegoce={rien} onGros={rien} onFournir={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
 

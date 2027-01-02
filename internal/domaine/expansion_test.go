@@ -447,7 +447,7 @@ func TestUnConcurrentNAchetePasUnGisementQuiFinit(t *testing.T) {
 		m := ouvrirLesComptoirs(t, c, k)
 		e := m.etudier(c, m.maison("regie"), audacieux)
 		argile, _ := c.Produit("argile")
-		if _, existe := e.terrainPour("nord", argile, map[string]int{}); existe != (x.achete == 1) {
+		if _, existe := e.terrainPour(&projet{plateau: "nord"}, argile, map[string]int{}); existe != (x.achete == 1) {
 			t.Errorf("un gisement de %d : %v", x.gisement, existe)
 		}
 	}

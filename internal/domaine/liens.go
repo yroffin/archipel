@@ -33,6 +33,11 @@ func (m Monde) liaisonsDe(a *Maison, ville string) []Liaison {
 			ici[n.Id] = true
 		}
 	}
+	for _, p := range m.Poses {
+		if p.Ville == ville {
+			ici[p.Id] = true
+		}
+	}
 	ouverts := map[Lien]bool{}
 	for _, l := range m.LiensOuverts() {
 		ouverts[l] = true
@@ -55,7 +60,7 @@ func (m Monde) liaisonsDe(a *Maison, ville string) []Liaison {
 // relier ouvre tous les liens possibles de bâtiments d'une même ville avec ceux de leur maison, sauf ceux que le joueur a coupés.
 func (m *Monde) relier(ids ...string) {
 	a, _ := m.chez(ids[0])
-	for _, l := range m.liaisonsDe(a, m.Carte.Noeud(ids[0]).Ville) {
+	for _, l := range m.liaisonsDe(a, m.Noeud(ids[0]).Ville) {
 		if (slices.Contains(ids, l.De) || slices.Contains(ids, l.A)) && !l.Ouverte && !slices.Contains(m.Coupes, l.Lien) {
 			m.Liens = append(m.Liens, l.Lien)
 		}

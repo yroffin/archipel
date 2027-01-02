@@ -58,7 +58,7 @@ function useDevis(terrain: VueTerrain, genre: Genre | undefined, produits: reado
   return recu?.cle === cle ? recu.devis : undefined // jamais le devis d'un autre choix
 }
 
-interface ChoixProps { usages: readonly VueUsage[]; choisis: readonly string[]; max: number; onChoisir: (produits: string[]) => void }
+interface ChoixProps { usages: readonly Pick<VueUsage, 'produit' | 'nom' | 'famille'>[]; choisis: readonly string[]; max: number; onChoisir: (produits: string[]) => void }
 
 /** Une case par produit, famille par famille : il en reste toujours une cochée, et jamais plus que le maximum. */
 export function ChoixDesRayons({ usages, choisis, max, onChoisir }: ChoixProps) {

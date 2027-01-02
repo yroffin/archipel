@@ -12,7 +12,7 @@ ordres, les prix et les refus du joueur.
   villes qui ne peuvent pas faire ce produit : en décidant tous les sept jours, elles finissaient l'année avec 6,4 et 3,5 millions, au lieu de 5,7 et 2,2 (graine 1).
 - **Le lien d'une map vaut pour qui possède ses deux bouts.** Un terrain vendu à un concurrent garde les liens écrits vers les bâtiments du joueur, mais ils ne livrent plus
   rien ; ceux de sa maison s'ouvrent comme pour le joueur. S'il revient en vente, les liens de la map resservent.
-- **Le joueur garde de quoi jouer.** Un concurrent laisse une part des terrains de chaque ville, et toujours un. Il n'achète rien dans une ville où une commande attend une
+- **Le joueur garde de quoi jouer.** Un concurrent laisse une part des terrains de chaque ville, et toujours un ; sur une map à deux niveaux, c'est une part de ses places (0035). Il n'achète rien dans une ville où une commande attend une
   réponse : elle doit rester possible à livrer. Il laisse les gisements qui finissent, qu'il ne saurait pas remplacer.
 - **Ce qui dort part en publicité**, sans dépasser le budget qu'une ville peut voir. La demande laissait ce choix ouvert : agrandir et acheter ne suffisaient pas à
   dépenser leur argent.

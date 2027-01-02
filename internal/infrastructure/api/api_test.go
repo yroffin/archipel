@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -171,6 +171,53 @@ func TestLeDevisSeDemandeAvantDeConstruire(t *testing.T) {
 		reponse.Body.Close()
 		if strings.TrimSpace(string(lu)) != attendu || (reponse.StatusCode == http.StatusOK) != strings.Contains(attendu, "remplissage") {
 			t.Errorf("%s : %d %s", question, reponse.StatusCode, lu)
+		}
+	}
+}
+
+// Sur la France, on demande le verdict d'une place, puis on y construit. Sur une map à un niveau, il n'y a que des terrains.
+func TestUnePlaceSeJugeAvantDeConstruire(t *testing.T) {
+	s := serveur(t)
+	if code := envoyer(t, s, "/api/placement", `{"ville":"port-sauge","genre":"atelier","produits":["pain"],"x":16,"z":0}`, ""); code != http.StatusConflict {
+		t.Errorf("sur une map à un niveau : %d", code)
+	}
+	if code := envoyer(t, s, "/api/recommencer", `{"carte":"france"}`, ""); code != http.StatusNoContent {
+		t.Fatalf("code %d", code)
+	}
+	juger := func(question string) (code int, lu struct {
+		application.VuePlace
+		Message string
+	}) {
+		r, _ := http.NewRequestWithContext(t.Context(), "GET", s.URL+"/api/placement?"+question, nil)
+		reponse, err := s.Client().Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reponse.Body.Close()
+		if err := json.NewDecoder(reponse.Body).Decode(&lu); err != nil {
+			t.Fatal(err)
+		}
+		return reponse.StatusCode, lu
+	}
+	if code, p := juger("ville=tours&genre=boutique&produit=pain&produit=fromage&x=16&z=8"); code != http.StatusOK || p.Refus != "" || p.Zone != domaine.Faubourgs || p.Prix != 240_000 || p.Distance != 2 {
+		t.Errorf("%d, %+v", code, p)
+	}
+	if code, p := juger("ville=tours&genre=ferme&produit=ble&x=900&z=2"); code != http.StatusOK || p.Refus != "c'est hors de la ville" {
+		t.Errorf("%d, %+v", code, p)
+	}
+	if code, p := juger("ville=tours&genre=ferme&produit=pain&x=25&z=2"); code != http.StatusConflict || p.Message == "" {
+		t.Errorf("%d, %+v", code, p)
+	}
+	if code, _ := juger("ville=tours&genre=ferme&produit=ble&x=loin&z=2"); code != http.StatusBadRequest {
+		t.Errorf("%d", code)
+	}
+	for corps, attendu := range map[string]int{
+		`{"ville":"tours","genre":"boutique","produits":["pain","fromage"],"x":16,"z":8}`: http.StatusNoContent,
+		`{"ville":"tours","genre":"ferme","produits":["ble"],"x":9,"z":2}`:                http.StatusConflict,
+		`{"ville":"tours","genre":"ferme","produits":["ble"],"x":"9","z":2}`:              http.StatusBadRequest,
+	} {
+		if code := envoyer(t, s, "/api/placement", corps, ""); code != attendu {
+			t.Errorf("%s : %d", corps, code)
 		}
 	}
 }

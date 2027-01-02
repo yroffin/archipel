@@ -8,7 +8,7 @@ import { chercher, Pays } from './Pays'
 const rien = () => {}
 const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '', commande: 0, parRoute: false, enGros: false }
 const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
-const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null, ...plus })
+const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, prises: 0, limite: 0, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null, ...plus })
 const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', produits: [], niveau: 1, details: null, rayons: [] })
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, absorbee: false, comptes: null, batiments: [batiment('ferme', 'Ferme du Marché', 'ferme'), batiment('fournil', 'Fournil du Marché', 'atelier'), batiment('marche', 'Boutique du Marché', 'boutique'), batiment('gare', 'Boutique de la Gare', 'boutique')] }
 
@@ -65,7 +65,7 @@ it('suit chaque produit de la matière à la boutique, et montre deux fois un b�
 })
 
 const etat: Etat = {
-  partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [], jour: 1, vitesse: 1, vitesses: [0, 1], finie: false,
+  partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [], placement: null, jour: 1, vitesse: 1, vitesses: [0, 1], finie: false,
   maisons: [maison], villes: [ville('angers', 'Angers', { boutiques: 2 }), ville('lyon', 'Lyon')], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], routes: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] }, objectif: null, acquereur: '', menace: null,
 }
 const gauche = (e: Partial<Etat>) => lire(renderToStaticMarkup(<Gauche etat={{ ...etat, ...e }} choisi={null} onChoisir={rien} onEntrer={rien} onDefendre={rien} />))

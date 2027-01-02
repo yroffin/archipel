@@ -77,7 +77,7 @@ func (v *MondeVivant) voirAmont(g amont, b domaine.Batiment) []VueAmont {
 	if b.Genre != domaine.Atelier {
 		return vues
 	}
-	ville := v.monde.Carte.Noeud(b.Id).Ville
+	ville := v.monde.Noeud(b.Id).Ville
 	var suivre func(id string)
 	suivre = func(id string) {
 		for _, f := range g[id] {
@@ -92,7 +92,7 @@ func (v *MondeVivant) voirAmont(g amont, b domaine.Batiment) []VueAmont {
 					continue
 				}
 				vue := VueAmont{Produit: v.nommer(produit), Batiment: f.Id, Nom: f.Nom}
-				if ou := v.monde.Carte.Noeud(f.Id).Ville; ou != ville {
+				if ou := v.monde.Noeud(f.Id).Ville; ou != ville {
 					vue.NomVille = v.monde.Carte.Noeud(ou).Nom
 				}
 				vues = append(vues, vue)

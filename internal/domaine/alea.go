@@ -72,15 +72,7 @@ func (m *Monde) villesUtiles(terres []Noeud) map[string]string {
 	if len(terres) == 0 && !slices.ContainsFunc(m.Aleas, func(a Alea) bool { return a.EnCours(m.Jour) && !a.Sorte.surLaDemande() }) {
 		return nil
 	}
-	return m.Carte.villes()
-}
-
-func (k Carte) villes() map[string]string {
-	ou := make(map[string]string, len(k.Noeuds))
-	for _, n := range k.Noeuds {
-		ou[n.Id] = n.Ville
-	}
-	return ou
+	return m.Plateaux()
 }
 
 // rendement est ce que peut faire aujourd'hui un bâtiment, en pourcentage de ce qu'il ferait sans événement.
@@ -96,7 +88,7 @@ func (m *Monde) rendement(b *Batiment, villes map[string]string) int {
 
 // Retour est le jour où un bâtiment en panne reprend, s'il n'y a pas d'autre événement d'ici là.
 func (m Monde) Retour(b Batiment) int {
-	retour, villes := 0, m.Carte.villes()
+	retour, villes := 0, m.Plateaux()
 	for _, a := range m.Aleas {
 		if a.EnCours(m.Jour) && a.Effet == 0 && a.Genre == b.Genre && (a.Ville == "" || a.Ville == villes[b.Id]) {
 			retour = max(retour, a.Fin+1)
@@ -194,7 +186,7 @@ func (m *Monde) possibles(c Catalogue, r Regle) []Alea {
 			}
 		}
 	default:
-		presentes, villes := map[string]bool{}, m.Carte.villes()
+		presentes, villes := map[string]bool{}, m.Plateaux()
 		for _, a := range m.Maisons {
 			for _, b := range a.Batiments {
 				if b.Genre == r.Genre && b.Etat != Vide && !a.Faillite {

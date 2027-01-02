@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeRythme, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre } from './contrat'
+import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePlacement, DemandePriorite, DemandePrix, DemandeProduit, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeRythme, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre, VuePlace } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -29,6 +29,7 @@ export const ordres = {
   vitesse: (demande: DemandeVitesse) => envoyer('vitesse', demande),
   achat: (demande: DemandeAchat) => envoyer('achat', demande),
   construction: (demande: DemandeConstruction) => envoyer('construction', demande),
+  placement: (demande: DemandePlacement) => envoyer('placement', demande),
   lien: (demande: DemandeLien) => envoyer('lien', demande),
   priorite: (demande: DemandePriorite) => envoyer('priorite', demande),
   produit: (demande: DemandeProduit) => envoyer('produit', demande),
@@ -64,6 +65,9 @@ export async function lireDevis({ noeud, genre, produits }: DemandeConstruction)
   return await reponse.json() as VueDevis
 }
 
+/** Ce que dit le serveur d'une place où construire : si elle est bonne, sinon pourquoi, et ce qu'elle coûte. */
+export const lirePlace = ({ ville, genre, produits, x, z }: DemandePlacement) => chiffrer<VuePlace>('placement', [['ville', ville], ['genre', genre], ...produits.map((p) => ['produit', p]), ['x', String(x)], ['z', String(z)]])
+
 /** Ce que donnerait un achat ailleurs. */
 export const lireOffre = ({ batiment, produit, voie, parJour }: DemandeFourniture) => chiffrer<VueOffreAchat>('fourniture', { batiment, produit, voie, parJour: String(parJour) })
 
@@ -89,7 +93,7 @@ export const lireRoute = ({ de, a, parJour }: DemandeRoute) => chiffrer<VueOffre
 export const lireDestinations = (batiment: string) => chiffrer<readonly VueDestination[]>('destinations', { batiment })
 
 /** Demande ce que donnerait un ordre, sans le donner. Un refus lève une erreur, avec le message du serveur. */
-async function chiffrer<Offre>(chemin: string, question: Record<string, string>): Promise<Offre> {
+async function chiffrer<Offre>(chemin: string, question: Record<string, string> | string[][]): Promise<Offre> {
   const reponse = await fetch(`/api/${chemin}?${new URLSearchParams(question)}`)
   if (reponse.ok) return await reponse.json() as Offre
   const refus = await reponse.json().catch(() => null) as { message?: string } | null

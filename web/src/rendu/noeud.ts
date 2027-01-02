@@ -1,6 +1,6 @@
 import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, OctahedronGeometry, RingGeometry, Shape, TorusGeometry, Vector2 } from 'three'
-import type { Genre, Teinte, VueBatiment, VueTerrain, VueVille } from '../api/contrat'
-import { euros, nombre, pourcent } from '../textes'
+import type { Genre, Teinte, VueBatiment, VuePlace, VueTerrain, VueVille } from '../api/contrat'
+import { euros, nombre, pourcent, zones } from '../textes'
 import { couleur, matiere } from './couleurs'
 import { Etiquette } from './etiquette'
 import { fondre, PEINTE } from './fondre'
@@ -214,6 +214,33 @@ export class NoeudBatiment extends Noeud {
   override liberer(): void {
     super.liberer()
     this.#repere.material.dispose()
+  }
+}
+
+/** Un bâtiment que le joueur s'apprête à poser. Son anneau est vert si la place est bonne, rouge sinon. */
+export class NoeudAPoser extends NoeudBatiment {
+  readonly anneau = new Mesh(new RingGeometry(RAYON + 0.5, RAYON + 1.05, 48).rotateX(-Math.PI / 2), new MeshBasicMaterial())
+
+  constructor(genre: Genre, produits: readonly string[]) {
+    const vue: VueBatiment = { id: '', nom: '', x: 0, z: 0, genre, produit: '', produits, niveau: 1, details: null, rayons: [] }
+    super(vue, 'joueur', false)
+    this.montrer(vue, false)
+    this.choisir(false)
+    this.anneau.position.y = 0.03
+    this.groupe.add(this.anneau)
+    this.juger(null)
+  }
+
+  /** Sans verdict, l'anneau n'est ni vert ni rouge. La raison entière s'écrit dans la page : elle est trop longue pour une étiquette. */
+  juger(verdict: VuePlace | null): void {
+    this.anneau.material.color.copy(couleur(!verdict ? 'arret' : verdict.refus ? 'manque' : 'marche'))
+    this.etiquette.ecrire(!verdict ? ' ' : verdict.refus ? 'Pas ici' : euros(verdict.prix), verdict?.zone ? zones[verdict.zone] : ' ')
+  }
+
+  override liberer(): void {
+    super.liberer()
+    this.anneau.geometry.dispose()
+    this.anneau.material.dispose()
   }
 }
 

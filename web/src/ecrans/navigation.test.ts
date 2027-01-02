@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirCotee, voirProduit } from './navigation'
+import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, projeter, versLaCarte, voirCotee, voirProduit } from './navigation'
 
 const fiche = choisir(aller(DEPART, 'angers'), 'boutique')
 
@@ -52,4 +52,11 @@ it('ouvre la bourse à la place de la vue, et Échap remonte de la maison au mar
   // Depuis la ville ou un volet, l'alerte d'une menace y mène tout droit.
   for (const depart of [fiche, basculer(basculerProduits(fiche), 'journal')]) expect(voirCotee(depart, 'moi')).toMatchObject({ bourse: true, cotee: 'moi', produits: false, volet: null, ville: 'angers', choisi: 'boutique' })
   for (const ailleurs of [versLaCarte(maison), basculerProduits(maison), voirProduit(maison, 'pain'), aller(maison, 'tours')]) expect(ailleurs.bourse).toBe(false)
+})
+it('pose un bâtiment à la place d’une fiche, et Échap y renonce sans quitter la ville', () => {
+  const projet = { genre: 'boutique', produits: ['pain'] } as const
+  const pose = projeter(basculer(fiche, 'commandes'), projet)
+  expect(pose).toMatchObject({ projet, choisi: null, volet: null, ville: 'angers' })
+  expect(echapper(pose)).toMatchObject({ projet: null, ville: 'angers' })
+  for (const ailleurs of [choisir(pose, 'ferme'), choisir(pose, null), basculer(pose, 'journal'), basculerProduits(pose), basculerBourse(pose), versLaCarte(pose), aller(pose, 'tours'), voirProduit(pose, 'pain'), voirCotee(pose, 'moi')]) expect(ailleurs.projet).toBeNull()
 })

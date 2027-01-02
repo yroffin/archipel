@@ -46,6 +46,15 @@ type DemandeConstruction struct {
 	Produits []string      `json:"produits"` // un seul, sauf pour une boutique
 }
 
+// DemandePlacement construit ce que le joueur a choisi, là où il l'a choisi.
+type DemandePlacement struct {
+	Ville    string        `json:"ville"`
+	Genre    domaine.Genre `json:"genre"`
+	Produits []string      `json:"produits"` // un seul, sauf pour une boutique
+	X        float64       `json:"x"`        // depuis le centre de la ville
+	Z        float64       `json:"z"`
+}
+
 // DemandeLien rétablit ou coupe un lien entre deux bâtiments.
 type DemandeLien struct {
 	De     string `json:"de"`
@@ -177,6 +186,9 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/suite", recevoir(func(DemandeSuite) error { return monde.Continuer() }))
 	mux.HandleFunc("POST /api/achat", recevoir(func(d DemandeAchat) error { return monde.Acheter(d.Noeud) }))
 	mux.HandleFunc("POST /api/construction", recevoir(func(d DemandeConstruction) error { return monde.Construire(d.Noeud, d.Genre, d.Produits) }))
+	mux.HandleFunc("POST /api/placement", recevoir(func(d DemandePlacement) error {
+		return monde.Poser(d.Ville, d.Genre, d.Produits, domaine.Place{X: d.X, Z: d.Z})
+	}))
 	mux.HandleFunc("POST /api/lien", recevoir(func(d DemandeLien) error { return monde.Relier(d.De, d.A, d.Ouvert) }))
 	mux.HandleFunc("POST /api/priorite", recevoir(func(d DemandePriorite) error { return monde.Prioriser(d.De, d.A) }))
 	mux.HandleFunc("POST /api/produit", recevoir(func(d DemandeProduit) error { return monde.ChangerProduit(d.Batiment, d.Produit) }))
@@ -314,6 +326,24 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(devis)
+	})
+	// « ?ville=&genre=&produit=&produit=&x=&z= » : le verdict d'une place, avant d'y construire.
+	mux.HandleFunc("GET /api/placement", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		x, errX := strconv.ParseFloat(q.Get("x"), 64)
+		z, errZ := strconv.ParseFloat(q.Get("z"), 64)
+		if errX != nil || errZ != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		place, err := monde.JugerPlace(q.Get("ville"), domaine.Genre(q.Get("genre")), q["produit"], domaine.Place{X: x, Z: z})
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(place)
 	})
 	mux.HandleFunc("GET /api/cartes", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

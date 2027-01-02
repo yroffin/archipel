@@ -76,10 +76,7 @@ type quartier struct {
 
 // quartiers range les bâtiments du joueur par ville, dans l'ordre de la map. Une ville choisie les limite à elle.
 func (v *MondeVivant) quartiers(pl plateau) []quartier {
-	joueur, ou := v.joueur(), map[string]string{}
-	for _, n := range v.monde.Carte.Noeuds {
-		ou[n.Id] = n.Ville
-	}
+	joueur, ou := v.joueur(), v.monde.Plateaux()
 	var tous []quartier
 	for _, ville := range append([]domaine.Ville{{}}, v.monde.Villes...) {
 		if pl.ville != "" && ville.Id != pl.ville {
@@ -187,7 +184,7 @@ func (v *MondeVivant) vendu(p domaine.Produit) bool {
 // epuiser prévient qu'un gisement sera bientôt vide, tant que l'un des ateliers qu'il livre n'achète rien ailleurs.
 func (v *MondeVivant) epuiser(g reseau, b *domaine.Batiment) (VueAlerte, bool) {
 	p, _ := v.catalogue.Produit(b.Produit)
-	reste, fini := v.monde.Reste(v.monde.Carte.Noeud(b.Id))
+	reste, fini := v.monde.Reste(v.monde.Noeud(b.Id))
 	jours, connu := domaine.JoursRestants(reste, b.Fait)
 	if !fini || !connu || reste == 0 || jours >= domaine.JoursDAlerte {
 		return VueAlerte{}, false

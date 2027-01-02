@@ -103,7 +103,7 @@ Une ville où le joueur a un bâtiment lui propose de temps en temps une command
 | Date manquée | ce qui est livré est payé au prix habituel, et une pénalité de 20 % du montant annoncé est prise |
 
 - **Une offre sur trois environ porte sur un produit que le joueur ne fait pas encore dans cette ville.** Il a toujours de quoi l'ouvrir : assez de
-  terrains à vendre pour les ateliers qui manquent, et des matières qui s'y trouvent ou s'achètent ailleurs.
+  places, ou de terrains à vendre, pour les ateliers qui manquent, et des matières qui s'y trouvent ou s'achètent ailleurs.
 - **Une fois acceptée**, elle prend chaque jour une part égale de ce qui reste, pour finir avec deux jours d'avance : de quoi absorber une panne. Les ateliers de la ville qui
   font ce produit la livrent, chacun selon ce qu'il a. Les boutiques, puis les routes, ont le reste. Elle ne se rend pas. Ne pas répondre à une offre ne coûte rien.
 - **Si les ateliers sont trop lents**, au rythme de la veille, elle prend aussi dans leur réserve ce qu'ils n'auront pas le temps de faire, et jusqu'à tout ce qui sort.
@@ -151,7 +151,7 @@ s'appelle carrière pour le sable et l'argile, puits pour le gaz, forage pour le
   prévient, une seule fois par gisement.
 - **Vide**, le site ferme et ne coûte plus rien. Ce qui était déjà sorti part encore. Il ne s'agrandit plus, et son terrain ne revient pas en
   vente. L'atelier qui en dépend nomme ce qui lui manque.
-- Une extraction ne change pas de produit, et un terrain libre ne permet pas d'en ouvrir une.
+- Une extraction ne change pas de produit, et ne s'ouvre que sur un gisement.
 
 Sur la France, du gaz est à vendre dans chaque ville, avec de l'argile ou du sable, et les trois dans les villes de départ. Ces gisements
 contiennent de 60 000 à 140 000 unités : au niveau 1, de huit mois à un an et demi de travail. Ceux des concurrents sont sans fin. Leurs
@@ -321,7 +321,7 @@ Les produits et la bourse sont des pages entières, qui remplacent la vue.
 **À régler** commence par le concurrent qui peut prendre la maison du joueur, s'il y en a un : un clic mène à de quoi se défendre, dans la bourse. Puis il nomme chaque
 problème en cours, le bâtiment en cause et deux chiffres. Un clic mène à ce bâtiment. Du plus grave au moins grave :
 - **Commande en retard** : au rythme de la veille, et avec ce qui attend en réserve, une commande ne sera pas finie à temps. Un clic mène à l'atelier, ou
-  au terrain où l'ouvrir s'il n'y en a pas ;
+  à la ville où l'ouvrir s'il n'y en a pas ;
 - **Plus de…** : des clients sont repartis, le rayon est vide. La cause est ce que ses fournisseurs font en un jour, face à la demande, et ce qu'une
   commande leur a pris ;
 - **Manque de…** : un atelier n'a pas eu assez d'un ingrédient ;
@@ -460,10 +460,32 @@ La période choisie, de 30 jours à toute la partie, vaut pour toutes les courbe
 L'alerte reste à l'écran tant qu'un concurrent a au moins 20 % de la maison du joueur, et que le public a de quoi lui vendre ce qui lui manque. Dans une partie commencée avant
 la bourse, les concurrents y entrent 180 jours après la reprise. Tout cela se règle dans `config/bourse.yaml`.
 
+## Construire dans une ville
+Sur une map à deux niveaux, le joueur pose ses bâtiments où il veut. En bas d'une ville, un bouton par genre : ferme, atelier ou boutique. Il choisit les produits, puis le
+bâtiment suit la souris. Son anneau est vert si la place est bonne, rouge sinon, et la raison s'écrit en bas. Un clic construit, Échap annule. Les flèches et Entrée font
+de même quand la vue a le clavier ; d'un doigt, on amène le bâtiment, puis on le touche. Il ouvre aussitôt, sans stock, et se relie seul aux siens.
+
+| Zone | Jusqu'où, depuis le centre | Prix | On y construit |
+| --- | --- | --- | --- |
+| Centre | 14, et jusqu'à 15,5 dans les plus grandes villes | 3 600 € | une boutique, à distance 1 de ses clients |
+| Faubourgs | 22 | 2 400 € | une boutique, à distance 2, ou un atelier |
+| Campagne | 34, ou 3 de plus que le bâtiment ou le gisement le plus éloigné | 1 500 € | un atelier ou une ferme |
+
+- **Il faut 5 entre deux bâtiments**, comme entre un bâtiment et le centre-ville ou un gisement.
+- **Une extraction reste sur son gisement**, au prix que dit la map.
+- **Une ville a 20 places, et une de plus tous les 5 000 habitants**, pour les boutiques et les ateliers de toutes les maisons : 32 à Tours, 67 à Paris. Les fermes et les
+  extractions n'y comptent pas. Son marché dit combien sont prises. Pleine, elle n'accepte plus ni boutique ni atelier, mais ce qui s'y trouve reste ouvert et s'agrandit.
+- **La limite suit la population, pas les zones** : elles gardent leur taille du premier jour.
+- **Les concurrents suivent les mêmes règles.** Ils prennent la place la plus proche du centre pour une boutique, la moins chère pour le reste. Chacun laisse une part des places
+  qui étaient libres au départ, et toujours une, et n'ouvre rien dans une ville où une commande attend une réponse.
+
+Tout cela se règle dans `config/placement.yaml`.
+
 ## Les terrains
-Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
+Sur une map à un niveau, on ne construit que sur un terrain à vendre. Sur une map à deux niveaux, il ne reste à vendre que des gisements. Un terrain apparaît à la date écrite
+dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
 sans stock. La map fixe l'usage de certains terrains. Les autres sont libres : le joueur choisit le genre, puis un produit pour une ferme ou
-un atelier, et de un à quatre pour une boutique. Le prix du terrain ne dépend pas de ce choix. La France et Trois villes ont des terrains
+un atelier, et de un à quatre pour une boutique. Le prix du terrain ne dépend pas de ce choix. Trois villes a des terrains
 libres.
 Les concurrents achètent aussi, au même prix, et un terrain vendu n'est plus disponible. Ses liens ne servent alors que son acheteur. Un concurrent laisse toujours au
 moins un terrain par ville, et n'achète pas dans une ville où une commande attend une réponse.
@@ -484,8 +506,8 @@ bandeau dit combien il reste avant la faillite.
   il ne reçoit rien et paie ses frais. Ce qu'il achetait en gros s'arrête.
 - **Les rayons** : une boutique en ajoute ou en retire un sans fermer, et en garde de un à quatre. Un nouveau rayon est au prix habituel.
   Le stock d'un rayon retiré est perdu, et ses achats en gros s'arrêtent.
-- **Vendre** : un bâtiment se revend la moitié de ce qu'il a coûté, terrain et travaux. Son stock est perdu, et son terrain revient en
-  vente au même prix, avec l'usage que lui donne la map. Un bâtiment du début vaut le prix de son genre : 1 800 euros pour une ferme,
+- **Vendre** : un bâtiment se revend la moitié de ce qu'il a coûté, terrain et travaux. Son stock est perdu. Sa place redevient libre pour tous, ou son
+  terrain revient en vente au même prix, avec l'usage que lui donne la map. Un bâtiment du début vaut le prix de son genre : 1 800 euros pour une ferme,
   3 200 pour une extraction, 2 800 pour un atelier, 2 400 pour une boutique.
 
 ## Les concurrents
@@ -497,7 +519,7 @@ Chaque maison a un caractère, écrit dans la map. Il règle sa conduite, sans l
 | Son prix le plus bas, face au coût de ce qu'il a en rayon | 120 % | 113 % | 110 % |
 | La caisse qu'il garde, en jours de dépenses | 8 | 3 | 5 |
 | Un achat se rembourse en | 180 jours | 360 jours | 270 jours |
-| Terrains qu'il laisse en vente dans une ville | 70 % | 50 % | 60 % |
+| Terrains, ou places, qu'il laisse dans une ville | 70 % | 50 % | 60 % |
 | Ce qu'il accepte de devoir, face au plafond de la banque | rien | 50 % | 25 % |
 | Publicité, sur ce que lui achète une ville | 2 % | 4 % | 5 % |
 | Ce qu'il voudrait de la maison du joueur, en bourse | rien | 5 % | 60 % |
@@ -509,11 +531,11 @@ changements de prix face au joueur. S'il ne suit pas la demande, il monte le pri
 
 **Ce qu'il ouvre.** Le jour où il décide, il agrandit d'abord les bâtiments trop petits, du moins cher au plus cher, tant que sa caisse le permet. Puis il ouvre ce qui lui
 rapporterait le plus, s'il y gagne :
-- **Un rayon de plus, ou une chaîne** sur des terrains à vendre, de la matière à la boutique, en se servant de ce qu'il a déjà en trop. Il n'ouvre jamais une boutique sans de
+- **Un rayon de plus, ou une chaîne** sur des terrains à vendre ou à des places libres, de la matière à la boutique, en se servant de ce qu'il a déjà en trop. Il n'ouvre jamais une boutique sans de
   quoi la garnir.
 - **Une route**, depuis son atelier d'une autre ville, quand elle coûte moins que cette chaîne.
 
-Il ne regarde que ses comptes et ce que tout le monde voit : les parts de marché, les prix en rayon et les terrains. Il va donc d'abord là où les clients sont mal servis. Il emprunte
+Il ne regarde que ses comptes et ce que tout le monde voit : les parts de marché, les prix en rayon, les terrains et les places. Il va donc d'abord là où les clients sont mal servis. Il emprunte
 ce qui lui manque, si son caractère le veut, et n'achète pas de gisement qui finit. Le journal annonce une ouverture ou des travaux dans une ville où le joueur a un bâtiment.
 Ailleurs, le nouveau bâtiment se voit sur la carte.
 
@@ -536,5 +558,4 @@ Le journal dit ce qui touche le joueur. Les caractères se règlent dans `config
 
 Sur la France, la Régie Brumeval est un bâtisseur, et le Comptoir Vantour un casseur de prix. Deux petites maisons prudentes n'ont qu'une ville chacune, où elles tiennent la
 place d'un de ces deux grands : la Maison Aubrelle à Nantes, et les Ateliers Corvaine à Avignon. Au départ, chaque ville a donc deux concurrents, qui y vendent surtout les mêmes
-produits ; un produit électrique n'est fait que par l'un des deux. Le pain est partout, les autres changent d'une ville à l'autre, et les terrains offrent d'abord ce que personne
-n'y vend. Chaque ville a aussi trois à cinq terrains libres.
+produits ; un produit électrique n'est fait que par l'un des deux. Le pain est partout, les autres changent d'une ville à l'autre.

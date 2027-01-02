@@ -101,7 +101,7 @@ func SeFournir(c Catalogue, avant Monde, de, a string, parJour int) (Monde, erro
 			m.Negoces[rang].ParJour = parJour
 			return nil
 		// Une offre réservée, trop loin ou qui n'existe pas donne le même refus : il n'apprend rien sur les autres.
-		case c.Gros == ReglesDuGros{} || source == nil || vendeur.Id == acheteur.Id || vendeur.Faillite || !source.Gros.EnVente() || m.Carte.Noeud(de).Ville != m.Carte.Noeud(a).Ville:
+		case c.Gros == ReglesDuGros{} || source == nil || vendeur.Id == acheteur.Id || vendeur.Faillite || !source.Gros.EnVente() || m.Noeud(de).Ville != m.Noeud(a).Ville:
 			return ErrReserve
 		case !b.Recoit(source.Sortie.Produit):
 			return ErrInutile
@@ -154,7 +154,7 @@ func (m Monde) RecuEnGros(id, produit string) (n int) {
 
 // OffresEnGros donne ce qui est en vente dans une ville, ou sur toute une map à un niveau. Ce qu'une maison se réserve n'y est pas.
 func (m Monde) OffresEnGros(ville string) []OffreEnGros {
-	ou := m.Carte.villes()
+	ou := m.Plateaux()
 	return slices.DeleteFunc(m.toutesLesOffres(), func(o OffreEnGros) bool { return ou[o.Batiment.Id] != ville })
 }
 
@@ -434,7 +434,7 @@ func (m *Monde) choisirEnGros(c Catalogue) {
 		}
 		return true
 	})
-	ou, offres := m.Carte.villes(), map[lieu][]OffreEnGros{}
+	ou, offres := m.Plateaux(), map[lieu][]OffreEnGros{}
 	for _, o := range m.toutesLesOffres() {
 		if o.Quantite > 0 {
 			ici := lieu{ou[o.Batiment.Id], o.Batiment.Sortie.Produit}

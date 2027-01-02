@@ -56,7 +56,9 @@ Ce qui tranche en cas de doute :
 | 0024 | Honorer une commande sans vider ses boutiques | petite | 0018 | à faire |
 | **6. Des villes vivantes** | | | | |
 | 0026 | Reconnaître un bâtiment d'un coup d'œil, et voir ses produits sur son toit | moyenne | 0016 | fait |
-| 0027 | Poser ses bâtiments où l'on veut, dans une ville à sa taille | grande | 0007, 0026 | à faire |
+| 0027 | Poser ses bâtiments où l'on veut, dans une ville à sa taille | grande | 0007, 0026 | fait |
+| 0028 | Compter sur ses gisements : plus riches, et jamais tout à fait vides | petite | 0004, 0027 | à faire |
+| 0029 | Signer un contrat local qui se reconduit tout seul | petite | 0020 | à faire |
 | 0025 | Faire grandir une ville en lui apportant ce qui lui manque | moyenne | 0023, 0024, 0027 | à faire |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
@@ -66,6 +68,7 @@ décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt 
 sens à la carte. La dernière vague donne un but, ouvre la bourse pour investir, puis donne des adversaires. Les rachats la terminent : tant que les
 rivaux dorment sur des millions, ils rachèteraient le joueur sans effort. La cinquième corrige ce que montre une année de jeu, avant toute nouveauté.
 La sixième rend les villes lisibles, laisse y choisir sa place, puis donne une raison d'y apporter ce que personne n'y vend.
+Les étapes 0028 et 0029 viennent de parties jouées : les gisements se vidaient trop vite, et un contrat se renouvelait à la main.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -97,13 +100,14 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | fait |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
 | Achats et gros : prix, délais, limites | `config/fournisseurs.yaml` | fait |
+| Gisements : richesse, filon | `config/gisements.yaml` | à créer en 0028 |
 | Banque : durées, plafond, taux | `config/banque.yaml` | fait |
 | Caractères des rivaux : rythme, marge, réserve, dette, publicité, achats en bourse | `config/caracteres.yaml` | fait |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
 | Bourse : cours, ordres, dividende, émission, absorption, alertes | `config/bourse.yaml` | fait |
 | Publicité : gain, oubli, effet, plus grand budget | `config/publicite.yaml` | fait |
 | Villes : habitants gagnés par produit, rythme, limites | `config/villes.yaml` | à créer en 0025 |
-| Placement : zones, prix du sol, écart, places par habitant | `config/placement.yaml` | à créer en 0027 |
+| Placement : zones, prix du sol, écart, places par habitant | `config/placement.yaml` | fait |
 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
 avec des erreurs claires.
@@ -129,12 +133,12 @@ avec des erreurs claires.
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
 | Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 50 produits dont 22 vendus, jusqu'à quatre transformations d'affilée | acquis (0012), avec moins de produits |
-| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sept matières et des gisements qui se vident ; pétrole, fer, lithium et cuivre dans quelques villes seulement | acquis (0004, 0011, 0012) |
+| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sept matières et des gisements qui se vident ; pétrole, fer, lithium et cuivre dans quelques villes seulement | acquis (0004, 0011, 0012) ; un gisement épuisé donnera encore un peu, comme dans Rise of Industry (0028) |
 | Acheter hors de chez soi | des ports importent, parfois sans garantie de durée | non vérifié | contrat avec un producteur de la ville, ou importation | acquis (0020), pour les matières premières |
 | Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
-| Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map ; placement libre prévu, 0027 |
+| Construire | libre, sur un terrain à acheter | libre, avec un permis par région | libre, dans trois zones autour du centre ; changer de produit, revendre | acquis (0003) ; placement libre dans chaque ville de France (0027) |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | achètent des terrains et des actions du joueur, ouvrent des chaînes et des routes, empruntent ; trois caractères | acquis (0007, 0015), sans réglage de difficulté |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), mais une seule map a un objectif, la France |

@@ -108,7 +108,7 @@ func (m *Monde) compter(c Catalogue, a *Maison) {
 }
 
 func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
-	ou, l := m.Carte.villes(), a.livraisons(c)
+	ou, l := m.Plateaux(), a.livraisons(c)
 	trajets := m.TrajetsDe(a.Id)
 	l.expedier(trajets)
 	var comptes []CompteDeVille

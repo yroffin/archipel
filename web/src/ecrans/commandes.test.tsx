@@ -8,9 +8,9 @@ import { basculer, DEPART } from './navigation'
 const rien = () => {}
 const offre: VueCommande = {
   numero: 6, ville: 'tours', nomVille: 'Tours', produit: 'Pain', quantite: 2340, montant: 449280, prime: 74880, penalite: 89856, echeance: 25, acceptee: false, expire: 7, livre: 0,
-  ateliers: 1, parJour: 320, pleins: 500, jours: 18, voulu: 130, suffit: true, part: 147, vite: false, ou: 'fournil',
+  ateliers: 1, parJour: 320, pleins: 500, jours: 18, voulu: 130, suffit: true, part: 147, vite: false, ou: 'fournil', aPoser: '',
 }
-const page = (...commandes: VueCommande[]) => renderToStaticMarkup(<Commandes commandes={commandes} onAccepter={rien} onRythme={rien} onVoir={rien} onFermer={rien} />).replace(/[\u00a0\u202f]/g, ' ')
+const page = (...commandes: VueCommande[]) => renderToStaticMarkup(<Commandes commandes={commandes} onAccepter={rien} onRythme={rien} onVoir={rien} onPoser={rien} onFermer={rien} />).replace(/[\u00a0\u202f]/g, ' ')
 
 it('dit la prime, la pénalité et ce que fait l’atelier avant d’accepter', () => {
   const html = page(offre)
@@ -45,4 +45,22 @@ it('a son bouton dans la colonne, avec le nombre d’offres qui attendent', () =
   const colonne = (offres: number) => renderToStaticMarkup(<Colonne navigation={basculer(DEPART, 'commandes')} offres={offres} onCarte={rien} onProduits={rien} onBourse={rien} onVolet={rien} />)
   expect(colonne(2)).toMatch(/class="commandes" aria-pressed="true".*Commandes<span class="compte"[^>]*>2<span class="cache"> à prendre/)
   expect(colonne(0)).not.toContain('compte"')
+})
+it('mène au placement d’un atelier quand sa place reste à choisir, sinon à un bâtiment ou à un terrain', () => {
+  const clics: string[][] = []
+  const noter = (sorte: string) => (...ou: string[]) => clics.push([sorte, ...ou])
+  const presser = (commande: VueCommande) => {
+    const chercher = (e: unknown): (() => void) | null => {
+      if (Array.isArray(e)) return e.map(chercher).find(Boolean) ?? null
+      if (!e || typeof e !== 'object') return null
+      const { type, props } = e as { type?: unknown; props?: { children?: unknown; onClick?: () => void } }
+      if (typeof type === 'function') return chercher((type as (p: unknown) => unknown)(props))
+      return type === 'button' && /Voir|ouvrir/.test(String(props?.children)) ? props!.onClick! : chercher(props?.children)
+    }
+    chercher(<Commandes commandes={[commande]} onAccepter={rien} onRythme={rien} onVoir={noter('voir')} onPoser={noter('poser')} onFermer={rien} />)!()
+  }
+  presser(offre)
+  presser({ ...offre, ateliers: 0, ou: 'terrain' })
+  presser({ ...offre, ateliers: 0, ou: 'tours', aPoser: 'pain' })
+  expect(clics).toEqual([['voir', 'tours', 'fournil'], ['voir', 'tours', 'terrain'], ['poser', 'tours', 'pain']])
 })

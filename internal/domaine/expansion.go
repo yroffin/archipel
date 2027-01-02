@@ -19,6 +19,8 @@ type projet struct {
 	rayon    bool    // elle est déjà à lui, et gagne un rayon
 	depart   string  // l'atelier d'une autre ville qui la livrera par la route, ou rien
 	parJour  int     // par cette route
+	places   []Place // celles que le projet choisit, sa boutique d'abord
+	distance int     // de sa boutique à ses clients, si elle est posée
 	cout     Centimes
 	gain     Centimes // par jour, une fois les frais payés
 }
@@ -53,6 +55,8 @@ type etude struct {
 	remplir   map[lieu]Centimes      // ce que coûtent des réserves neuves, par genre et par produit
 	couts     map[string]Centimes    // de revient, par produit
 	places    map[string]*Place      // des villes
+	sols      map[string]*sol        // là où l'on choisit sa place
+	ids       []string               // des prochains bâtiments posés
 }
 
 // sEtendre laisse chaque concurrent décider, à son rythme, une fois la journée finie pour tous. Comme un ordre du joueur, cela vaut dès le lendemain.
@@ -72,8 +76,9 @@ func (m *Monde) sEtendre(c Catalogue) {
 }
 
 func (m *Monde) etudier(c Catalogue, a *Maison, x Caractere) *etude {
-	e := &etude{m: m, c: c, a: a, x: x, ou: m.Carte.villes(), villes: map[string]*Ville{}, mene: map[string][]Lien{}, vitrines: map[lieu]vitrine{}, terrains: map[string][]Noeud{},
-		ouverts: map[string]int{}, siens: map[string][]*Batiment{}, ateliers: map[string][]*Batiment{}, restes: map[string]int{}, commandes: map[string]bool{}, remplir: map[lieu]Centimes{}, couts: map[string]Centimes{}, places: map[string]*Place{}}
+	e := &etude{m: m, c: c, a: a, x: x, ou: m.Plateaux(), villes: map[string]*Ville{}, mene: map[string][]Lien{}, vitrines: map[lieu]vitrine{}, terrains: map[string][]Noeud{},
+		ouverts: map[string]int{}, siens: map[string][]*Batiment{}, ateliers: map[string][]*Batiment{}, restes: map[string]int{}, commandes: map[string]bool{}, remplir: map[lieu]Centimes{}, couts: map[string]Centimes{}, places: map[string]*Place{}, ids: []string{}}
+	e.sols = m.sols(c, e.ou)
 	niveaux := m.Carte.DeuxNiveaux()
 	comptoirs := map[cle]Centimes{} // les prix affichés par les autres
 	miens := map[string]bool{}
@@ -115,7 +120,7 @@ func (m *Monde) etudier(c Catalogue, a *Maison, x Caractere) *etude {
 			e.vitrines[ici] = x
 		}
 	}
-	for _, l := range m.Carte.Liens {
+	for _, l := range m.versLesVilles() {
 		if e.villes[l.A] != nil {
 			e.mene[l.De] = append(e.mene[l.De], l)
 		}
@@ -178,6 +183,8 @@ type etalage struct {
 	id     string
 	sienne *Batiment
 	noeud  Noeud
+	mene   []Lien       // vers ses clients
+	pose   *Emplacement // nul si la map en a fait un terrain
 }
 
 // aGarnir donne ses boutiques d'un plateau qui ont la place d'un rayon de plus.
@@ -190,12 +197,13 @@ func (e *etude) aGarnir(plateau string) (boutiques []*Batiment) {
 	return boutiques
 }
 
-// etalages donne les boutiques possibles d'un plateau : les siennes à garnir, puis un terrain prévu pour ce produit, puis un terrain libre.
+// etalages donne les boutiques possibles d'un plateau : les siennes à garnir, puis un terrain prévu pour ce produit, puis un terrain libre. Là où l'on choisit sa
+// place, c'est la plus proche du centre.
 func (e *etude) etalages(siennes []*Batiment, plateau string, p Produit) []etalage {
 	var tous []etalage
 	for _, b := range siennes {
 		if !b.Recoit(p.Id) {
-			tous = append(tous, etalage{id: b.Id, sienne: b})
+			tous = append(tous, etalage{id: b.Id, sienne: b, mene: e.mene[b.Id]})
 		}
 	}
 	fixe, libre := false, false
@@ -203,15 +211,34 @@ func (e *etude) etalages(siennes []*Batiment, plateau string, p Produit) []etala
 		switch {
 		case n.Genre == Boutique && !fixe && slices.Equal(n.EnRayon(), []string{p.Id}):
 			fixe = true
-			tous = append(tous, etalage{id: n.Id, noeud: n})
+			tous = append(tous, etalage{id: n.Id, noeud: n, mene: e.mene[n.Id]})
 		case n.Genre == Libre && !libre:
 			libre = true
 			if choisi, err := n.Choisir(e.c, Boutique, []string{p.Id}); err == nil {
-				tous = append(tous, etalage{id: n.Id, noeud: choisi})
+				tous = append(tous, etalage{id: n.Id, noeud: choisi, mene: e.mene[n.Id]})
 			}
 		}
 	}
+	if ici, n, existe := e.poser(plateau, Boutique, p, nil); existe {
+		tous = append(tous, etalage{id: n.Id, noeud: n, mene: []Lien{{De: n.Id, A: plateau, Distance: ici.Distance}}, pose: &ici})
+	}
 	return tous
+}
+
+// poser choisit une place pour un bâtiment de plus, à côté de celles que le projet a déjà choisies. existe est faux s'il n'y en a pas, ou si la map n'a que des
+// terrains.
+func (e *etude) poser(plateau string, genre Genre, p Produit, deja []Place) (ici Emplacement, n Noeud, existe bool) {
+	s := e.sols[plateau]
+	if s == nil || !genre.peutFaire(p) {
+		return ici, n, false
+	}
+	if ici, existe = s.trouver(genre, deja); existe {
+		for len(e.ids) <= len(deja) {
+			e.ids = append(e.ids, idPose(e.m.Posees+len(e.ids)+1))
+		}
+		n = ici.noeud(Noeud{Genre: genre, Produit: p.Id}, plateau, e.ids[len(deja)])
+	}
+	return ici, n, existe
 }
 
 // tientUnRayonDePlus dit si les rayons d'une boutique tiendraient encore une journée une fois la réserve partagée à un de plus.
@@ -223,15 +250,15 @@ func (e *etude) tientUnRayonDePlus(b *Batiment) bool {
 
 // clients estime ce qu'une boutique de plus vendrait chaque jour de ce produit, une fois retiré ce qu'elle prendrait aux siennes, et à quel prix. Les parts affichées
 // disent ce que pèsent ceux qui sont déjà là : moins une ville est bien servie, plus il reste à prendre.
-func (e *etude) clients(boutique string, p Produit, qualite float64) (parJour float64, prix Centimes) {
+func (e *etude) clients(mene []Lien, p Produit, qualite float64) (parJour float64, prix Centimes) {
 	prix = p.PrixReference
-	for _, l := range e.mene[boutique] {
+	for _, l := range mene {
 		if bas := e.vitrines[lieu{l.A, p.Id}].bas; bas > 0 {
 			prix = min(prix, bas*pressionSurLesPrix/100)
 		}
 	}
 	prix = max(prix, e.couts[p.Id]*Centimes(e.x.Marge)/100)
-	for _, l := range e.mene[boutique] {
+	for _, l := range mene {
 		v, x := e.villes[l.A], e.vitrines[lieu{l.A, p.Id}]
 		attrait := p.attrait(qualite, e.a.Reputation, prix) + e.c.Publicite.Renommee(v.Notoriete(e.a.Id).Part, e.a.Reputation) - peineDistance*float64(l.Distance-1)
 		poids, autres := math.Exp(attrait), 1/(1-min(placePrise, x.prise))
@@ -260,13 +287,21 @@ func (e *etude) meilleur() (choix projet, existe bool) {
 	return choix, existe
 }
 
-// permis refuse de vider une ville de ses terrains, et de prendre ceux d'une ville qui attend une réponse à sa commande : le joueur doit garder de quoi la livrer.
+// permis refuse de vider une ville de ses terrains, ou de ses places libres là où l'on choisit la sienne, et de prendre ceux d'une ville qui attend une réponse à sa commande : le joueur doit garder de quoi la livrer.
 func (e *etude) permis(p projet) bool {
 	if len(p.terrains) == 0 {
 		return true
 	}
-	gardes := max(1, (e.ouverts[p.plateau]*e.x.Laisse+99)/100)
-	return !e.commandes[p.plateau] && len(e.terrains[p.plateau])-len(p.terrains) >= gardes
+	ouverts, restent := e.ouverts[p.plateau], len(e.terrains[p.plateau])-len(p.terrains)
+	if s := e.sols[p.plateau]; s != nil {
+		ouverts, restent = s.depart, s.libres
+		for _, n := range p.terrains {
+			if n.Genre.compte() {
+				restent--
+			}
+		}
+	}
+	return !e.commandes[p.plateau] && restent >= max(1, (ouverts*e.x.Laisse+99)/100)
 }
 
 // projets donne les façons de remplir ce rayon : avec ce qu'il fait déjà ici et ce qu'il y construit, ou par la route. Une route remplace une chaîne qu'il pourrait avoir
@@ -276,7 +311,7 @@ func (e *etude) projets(plateau string, p Produit, b etalage, plancher Centimes)
 	if siens := e.ateliers[p.Id]; len(siens) > 0 {
 		qualite = siens[0].Sortie.Qualite
 	}
-	voulu, prix := e.clients(b.id, p, qualite)
+	voulu, prix := e.clients(b.mene, p, qualite)
 	marge := float64(prix - e.couts[p.Id])
 	base := projet{produit: p.Id, plateau: plateau, boutique: b.id, rayon: b.sienne != nil}
 	if b.sienne != nil {
@@ -285,6 +320,9 @@ func (e *etude) projets(plateau string, p Produit, b etalage, plancher Centimes)
 	} else {
 		base.cout = b.noeud.AVendre + e.reserves(b.noeud, p.Id)
 		base.gain = -e.c.Fiche(Boutique).Frais
+		if b.pose != nil {
+			base.places, base.distance = []Place{b.pose.Place}, b.pose.Distance
+		}
 	}
 	if (base.gain+Centimes(math.Ceil(voulu*marge)))*Centimes(e.x.Retour)-base.cout <= plancher { // même sans rien payer d'autre, il ne vaudrait pas ce que l'on a déjà trouvé
 		return nil
@@ -331,7 +369,7 @@ func (e *etude) fournir(p *projet, pris map[string]int, produit string, parJour 
 		}
 	}
 	quoi, _ := e.c.Produit(produit)
-	n, existe := e.terrainPour(p.plateau, quoi, pris)
+	n, existe := e.terrainPour(p, quoi, pris)
 	if !existe {
 		return false
 	}
@@ -347,15 +385,15 @@ func (e *etude) fournir(p *projet, pris map[string]int, produit string, parJour 
 	return true
 }
 
-// terrainPour donne où faire un produit : un terrain prévu pour lui, sinon un terrain libre. Un gisement qui finit ne l'intéresse pas : il ne saurait pas le remplacer.
-func (e *etude) terrainPour(plateau string, p Produit, pris map[string]int) (Noeud, bool) {
+// terrainPour donne où faire un produit : un terrain prévu pour lui, sinon un terrain libre ou la place la moins chère. Un gisement qui finit ne l'intéresse pas : il ne saurait pas le remplacer.
+func (e *etude) terrainPour(q *projet, p Produit, pris map[string]int) (Noeud, bool) {
 	genre := Atelier
 	if len(p.Recette) == 0 {
 		genre = Ferme
 	}
 	var libre *Noeud
-	for i := range e.terrains[plateau] {
-		n := &e.terrains[plateau][i]
+	for i := range e.terrains[q.plateau] {
+		n := &e.terrains[q.plateau][i]
 		switch {
 		case pris[n.Id] > 0 || n.Gisement > 0:
 		case n.Genre != Boutique && n.Genre != Libre && n.Produit == p.Id:
@@ -365,7 +403,11 @@ func (e *etude) terrainPour(plateau string, p Produit, pris map[string]int) (Noe
 		}
 	}
 	if libre == nil {
-		return Noeud{}, false
+		ici, n, existe := e.poser(q.plateau, genre, p, q.places)
+		if existe {
+			q.places = append(q.places, ici.Place)
+		}
+		return n, existe
 	}
 	n, err := libre.Choisir(e.c, genre, []string{p.Id})
 	return n, err == nil
@@ -431,7 +473,11 @@ func (m *Monde) financer(c Catalogue, a *Maison, x Caractere, montant Centimes) 
 func (m *Monde) entreprendre(c Catalogue, a *Maison, p projet) {
 	var noms, relies []string
 	for _, n := range p.terrains {
-		m.batir(c, a, n)
+		distance := 0
+		if n.Id == p.boutique {
+			distance = p.distance
+		}
+		m.batir(c, a, n, distance)
 		noms, relies = append(noms, a.Batiments[len(a.Batiments)-1].Nom), append(relies, n.Id)
 	}
 	produit, _ := c.Produit(p.produit)
@@ -453,13 +499,13 @@ func (m *Monde) entreprendre(c Catalogue, a *Maison, p projet) {
 		m.noter("%s ouvre un rayon de plus : %s (%s).", a.Nom, m.situer(p.boutique), minuscule(produit.Nom))
 	}
 	if len(noms) > 0 {
-		m.noter("%s ouvre : %s (%s).", a.Nom, m.localiser(m.Carte.Noeud(p.boutique), strings.Join(noms, ", ")), minuscule(produit.Nom))
+		m.noter("%s ouvre : %s (%s).", a.Nom, m.localiser(m.Noeud(p.boutique), strings.Join(noms, ", ")), minuscule(produit.Nom))
 	}
 }
 
 // joueurPresent dit si le joueur a un bâtiment sur ce plateau.
 func (m *Monde) joueurPresent(plateau string) bool {
-	return slices.ContainsFunc(m.maison(m.Carte.joueur()).Batiments, func(b Batiment) bool { return m.Carte.Noeud(b.Id).Ville == plateau })
+	return slices.ContainsFunc(m.maison(m.Carte.joueur()).Batiments, func(b Batiment) bool { return m.Noeud(b.Id).Ville == plateau })
 }
 
 // agrandirLesFreins agrandit d'un niveau ce que sa taille bride, du moins cher au plus cher, tant que la maison peut le payer.
@@ -483,7 +529,7 @@ func (m *Monde) agrandirLesFreins(c Catalogue, a *Maison, x Caractere) {
 		a.payer(t.prix)
 		t.b.Niveau++
 		t.b.Reprise = m.Jour
-		if m.joueurPresent(m.Carte.Noeud(t.b.Id).Ville) {
+		if m.joueurPresent(m.Noeud(t.b.Id).Ville) {
 			m.noter("%s agrandit : %s, au niveau %d.", a.Nom, m.situer(t.b.Id), t.b.Niveau)
 		}
 	}

@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import type { Famille, VueAlea, VueBesoin, VueMaison, VueOffre, VueVille } from '../api/contrat'
-import { besoin, du, euros, nombre, pourcent } from '../textes'
+import { besoin, du, euros, nombre, occuper, pourcent } from '../textes'
 import { Bandeaux } from './Evenements'
 import { Familles } from './Familles'
 import { OffresDeGros } from './Gros'
@@ -30,6 +30,7 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
     <Volet nom="Centre-ville choisi" titre={`Le marché ${du(ville.nom)}`} detail={`${nombre(ville.habitants)} habitants, ${pourcent(part)} pour vous`} onFermer={onFermer}>
       <Bandeaux evenements={evenements.filter((e) => e.ville === ville.id || e.ville === '')} />
       <BonneTerre recoltes={ville.recoltes} />
+      {ville.limite > 0 && <p>{occuper(ville)} <span className="discret">pour les boutiques et les ateliers de tous.</span></p>}
       <Familles presentes={ville.besoins.map((b) => b.famille)} choisie={famille} onChoisir={onFamille} />
       <table className="tableau">
         <thead><tr><th>Produit</th><th>Qui le vend</th><th>Vous</th><th>Rival, au&nbsp;mieux</th></tr></thead>

@@ -95,7 +95,7 @@ func (m *Monde) trajet(de, a, produit string) *Trajet {
 
 // Destinations donne les bâtiments du joueur, dans d'autres villes, qui ont besoin de ce que fait celui-ci.
 func (m Monde) Destinations(c Catalogue, de string) []Batiment {
-	a, ou := m.maison(m.Carte.joueur()), m.Carte.villes()
+	a, ou := m.maison(m.Carte.joueur()), m.Plateaux()
 	i := slices.IndexFunc(a.Batiments, func(b Batiment) bool { return b.Id == de })
 	if i < 0 || c.Transport == (Transport{}) || a.Batiments[i].Sortie.Produit == "" {
 		return nil
@@ -142,7 +142,7 @@ func Expedier(c Catalogue, avant Monde, de, a string, parJour int) (Monde, error
 func (m *Monde) tracer(maison *Maison, de, a, produit string, parJour int) *Trajet {
 	x := m.trajet(de, a, produit)
 	if x == nil {
-		m.Trajets = append(m.Trajets, Trajet{Maison: maison.Id, De: de, A: a, Produit: produit, Km: m.Carte.Distance(m.Carte.Noeud(de).Ville, m.Carte.Noeud(a).Ville)})
+		m.Trajets = append(m.Trajets, Trajet{Maison: maison.Id, De: de, A: a, Produit: produit, Km: m.Carte.Distance(m.Noeud(de).Ville, m.Noeud(a).Ville)})
 		x = &m.Trajets[len(m.Trajets)-1]
 	}
 	x.ParJour, x.Fermee = parJour, false
@@ -245,7 +245,11 @@ func (m *Monde) placeALArrivee(c Catalogue, b *Batiment, trajets []*Trajet, prod
 
 // rangerTrajets oublie les routes fermées dont tout est arrivé.
 func (m *Monde) rangerTrajets() {
+	avant := len(m.Trajets)
 	m.Trajets = slices.DeleteFunc(m.Trajets, func(x Trajet) bool { return x.Fermee && len(x.EnRoute) == 0 })
+	if len(m.Trajets) < avant {
+		m.oublierPoses()
+	}
 }
 
 // quitterLaRoute ferme les routes qui partent d'un bâtiment vendu ou transformé, et perd celles qui y mènent avec ce qu'elles portent. Un produit

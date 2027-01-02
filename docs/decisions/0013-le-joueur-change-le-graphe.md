@@ -10,7 +10,7 @@ liens y étaient écrits.
 - **Un terrain libre est un genre de nœud**, `libre`, comme une ville. La map lui donne sa distance aux villes, qui ne sert que si une boutique
   y est construite.
 - **Un terrain revendu redevient ce que dit la map** : libre s'il l'était, fixé sinon. Sinon, acheter puis revendre contournerait l'usage
-  fixé.
+  fixé. Sur une map à deux niveaux, cela ne vaut plus que pour un gisement (0035).
 - **Le prix de revente se calcule** depuis le prix du terrain et le niveau, sans rien enregistrer. Un bâtiment du début n'a pas de prix dans
   la map : `config/batiments.yaml` en donne un par genre.
 - **Les liens s'ouvrent seuls pour tout bâtiment construit**, aussi sur un terrain à l'usage fixé. Les bâtiments du début gardent ceux de la

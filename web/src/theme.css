@@ -39,6 +39,12 @@
   --c-choisi: #e6ad2f;
   --c-route: #fff6e0; /* entre deux villes, sur la carte : elle se détache du satellite */
 
+  /* Les zones d'une ville, quand on y pose un bâtiment */
+  --c-zone-centre: #f0c15c;
+  --c-zone-faubourgs: #7fb8c9;
+  --c-zone-campagne: #a8c977;
+  --c-zone-fermee: #a39d94; /* là où ce bâtiment ne va pas */
+
   /* Le décor d'une ville : plus pâle que les nœuds, pour s'effacer derrière eux */
   --c-pre: #dde5d3;
   --c-colline: #c5d5b3;

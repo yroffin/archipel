@@ -206,6 +206,9 @@ func (k Carte) Verifier(c Catalogue) error {
 			faute("nœud %d : il faut un id", i+1)
 			continue
 		}
+		if strings.HasPrefix(n.Id, prefixePose) {
+			faute("nœud %s : « %s » commence l'id des bâtiments posés en cours de partie", n.Id, prefixePose)
+		}
 		if k.noeud(n.Id) != &k.Noeuds[i] {
 			faute("nœud %s : déclaré deux fois", n.Id)
 		}

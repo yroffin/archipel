@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité, les caractères et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité, les caractères, le placement et les maps.
 package catalogue
 
 import (
@@ -155,8 +155,27 @@ type fichierCaracteres struct {
 	} `yaml:"caracteres"`
 }
 
+type fichierPlacement struct {
+	Places    int `yaml:"places"`
+	Habitants int `yaml:"habitants"`
+	Zones     []struct {
+		Zone     string          `yaml:"zone"`
+		Rayon    float64         `yaml:"rayon"`
+		Terrain  float64         `yaml:"terrain"`
+		Genres   []domaine.Genre `yaml:"genres"`
+		Distance int             `yaml:"distance"`
+	} `yaml:"zones"`
+	Centre struct {
+		Des      int     `yaml:"des"`
+		Par      int     `yaml:"par"`
+		RayonMax float64 `yaml:"rayon_max"`
+	} `yaml:"centre"`
+	Marge float64  `yaml:"marge"`
+	Noms  []string `yaml:"noms"`
+}
+
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite, caracteres []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite, caracteres, placement []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
@@ -167,8 +186,9 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	var a fichierBourse
 	var r fichierPublicite
 	var h fichierCaracteres
+	var l fichierPlacement
 	var c domaine.Catalogue
-	errP, errB, errE, errF, errC, errK, errT, errA, errR, errH := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r), decoder(caracteres, &h)
+	errP, errB, errE, errF, errC, errK, errT, errA, errR, errH, errL := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r), decoder(caracteres, &h), decoder(placement, &l)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -199,7 +219,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	if errH != nil {
 		errH = fmt.Errorf("caracteres.yaml : %w", errH)
 	}
-	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR, errH); err != nil {
+	if errL != nil {
+		errL = fmt.Errorf("placement.yaml : %w", errL)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR, errH, errL); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -225,6 +248,13 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 		Emission: a.Emission, Absorption: a.Absorption, Prime: a.Prime, Alertes: a.Alertes}
 	c.Publicite = domaine.Publicite{Gain: centiemes(r.Gain), Oubli: centiemes(r.Oubli), DemiEffet: centimes(r.DemiEffet), Maximum: centimes(r.Maximum), Effet: r.Effet}
 	c.Transport = domaine.Transport{Prix: centimes(t.Prix), Vitesse: t.Vitesse}
+	c.Placement = domaine.Placement{Places: l.Places, Habitants: l.Habitants, CentreDes: l.Centre.Des, CentrePar: l.Centre.Par, CentreMax: l.Centre.RayonMax, Marge: l.Marge, Noms: l.Noms}
+	for _, z := range l.Zones {
+		c.Placement.Zones = append(c.Placement.Zones, domaine.Zone{Nom: domaine.NomDeZone(z.Zone), Rayon: z.Rayon, Terrain: centimes(z.Terrain), Genres: z.Genres, Distance: z.Distance})
+	}
+	if len(c.Placement.Zones) == 0 {
+		return c, errors.New("placement.yaml : aucune zone")
+	}
 	for _, x := range h.Caracteres {
 		c.Caracteres = append(c.Caracteres, domaine.Caractere{Temperament: domaine.Temperament(x.Caractere), Rythme: x.Rythme, Marge: x.Marge, Reserve: x.Reserve, Retour: x.Retour, Laisse: x.Laisse, Dette: x.Dette, Publicite: x.Publicite,
 			Convoite: x.Convoite, Offre: x.Offre})

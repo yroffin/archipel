@@ -16,14 +16,15 @@ import { FicheVille } from './FicheVille'
 import { Fin } from './Fin'
 import { Gauche } from './Gauche'
 import { Journal } from './Journal'
-import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirCotee, voirProduit } from './navigation'
+import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, type Projet, projeter, versLaCarte, voirCotee, voirProduit } from './navigation'
 import { Partie } from './Partie'
+import { BarrePoser, FichePoser, usePlacement } from './Poser'
 import { cleDeRoute, type Expedier, FicheRoute } from './Routes'
 import { Produits } from './Produits'
 
 export function Jeu() {
   const [navigation, naviguer] = useState(DEPART)
-  const { ville: entree, choisi, matiere, venues, volet, produits, produit, bourse, cotee } = navigation
+  const { ville: entree, choisi, matiere, venues, volet, projet, produits, produit, bourse, cotee } = navigation
   const entiere = produits || bourse // une page qui remplace la vue
   const { etat, relie } = useDirect(entree)
   const [cartes, setCartes] = useState(false) // le choix d'une nouvelle partie
@@ -51,6 +52,9 @@ export function Jeu() {
     return () => vue.current?.reprendre()
   }, [entiere])
   useEffect(() => { if (etat && !entiere) vue.current?.montrer(etat, choisi) }, [etat, choisi, entiere])
+  const placement = etat?.ville === entree && !entiere ? etat.placement : null // en arrivant, l'état est encore celui d'où l'on vient
+  const preparer = (voulu: Projet | null) => naviguer((n) => projeter(n, voulu))
+  const verdict = usePlacement(vue, entree, projet, placement, (lieu) => { if (projet) donner(ordres.placement({ ville: entree, ...projet, ...lieu }).then(() => preparer(null))) })
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
@@ -75,7 +79,7 @@ export function Jeu() {
   return (
     <>
       <Colonne navigation={navigation} offres={etat?.commandes.filter((c) => !c.acceptee).length} menace={etat?.menace != null} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onBourse={() => naviguer(basculerBourse)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
-      <canvas ref={toile} className="vue" hidden={entiere} aria-label="Le graphe du commerce en 3D" />
+      <canvas ref={toile} className="vue" tabIndex={projet ? 0 : undefined} hidden={entiere} aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
         <Bandeau etat={etat} maison={joueur} page={bourse ? { nom: 'Bourse', detail: etat.maisons.find((m) => m.id === cotee)?.nom, onRetour: () => naviguer((n) => voirCotee(n, null)) } : null} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
         {produits
@@ -89,11 +93,13 @@ export function Jeu() {
               entrer: () => donner(ordres.entree()),
             }} />
           : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} onDefendre={() => naviguer((n) => voirCotee(n, joueur.id))} />}
-        {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onRythme={(numero, vite) => donner(ordres.rythme({ numero, vite }))} onVoir={entrer} onFermer={fermerVolet} />}
+        {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onRythme={(numero, vite) => donner(ordres.rythme({ numero, vite }))} onVoir={entrer} onPoser={(ou, produit) => naviguer((n) => projeter(aller(n, ou), { genre: 'atelier', produits: [produit] }))} onFermer={fermerVolet} />}
         {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} famille={famille} onFamille={setFamille} onProduit={(id) => naviguer((n) => voirProduit(n, id))} onFermer={fermerVolet} onEntrer={entrer} />}
         {volet === 'banque' && <Banque banque={etat.banque} onEmprunter={(montant, ans) => donner(ordres.emprunt({ montant, ans }))} onRembourser={(numero) => donner(ordres.remboursement({ numero }))} onFermer={fermerVolet} />}
         {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
+        {placement && <BarrePoser placement={placement} ville={etat.villes.find((v) => v.id === etat.ville)} projet={projet} verdict={verdict} onProjet={preparer} />}
+        {placement && projet && <FichePoser placement={placement} projet={projet} verdict={verdict} onProjet={preparer} />}
         {!volet && !entiere && <>
           {maison && batiment && (
             <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} offre={etat.villes.flatMap((v) => v.gros).find((o) => o.batiment === batiment.id)} acheteurs={joueur.batiments.filter((b) => b.details?.fournisseurs.some((f) => f.offre.batiment === batiment.id))} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}

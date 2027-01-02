@@ -1,4 +1,4 @@
-import type { EtatBatiment, Frein, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueNouvelle, VueObjectif, VueRoute } from './api/contrat'
+import type { EtatBatiment, Frein, Souci, Famille, Genre, NomDeZone, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueNouvelle, VueObjectif, VueRoute } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -100,6 +100,12 @@ export function rythme({ genre, batiments, etat, fait, vides, parRoute, enGros }
 
 type Bati = Exclude<Genre, 'ville' | 'libre'>
 export const genres: Record<Genre, string> = { ferme: 'Ferme', extraction: 'Extraction', atelier: 'Atelier', boutique: 'Boutique', ville: 'Centre-ville', libre: 'Libre' }
+
+/** Les zones d'une ville, du centre vers dehors. */
+export const zones: Record<NomDeZone, string> = { '': 'Hors de la ville', centre: 'Centre', faubourgs: 'Faubourgs', campagne: 'Campagne' }
+
+/** Ce qui est pris d'une ville, et ce qu'elle accepte. */
+export const occuper = ({ prises, limite }: { prises: number; limite: number }) => `${pluriel(prises, 'place')} ${prises > 1 ? 'prises' : 'prise'} sur ${nombre(limite)}`
 
 /** Les familles de ce qui se vend, dans l'ordre des écrans. */
 export const familles: Record<Famille, string> = { alimentation: 'Alimentation', maison: 'Maison', habillement: 'Habillement', loisirs: 'Loisirs', equipement: 'Équipement' }

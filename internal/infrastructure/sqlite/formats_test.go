@@ -63,7 +63,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,6 +127,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Negoces []domaine.Negoce
 				// Comment l'objectif a fini.
 				Issue domaine.Issue
+				// Ceux dont une maison a choisi la place.
+				Poses []domaine.Pose
 				// Les maisons en bourse, et à qui elles sont.
 				Cotations []domaine.Cotation
 			}
@@ -154,8 +156,17 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					}
 				}
 			}
+			auPhare := func(id string) bool {
+				return avant.Carte.Noeud(id).Ville == "phare" || slices.ContainsFunc(avant.Poses, func(p domaine.Pose) bool { return p.Id == id && p.Ville == "phare" })
+			}
+			batis := map[string]bool{}
+			for _, a := range avant.Maisons {
+				for _, b := range a.Batiments {
+					batis[b.Id] = true
+				}
+			}
 			for i := range avant.Maisons { // la page ne regarde que le port
-				avant.Maisons[i].Batiments = slices.DeleteFunc(avant.Maisons[i].Batiments, func(b bati) bool { return avant.Carte.Noeud(b.Id).Ville == "phare" })
+				avant.Maisons[i].Batiments = slices.DeleteFunc(avant.Maisons[i].Batiments, func(b bati) bool { return auPhare(b.Id) })
 			}
 			if moi := e.Maisons[0]; e.Jour != avant.Jour || moi.Comptes.Tresorerie != avant.Maisons[0].Tresorerie || len(moi.Batiments) != len(avant.Maisons[0].Batiments) {
 				t.Errorf("jour %d, %+v ; attendu : %+v", e.Jour, moi, avant)
@@ -179,6 +190,52 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 						}
 					}
 				}
+			}
+			// Chaque bâtiment garde sa place. Sur une map à deux niveaux, les terrains sans gisement ne se vendent plus, et leur sol est libre.
+			for i, maison := range avant.Maisons {
+				for j, b := range maison.Batiments {
+					ou := avant.Carte.Noeud(b.Id).Place
+					if k := slices.IndexFunc(avant.Poses, func(p domaine.Pose) bool { return p.Id == b.Id }); k >= 0 {
+						ou = &avant.Poses[k].Place
+					}
+					if lu := e.Maisons[i].Batiments[j]; ou != nil && (lu.X != ou.X || lu.Z != ou.Z) {
+						t.Errorf("%s a bougé : %v, %v ; attendu : %+v", b.Id, lu.X, lu.Z, *ou)
+					}
+				}
+			}
+			liberes := 0
+			if avant.Carte.DeuxNiveaux() {
+				if e.Placement == nil || slices.ContainsFunc(e.Terrains, func(x application.VueTerrain) bool { return x.Genre != domaine.Extraction }) {
+					t.Errorf("format %d : %+v à vendre, placement %+v", forme, e.Terrains, e.Placement)
+				}
+				for _, n := range avant.Carte.Noeuds {
+					if n.Genre == domaine.CentreVille || n.Genre == domaine.Extraction || n.AVendre == 0 || n.Place == nil || !slices.ContainsFunc(avant.Villes, func(v domaine.Ville) bool { return v.Id == n.Ville }) {
+						continue
+					}
+					var refus []string
+					for genre, produit := range map[domaine.Genre]string{domaine.Boutique: "pain", domaine.Atelier: "pain", domaine.Ferme: "ble"} {
+						place, err := v.JugerPlace(n.Ville, genre, []string{produit}, *n.Place)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if place.Refus == domaine.ErrArgent.Error() { // la place est bonne, la caisse ne l'est pas
+							place.Refus = ""
+						}
+						refus = append(refus, place.Refus)
+					}
+					// Un terrain de ces petites villes peut être au-delà de la campagne : le sol n'y sert plus à personne.
+					if libre, dehors := slices.Contains(refus, ""), slices.Contains(refus, domaine.ErrHorsVille.Error()); !dehors && libre == batis[n.Id] {
+						t.Errorf("format %d : le sol de %s, bâti : %v : %q", forme, n.Id, batis[n.Id], refus)
+					} else if libre {
+						liberes++
+					}
+				}
+			}
+			if avant.Carte.DeuxNiveaux() && avant.Jour > 10 && liberes == 0 {
+				t.Errorf("format %d : aucun terrain n'a rendu son sol", forme)
+			}
+			if (forme >= 25) != (len(avant.Poses) > 0) {
+				t.Errorf("format %d : bâtiments posés : %+v", forme, avant.Poses)
 			}
 			for _, l := range avant.Coupes {
 				if slices.ContainsFunc(e.Liens, func(x application.VueLien) bool { return x.De == l.De && x.A == l.A }) {
@@ -428,12 +485,24 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	c.Intervalle = 5 // il y en a toujours un d'annoncé ou en cours
 	c.Commandes.Intervalle, c.Commandes.ChanceRival = 2, 0
 	c.Bourse.Demarrage, c.Bourse.Publication = 0, 16 // le concurrent est coté, puis verse un dividende, et le joueur après lui
+	c.Caracteres = slices.Clone(c.Caracteres)
+	for i := range c.Caracteres {
+		c.Caracteres[i].Rythme = 41 // il publie un résultat avant de dépenser, et pose un bâtiment avant la fin
+	}
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
+	posees := map[string]string{}
+	poser := func(ville string, genre domaine.Genre, produit string, x, z float64) (domaine.Monde, error) {
+		apres, err := domaine.Poser(c, m, ville, genre, []string{produit}, domaine.Place{X: x, Z: z})
+		if err == nil {
+			posees[produit] = apres.Poses[len(apres.Poses)-1].Id
+		}
+		return apres, err
+	}
 	for jour := range 42 {
 		switch jour {
 		case 5:
-			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, []string{"brioche"})
+			m, err = poser("port", domaine.Atelier, "brioche", -18, 6)
 		case 6:
 			m, err = domaine.AjouterRayon(c, m, "ma-boutique", "brioche")
 		case 3:
@@ -447,11 +516,11 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 		case 20:
 			m, err = domaine.Revendre(c, m, "puits")
 		case 25:
-			m, err = domaine.Relier(m, "ma-ferme", "quai", false)
+			m, err = domaine.Relier(m, "ma-ferme", posees["brioche"], false)
 		case 26:
-			m, err = domaine.Construire(c, m, "bassin", domaine.Atelier, []string{"pain"})
+			m, err = poser("port", domaine.Atelier, "pain", -18, -6)
 		case 27:
-			m, err = domaine.Prioriser(m, "ma-ferme", "bassin")
+			m, err = domaine.Prioriser(m, "ma-ferme", posees["pain"])
 		case 30:
 			m, err = domaine.Revendre(c, m, "mon-etable")
 		case 22:
@@ -469,13 +538,15 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 		case 24:
 			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Importation, 300)
 		case 35:
-			m, err = domaine.ChangerProduit(c, m, "quai", "fromage")
+			m, err = domaine.ChangerProduit(c, m, posees["brioche"], "fromage")
 		case 36:
 			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Contrat, 50)
 		case 28:
-			m, err = domaine.Construire(c, m, "jetee", domaine.Atelier, []string{"vaisselle"})
+			m, err = poser("phare", domaine.Atelier, "vaisselle", 15, 0)
 		case 29:
-			m, err = domaine.Expedier(c, m, "ma-carriere", "jetee", 30)
+			m, err = domaine.Expedier(c, m, "ma-carriere", posees["vaisselle"], 30)
+		case 31:
+			m, err = poser("port", domaine.Boutique, "pain", -9, 11)
 		case 38:
 			m, err = domaine.VendreEnGros(c, m, "ma-ferme", 60)
 			for _, o := range m.OffresEnGros("port") {

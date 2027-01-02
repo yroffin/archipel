@@ -32,7 +32,7 @@ func TestChoisirSauteLesVillesTropProches(t *testing.T) {
 }
 
 func TestLaMapEcriteEstJouable(t *testing.T) {
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 // Les rivaux et les terrains se partagent les chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle. Celles de la grande industrie ne sont
 // qu'aux rivaux, là où est leur matière.
 func TestLesChainesSePartagentLesVilles(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 // se sert aussi du bassin. La map reste jouable avec moins ou plus de chaînes, même
 // quand le joueur commence dans l'une d'elles.
 func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -177,7 +177,7 @@ func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
 
 // Une chaîne peut prendre ce qui lui manque à une autre de la même maison. Dans la map publiée, chaque atelier d'un concurrent reçoit de chez lui tous ses ingrédients.
 func TestChaqueAtelierDUnRivalEstServi(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +214,7 @@ func TestChaqueAtelierDUnRivalEstServi(t *testing.T) {
 
 // Quelle que soit la place d'une ville dans la rotation, ses chaînes et ses gisements tiennent sur son plateau.
 func TestChaqueVilleASesGisements(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +257,7 @@ func TestChaqueVilleASesGisements(t *testing.T) {
 
 // Un produit mal écrit ne se verrait que le jour où sa ville est choisie.
 func TestLesBonnesTerresExistent(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -273,7 +273,7 @@ func TestLesBonnesTerresExistent(t *testing.T) {
 // Le joueur commence sans choisir ses fermes : un bonus sur ce qu'elles font déjà lui coûterait un surplus qu'il ne vend pas. La map publiée et ce que
 // l'outil écrirait sont vérifiés tous les deux.
 func TestLesVillesDeDepartNOntPasDeBonusSurCeQuiSYFait(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -310,7 +310,7 @@ func TestSimplifierGardeLesCaps(t *testing.T) {
 
 // Une petite maison tient la place d'un des deux grands dans ses villes, et n'est nulle part ailleurs. Une map où aucune de ses villes n'est choisie ne la nomme pas.
 func TestLesPetitesMaisonsTiennentLeursVilles(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
 	if err != nil {
 		t.Fatal(err)
 	}

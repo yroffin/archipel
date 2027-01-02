@@ -30,7 +30,7 @@ func TestDesCaracteresImpossiblesSontRefuses(t *testing.T) {
 		{bon, "caracteres: []\n", "aucun caractère"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, []byte(source)); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, []byte(source), config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%.40s : %v", x[1], err)
 		}
 	}
@@ -83,7 +83,7 @@ func partsDuJoueur(c domaine.Catalogue, m domaine.Monde) map[string]float64 {
 }
 
 // Critères : la France, trois ans sans un ordre du joueur. En un an, la caisse de chacun des deux grands rivaux a baissé de moitié au moins face à ce qu'elle était quand ils ne
-// s'étendaient pas, et le joueur a perdu des clients dans chacune de ses villes. En trois ans, chaque ville a encore un terrain à vendre, et personne n'a fait faillite.
+// s'étendaient pas, et le joueur a perdu des clients dans chacune de ses villes. En trois ans, chaque ville a encore une place libre, et personne n'a fait faillite.
 func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 	c := catalogueDuJeu(t)
 	k := carteDeFrance(t, c)
@@ -95,10 +95,16 @@ func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 		t.Run(strconv.FormatUint(graine, 10), func(t *testing.T) {
 			t.Parallel()
 			m := domaine.NouveauMonde(c, k, graine)
-			ouverts, villes := len(m.Terrains(c)), map[string]bool{}
-			for _, n := range m.Terrains(c) {
-				villes[n.Ville] = true
+			libres := func() (total int, pleines []string) {
+				for _, v := range m.Villes {
+					prises, limite := m.Occupation(c, v.Id)
+					if total += limite - prises; prises >= limite {
+						pleines = append(pleines, v.Nom)
+					}
+				}
+				return total, pleines
 			}
+			ouvertes, _ := libres()
 			debut, fin := map[string]float64{}, map[string]float64{}
 			routes, emprunts := false, false
 			jours := 365
@@ -137,12 +143,8 @@ func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 					t.Errorf("%s a fait faillite", a.Nom)
 				}
 			}
-			restent := map[string]bool{}
-			for _, n := range m.Terrains(c) {
-				restent[n.Ville] = true
-			}
-			if len(restent) != len(villes) || len(villes) == 0 || len(m.Terrains(c)) >= ouverts {
-				t.Errorf("%d terrains sur %d, dans %d villes sur %d", len(m.Terrains(c)), ouverts, len(restent), len(villes))
+			if restent, pleines := libres(); len(pleines) > 0 || restent >= ouvertes {
+				t.Errorf("%d places libres sur %d, villes pleines : %v", restent, ouvertes, pleines)
 			}
 			if graine == 1 && (!routes || !emprunts) {
 				t.Errorf("des routes : %v, des emprunts : %v", routes, emprunts)
