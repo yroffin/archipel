@@ -190,3 +190,64 @@ func TestLesPetitesMaisonsSontALaPorteeDuJoueur(t *testing.T) {
 		})
 	}
 }
+
+// Critères : sur la France, aucun concurrent n'est coté avant le jour 180, et son premier résultat ne compte rien d'avant le jour 91. Un joueur qui place toute sa caisse
+// chez un des deux grands dès qu'il le peut, puis revend à partir du jour 340, sans rien gérer, n'a pas le million avant l'échéance.
+func TestPlacerSaCaisseSansRienGererNeGagnePasLaFrance(t *testing.T) {
+	c := catalogueDuJeu(t)
+	k := carteDeFrance(t, c)
+	if k.Objectif == nil || k.Objectif.But != domaine.ButCaisse || k.Objectif.Montant != domaine.Euros(1_000_000) || k.Objectif.Echeance != 365 {
+		t.Fatalf("%+v", k.Objectif)
+	}
+	for graine := uint64(1); graine <= 4; graine++ {
+		t.Run(strconv.FormatUint(graine, 10), func(t *testing.T) {
+			t.Parallel()
+			m := domaine.NouveauMonde(c, k, graine)
+			for m.Jour < 180 {
+				if slices.ContainsFunc(m.Cotations, domaine.Cotation.Cotee) {
+					t.Fatalf("un concurrent est coté au jour %d", m.Jour)
+				}
+				m = domaine.Journee(c, m)
+			}
+			for _, x := range m.Cotations {
+				if len(x.Publications) != 1 || x.Publications[0].Jours != 90 {
+					t.Errorf("%s au jour 180 : %+v", x.Maison, x.Publications)
+				}
+			}
+			for _, cible := range []string{"brumeval", "vantour"} {
+				t.Run(cible, func(t *testing.T) {
+					t.Parallel()
+					m, achetees := m.Copie(), 0
+					for m.Jour < k.Objectif.Echeance {
+						vente := m.Jour >= 340
+						if n, _ := m.AuPlus(c, cible, vente); n > 0 {
+							if vente {
+								n = -n
+							} else {
+								achetees += n
+							}
+							var err error
+							if m, err = domaine.Echanger(c, m, cible, n); err != nil {
+								t.Fatal(err)
+							}
+						}
+						m = domaine.Journee(c, m)
+					}
+					reste := 0
+					for _, x := range m.Cotations {
+						if x.Maison == cible {
+							reste = x.Porteur("joueur").Actions
+						}
+					}
+					if m.Issue.Jour != k.Objectif.Echeance || m.Issue.Gagnee {
+						t.Errorf("jour %d, gagnée : %v, avec %v", m.Issue.Jour, m.Issue.Gagnee, m.Maisons[0].Tresorerie)
+					}
+					if achetees == 0 || reste > 0 || m.Maisons[0].Faillite {
+						t.Errorf("l'essai ne prouve rien : %d actions achetées, %d gardées", achetees, reste)
+					}
+					t.Logf("%v au jour %d", m.Maisons[0].Tresorerie, m.Jour)
+				})
+			}
+		})
+	}
+}

@@ -3,6 +3,7 @@
 actions: 100000     # par maison, à son entrée
 fondateur: 40       # ce que garde celui d'un concurrent, et ne vend qu'à celui qui contrôle sa maison ; le reste est au public
 publication: 90     # jours entre deux résultats publiés ; le premier fait entrer un concurrent en bourse. C'est aussi le temps entre deux émissions
+demarrage: 90       # en jours : ce qu'un concurrent passe dans la partie avant que son premier résultat commence à compter
 annees: 3           # de résultat comptées dans la valeur d'une maison
 approche: 5         # du chemin entre le cours et cette valeur, chaque jour
 hasard: 1           # ce que le cours gagne ou perd au plus par hasard, chaque jour

@@ -81,6 +81,7 @@ type fichierCommandes struct {
 	Attente    int `yaml:"attente"`
 	Duree      int `yaml:"duree"`
 	Ouverture  int `yaml:"ouverture"`
+	Avance     int `yaml:"avance"`
 	Nouveaute  int `yaml:"nouveaute"`
 	Prime      int `yaml:"prime"`
 	Penalite   int `yaml:"penalite"`
@@ -117,6 +118,7 @@ type fichierBourse struct {
 	Actions     int     `yaml:"actions"`
 	Fondateur   int     `yaml:"fondateur"`
 	Publication int     `yaml:"publication"`
+	Demarrage   int     `yaml:"demarrage"`
 	Annees      int     `yaml:"annees"`
 	Approche    int     `yaml:"approche"`
 	Hasard      float64 `yaml:"hasard"`
@@ -214,11 +216,11 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	c.Fournisseurs = domaine.Fournisseurs{PrixContrat: f.Contrat.Prix, Part: f.Contrat.Part, Duree: f.Contrat.Duree, Avis: f.Contrat.Avis,
 		PrixImport: f.Importation.Prix, Ecart: f.Importation.Ecart, Delai: f.Importation.Delai}
 	c.Gros = domaine.ReglesDuGros{Avis: f.Gros.Avis, Prix: f.Gros.Prix, Plafond: f.Gros.Plafond}
-	c.Commandes = domaine.ReglesDesCommandes{Intervalle: x.Intervalle, Offres: x.Offres, Attente: x.Attente, Duree: x.Duree, Ouverture: x.Ouverture, Nouveaute: x.Nouveaute,
+	c.Commandes = domaine.ReglesDesCommandes{Intervalle: x.Intervalle, Offres: x.Offres, Attente: x.Attente, Duree: x.Duree, Ouverture: x.Ouverture, Avance: x.Avance, Nouveaute: x.Nouveaute,
 		Prime: x.Prime, Penalite: x.Penalite, TailleMin: x.Taille.Min, TailleMax: x.Taille.Max, JourRival: x.Rival.Jour, ChanceRival: x.Rival.Chance}
 	c.Banque = domaine.Banque{Durees: k.Durees, Minimum: centimes(k.Minimum), Revente: k.Plafond.Revente, Resultat: k.Plafond.Resultat,
 		TauxMin: centiemes(k.Taux.Min), TauxMax: centiemes(k.Taux.Max), TauxDecouvert: centiemes(k.Taux.Decouvert)}
-	c.Bourse = domaine.Bourse{Actions: a.Actions, Fondateur: a.Fondateur, Publication: a.Publication, Annees: a.Annees, Approche: a.Approche, Hasard: centiemes(a.Hasard),
+	c.Bourse = domaine.Bourse{Actions: a.Actions, Fondateur: a.Fondateur, Publication: a.Publication, Demarrage: a.Demarrage, Annees: a.Annees, Approche: a.Approche, Hasard: centiemes(a.Hasard),
 		ParJour: a.ParJour, Frais: centiemes(a.Frais), Poussee: centiemes(a.Poussee), Dividende: a.Dividende,
 		Emission: a.Emission, Absorption: a.Absorption, Prime: a.Prime, Alertes: a.Alertes}
 	c.Publicite = domaine.Publicite{Gain: centiemes(r.Gain), Oubli: centiemes(r.Oubli), DemiEffet: centimes(r.DemiEffet), Maximum: centimes(r.Maximum), Effet: r.Effet}

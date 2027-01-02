@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-var carnet = ReglesDesCommandes{Intervalle: 2, Offres: 3, Attente: 7, Duree: 12, Ouverture: 10, Nouveaute: 33, Prime: 20, Penalite: 20, TailleMin: 30, TailleMax: 60, JourRival: 4, ChanceRival: 10}
+var carnet = ReglesDesCommandes{Intervalle: 2, Offres: 3, Attente: 7, Duree: 12, Ouverture: 10, Avance: 2, Nouveaute: 33, Prime: 20, Penalite: 20, TailleMin: 30, TailleMax: 60, JourRival: 4, ChanceRival: 10}
 
 // commander donne un catalogue où les villes commandent. Changer les règles se fait dans regler.
 func commander(c Catalogue, regler func(*ReglesDesCommandes)) Catalogue {
@@ -34,18 +34,22 @@ func reserver(m *Monde, n int) {
 	s.Quantite, s.Valeur, s.Qualite = n, Centimes(n)*Euros(5), 0.5
 }
 
-func TestUneCommandePasseAvantLaBoutique(t *testing.T) {
+func TestUneCommandeAuPlusViteVideLAtelier(t *testing.T) {
 	m := vivre(NouveauMonde(essai, carte, 1), 3)
 	reserver(&m, 400)
 	batiment(&m, "joueur-boutique").Rayons[0].Quantite = 0
-	apres := vivre(engager(m, 300, 30), 1)
+	presser := func(quantite int) Monde {
+		m := engager(m, quantite, 30)
+		return reussir(t)(Presser(m, m.Jour, true))
+	}
+	apres := vivre(presser(300), 1)
 	if recu := apres.maison("joueur").Flux[1]; recu.A != "joueur-boutique" || recu.Quantite != 100 {
 		t.Errorf("la boutique reçoit %+v, il restait 100 pains", recu)
 	}
 	if x := apres.Commandes[0]; x.Livre != 300 || x.Hier != 300 {
 		t.Errorf("livré : %+v", x)
 	}
-	apres = vivre(engager(m, 3000, 30), 1)
+	apres = vivre(presser(3000), 1)
 	if x := apres.Commandes[0]; x.Livre != 400 || apres.maison("joueur").Flux[1].Quantite != 0 {
 		t.Errorf("la commande prend tout ce qui sort : %+v", x)
 	}
@@ -96,10 +100,138 @@ func TestUneDateManqueeCouteLaPenaliteAnnoncee(t *testing.T) {
 	}
 }
 
+// calme donne un catalogue avec l'avance des commandes, mais où aucune ne paraît.
+func calme(avance int) Catalogue {
+	return commander(essai, func(r *ReglesDesCommandes) { r.Intervalle, r.ChanceRival, r.Avance = 1_000_000, 0, avance })
+}
+
+// suivre livre une commande avec un atelier qui fait chaque jour ce que dit fait, en plus de ce qui attend le premier matin, et un rayon vide chaque matin. Elle rend ce qui part chaque jour pour la commande et
+// pour la boutique, et le nombre de jours qui restaient quand elle est livrée, ou -1.
+func suivre(c Catalogue, m Monde, maison string, attend int, fait func(jour int) int) (pris, rayon []int, avance int) {
+	atelier, boutique := maison+"-atelier", maison+"-boutique"
+	m.maison(maison).Tresorerie = Euros(900_000)
+	for jour := range m.Commandes[0].Echeance - m.Jour {
+		b := batiment(&m, atelier)
+		b.Fait, b.Sortie.Quantite, attend = fait(jour), fait(jour)+attend, 0
+		b.Sortie.Valeur, b.Sortie.Qualite = Centimes(b.Sortie.Quantite)*Euros(5), 0.5
+		batiment(&m, boutique).Rayons[0].Quantite = 0
+		m = Journee(c, m)
+		x, recu := m.Commandes[0], 0
+		for _, f := range m.maison(maison).Flux {
+			if f.A == boutique {
+				recu += f.Quantite
+			}
+		}
+		pris, rayon = append(pris, x.Hier), append(rayon, recu)
+		if x.Reste() == 0 {
+			return pris, rayon, x.Echeance - 1 - m.Jour
+		}
+	}
+	return pris, rayon, -1
+}
+
+func chaqueJour(n int) func(int) int { return func(int) int { return n } }
+
+// Critère : 340 pains en 14 jours, et un atelier qui en fait 125. La commande en demande 25 par jour, un peu plus avec ses deux jours d'avance, et la boutique a le reste. Un
+// concurrent suit les mêmes règles.
+func TestUneCommandeLaisseDuStockAuxBoutiques(t *testing.T) {
+	c := calme(2)
+	for _, maison := range []string{"joueur", "brumeval"} {
+		m := engager(vivre(NouveauMonde(c, carte, 1), 3), 340, 0)
+		m.Commandes[0].Echeance, m.Commandes[0].Maison = m.Jour+15, maison
+		pris, rayon, avance := suivre(c, m, maison, 0, chaqueJour(125))
+		for jour, n := range pris {
+			if n < 28 || n > 29 || rayon[jour] != 125-n {
+				t.Errorf("%s, jour %d : %d pour la commande et %d pour la boutique", maison, jour, n, rayon[jour])
+			}
+		}
+		if len(pris) != 12 || avance != 2 {
+			t.Errorf("%s : livrée en %d jours, avec %d d'avance", maison, len(pris), avance)
+		}
+	}
+}
+
+// Critère : un atelier qui fait tout juste ce qu'il faut donne tout à la commande, et elle est livrée à temps. Ce qui attend en réserve ne part pas aux boutiques quand
+// l'atelier est trop lent pour le refaire.
+func TestUneCommandeJustePrendTout(t *testing.T) {
+	c := calme(2)
+	m := vivre(NouveauMonde(c, carte, 1), 3)
+	pris, rayon, avance := suivre(c, engager(m, 14*125, m.Jour+15), "joueur", 0, chaqueJour(125))
+	if avance != 0 || slices.Max(rayon) != 0 || slices.Min(pris) != 125 {
+		t.Errorf("%d jours d'avance ; commande : %v ; boutique : %v", avance, pris, rayon)
+	}
+	// 400 en réserve, puis 10 par jour.
+	if pris, _, avance := suivre(c, engager(m, 400+14*10, m.Jour+15), "joueur", 400, chaqueJour(10)); avance != 0 || pris[0] != 410 {
+		t.Errorf("un atelier lent : %d jours d'avance, %v", avance, pris)
+	}
+}
+
+// Critère : deux jours d'arrêt, n'importe quand, ne font pas manquer une commande qui suit son rythme, même si elle a besoin de tout l'atelier.
+func TestUneCommandeSupporteDeuxJoursDePanne(t *testing.T) {
+	m := vivre(NouveauMonde(calme(2), carte, 1), 3)
+	manquees := 0
+	for _, quantite := range []int{340, 12 * 125} {
+		for panne := range 14 {
+			fait := func(jour int) int {
+				if jour == panne || jour == panne+1 {
+					return 0
+				}
+				return 125
+			}
+			m := engager(m, quantite, m.Jour+15)
+			if pris, _, avance := suivre(calme(2), m, "joueur", 0, fait); avance < 0 {
+				t.Errorf("%d pains, panne au jour %d : manquée, %v", quantite, panne, pris)
+			}
+			if _, _, avance := suivre(calme(0), m, "joueur", 0, fait); avance < 0 {
+				manquees++
+			}
+		}
+	}
+	if manquees == 0 {
+		t.Error("sans avance, rien n'est manqué : l'essai ne prouve rien")
+	}
+}
+
+// Critère : au plus vite, elle prend tout jusqu'à la dernière unité. Le joueur peut changer d'avis, mais seulement pour ses commandes à livrer.
+func TestLivrerAuPlusVite(t *testing.T) {
+	c := calme(2)
+	m := engager(vivre(NouveauMonde(c, carte, 1), 3), 340, 20)
+	parue := m.Commandes[0].Parue
+	vite := reussir(t)(Presser(m, parue, true))
+	if m.Commandes[0].Vite || !vite.Commandes[0].Vite || reussir(t)(Presser(vite, parue, false)).Commandes[0].Vite {
+		t.Errorf("%+v, puis %+v", m.Commandes, vite.Commandes)
+	}
+	if pris, rayon, _ := suivre(c, vite, "joueur", 0, chaqueJour(125)); !slices.Equal(pris, []int{125, 125, 90}) || !slices.Equal(rayon, []int{0, 0, 35}) {
+		t.Errorf("commande : %v ; boutique : %v", pris, rayon)
+	}
+	offre, rivale, reglee := m.Copie(), m.Copie(), m.Copie()
+	offre.Commandes[0].Maison, rivale.Commandes[0].Maison, reglee.Commandes[0].Reglee = "", "brumeval", m.Jour
+	for nom, m := range map[string]Monde{"une offre": offre, "celle d'un rival": rivale, "une commande payée": reglee} {
+		if _, err := Presser(m, parue, true); !errors.Is(err, ErrLivraison) {
+			t.Errorf("%s : %v", nom, err)
+		}
+	}
+}
+
+// De deux ateliers, chacun donne selon ce qu'il a : aucune boutique n'attend plus que les autres.
+func TestDeuxAteliersSePartagentUneCommande(t *testing.T) {
+	m := engager(vivre(NouveauMonde(calme(2), carte, 1), 3), 400, 0)
+	m.Commandes[0].Echeance = m.Jour + 12 // dix parts égales
+	a := m.maison("joueur")
+	premier := *batiment(&m, "joueur-atelier")
+	premier.Fait, premier.Sortie.Quantite = 100, 100
+	second := premier
+	second.Fait, second.Sortie.Quantite = 300, 300
+	a.Batiments = []Batiment{premier, second}
+	if m.honorer(calme(2), a); a.Batiments[0].Honore != 10 || a.Batiments[1].Honore != 30 || m.Commandes[0].Livre != 40 {
+		t.Errorf("%d et %d, pour %+v", a.Batiments[0].Honore, a.Batiments[1].Honore, m.Commandes[0])
+	}
+}
+
 // Les comptes d'une ville comptent ses commandes, et leur somme reste celle de la maison.
 func TestUneCommandeEstDansLesComptesDeSaVille(t *testing.T) {
 	m := creuser(NouveauMonde(fouille, deuxBassins(), 1), 3)
-	m.Commandes = []Commande{{Ville: "est", Produit: "vaisselle", Quantite: 50, Prix: 800, Montant: 48_000, Penalite: 9_600, Echeance: 20, Maison: "joueur"},
+	m.Commandes = []Commande{{Ville: "est", Produit: "vaisselle", Quantite: 50, Prix: 800, Montant: 48_000, Penalite: 9_600, Echeance: 20, Maison: "joueur", Vite: true},
 		{Ville: "ouest", Produit: "vaisselle", Quantite: 50_000, Prix: 800, Montant: 48_000_000, Penalite: 700, Echeance: m.Jour + 1, Maison: "joueur"}}
 	m = creuser(m, 1)
 	h := m.maison("joueur").Historique
@@ -381,6 +513,8 @@ func TestReglesDesCommandesRefusees(t *testing.T) {
 		"il faut un intervalle":  func(r *ReglesDesCommandes) { r.Intervalle = 0 },
 		"une durée d'au moins 2": func(r *ReglesDesCommandes) { r.Duree = 1 },
 		"vont de 0 à 100":        func(r *ReglesDesCommandes) { r.Penalite = 101 },
+		"l'avance est positive":  func(r *ReglesDesCommandes) { r.Avance = -1 },
+		"que la durée":           func(r *ReglesDesCommandes) { r.Avance = 12 },
 		"commence à 1":           func(r *ReglesDesCommandes) { r.JourRival = 0 },
 		"un min d'au moins 1":    func(r *ReglesDesCommandes) { r.TailleMin = 61 },
 		"n'aurait pas le temps":  func(r *ReglesDesCommandes) { r.TailleMax = 95 },

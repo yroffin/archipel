@@ -1,6 +1,7 @@
 # 0020 : une commande n'a ni nœud ni lien, et son propre hasard
 
 Une ville commande une quantité d'un produit, pour une date. Celui qui l'accepte la livre avant ses boutiques.
+*Depuis la décision 0033, elle ne leur prend chaque jour que ce qu'il faut pour finir à temps.*
 
 - **`Monde.SortCommandes` est un troisième état de tirage**, à côté de ceux de la météo et des événements (décision 0018). Accepter une commande ou
   la laisser passer ne change donc ni le temps qu'il fait, ni les foires. Il part aussi de la graine, et passe par `Tirer`.

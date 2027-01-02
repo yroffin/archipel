@@ -89,7 +89,7 @@ export function Jeu() {
               entrer: () => donner(ordres.entree()),
             }} />
           : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} onDefendre={() => naviguer((n) => voirCotee(n, joueur.id))} />}
-        {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onVoir={entrer} onFermer={fermerVolet} />}
+        {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onRythme={(numero, vite) => donner(ordres.rythme({ numero, vite }))} onVoir={entrer} onFermer={fermerVolet} />}
         {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} famille={famille} onFamille={setFamille} onProduit={(id) => naviguer((n) => voirProduit(n, id))} onFermer={fermerVolet} onEntrer={entrer} />}
         {volet === 'banque' && <Banque banque={etat.banque} onEmprunter={(montant, ans) => donner(ordres.emprunt({ montant, ans }))} onRembourser={(numero) => donner(ordres.remboursement({ numero }))} onFermer={fermerVolet} />}
         {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}

@@ -51,13 +51,16 @@ Ce qui tranche en cas de doute :
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | fait |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | fait |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | fait |
+| **5. Régler après avoir joué** | | | | |
+| 0023 | Gagner en bourse parce qu'on choisit bien, pas parce qu'on est entré le premier | petite | 0015 | fait |
+| 0024 | Honorer une commande sans vider ses boutiques | petite | 0018 | fait |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
 Le parti pris : la variété d'abord, puis ce qui rend une partie intéressante tout de suite. Commandes et événements donnent quelque chose à
 décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt permet de voir plus grand dès le début ; le transport donne un
 sens à la carte. La dernière vague donne un but, ouvre la bourse pour investir, puis donne des adversaires. Les rachats la terminent : tant que les
-rivaux dorment sur des millions, ils rachèteraient le joueur sans effort.
+rivaux dorment sur des millions, ils rachèteraient le joueur sans effort. La cinquième corrige ce que montre une année de jeu, avant toute nouveauté.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -98,7 +101,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
 avec des erreurs claires.
 
-**Plus tard, sans étape prévue** : recherche, villes qui grandissent quand elles sont bien servies.
+**Plus tard, sans étape prévue** : d'autres façons de gagner et un réglage de difficulté, villes qui grandissent quand elles sont bien servies, recherche.
 
 **Écarté**
 - La pollution : une critique la juge facile à annuler, et elle n'est pas dans les quatre sujets choisis.
@@ -114,7 +117,7 @@ avec des erreurs claires.
 
 ## La comparaison avec les deux jeux
 
-À jour de la version 0.26, une fois livrées les quatre vagues. Un numéro renvoie à une étape du plan.
+À jour de la version 0.26 (2c2dfa1), une fois livrées les quatre vagues. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
@@ -127,7 +130,7 @@ avec des erreurs claires.
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | achètent des terrains et des actions du joueur, ouvrent des chaînes et des routes, empruntent ; trois caractères | acquis (0007, 0015), sans réglage de difficulté |
-| But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), un seul objectif à la fois |
+| But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), mais une seule map a un objectif, la France |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) |
@@ -145,7 +148,10 @@ Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
 - **La rivalité est acquise aussi.** Les rivaux prennent au joueur des clients par la publicité (0013), des terrains (0007), et sa maison s'il en vend plus de la moitié (0015).
-- **Recherche, villes qui grandissent et éditeur de map** sont les seuls autres sujets où les deux jeux ont de l'avance. Ils restent sans étape.
+- **La bourse va plus loin que dans les deux jeux** pour ce que l'on y lit : raison de chaque mouvement, détail du cours, part de chacun jour après jour. Y
+  placer sa caisse dès le premier jour ne suffit plus à gagner (0023).
+- **Ce qui manque n'est plus une mécanique, mais des raisons de rejouer** : une seule map a un but, et les rivaux n'ont pas de réglage de difficulté. Les deux autres
+  jeux ont une série de scénarios. Viennent ensuite les villes qui grandissent, la recherche et un écran pour créer une map.
 
 ### La bourse, avec un troisième jeu
 Offworld Trading Company (2016) est ajouté ici seulement : la bourse y est la façon de gagner, et son auteur a raconté ce qui n'a pas marché.
@@ -167,54 +173,50 @@ Offworld Trading Company (2016) est ajouté ici seulement : la bourse y est la f
   complet (vente à découvert, options), trop technique ici.
 
 ## Ce que montrent les chiffres
-Mesuré le 2027-01-02 après l'étape 0012 (f19b6d7), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours. Les deux lignes sur
-l'électrique viennent de la décision 0026.
+Mesuré le 2027-01-02 sur la version 0.26 (2c2dfa1), map de France, graine 1, aux prix de départ. Les achats se font à Tours. L'objectif est un million d'euros
+avant le jour 365, dette et émissions déduites.
 
 | Le joueur… | Au jour 120 | Au bout d'un an |
 | --- | --- | --- |
-| ne fait rien | 121 000 € | 12 000 → 395 000 € |
-| n'achète rien, mais accepte toutes les commandes qu'il sait faire | 175 000 € | 521 000 € |
-| ouvre la vaisselle le premier jour, avec ses gisements | 141 000 € | 475 000 € |
-| ouvre la vaisselle le premier jour, en important tout | 124 000 € | 422 000 € |
+| ne fait rien | 88 000 € | 12 000 → 294 000 € |
+| n'achète rien, mais accepte toutes les commandes qu'il sait faire | 145 000 € | 469 000 € |
+| ouvre la vaisselle le premier jour, avec ses gisements | faillite au jour 10 | |
+| ouvre la vaisselle le premier jour, en important tout | 94 000 € | 328 000 € |
 | ouvre la carafe le premier jour, avec ses gisements | faillite au jour 6 | |
-| ouvre la carafe le premier jour, en important tout | 143 000 € | 501 000 € |
-| ouvre la carafe au jour 60, avec ses gisements | 128 000 € | 501 000 € |
-| ouvre la carafe au jour 60, en important tout | 122 000 € | 480 000 € |
-| emprunte 5 000 € et ouvre la vaisselle le premier jour, avec ses gisements | 145 000 € | 475 000 € |
-| emprunte 5 000 € et ouvre la carafe le premier jour, avec ses gisements | 157 000 € | 527 000 € |
-| fait de même, et la livre au Mans et à Angers dès le jour 30 | 173 000 € | 558 000 € |
-| fait de même, et accepte aussi les commandes dès le jour 30 | 191 000 € | 675 000 € |
-| fait des radios dès le jour 60, et les livre à Angers et au Mans | | 623 000 € |
-| fait des voitures dès le jour 90, et les livre à Angers et au Mans | | 631 000 € |
-| ouvre sa propre chaîne de manteaux au jour 60 | 109 000 € | 414 000 € |
-| ouvre à Tours, au jour 60, une boutique garnie en gros : manteau, fromage, vin | 133 000 € | 480 000 € |
-| fait de même à Angers au jour 90 et au Mans au jour 120 | 139 000 € | 639 000 € |
-| réunit emprunt, carafe, routes, commandes et ces trois boutiques | 216 000 € | 885 000 € |
-| achète la chaîne du vin le premier jour | faillite au jour 7 | |
-| achète la chaîne de la brioche le premier jour | faillite au jour 8 | |
-| achète la chaîne du vin au jour 30 | 102 000 € | 367 000 € |
+| ouvre la carafe le premier jour, en important tout | faillite au jour 12 | |
+| ouvre la carafe au jour 60, avec ses gisements | 96 000 € | 411 000 € |
+| emprunte 5 000 € et ouvre la vaisselle le premier jour, avec ses gisements | 115 000 € | 382 000 € |
+| emprunte 5 000 € et ouvre la carafe le premier jour, avec ses gisements | 131 000 € | 449 000 € |
+| fait de même, et la livre au Mans et à Angers dès le jour 30 | 137 000 € | 425 000 € |
+| fait de même, et accepte aussi les commandes dès le jour 30 | 160 000 € | 557 000 € |
+| ouvre sa propre chaîne de manteaux au jour 60 | 75 000 € | 302 000 € |
+| ouvre à Tours, au jour 60, une boutique garnie en gros : manteau, fromage, vin | 98 000 € | 370 000 € |
+| fait de même à Angers au jour 90 et au Mans au jour 120 | 98 000 € | 450 000 € |
+| agrandit chaque mois, dès le jour 60, ce que la fiche dit trop petit | 74 000 € | 301 000 € |
 | passe tout au niveau 2 au jour 60 | faillite au jour 61 | |
+| réunit emprunt, carafe, routes, commandes et ces trois boutiques | 178 000 € | 699 000 € |
+| ne gère rien, place sa caisse chez Brumeval dès qu'elle est cotée, au jour 180, et vend à partir du jour 340 | 88 000 € | 361 000 € |
 
-- **Jouer rapporte bien plus qu'attendre** : en réunissant tout, on finit avec plus du double de celui qui ne fait rien. Attendre reste confortable :
-  de 395 000 à 414 000 € selon la graine, sur quatre graines.
-- **La grande industrie vaut l'effort** : les voitures et les radios rapportent plus que toute autre chaîne seule.
-- **Revendre les produits des rivaux rapporte toujours trop** : trois boutiques garnies en gros valent une usine de voitures, sans rien produire.
-  Cela se règle par `gros.prix`, dans `config/fournisseurs.yaml` : 160 au lieu de 130 enlevait près de 40 % de ce gain après l'étape 0010.
-- **Les commandes rapportent beaucoup, et sans danger.** Les accepter toutes ajoute de 19 à 32 % selon la graine, et aucune n'a été livrée en
-  retard sur 156.
-- **Le départ est de nouveau jouable** depuis que Le Mans a perdu son bonus de lait : la vaisselle et la carafe importée repassent sans emprunt.
-- **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse : remplir les réserves vide la caisse. Depuis l'étape 0006, n'agrandir que ce que sa fiche
-  dit trop petit rapporte de 14 à 17 % de plus en un an qu'attendre, sur quatre graines (décision 0030).
-- **Les rivaux dépensent leur argent la première année** (0007) : de 0,9 à 1,4 million chacun au bout d'un an, au lieu de 3 à 4,6, et le joueur qui ne fait rien finit avec
-  environ 300 000 € au lieu de 370 000 (décision 0031). Les autres lignes du tableau datent d'avant, et sont à remesurer.
-- **Ils redeviennent très riches ensuite** : Brumeval a de 16 à 20 millions au bout de trois ans. Cela ne suffit pas à prendre la maison du joueur en bourse : il faut qu'il en ait
-  vendu plus de la moitié. Avec cinq émissions de suite, il la perd en moins de deux ans (décision 0032).
-- **Vendre ses actions rapporte beaucoup, et sans danger jusqu'à la moitié** (0015) : trois émissions donnent de 515 000 à 591 000 € en neuf mois, sans intérêts. À surveiller, par
-  `emission` dans `config/bourse.yaml`.
-- **Seules les deux petites maisons sont à la portée du joueur** (0015) : la moitié de Corvaine vaut environ 130 000 € les six premiers mois, et celle de Vantour un million.
+- **La bourse ne gagne plus la partie à elle seule** (0023). Un concurrent y entrait au jour 90 sur ses plus mauvais mois, et tout placer chez Brumeval donnait le million au
+  jour 343. Coté au jour 180, cela laisse de 305 000 à 415 000 € sur quatre graines, chez elle comme chez Vantour. Avec l'emprunt et les émissions en plus, ce n'est pas remesuré.
+- **Jouer rapporte plus du double d'attendre**, et l'écart s'est creusé : tout réunir donne de 688 000 à 725 000 € sur quatre graines, contre 294 000 à 312 000 € sans rien
+  faire. Le million demande plus que ce joueur robot : l'objectif est bien placé.
+- **Le départ est redevenu dur.** Les rivaux font de la publicité dès le début, et la caisse descend à 5 200 €. Ouvrir la vaisselle le premier jour ruine sur trois graines
+  sur quatre, et la carafe importée sur les quatre. Avec un emprunt de 5 000 €, les deux passent toujours avec leurs propres gisements.
+- **Agrandir ne rapporte presque plus** : de −1 à +3 % face à l'attente sur quatre graines, contre 14 à 17 % avant que les rivaux s'étendent (0007).
+- **Les commandes restent la meilleure affaire** : de 30 à 60 % de plus qu'attendre, 160 acceptées et aucune manquée sur quatre graines. Elles ne vident plus les
+  boutiques (0024), et rapportent de 0 à 7 % de plus en un an. Mais leur argent arrive plus tard : tout accepter dès les premiers jours ruine une graine sur 16 (décision 0033).
+- **Revendre en gros rapporte moins qu'avant**, mais toujours plus que produire soi-même un manteau : 156 000 € de plus pour trois boutiques, et 93 000 avec
+  `gros.prix` à 160 au lieu de 130, dans `config/fournisseurs.yaml`.
+- **Les rivaux jouent enfin** : ils achètent environ 70 des 750 terrains la première année, et finissent avec 1,2 à 1,4 million chacun. Ils redeviennent très riches ensuite : Brumeval
+  a de 16 à 20 millions au bout de trois ans (décision 0031).
+- **Une petite maison est à la portée du joueur** : sans rien faire d'autre, il contrôle Corvaine vers le jour 200. Les deux grandes ne l'étaient qu'en
+  profitant du défaut de la bourse, corrigé depuis (0023).
+- **Trois émissions ne présentent aucun danger** : de 515 000 à 591 000 € sans intérêts (décision 0032). Elles ne comptent pas dans l'objectif, mais ce qu'elles permettent
+  d'acheter, oui.
 
-Limite : une seule graine, sauf pour l'attente et les commandes, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont
-nettes, les montants exacts ne le sont pas.
+Limite : une graine par ligne, sauf quand le texte dit quatre, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont nettes, les montants exacts ne le
+sont pas. Les voitures et les radios, mesurées dans la décision 0026, ne l'ont pas été depuis que les rivaux s'étendent.
 
 ## Sources
 - Capitalism Plus : [Wikipédia](https://en.wikipedia.org/wiki/Capitalism_(video_game)), [GOG](https://www.gog.com/en/game/capitalism_plus),

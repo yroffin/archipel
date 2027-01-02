@@ -70,6 +70,64 @@ func TestUnConcurrentEntreEnBourseASaPremierePublication(t *testing.T) {
 	}
 }
 
+// Les jours où un concurrent remplit ses réserves ne comptent pas dans son premier résultat, qui vient d'autant plus tard. Le joueur, lui, n'attend pas.
+func TestLeDemarrageDUnConcurrentNeComptePas(t *testing.T) {
+	const demarrage = 5
+	for arrivee, k := range map[int]Carte{0: carte, 4: arriverPlusTard(carte, "brumeval", 4)} {
+		c := cotee()
+		c.Bourse.Demarrage = demarrage
+		m := NouveauMonde(c, k, 5)
+		if _, err := EntrerEnBourse(c, m); err != nil {
+			t.Errorf("arrivé au jour %d, le joueur attend : %v", arrivee, err)
+		}
+		entree, attendu := arrivee+demarrage+publierTous, Centimes(0)
+		for m.Jour < entree {
+			if len(m.Cotations) > 0 && (m.Cotations[0].Cotee() || c.Bourse.Prochaine(m.Cotations[0]) != entree) {
+				t.Fatalf("arrivé au jour %d, jour %d : %+v", arrivee, m.Jour, m.Cotations[0])
+			}
+			if m = Journee(c, m); m.Jour > arrivee+demarrage {
+				attendu += m.Maisons[1].Ventes - m.Maisons[1].Depenses
+			}
+		}
+		if p := lirePublications(m); len(p) != 1 || p[0].Jour != entree || p[0].Jours != publierTous || p[0].Resultat != attendu || attendu == 0 {
+			t.Errorf("arrivé au jour %d : %+v ; attendu %v au jour %d", arrivee, p, attendu, entree)
+		}
+		// Ensuite, il publie à chaque période.
+		if m = jouer(c, m, publierTous); len(lirePublications(m)) != 2 || lirePublications(m)[1].Jours != publierTous {
+			t.Errorf("arrivé au jour %d, la suite : %+v", arrivee, lirePublications(m))
+		}
+	}
+}
+
+// arriverPlusTard donne la même map, où tous les bâtiments d'une maison ouvrent ce jour-là.
+func arriverPlusTard(k Carte, maison string, jour int) Carte {
+	k.Noeuds = slices.Clone(k.Noeuds)
+	for i := range k.Noeuds {
+		if k.Noeuds[i].Maison == maison {
+			k.Noeuds[i].Apparait = jour
+		}
+	}
+	return k
+}
+
+// Une partie enregistrée avant le démarrage : il ne change rien pour un concurrent déjà coté, et compte en entier pour un autre.
+func TestLeDemarrageDansUnePartieReprise(t *testing.T) {
+	c, avec := cotee(), cotee()
+	avec.Bourse.Demarrage = 5
+	m := reussir(t)(Echanger(c, enBourse(c), "brumeval", 800))
+	if x, y := jouer(c, m, 3*publierTous), jouer(avec, m, 3*publierTous); !reflect.DeepEqual(x, y) {
+		t.Errorf("déjà coté : %+v ; attendu : %+v", y.Cotations, x.Cotations)
+	}
+	m = jouer(c, NouveauMonde(c, carte, 5), 2) // ses comptes ont déjà commencé
+	if m.Cotations[0].Resultat == 0 {
+		t.Fatal("l'essai ne prouve rien")
+	}
+	x, y := jouer(avec, m, publierTous+5-2), jouer(avec, NouveauMonde(avec, carte, 5), publierTous+5)
+	if !x.Cotations[0].Cotee() || !reflect.DeepEqual(x.Cotations, y.Cotations) {
+		t.Errorf("pas encore coté : %+v ; attendu : %+v", x.Cotations, y.Cotations)
+	}
+}
+
 func TestLesActionsNeSePerdentPas(t *testing.T) {
 	c := cotee()
 	m := enBourse(c)
@@ -397,6 +455,7 @@ func TestUneBourseImpossibleEstRefusee(t *testing.T) {
 	}
 	for i, changer := range []func(*Bourse){
 		func(b *Bourse) { b.Actions = 0 }, func(b *Bourse) { b.Actions = 150 }, func(b *Bourse) { b.Publication = 0 }, func(b *Bourse) { b.Annees = -1 },
+		func(b *Bourse) { b.Demarrage = -1 },
 		func(b *Bourse) { b.Fondateur = 101 }, func(b *Bourse) { b.Approche = -1 }, func(b *Bourse) { b.Dividende = 200 }, func(b *Bourse) { b.ParJour = 0 },
 		func(b *Bourse) { b.Emission = 0 }, func(b *Bourse) { b.Emission = 101 }, func(b *Bourse) { b.Absorption = 50 }, func(b *Bourse) { b.Prime = -1 },
 		func(b *Bourse) { b.Alertes = [2]int{35, 20} }, func(b *Bourse) { b.Alertes = [2]int{0, 20} }, func(b *Bourse) { b.Alertes = [2]int{20, 51} },

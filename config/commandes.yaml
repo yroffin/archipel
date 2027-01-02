@@ -4,6 +4,7 @@ offres: 3         # en attente à la fois, au plus
 attente: 7        # jours pour accepter une offre
 duree: 12         # jours pour la livrer, même acceptée le dernier jour
 ouverture: 10     # jours de plus quand le joueur ne fait pas encore ce produit dans la ville
+avance: 2         # jours d'avance que vise une commande. Elle prend chaque jour une part égale de ce qui reste, et les boutiques ont le reste
 nouveaute: 33     # la part de ces offres-là, en pourcentage
 prime: 20         # au-dessus du prix habituel, en pourcentage
 penalite: 20      # en pourcentage du montant de la commande

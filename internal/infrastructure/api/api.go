@@ -90,6 +90,12 @@ type DemandeCommande struct {
 	Numero int `json:"numero"`
 }
 
+// DemandeRythme fait livrer une commande au plus vite, ou la rend à son rythme.
+type DemandeRythme struct {
+	Numero int  `json:"numero"`
+	Vite   bool `json:"vite"`
+}
+
 // DemandeEmprunt signe un emprunt.
 type DemandeEmprunt struct {
 	Montant domaine.Centimes `json:"montant"`
@@ -178,6 +184,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
 	mux.HandleFunc("POST /api/fourniture", recevoir(func(d DemandeFourniture) error { return monde.Fournir(d.Batiment, d.Produit, d.Voie, d.ParJour) }))
 	mux.HandleFunc("POST /api/commande", recevoir(func(d DemandeCommande) error { return monde.Accepter(d.Numero) }))
+	mux.HandleFunc("POST /api/rythme", recevoir(func(d DemandeRythme) error { return monde.Presser(d.Numero, d.Vite) }))
 	mux.HandleFunc("POST /api/emprunt", recevoir(func(d DemandeEmprunt) error { return monde.Emprunter(d.Montant, d.Ans) }))
 	mux.HandleFunc("POST /api/remboursement", recevoir(func(d DemandeRemboursement) error { return monde.Rembourser(d.Numero) }))
 	mux.HandleFunc("POST /api/route", recevoir(func(d DemandeRoute) error { return monde.Expedier(d.De, d.A, d.ParJour) }))

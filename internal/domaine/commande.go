@@ -13,6 +13,7 @@ type ReglesDesCommandes struct {
 	Attente    int // jours pour accepter
 	Duree      int // jours pour livrer, même acceptée le dernier jour
 	Ouverture  int // jours de plus pour un produit que le joueur ne fait pas encore
+	Avance     int // jours d'avance que vise une commande, pour absorber une panne
 	// Des pourcentages : la part des offres sur ces produits-là, ce qui s'ajoute au prix habituel, et ce que coûte un échec.
 	Nouveaute, Prime, Penalite int
 	// La taille est un pourcentage de ce que fait un atelier de niveau 1 pendant Duree.
@@ -36,11 +37,15 @@ type Commande struct {
 	Livre    int
 	Valeur   Centimes // ce qu'a vraiment coûté ce qui est livré, compté quand elle est payée
 	Hier     int      // ce qui a été livré la veille
+	Vite     bool     // elle prend tout ce qui sort, au lieu de suivre son rythme
 	Reglee   int      // le jour où elle a été payée, à temps ou non. Elle disparaît le lendemain
 }
 
-// ErrCommande refuse une offre partie.
-var ErrCommande = errors.New("cette commande n'est plus à prendre")
+// Les refus des commandes.
+var (
+	ErrCommande  = errors.New("cette commande n'est plus à prendre")
+	ErrLivraison = errors.New("cette commande n'est plus à livrer")
+)
 
 // Libre dit si l'offre attend encore quelqu'un.
 func (x Commande) Libre() bool { return x.Maison == "" }
@@ -82,6 +87,20 @@ func Accepter(c Catalogue, avant Monde, parue int) (Monde, error) {
 	x := &m.Commandes[i]
 	x.Maison = m.Carte.joueur()
 	m.noter("%s : vous acceptez la commande, %s, avant le jour %d.", m.client(*x), x.compter(c, x.Quantite), x.Echeance)
+	return m, nil
+}
+
+// Presser fait livrer une commande du joueur au plus vite, ou la rend à son rythme.
+func Presser(avant Monde, parue int, vite bool) (Monde, error) {
+	if avant.Finie() {
+		return avant, ErrFinie
+	}
+	i := slices.IndexFunc(avant.Commandes, func(x Commande) bool { return x.Parue == parue && x.Maison == avant.Carte.joueur() && x.Reglee == 0 })
+	if i < 0 {
+		return avant, ErrLivraison
+	}
+	m := avant.Copie()
+	m.Commandes[i].Vite = vite
 	return m, nil
 }
 
@@ -264,7 +283,18 @@ func (m Monde) Livreurs(x Commande, maison string) []*Batiment {
 	return ateliers
 }
 
-// honorer livre les commandes d'une maison, avant ses boutiques. Elle paie et règle celles qui sont complètes, ou dont la date est passée.
+// Part est ce qu'une commande demande ce jour-là à des ateliers qui en font tant par jour : de quoi finir avec un peu d'avance, en parts égales. Quand ils sont
+// trop lents pour cela, elle prend aussi dans leur réserve ce qu'ils n'auront pas le temps de faire.
+func (r ReglesDesCommandes) Part(x Commande, jour, parJour int) int {
+	if x.Vite {
+		return x.Reste()
+	}
+	livraisons := max(1, x.Echeance-jour-r.Avance) // celle de ce jour comprise
+	egale := (x.Reste() + livraisons - 1) / livraisons
+	return min(x.Reste(), max(egale, x.Reste()-parJour*(livraisons-1)))
+}
+
+// honorer livre les commandes d'une maison, avant ses boutiques. Chaque atelier donne selon ce qu'il a : les boutiques d'aucun n'attendent plus que les autres. Elle paie et règle celles qui sont complètes, ou dont la date est passée.
 func (m *Monde) honorer(c Catalogue, a *Maison) {
 	for i := range m.Commandes {
 		x := &m.Commandes[i]
@@ -273,8 +303,18 @@ func (m *Monde) honorer(c Catalogue, a *Maison) {
 		}
 		x.Hier = 0
 		if m.Jour < x.Echeance {
-			for _, b := range m.Livreurs(*x, a.Id) {
-				n := min(x.Reste(), b.Sortie.Quantite)
+			ateliers, parJour, reserve := m.Livreurs(*x, a.Id), 0, 0
+			for _, b := range ateliers {
+				parJour += b.Fait
+				reserve += b.Sortie.Quantite
+			}
+			part := min(c.Commandes.Part(*x, m.Jour, parJour), reserve)
+			for _, b := range ateliers {
+				if part == 0 {
+					break
+				}
+				n := (part*b.Sortie.Quantite + reserve - 1) / reserve
+				part, reserve = part-n, reserve-b.Sortie.Quantite
 				x.Valeur += b.Sortie.retirer(n)
 				b.Honore += n
 				x.Livre += n
@@ -306,6 +346,7 @@ type Prevision struct {
 	Pleins  int // ce qu'ils feraient à pleine capacité
 	Jours   int // les livraisons qui restent avant la date
 	Voulu   int // ce qu'il faudrait livrer chaque jour
+	Part    int // ce qu'elle demandera demain, avec son avance
 	Suffit  bool
 }
 
@@ -317,7 +358,7 @@ func (m Monde) Prevoir(c Catalogue, x Commande, maison string) Prevision {
 		p.Pleins += b.Capacite(c)
 		reserve += b.Sortie.Quantite
 	}
-	p.Voulu = x.Reste()
+	p.Voulu, p.Part = x.Reste(), c.Commandes.Part(x, m.Jour+1, p.ParJour)
 	if p.Jours > 0 {
 		p.Voulu = (x.Reste() + p.Jours - 1) / p.Jours
 		p.Suffit = reserve+p.ParJour*(p.Jours-1) >= x.Reste()
@@ -364,6 +405,8 @@ func (r ReglesDesCommandes) verifier(f Fournisseurs) error {
 		return errors.New("commandes : il faut un intervalle, un nombre d'offres et une attente d'au moins 1")
 	case r.Duree < 2 || r.Ouverture < 0:
 		return errors.New("commandes : il faut une durée d'au moins 2 jours, et une ouverture positive ou nulle")
+	case r.Avance < 0 || r.Avance >= r.Duree:
+		return errors.New("commandes : l'avance est positive ou nulle, et plus courte que la durée")
 	case r.Prime < 0 || !pourcentage(r.Nouveaute) || !pourcentage(r.Penalite) || !pourcentage(r.ChanceRival):
 		return errors.New("commandes : nouveaute, penalite et chance vont de 0 à 100, et la prime n'est pas négative")
 	case r.JourRival < 1:

@@ -8,9 +8,9 @@ import { basculer, DEPART } from './navigation'
 const rien = () => {}
 const offre: VueCommande = {
   numero: 6, ville: 'tours', nomVille: 'Tours', produit: 'Pain', quantite: 2340, montant: 449280, prime: 74880, penalite: 89856, echeance: 25, acceptee: false, expire: 7, livre: 0,
-  ateliers: 1, parJour: 320, pleins: 500, jours: 18, voulu: 130, suffit: true, ou: 'fournil',
+  ateliers: 1, parJour: 320, pleins: 500, jours: 18, voulu: 130, suffit: true, part: 147, vite: false, ou: 'fournil',
 }
-const page = (...commandes: VueCommande[]) => renderToStaticMarkup(<Commandes commandes={commandes} onAccepter={rien} onVoir={rien} onFermer={rien} />).replace(/[\u00a0\u202f]/g, ' ')
+const page = (...commandes: VueCommande[]) => renderToStaticMarkup(<Commandes commandes={commandes} onAccepter={rien} onRythme={rien} onVoir={rien} onFermer={rien} />).replace(/[\u00a0\u202f]/g, ' ')
 
 it('dit la prime, la pénalité et ce que fait l’atelier avant d’accepter', () => {
   const html = page(offre)
@@ -31,6 +31,15 @@ it('montre l’avancement d’une commande acceptée, sans proposer de l’accep
   expect(html.match(/>Accepter</g)).toHaveLength(1)
   expect(page(promise)).toContain('Aucune offre pour l’instant')
   expect(page({ ...promise, jours: 0 })).toContain('trop tard')
+})
+it('dit ce que prend une commande, et propose de la livrer au plus vite', () => {
+  const promise: VueCommande = { ...offre, acceptee: true, expire: 0 }
+  expect(page(promise)).toMatch(/Elle en prendra 147 demain\. Vos boutiques auront le reste.*>Livrer au plus vite<.*Voir l’atelier/)
+  expect(page({ ...promise, part: 320 })).toContain('elle prend tout ce qui se fait')
+  expect(page({ ...promise, part: 2340, vite: true })).toMatch(/payée plus tôt. Vos boutiques attendent.*>Livrer à son rythme</)
+  expect(page({ ...promise, ateliers: 0, parJour: 0 })).toContain('Aucun atelier ne la livre encore')
+  expect(page({ ...promise, jours: 0, suffit: false })).not.toContain('au plus vite')
+  expect(page(offre)).not.toContain('au plus vite')
 })
 it('a son bouton dans la colonne, avec le nombre d’offres qui attendent', () => {
   const colonne = (offres: number) => renderToStaticMarkup(<Colonne navigation={basculer(DEPART, 'commandes')} offres={offres} onCarte={rien} onProduits={rien} onBourse={rien} onVolet={rien} />)

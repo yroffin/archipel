@@ -26,8 +26,9 @@ func TestUneOffreDitToutAvantDEtreAcceptee(t *testing.T) {
 		if len(c) != 1 {
 			t.Fatalf("%+v", c)
 		}
+		// Son atelier est trop lent : elle demanderait demain ce qu'il n'aura pas le temps de faire en 17 jours.
 		attendue := VueCommande{Numero: 1, Ville: "v", NomVille: "V", Produit: "Pain", Quantite: 1800, Montant: 1_728_000, Prime: 288_000, Penalite: 345_600, Echeance: 20,
-			Expire: 7, Ateliers: 1, ParJour: 90, Pleins: 500, Jours: 18, Voulu: 100, Ou: "fournil"}
+			Expire: 7, Ateliers: 1, ParJour: 90, Pleins: 500, Jours: 18, Voulu: 100, Part: 270, Ou: "fournil"}
 		if c[0] != attendue {
 			t.Errorf("reçu  : %+v\nvoulu : %+v", c[0], attendue)
 		}
@@ -43,6 +44,26 @@ func TestUneOffreDitToutAvantDEtreAcceptee(t *testing.T) {
 	}
 	if err := v.Accepter(1); !errors.Is(err, domaine.ErrCommande) {
 		t.Errorf("acceptée deux fois : %v", err)
+	}
+}
+
+// Avec deux jours d'avance, 1 600 pains en 18 jours en demandent 100 par jour. Au plus vite, la commande demande tout ce qui reste.
+func TestUneCommandeDitCeQuElleDemande(t *testing.T) {
+	v := quartierDEssai(t)
+	v.catalogue.Commandes.Avance = 2
+	commander(v, "pain", 1600)
+	regler(v, "fournil", func(b *domaine.Batiment) { b.Fait, b.Sortie.Quantite = 500, 500 })
+	if err := v.Accepter(1); err != nil {
+		t.Fatal(err)
+	}
+	if c := v.voir("").Commandes[0]; c.Part != 100 || c.Voulu != 89 || c.Vite {
+		t.Errorf("à son rythme : %+v", c)
+	}
+	if err := v.Presser(1, true); err != nil {
+		t.Fatal(err)
+	}
+	if c := v.voir("").Commandes[0]; c.Part != 1600 || !c.Vite {
+		t.Errorf("au plus vite : %+v", c)
 	}
 }
 

@@ -104,16 +104,19 @@ Une ville où le joueur a un bâtiment lui propose de temps en temps une command
 
 - **Une offre sur trois environ porte sur un produit que le joueur ne fait pas encore dans cette ville.** Il a toujours de quoi l'ouvrir : assez de
   terrains à vendre pour les ateliers qui manquent, et des matières qui s'y trouvent ou s'achètent ailleurs.
-- **Une fois acceptée**, elle prend tout ce qui sort des ateliers de la ville qui font ce produit, jusqu'à la dernière unité. Les boutiques ont le
-  reste. Elle ne se rend pas. Ne pas répondre à une offre ne coûte rien.
+- **Une fois acceptée**, elle prend chaque jour une part égale de ce qui reste, pour finir avec deux jours d'avance : de quoi absorber une panne. Les ateliers de la ville qui
+  font ce produit la livrent, chacun selon ce qu'il a. Les boutiques, puis les routes, ont le reste. Elle ne se rend pas. Ne pas répondre à une offre ne coûte rien.
+- **Si les ateliers sont trop lents**, au rythme de la veille, elle prend aussi dans leur réserve ce qu'ils n'auront pas le temps de faire, et jusqu'à tout ce qui sort.
+- **« Livrer au plus vite »** lui donne tout ce qui sort, jusqu'à la dernière unité. Elle est payée plus tôt, ce qui aide une caisse presque vide. Le joueur peut
+  revenir sur ce choix.
 - **Elle se livre avant le jour dit** : la dernière livraison est celle de la veille. Elle est payée en une fois, à la dernière unité ou à la date.
 - **Une ville n'a qu'une commande à la fois d'un même produit.** Sur une map à un niveau, tous les ateliers du joueur livrent toutes les villes, et cela
   vaut pour toute la map.
 - **À partir du quatrième jour**, un concurrent qui fait ce produit dans la ville, et qui a le temps de le livrer, a 10 % de chances par jour de prendre
-  l'offre. Il la livre comme le ferait le joueur, avant ses boutiques.
+  l'offre. Il la livre au même rythme que le joueur, et jamais au plus vite.
 
 La page « Commandes » montre les offres et l'avancement, de toutes les villes. Avant d'accepter, on y lit la prime, la pénalité, ce que les ateliers de la
-ville ont fait la veille et ce qu'il faudrait livrer chaque jour. Le journal raconte chaque offre, qui la prend, et comment elle finit. Tout cela se
+ville ont fait la veille et ce qu'il faudrait livrer chaque jour. Ensuite, on y lit ce qu'elle prendra le lendemain. Le journal raconte chaque offre, qui la prend, et comment elle finit. Tout cela se
 règle dans `config/commandes.yaml`.
 
 ## Les bâtiments, au niveau 1
@@ -391,12 +394,13 @@ La page « Banque » prête au joueur, sur un, deux ou quatre ans. L'argent arri
 Tout cela se règle dans `config/banque.yaml`.
 
 ## La bourse
-Un concurrent entre en bourse à son premier résultat publié, et le joueur quand il le veut. Une map peut la fermer : personne n'y a alors d'actions.
+Un concurrent entre en bourse à son premier résultat publié, 180 jours après son arrivée dans la partie, et le joueur quand il le veut. Une map peut la fermer : personne n'y a alors d'actions.
 
 | | |
 | --- | --- |
 | Actions | 100 000 par maison à son entrée. Le fondateur d'un concurrent en garde 40 %, et le public a le reste. Le joueur a toutes les siennes |
-| Résultat publié | tous les 90 jours, avec la caisse et la dette ; le premier au jour 90 pour un concurrent présent dès le début |
+| Résultat publié | tous les 90 jours, avec la caisse et la dette ; le premier au jour 180 pour un concurrent présent dès le début |
+| Démarrage d'un concurrent | ses 90 premiers jours : il remplit ses réserves, et rien n'en compte dans son premier résultat |
 | Valeur d'une maison | caisse + bâtiments à la revente + actions des autres − dette + trois ans du dernier résultat publié |
 | Dividende | la moitié du résultat publié, s'il est positif. Le joueur choisit celui de sa maison et de ses filiales, de 0 à 100 % |
 | Ordres avec le public | 5 % d'une maison par jour au plus, achats et ventes ensemble, et 1 % de frais |
@@ -441,7 +445,7 @@ sa maison, ce que rapporterait la plus grande émission, et ce qu'il risque.
 La période choisie, de 30 jours à toute la partie, vaut pour toutes les courbes. Au-delà d'un an, il reste un cours par semaine, et celui de chaque publication.
 
 L'alerte reste à l'écran tant qu'un concurrent a au moins 20 % de la maison du joueur, et que le public a de quoi lui vendre ce qui lui manque. Dans une partie commencée avant
-la bourse, les concurrents y entrent 90 jours après la reprise. Tout cela se règle dans `config/bourse.yaml`.
+la bourse, les concurrents y entrent 180 jours après la reprise. Tout cela se règle dans `config/bourse.yaml`.
 
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
@@ -500,7 +504,7 @@ Il ne regarde que ses comptes et ce que tout le monde voit : les parts de march�
 ce qui lui manque, si son caractère le veut, et n'achète pas de gisement qui finit. Le journal annonce une ouverture ou des travaux dans une ville où le joueur a un bâtiment.
 Ailleurs, le nouveau bâtiment se voit sur la carte.
 
-Tous les 90 jours, il publie son résultat et en verse la moitié à ses actionnaires. Il peut aussi prendre une commande que le joueur laisse attendre.
+Une fois en bourse, il publie son résultat tous les 90 jours et en verse la moitié à ses actionnaires. Il peut aussi prendre une commande que le joueur laisse attendre.
 
 **Ses actions du joueur.** Si le joueur est en bourse, il en achète au public le jour où il décide, avec ce que sa caisse a de trop, jusqu'à la part que veut son caractère. Il
 n'achète pas moins de 1 % à la fois, s'arrête quand le cours dépasse son prix, et ne revend pas.

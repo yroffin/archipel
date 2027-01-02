@@ -235,13 +235,16 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			reprises, entamees := 0, 0
 			for _, x := range avant.Commandes {
 				if slices.ContainsFunc(e.Commandes, func(y application.VueCommande) bool {
-					return y.Numero == x.Parue && y.Livre == x.Livre && y.Acceptee == !x.Libre() && y.Montant == x.Montant
+					return y.Numero == x.Parue && y.Livre == x.Livre && y.Acceptee == !x.Libre() && y.Montant == x.Montant && y.Vite == x.Vite
 				}) {
 					reprises++
 				}
 				if enCours(x) {
 					entamees++
 				}
+			}
+			if (forme >= 24) != slices.ContainsFunc(avant.Commandes, func(x domaine.Commande) bool { return x.Vite }) {
+				t.Errorf("format %d : livrées au plus vite : %+v", forme, avant.Commandes)
 			}
 			if reprises != len(avant.Commandes) || (forme >= 13 && entamees == 0) {
 				t.Errorf("%d commandes reprises, dont %d entamées ; attendu : %+v", reprises, entamees, avant.Commandes)
@@ -312,7 +315,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			} else if o != nil && (o.Issue == nil || o.Issue.Bilan || !o.Issue.Gagnee || o.Issue.Jour != avant.Issue.Jour || o.Fait != avant.Issue.Fait || o.Voulu != 1) {
 				t.Errorf("objectif repris : %+v, %+v ; attendu : %+v", o, o.Issue, avant.Issue)
 			}
-			// Une partie d'avant la bourse : les concurrents publieront une période plus tard.
+			// Une partie d'avant la bourse : les concurrents y arrivent à la reprise, et publieront une fois leur démarrage et une période passés.
 			b := v.VoirBourse(0)
 			cotees := slices.DeleteFunc(slices.Clone(b.Maisons), func(x application.VueCotee) bool { return x.Vous })
 			if forme < 20 {
@@ -322,7 +325,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 						attendues++
 					}
 				}
-				if len(cotees) != 0 || b.Portefeuille.Actions != 0 || len(b.Avenir) != attendues || (attendues > 0 && b.Avenir[0].Jour != avant.Jour+c.Bourse.Publication) {
+				if len(cotees) != 0 || b.Portefeuille.Actions != 0 || len(b.Avenir) != attendues || (attendues > 0 && b.Avenir[0].Jour != avant.Jour+c.Bourse.Demarrage+c.Bourse.Publication) {
 					t.Errorf("format %d : %+v", forme, b)
 				}
 			} else {
@@ -424,7 +427,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	}
 	c.Intervalle = 5 // il y en a toujours un d'annoncé ou en cours
 	c.Commandes.Intervalle, c.Commandes.ChanceRival = 2, 0
-	c.Bourse.Publication = 16 // le concurrent est coté, puis verse un dividende, et le joueur après lui
+	c.Bourse.Demarrage, c.Bourse.Publication = 0, 16 // le concurrent est coté, puis verse un dividende, et le joueur après lui
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
 	for jour := range 42 {
@@ -485,7 +488,9 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 		case 40, 41: // avant que le concurrent ne les prenne
 			for _, x := range m.Commandes {
 				if x.Maison == "" && err == nil {
-					m, err = domaine.Accepter(c, m, x.Parue)
+					if m, err = domaine.Accepter(c, m, x.Parue); err == nil && jour == 40 {
+						m, err = domaine.Presser(m, x.Parue, true)
+					}
 				}
 			}
 		}

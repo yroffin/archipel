@@ -487,6 +487,8 @@ export interface VueCommande {
   readonly jours: number
   readonly voulu: number
   readonly suffit: boolean
+  readonly part: number
+  readonly vite: boolean
   readonly ou: string
 }
 
@@ -971,6 +973,11 @@ export interface DemandeRoute {
   readonly de: string
   readonly a: string
   readonly parJour: number
+}
+
+export interface DemandeRythme {
+  readonly numero: number
+  readonly vite: boolean
 }
 
 export interface DemandeTravaux {

@@ -23,6 +23,7 @@ type Bourse struct {
 	Actions     int // par maison, à son entrée
 	Fondateur   int // en pourcentage : ce que garde celui d'un concurrent
 	Publication int // jours entre deux résultats publiés, et au moins entre deux émissions
+	Demarrage   int // jours qu'un concurrent passe dans la partie avant que ses comptes commencent : il remplit ses réserves, et son résultat ne dit rien
 	Annees      int // de résultat comptées dans la valeur
 	Approche    int // en pourcentage de l'écart entre le cours et la valeur, chaque jour
 	ParJour     int // en pourcentage d'une maison, achats et ventes ensemble
@@ -40,7 +41,8 @@ type Bourse struct {
 // Cotation est une maison vue de la bourse. Un concurrent est coté à partir de sa première publication, et le joueur quand il le veut.
 type Cotation struct {
 	Maison string
-	// Debut est le soir où ses comptes en cours ont commencé, et Resultat ce qu'ils donnent depuis : un secret jusqu'à la publication.
+	// Debut est le soir où ses comptes en cours ont commencé, et Resultat ce qu'ils donnent depuis : un secret jusqu'à la publication. Avant la première, Debut
+	// est le soir de son arrivée, et ses comptes commencent après son démarrage.
 	Debut    int
 	Resultat Centimes
 	// Actions est leur nombre en tout. Le fondateur et les porteurs ont les leurs, le reste est au public. Le joueur est le fondateur de sa maison.
@@ -149,7 +151,7 @@ func (m Monde) Bourse(c Catalogue) Bourse {
 // sortDeLaBourse donne un hasard à part de tous les autres (décision 0028).
 func sortDeLaBourse(graine uint64) uint64 { return graine ^ 0x6a09e667f3bcc909 }
 
-// OuvrirLaBourse prépare une partie commencée avant elle : les comptes des concurrents partent de ce soir, rien n'est inventé sur leur passé.
+// OuvrirLaBourse prépare une partie commencée avant elle : les concurrents y arrivent ce soir, rien n'est inventé sur leur passé.
 func (m *Monde) OuvrirLaBourse() {
 	m.SortBourse = sortDeLaBourse(m.Graine)
 	m.ouvrirLesComptes(m.Jour)
@@ -274,8 +276,16 @@ func (b Bourse) Estimer(x Cotation) Centimes {
 	return max(Centimes(x.Actions), p.Possede()+x.Leve+b.PartDuResultat(p))
 }
 
+// ouverture est le soir où commencent les comptes de sa prochaine publication.
+func (b Bourse) ouverture(x Cotation) int {
+	if x.Cotee() {
+		return x.Debut
+	}
+	return x.Debut + b.Demarrage
+}
+
 // Prochaine est le jour de la prochaine publication d'une maison.
-func (b Bourse) Prochaine(x Cotation) int { return x.Debut + b.Publication }
+func (b Bourse) Prochaine(x Cotation) int { return b.ouverture(x) + b.Publication }
 
 // coter vit la journée de la bourse, une fois tous les comptes faits : les publications, puis les cours.
 func (m *Monde) coter(c Catalogue) {
@@ -291,7 +301,11 @@ func (m *Monde) coter(c Catalogue) {
 			m.radier(a, x)
 			continue
 		}
-		x.Resultat += a.Ventes - a.Depenses
+		if m.Jour > b.ouverture(*x) {
+			x.Resultat += a.Ventes - a.Depenses
+		} else {
+			x.Resultat = 0 // son démarrage ne compte pas, même commencé avant que cette règle existe
+		}
 		publie, veille := m.Jour >= b.Prochaine(*x), x.Valeur
 		if publie {
 			m.publier(c, a, x)
@@ -327,7 +341,7 @@ func (x *Cotation) noterLeCours(jour int) {
 
 // publier ouvre les comptes d'une maison, et verse son dividende. La première fois, elle entre en bourse.
 func (m *Monde) publier(c Catalogue, a *Maison, x *Cotation) {
-	b, resultat, jours, dividende := c.Bourse, x.Resultat, m.Jour-x.Debut, Centimes(0)
+	b, resultat, jours, dividende := c.Bourse, x.Resultat, m.Jour-c.Bourse.ouverture(*x), Centimes(0)
 	if !x.Cotee() {
 		x.Actions = b.Actions
 		x.Fondateur = b.Actions * b.Fondateur / 100
@@ -611,8 +625,8 @@ func (b Bourse) verifier() error {
 	switch {
 	case b.Actions < 100 || b.Actions%100 != 0:
 		return errors.New("bourse : il faut un nombre d'actions par centaines")
-	case b.Publication < 1 || b.Annees < 0:
-		return errors.New("bourse : il faut au moins un jour entre deux publications, et un nombre d'années positif ou nul")
+	case b.Publication < 1 || b.Annees < 0 || b.Demarrage < 0:
+		return errors.New("bourse : il faut au moins un jour entre deux publications, et un nombre d'années et un démarrage positifs ou nuls")
 	case !pourcentage(b.Fondateur) || !pourcentage(b.Approche) || !pourcentage(b.Dividende):
 		return errors.New("bourse : fondateur, approche et dividende vont de 0 à 100")
 	case b.ParJour < 1 || b.ParJour > 100 || b.Emission < 1 || b.Emission > 100:

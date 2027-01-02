@@ -117,7 +117,7 @@ func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
 func TestDesCommandesImpossiblesSontRefusees(t *testing.T) {
 	bon := string(config.Commandes)
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
-	if err != nil || c.Commandes != (domaine.ReglesDesCommandes{Intervalle: 6, Offres: 3, Attente: 7, Duree: 12, Ouverture: 10, Nouveaute: 33, Prime: 20, Penalite: 20,
+	if err != nil || c.Commandes != (domaine.ReglesDesCommandes{Intervalle: 6, Offres: 3, Attente: 7, Duree: 12, Ouverture: 10, Avance: 2, Nouveaute: 33, Prime: 20, Penalite: 20,
 		TailleMin: 30, TailleMax: 60, JourRival: 4, ChanceRival: 10}) {
 		t.Fatalf("%+v, %v", c.Commandes, err)
 	}
@@ -125,6 +125,7 @@ func TestDesCommandesImpossiblesSontRefusees(t *testing.T) {
 		{"intervalle: 6", "intervalle: 0", "il faut un intervalle"},
 		{"max: 60", "max: 95", "n'aurait pas le temps"},
 		{"ouverture: 10", "ouverture: 5", "au moins 10 jours"},
+		{"avance: 2", "avance: 12", "l'avance est positive"},
 		{"prime: 20", "primes: 20", "commandes.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
@@ -161,13 +162,14 @@ func TestUneBanqueImpossibleEstRefusee(t *testing.T) {
 func TestUneBourseImpossibleEstRefusee(t *testing.T) {
 	bon := string(config.Bourse)
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
-	if err != nil || c.Bourse != (domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 90, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Emission: 20, Absorption: 75, Prime: 30,
+	if err != nil || c.Bourse != (domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 90, Demarrage: 90, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Emission: 20, Absorption: 75, Prime: 30,
 		Alertes: [2]int{20, 35}, Hasard: 100, Frais: 100, Poussee: 150}) {
 		t.Fatalf("%+v, %v", c.Bourse, err)
 	}
 	for _, x := range [][3]string{
 		{"actions: 100000", "actions: 0", "nombre d'actions"},
 		{"publication: 90", "publication: 0", "au moins un jour"},
+		{"demarrage: 90", "demarrage: -1", "un démarrage positifs ou nuls"},
 		{"fondateur: 40", "fondateur: 101", "fondateur, approche et dividende"},
 		{"emission: 20", "emission: 0", "par_jour et emission"},
 		{"absorption: 75", "absorption: 50", "absorption va de 51 à 100"},

@@ -118,6 +118,7 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"contrat","parJour":10}`, "", http.StatusNoContent},
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"importation","parJour":10}`, "", http.StatusNoContent},
 		{"/api/commande", `{"numero":1}`, "", http.StatusConflict},
+		{"/api/rythme", `{"numero":1,"vite":true}`, "", http.StatusConflict},
 		{"/api/emprunt", `{"montant":99000000,"ans":1}`, "", http.StatusConflict},
 		{"/api/emprunt", `{"montant":100000,"ans":3}`, "", http.StatusConflict},
 		{"/api/emprunt", `{"montant":100000,"ans":1}`, "", http.StatusNoContent},
@@ -269,7 +270,7 @@ func TestLaBourseSeDemandeAPart(t *testing.T) {
 		}
 		err = json.NewDecoder(reponse.Body).Decode(&lu)
 		reponse.Body.Close()
-		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (len(lu.Avenir) > 0 && lu.Avenir[0].Jour == 90) || (code == http.StatusOK) != (lu.Message == "") {
+		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (len(lu.Avenir) > 0 && lu.Avenir[0].Jour == 180) || (code == http.StatusOK) != (lu.Message == "") {
 			t.Errorf("%s : %d, %v, %+v", chemin, reponse.StatusCode, err, lu)
 		}
 	}

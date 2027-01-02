@@ -29,6 +29,9 @@ type VueCommande struct {
 	Jours  int  `json:"jours"`
 	Voulu  int  `json:"voulu"`
 	Suffit bool `json:"suffit"`
+	// Part est ce qu'elle demandera demain aux ateliers, et Vite dit que le joueur lui fait tout prendre.
+	Part int  `json:"part"`
+	Vite bool `json:"vite"`
 	// Ou mène à l'atelier, sinon au terrain où l'ouvrir, sinon au centre de la ville.
 	Ou string `json:"ou"`
 }
@@ -36,6 +39,11 @@ type VueCommande struct {
 // Accepter engage le joueur à livrer une offre.
 func (v *MondeVivant) Accepter(numero int) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Accepter(v.catalogue, m, numero) })
+}
+
+// Presser fait livrer une commande au plus vite, ou la rend à son rythme.
+func (v *MondeVivant) Presser(numero int, vite bool) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Presser(m, numero, vite) })
 }
 
 // voirCommandes donne celles du joueur, la plus pressée d'abord, puis les offres, celle qui part le plus tôt d'abord. Elles sont les mêmes vues de
@@ -62,7 +70,7 @@ func (v *MondeVivant) voirCommande(x domaine.Commande) (vue VueCommande, sienne 
 	p := v.monde.Prevoir(v.catalogue, x, joueur)
 	vue = VueCommande{Numero: x.Parue, NomVille: v.monde.Carte.Noeud(x.Ville).Nom, Produit: v.nommer(x.Produit), Quantite: x.Quantite, Montant: x.Montant,
 		Prime: x.Montant - domaine.Centimes(x.Quantite)*x.Prix, Penalite: x.Penalite, Echeance: x.Echeance, Acceptee: !x.Libre(), Livre: x.Livre,
-		ParJour: p.ParJour, Pleins: p.Pleins, Jours: p.Jours, Voulu: p.Voulu, Suffit: p.Suffit}
+		ParJour: p.ParJour, Pleins: p.Pleins, Jours: p.Jours, Voulu: p.Voulu, Suffit: p.Suffit, Part: p.Part, Vite: x.Vite}
 	if v.monde.Carte.DeuxNiveaux() {
 		vue.Ville = x.Ville
 	}

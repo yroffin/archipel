@@ -142,7 +142,8 @@ func TestUnePartDeMarcheSeCompteVilleParVille(t *testing.T) {
 func TestLesCommandesHonoreesSeComptent(t *testing.T) {
 	m := vivre(NouveauMonde(essai, viser(Objectif{But: ButCommandes, Nombre: 2, Echeance: 60}), 1), 3)
 	reserver(&m, 400)
-	m = vivre(engager(m, 300, 30), 1)
+	m = engager(m, 300, m.Jour+2)
+	m = vivre(m, 1)
 	if fait, voulu := m.Avancement(); fait != 1 || voulu != 2 || m.Issue.Jour != 0 {
 		t.Fatalf("après une commande : %d sur %d", fait, voulu)
 	}
@@ -152,14 +153,14 @@ func TestLesCommandesHonoreesSeComptent(t *testing.T) {
 	}
 	m.Commandes = nil
 	reserver(&m, 400)
-	m = engager(m, 300, 30)
+	m = engager(m, 300, m.Jour+2)
 	m.Commandes[0].Maison = "brumeval"
 	batiment(&m, "brumeval-atelier").Sortie = batiment(&m, "joueur-atelier").Sortie
 	if m = vivre(m, 1); m.Honorees != 1 || m.Commandes[0].Reglee == 0 {
 		t.Errorf("celle d'un rival compte : %d, %+v", m.Honorees, m.Commandes)
 	}
 	reserver(&m, 400)
-	if m = vivre(engager(m, 300, 60), 1); !m.Issue.Gagnee || m.Issue.Fait != 2 {
+	if m = vivre(engager(m, 300, m.Jour+2), 1); !m.Issue.Gagnee || m.Issue.Fait != 2 {
 		t.Errorf("après deux : %+v", m.Issue)
 	}
 }
