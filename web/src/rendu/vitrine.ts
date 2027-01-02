@@ -4,7 +4,7 @@ import type { VueFicheProduit } from '../api/contrat'
 import { couleur } from './couleurs'
 import { type Aspect, maquette } from './maquettes'
 import { type Boite, descendre, ecarter, seTouchent } from './placement'
-import { chaine, GRADINS, type Place, type Places } from './rangement'
+import { chaine, GRADINS, RANGS, type Place, type Places } from './rangement'
 
 /** Ce que la page prête à la vitrine. Les noms y sont déjà, avec `data-ancre` ; les quantités aussi, avec `data-lien`. */
 export interface Cadre {
@@ -19,10 +19,10 @@ export interface Cadre {
 export const cleLien = (de: string, a: string) => `${de} ${a}`
 
 const PAS = 4.4, PROFOND = 7, MARCHE = 2.2
-const ENTRE_RANGS = 5.5 // du premier rang au second, sur un gradin qui en a deux
+const ENTRE_RANGS = 5.5 // d'un rang au suivant, sur un gradin qui en a plusieurs
+const DEGAGE = 7 // en plus, derrière le premier de trois rangs : les noms du deuxième passent entre leurs maquettes
 const RAYON = 1.5, DESSUS = 0.35
 const SOMMET = 2.9 // le haut des plus grandes maquettes, au-dessus de leur gradin
-const AU_DESSUS = 2 * GRADINS.length - 1 // la rangée du fond de la vitrine : ses noms passent au-dessus d'elle, pour ne pas cacher celle de devant
 const AVANCEE = 1.3 // le premier gradin dépasse : les noms de ses produits ne cachent pas le sien
 const LARGE_MIN = 11 // de quoi écrire le nom d'un gradin qui n'a qu'un produit
 const MARGE = 4.2 // du dernier produit au bord de son gradin
@@ -51,13 +51,15 @@ export class Vitrine {
   readonly #socles = new Map<string, Mesh>()
   readonly #anneaux = new Map<string, Mesh>()
   readonly #traits: Trait[] = []
-  readonly #noms: readonly Nom[][] = GRADINS.flatMap(() => [[], []]) // rang par rang : les noms d'une même rangée s'écartent entre eux
+  readonly #noms: readonly Nom[][] = Array.from({ length: GRADINS.length * RANGS }, () => []) // rang par rang : les noms d'une même rangée s'écartent entre eux
   readonly #quantites: Quantite[] = []
   readonly #coins: Vector3[] = []
   readonly #centre = new Vector3()
   readonly #places: Places
   /** Le bord avant de chaque gradin, puis le fond du dernier. */
   readonly #bords: readonly number[]
+  /** La rangée du fond de la vitrine, si son gradin en a plusieurs : ses noms passent au-dessus d'elle, pour ne pas cacher celle de devant. */
+  readonly #auDessus: number
   #rogne = 1
   readonly #point = new Vector3()
   readonly #ecart = new Vector2()
@@ -75,6 +77,8 @@ export class Vitrine {
     this.#catalogue = catalogue
     this.#places = places
     this.#bords = bords(places)
+    const fond = dernierRang(places, GRADINS.length - 1)
+    this.#auDessus = fond ? rangee({ gradin: GRADINS.length - 1, rang: fond }) : -1
     cadre.scene.append(this.#toile)
     this.#rendu = new WebGLRenderer({ canvas: this.#toile, antialias: true, alpha: true })
     this.#rendu.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -216,13 +220,13 @@ export class Vitrine {
     this.#anneaux.set(id, anneau)
     const element = this.#texte('ancre', id)
     const rang = rangee(this.#places.get(id)!)
-    if (element) this.#noms[rang]!.push({ element, point: rang === AU_DESSUS ? new Vector3(x, y + SOMMET, z) : new Vector3(x, y, z + RAYON + 0.25), ...boite() })
+    if (element) this.#noms[rang]!.push({ element, point: rang === this.#auDessus ? new Vector3(x, y + SOMMET, z) : new Vector3(x, y, z + RAYON + 0.25), ...boite() })
   }
 
   /** Le milieu du dessous d'un socle. */
   #pied(id: string): Vector3 {
     const { x, gradin, rang } = this.#places.get(id)!
-    return new Vector3(x * PAS, gradin * MARCHE, this.#bords[gradin]! - (gradin ? 0 : AVANCEE) - PROFOND / 2 - rang * ENTRE_RANGS)
+    return new Vector3(x * PAS, gradin * MARCHE, this.#bords[gradin]! - (gradin ? 0 : AVANCEE) - PROFOND / 2 - recul(rang, dernierRang(this.#places, gradin)))
   }
 
   /** Le texte que la page a préparé pour ce produit ou pour ce lien. */
@@ -329,7 +333,7 @@ export class Vitrine {
     this.#camera.updateMatrixWorld()
     const bas = new Vector2(Infinity, Infinity), haut = new Vector2(-Infinity, -Infinity), p = new Vector2()
     const serre = l < h ? this.#rogne : 1 // sur un téléphone, les bords des gradins sortent de l'écran : les noms ont plus de place
-    const noms = this.#noms[AU_DESSUS]!.reduce((n, { element }) => Math.max(n, element.offsetHeight), 0)
+    const noms = (this.#noms[this.#auDessus] ?? []).reduce((n, { element }) => Math.max(n, element.offsetHeight), 0)
     for (const [i, { x, y, z }] of this.#coins.entries()) {
       this.#point.set(x * serre, y, z).project(this.#camera)
       p.set(this.#point.x * l / 2, -this.#point.y * h / 2 - (i < this.#coins.length - 2 ? 0 : noms))
@@ -350,7 +354,7 @@ export class Vitrine {
         mesurer(nom)
         this.#viser(nom.point)
         nom.voulu = this.#point.x
-        nom.y = this.#point.y + (rangee === this.#noms[AU_DESSUS] ? -1 : 1) * nom.haut / 2
+        nom.y = this.#point.y + (rangee === this.#noms[this.#auDessus] ? -1 : 1) * nom.haut / 2
       }
       ecarter(rangee)
     }
@@ -402,13 +406,21 @@ function deplacer({ element, x, y }: Nom | Quantite): void {
   element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`
 }
 
-/** La rangée d'un nom : deux par gradin. */
-const rangee = ({ gradin, rang }: Place) => 2 * gradin + rang
+/** La rangée d'un nom, du premier plan au fond. */
+const rangee = ({ gradin, rang }: Pick<Place, 'gradin' | 'rang'>) => RANGS * gradin + rang
+/** Le rang du fond d'un gradin : zéro s'il n'en a qu'un. */
+const dernierRang = (places: Places, gradin: number) => [...places.values()].reduce<Place['rang']>((n, p) => p.gradin === gradin && p.rang > n ? p.rang : n, 0)
 
-/** Où commence chaque gradin, du premier plan au fond. Celui qui a deux rangs est plus profond. */
+/** De combien un rang recule derrière le premier, sur un gradin dont le rang du fond est celui-là. */
+const recul = (rang: number, fond: number) => rang * ENTRE_RANGS + (rang && fond > 1 ? DEGAGE : 0)
+
+/** Où commence chaque gradin, du premier plan au fond. Celui qui a plusieurs rangs est plus profond. */
 function bords(places: Places): number[] {
-  const tous = [PROFOND / 2 + AVANCEE], deux = new Set([...places.values()].filter((p) => p.rang).map((p) => p.gradin))
-  for (const g of GRADINS.keys()) tous.push(tous[g]! - PROFOND - (g ? 0 : AVANCEE) - (deux.has(g) ? ENTRE_RANGS : 0))
+  const tous = [PROFOND / 2 + AVANCEE]
+  for (const g of GRADINS.keys()) {
+    const fond = dernierRang(places, g)
+    tous.push(tous[g]! - PROFOND - (g ? 0 : AVANCEE) - recul(fond, fond))
+  }
   return tous
 }
 

@@ -2,7 +2,7 @@
 # Un id ne change jamais : les parties enregistrées s'en servent. Un ingrédient se déclare avant ce qui l'utilise.
 #   travail         coût de production d'une unité, hors ingrédients
 #   prix_reference  ce que les clients trouvent normal
-#   besoin          unités voulues chaque jour pour 1 000 habitants
+#   besoin          unités voulues chaque jour pour 1 000 habitants. Moins de 1 pour ce qui se vend rarement : 0.03
 #   taille          la place et le travail d'une unité, 1 par défaut : un atelier coud dix fois moins de manteaux qu'il ne cuit de pains
 #   clients         ce qu'ils regardent surtout : prix ou qualite
 #   famille         où le ranger dans les écrans : alimentation, maison, habillement, loisirs ou equipement
@@ -27,6 +27,7 @@ produits:
   - { id: petrole, nom: Pétrole, travail: 1.20, taille: 4, site: Forage, rare: true }
   - { id: fer, nom: Minerai de fer, travail: 0.80, taille: 4, site: Mine, rare: true }
   - { id: lithium, nom: Lithium, travail: 5, taille: 5, site: Mine, rare: true }
+  - { id: cuivre, nom: Minerai de cuivre, travail: 1, taille: 4, site: Mine, rare: true }
 
   # Ce qui se transforme encore
   - id: drap
@@ -93,6 +94,30 @@ produits:
     recette:
       - { produit: lithium, quantite: 1 }
       - { produit: acier, quantite: 1 }
+
+  - id: cable
+    nom: Câble
+    travail: 1.50
+    taille: 4
+    recette:
+      - { produit: cuivre, quantite: 2 }
+      - { produit: plastique, quantite: 1 }
+
+  - id: moteur
+    nom: Moteur
+    travail: 5
+    taille: 8
+    recette:
+      - { produit: acier, quantite: 1 }
+      - { produit: cable, quantite: 2 }
+
+  - id: circuit
+    nom: Circuit
+    travail: 4.40
+    taille: 4
+    recette:
+      - { produit: cable, quantite: 1 }
+      - { produit: verre, quantite: 1 }
 
   # Ce qui se vend
   - id: pain
@@ -272,3 +297,63 @@ produits:
     besoin: 1
     clients: qualite
     famille: maison
+  - id: radio
+    nom: Radio
+    travail: 7
+    taille: 8
+    recette:
+      - { produit: circuit, quantite: 1 }
+      - { produit: plastique, quantite: 1 }
+    prix_reference: 56
+    besoin: 1
+    clients: prix
+    famille: loisirs
+  - id: telephone
+    nom: Téléphone
+    travail: 9.90
+    taille: 8
+    recette:
+      - { produit: circuit, quantite: 2 }
+      - { produit: batterie, quantite: 1 }
+      - { produit: verre, quantite: 1 }
+    prix_reference: 130
+    besoin: 0.5
+    clients: qualite
+    famille: equipement
+  - id: frigo
+    nom: Réfrigérateur
+    travail: 18.20
+    taille: 20
+    recette:
+      - { produit: acier, quantite: 4 }
+      - { produit: moteur, quantite: 1 }
+      - { produit: gaz, quantite: 2 }
+    prix_reference: 130
+    besoin: 0.4
+    clients: prix
+    famille: maison
+  - id: velo
+    nom: Vélo électrique
+    travail: 16
+    taille: 16
+    recette:
+      - { produit: acier, quantite: 2 }
+      - { produit: moteur, quantite: 1 }
+      - { produit: batterie, quantite: 1 }
+    prix_reference: 140
+    besoin: 0.4
+    clients: prix
+    famille: loisirs
+  - id: voiture
+    nom: Voiture électrique
+    travail: 209
+    taille: 200
+    recette:
+      - { produit: acier, quantite: 12 }
+      - { produit: moteur, quantite: 2 }
+      - { produit: batterie, quantite: 10 }
+      - { produit: circuit, quantite: 5 }
+    prix_reference: 1500
+    besoin: 0.03
+    clients: qualite
+    famille: equipement

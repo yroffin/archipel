@@ -384,7 +384,8 @@ func TestPersonneNeFaitFailliteEnUnAnSurLaFrance(t *testing.T) {
 	}
 }
 
-// Dès le premier jour, chacun des dix-sept produits est vendu par au moins un rival, et une chaîne complète le fabrique.
+// Dès la première semaine, chacun des vingt-deux produits est vendu par au moins un rival, et une chaîne complète le fabrique. Une voiture ne se vend pas
+// tous les jours.
 func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
@@ -395,17 +396,20 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 			continue
 		}
 		vendus := map[string]int{}
-		m := domaine.Journee(c, domaine.Journee(c, domaine.NouveauMonde(c, l.Carte, 1)))
-		for _, a := range m.Maisons {
-			for _, b := range a.Batiments {
-				for _, r := range b.Rayons {
-					if !a.Joueur && r.Fait > 0 {
-						vendus[r.Produit]++
+		m := domaine.NouveauMonde(c, l.Carte, 1)
+		for range 7 {
+			m = domaine.Journee(c, m)
+			for _, a := range m.Maisons {
+				for _, b := range a.Batiments {
+					for _, r := range b.Rayons {
+						if !a.Joueur && r.Fait > 0 {
+							vendus[r.Produit]++
+						}
 					}
 				}
 			}
 		}
-		if len(vendus) != 17 {
+		if len(vendus) != 22 {
 			t.Errorf("%d produits vendus", len(vendus))
 		}
 		for _, p := range c.Produits {

@@ -480,6 +480,131 @@ const maquettes: Readonly<Record<string, (e: Etabli) => void>> = {
     tete.rotation.z = 0.45
     e.groupe.add(tete)
   },
+  cuivre(e) {
+    e.repeter(new IcosahedronGeometry(0.34, 0), 'roche', suite(16).map((i) => {
+      const loin = Math.sqrt(i / 16) * 0.9, angle = i * OR
+      return place(new Vector3(Math.cos(angle) * loin, 0.18 + (1 - loin) * 0.55, Math.sin(angle) * loin), new Vector3(Math.cos(i * 2.1), 1, Math.sin(i * 1.3)), 0.85 + (i % 3) * 0.15)
+    }), 'facettes')
+    e.repeter(new IcosahedronGeometry(0.2, 0), 'cuivre', suite(13).map((i) => {
+      const loin = 0.35 + (i % 4) * 0.19, angle = i * OR + 1
+      return place(new Vector3(Math.cos(angle) * loin, 0.36 + (1 - loin) * 0.75, Math.sin(angle) * loin), new Vector3(Math.sin(i), 1, Math.cos(i * 3)))
+    }), 'brillant')
+    for (const [x, y, z, r, tour] of [[0, 1.15, 0, 0.4, 0.3], [0.2, 1.55, 0.05, 0.28, 1.1], [-0.22, 1.5, -0.08, 0.24, 2]] as const) e.poser(new IcosahedronGeometry(r, 0), 'cuivre', [x, y, z], 'brillant').rotation.set(tour, tour * 2, 0.3)
+  },
+  cable(e) {
+    const axe = new Group()
+    for (const y of [-0.55, 0.55]) axe.add(e.rouleau(0.95, 0.12, 'facade', [0, y, 0]), e.rouleau(0.2, 0.16, 'bois', [0, y, 0]))
+    axe.add(e.rouleau(0.5, 1, 'bois', [0, 0, 0]))
+    axe.add(e.repeter(new TorusGeometry(0.66, 0.065, 8, 32).rotateX(Math.PI / 2), 'petrole', suite(8).map((i) => place(new Vector3(0, -0.44 + i * 0.125, 0))), 'brillant'))
+    axe.position.set(-0.1, 0.95, -0.1)
+    axe.rotation.set(Math.PI / 2, 0, 0.35)
+    e.groupe.add(axe)
+    e.fil([[-0.55, 0.5, 0.45], [-0.4, 0.08, 0.8], [0.1, 0.07, 1.05], [0.6, 0.07, 0.85], [0.85, 0.3, 0.7]], 0.065, 'petrole', 'brillant')
+    for (const [x, z] of [[0.95, 0.62], [1.05, 0.72], [0.9, 0.78]] as const) e.fil([[0.83, 0.28, 0.7], [(0.83 + x) / 2, 0.42, (0.7 + z) / 2], [x, 0.62, z]], 0.03, 'cuivre', 'brillant')
+  },
+  moteur(e) {
+    e.bloc([1.5, 0.14, 1.1], 'ardoise', [-0.1, 0.07, 0], 0.04)
+    for (const x of [-0.55, 0.35]) e.bloc([0.2, 0.3, 0.9], 'ardoise', [x, 0.26, 0], 0.03)
+    const corps = new Group()
+    corps.add(e.rouleau(0.62, 1.15, 'gaz', [0, 0, 0], 'brillant'), e.rouleau(0.66, 0.12, 'acier', [0, 0.6, 0], 'brillant'), e.rouleau(0.66, 0.12, 'acier', [0, -0.6, 0], 'brillant'))
+    corps.add(e.rouleau(0.42, 0.18, 'cuivre', [0, -0.72, 0], 'brillant'), e.rouleau(0.12, 0.6, 'metal', [0, -0.9, 0], 'brillant'))
+    corps.add(e.repeter(new RoundedBoxGeometry(0.06, 1, 0.14, 1, 0.02), 'gaz', suite(14).map((i) => new Matrix4().makeRotationY(i * Math.PI / 7).multiply(new Matrix4().makeTranslation(0, 0, 0.64)))))
+    corps.position.set(-0.1, 0.98, 0)
+    corps.rotation.z = Math.PI / 2
+    e.groupe.add(corps)
+    e.bloc([0.5, 0.26, 0.5], 'ardoise', [-0.15, 1.72, 0], 0.04)
+    for (const z of [-0.13, 0.13]) e.fil([[-0.15, 1.83, z], [-0.35, 2.05, z], [-0.75, 1.95, z * 2]], 0.04, z < 0 ? 'ficelle' : 'cuivre', 'brillant')
+  },
+  circuit(e) {
+    const carte = new Group()
+    carte.add(e.bloc([1.9, 0.08, 1.5], 'bouteille', [0, 0, 0], 0.03, 'brillant'))
+    carte.add(e.bloc([0.56, 0.14, 0.56], 'petrole', [0, 0.1, 0], 0.03), e.bloc([0.24, 0.03, 0.24], 'metal', [0, 0.18, 0], 0.01, 'brillant'))
+    for (const [x, z, l, p] of [[-0.62, -0.45, 0.4, 0.22], [0.62, 0.42, 0.42, 0.24], [0.6, -0.48, 0.24, 0.3]] as const) carte.add(e.bloc([l, 0.12, p], 'petrole', [x, 0.09, z], 0.02))
+    for (const [x, z, nom] of [[-0.72, 0.15, 'etoffe'], [-0.45, 0.45, 'etoffe'], [0.3, -0.52, 'epi']] as const) carte.add(e.rouleau(0.11, 0.3, nom, [x, 0.18, z], 'brillant'))
+    for (const c of [-1, 1]) for (const k of suite(3)) {
+      const z = (k - 1) * 0.17
+      carte.add(e.fil([[c * 0.3, 0.05, z], [c * 0.5, 0.05, z], [c * 0.62, 0.05, z * 1.8], [c * 0.9, 0.05, z * 1.8]], 0.022, 'cuivre', 'brillant'))
+    }
+    carte.add(e.repeter(new RoundedBoxGeometry(0.09, 0.1, 0.16, 1, 0.01), 'epi', suite(11).map((i) => place(new Vector3(-0.75 + i * 0.15, 0, 0.72))), 'brillant'))
+    carte.position.set(0, 0.98, 0)
+    carte.rotation.x = 0.95
+    e.groupe.add(carte)
+    e.bloc([1.5, 0.16, 0.7], 'bois', [0, 0.08, 0.25], 0.05)
+    for (const x of [-0.6, 0.6]) e.bloc([0.12, 0.95, 0.12], 'bois', [x, 0.55, -0.2], 0.03).rotation.x = -0.3
+  },
+  radio(e) {
+    for (const x of [-0.7, 0.7]) e.rouleau(0.08, 0.14, 'porte', [x, 0.07, 0])
+    e.bloc([2, 1.2, 0.75], 'etoffe-rouge', [0, 0.74, 0], 0.18, 'brillant')
+    e.bloc([1.8, 1, 0.04], 'creme', [0, 0.74, 0.37], 0.02)
+    e.rouleau(0.38, 0.06, 'ardoise', [-0.42, 0.74, 0.4]).rotation.x = Math.PI / 2
+    for (const r of [0.14, 0.26, 0.38]) e.anneau(r, 0.025, 'metal', [-0.42, 0.74, 0.44], 'brillant')
+    e.bloc([0.72, 0.26, 0.04], 'vitre', [0.42, 1, 0.39], 0.02, 'brillant')
+    e.bloc([0.03, 0.24, 0.03], 'ficelle', [0.5, 1, 0.42], 0.01)
+    for (const x of [0.22, 0.62]) e.rouleau(0.13, 0.14, 'epi', [x, 0.56, 0.43], 'brillant').rotation.x = Math.PI / 2
+    e.fil([[-0.6, 1.3, 0], [-0.5, 1.62, 0], [0.5, 1.62, 0], [0.6, 1.3, 0]], 0.055, 'porte')
+    e.fil([[0.8, 1.25, -0.2], [0.95, 1.75, -0.2], [1.1, 2.25, -0.2]], 0.025, 'metal', 'brillant')
+    e.boule(0.055, 'metal', [1.1, 2.27, -0.2], 'brillant')
+  },
+  telephone(e) {
+    e.bloc([1.2, 0.18, 0.8], 'bois', [0, 0.09, 0.05], 0.06)
+    const tel = new Group()
+    tel.add(e.bloc([1, 1.85, 0.16], 'petrole', [0, 0, 0], 0.07, 'brillant'), e.bloc([0.86, 1.55, 0.03], 'etoffe', [0, 0.02, 0.08], 0.015, 'brillant'))
+    for (const i of suite(12)) tel.add(e.bloc([0.18, 0.18, 0.03], (['epi', 'fruit', 'vigne', 'creme', 'carotte'] as const)[i % 5]!, [-0.26 + (i % 3) * 0.26, 0.5 - Math.floor(i / 3) * 0.28, 0.105], 0.01))
+    tel.add(e.bloc([0.26, 0.04, 0.02], 'metal', [0, 0.86, 0.085], 0.008), e.rouleau(0.05, 0.03, 'metal', [0, -0.84, 0.085], 'brillant'))
+    tel.position.set(0, 1.08, 0)
+    tel.rotation.x = -0.18
+    e.groupe.add(tel)
+  },
+  frigo(e) {
+    for (const x of [-0.5, 0.5]) for (const z of [-0.35, 0.35]) e.rouleau(0.07, 0.12, 'ardoise', [x, 0.06, z])
+    e.bloc([1.3, 2.1, 1], 'faience', [0, 1.14, 0], 0.16, 'brillant')
+    e.bloc([1.22, 1.25, 0.12], 'creme', [0, 0.78, 0.52], 0.05, 'brillant')
+    e.bloc([1.22, 0.62, 0.12], 'creme', [0, 1.78, 0.52], 0.05, 'brillant')
+    for (const [y, h] of [[1.05, 0.5], [1.7, 0.34]] as const) e.bloc([0.07, h, 0.09], 'metal', [-0.47, y, 0.62], 0.03, 'brillant')
+    e.bloc([0.24, 0.3, 0.02], 'epi', [0.2, 1, 0.59], 0.005).rotation.z = 0.08
+    e.boule(0.06, 'fruit', [0.2, 1.16, 0.61], 'brillant')
+  },
+  velo(e) {
+    const arriere = [-0.72, 0.5, 0] as const, avant = [0.76, 0.5, 0] as const, pedales = [-0.08, 0.5, 0] as const, selle = [-0.28, 1.25, 0] as const, guidon = [0.52, 1.32, 0] as const
+    for (const [x, y, z] of [arriere, avant]) {
+      e.anneau(0.45, 0.06, 'petrole', [x, y, z])
+      e.anneau(0.385, 0.025, 'metal', [x, y, z], 'brillant')
+      e.rouleau(0.07, 0.16, 'metal', [x, y, z], 'brillant').rotation.x = Math.PI / 2
+      e.repeter(new CylinderGeometry(0.01, 0.01, 0.78, 4), 'metal', suite(6).map((i) => place(new Vector3(x, y, z), new Vector3(Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6), 0))))
+    }
+    for (const [de, vers] of [[arriere, pedales], [arriere, selle], [pedales, selle], [pedales, guidon], [selle, guidon], [guidon, avant]] as const) {
+      const a = new Vector3(...de), b = new Vector3(...vers)
+      const tube = e.rouleau(0.05, a.distanceTo(b), 'gaz', [0, 0, 0], 'brillant')
+      tube.position.copy(a).lerp(b, 0.5)
+      tube.quaternion.setFromUnitVectors(HAUT, b.sub(a).normalize())
+    }
+    e.bloc([0.16, 0.5, 0.18], 'ardoise', [-0.2, 0.9, 0], 0.04).rotation.z = 0.26 // sa batterie, le long du tube de selle
+    e.bloc([0.05, 0.2, 0.19], 'epi', [-0.27, 0.92, 0], 0.01).rotation.z = 0.26
+    e.rouleau(0.15, 0.2, 'metal', [...pedales], 'brillant').rotation.x = Math.PI / 2
+    for (const c of [-1, 1]) e.bloc([0.24, 0.05, 0.14], 'ardoise', [pedales[0] + c * 0.16, 0.5 + c * 0.14, c * 0.2], 0.02)
+    e.rouleau(0.04, 0.2, 'metal', [-0.3, 1.34, 0], 'brillant')
+    e.bloc([0.44, 0.1, 0.24], 'cuir', [-0.3, 1.46, 0], 0.05)
+    e.rouleau(0.04, 0.26, 'metal', [0.5, 1.42, 0], 'brillant')
+    e.fil([[0.3, 1.58, -0.42], [0.46, 1.56, -0.25], [0.5, 1.54, 0], [0.46, 1.56, 0.25], [0.3, 1.58, 0.42]], 0.045, 'metal', 'brillant')
+    for (const z of [-0.42, 0.42]) e.boule(0.07, 'cuir', [0.3, 1.58, z])
+  },
+  voiture(e) {
+    const bas = new Shape().moveTo(-1.15, 0.3).lineTo(1.15, 0.3).quadraticCurveTo(1.24, 0.5, 1.15, 0.72).quadraticCurveTo(0.9, 0.86, 0.6, 0.88).lineTo(-1.05, 0.92).quadraticCurveTo(-1.24, 0.7, -1.15, 0.3)
+    e.decouper(bas, 0.95, 'vigne', [0, 0, 0], 0.06)
+    e.decouper(forme([-0.85, 0.9], [0.55, 0.9], [0.18, 1.36], [-0.6, 1.36]), 0.78, 'vitre', [0, 0, 0], 0.04)
+    e.bloc([0.92, 0.1, 0.9], 'vigne', [-0.21, 1.42, 0], 0.05, 'brillant')
+    for (const z of [-0.44, 0.44]) e.bloc([0.09, 0.5, 0.06], 'vigne', [-0.2, 1.14, z], 0.02)
+    for (const x of [-0.66, 0.68]) for (const c of [-1, 1]) {
+      e.rouleau(0.3, 0.2, 'petrole', [x, 0.3, c * 0.5]).rotation.x = Math.PI / 2
+      e.rouleau(0.16, 0.22, 'metal', [x, 0.3, c * 0.5], 'brillant').rotation.x = Math.PI / 2
+    }
+    for (const z of [-0.34, 0.34]) {
+      e.boule(0.1, 'creme', [1.2, 0.62, z], 'brillant')
+      e.boule(0.08, 'fruit', [-1.2, 0.68, z], 'brillant')
+    }
+    e.fil([[-0.95, 0.72, 0.53], [-1.05, 0.5, 0.85], [-0.6, 0.06, 1.05], [0.1, 0.06, 0.98]], 0.04, 'ardoise') // sa prise
+    e.bloc([0.24, 0.12, 0.14], 'epi', [0.2, 0.07, 0.97], 0.03)
+  },
 }
 
 /** Ce qui remplace un produit que l'on ne sait pas encore modeler. */

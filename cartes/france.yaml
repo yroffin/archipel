@@ -8,8 +8,8 @@ echelle: 8
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 12000 }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: 800000 }
-  - { id: vantour, nom: Comptoir Vantour, tresorerie: 812000 }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: 812000 }
+  - { id: vantour, nom: Comptoir Vantour, tresorerie: 832000 }
 
 noeuds:
   # Paris, 2103778 habitants en réalité
@@ -339,35 +339,39 @@ noeuds:
   - { id: strasbourg, genre: ville, nom: "Strasbourg", habitants: 88000, position: [50.4, -28.8], recoltes: { raisin: 20 } }
   - { id: strasbourg-ble-1, ville: strasbourg, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 4, position: [0.0, 22.9] }
   - { id: strasbourg-pain-1, ville: strasbourg, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 4, position: [0.0, 15.9] }
-  - { id: strasbourg-boutique-1, ville: strasbourg, genre: boutique, nom: Boutique du Marché, produits: [pain, lampe, manteau], maison: vantour, position: [0.0, 8.9] }
+  - { id: strasbourg-boutique-1, ville: strasbourg, genre: boutique, nom: Boutique du Marché, produits: [pain, velo, voiture], maison: vantour, position: [0.0, 8.9] }
   - { id: strasbourg-ble-2, ville: strasbourg, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 4, position: [-13.5, 18.5] }
   - { id: strasbourg-pain-2, ville: strasbourg, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 4, position: [-9.3, 12.9] }
   - { id: strasbourg-boutique-2, ville: strasbourg, genre: boutique, nom: Boutique de la Gare, produits: [pain, lampe, manteau], maison: brumeval, position: [-5.2, 7.2] }
-  - { id: strasbourg-batterie-3, ville: strasbourg, genre: atelier, nom: Usine de batteries des Halles, produit: batterie, maison: vantour, position: [-20.9, 9.8] }
-  - { id: strasbourg-verre-3, ville: strasbourg, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: vantour, position: [-22.7, 4.3] }
-  - { id: strasbourg-acier-3, ville: strasbourg, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: vantour, position: [-27.5, 12.0] }
-  - { id: strasbourg-sable-3, ville: strasbourg, genre: extraction, nom: Carrière des Halles, produit: sable, maison: vantour, position: [-29.3, 6.5] }
-  - { id: strasbourg-fer-3, ville: strasbourg, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: vantour, position: [-34.2, 14.2] }
-  - { id: strasbourg-gaz-3, ville: strasbourg, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, position: [-36.0, 8.6] }
-  - { id: strasbourg-lithium-3, ville: strasbourg, genre: extraction, nom: Mine de lithium des Halles, produit: lithium, maison: vantour, position: [-41.8, 13.6] }
-  - { id: strasbourg-lampe-3, ville: strasbourg, genre: atelier, nom: Fabrique de lampes des Halles, produit: lampe, maison: vantour, position: [-15.1, 4.9] }
-  - { id: strasbourg-boutique-3, ville: strasbourg, genre: boutique, nom: Boutique des Halles, produits: [pain, lampe, manteau], maison: vantour, position: [-8.5, 2.8] }
-  - { id: strasbourg-batterie-4, ville: strasbourg, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: brumeval, position: [-22.7, -4.3] }
-  - { id: strasbourg-verre-4, ville: strasbourg, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: brumeval, position: [-20.9, -9.8] }
-  - { id: strasbourg-acier-4, ville: strasbourg, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: brumeval, position: [-29.3, -6.5] }
-  - { id: strasbourg-sable-4, ville: strasbourg, genre: extraction, nom: Carrière du Pont, produit: sable, maison: brumeval, position: [-27.5, -12.0] }
-  - { id: strasbourg-fer-4, ville: strasbourg, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: brumeval, position: [-36.0, -8.6] }
-  - { id: strasbourg-gaz-4, ville: strasbourg, genre: extraction, nom: Puits du Pont, produit: gaz, maison: brumeval, position: [-34.2, -14.2] }
-  - { id: strasbourg-lithium-4, ville: strasbourg, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: brumeval, position: [-41.8, -13.6] }
-  - { id: strasbourg-lampe-4, ville: strasbourg, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: brumeval, position: [-15.1, -4.9] }
+  - { id: strasbourg-moteur-3, ville: strasbourg, genre: atelier, nom: Usine de moteurs des Halles, produit: moteur, maison: vantour, niveau: 2, position: [-20.9, 9.8] }
+  - { id: strasbourg-batterie-3, ville: strasbourg, genre: atelier, nom: Usine de batteries des Halles, produit: batterie, maison: vantour, niveau: 2, position: [-22.7, 4.3] }
+  - { id: strasbourg-cable-3, ville: strasbourg, genre: atelier, nom: Câblerie des Halles, produit: cable, maison: vantour, niveau: 2, position: [-27.5, 12.0] }
+  - { id: strasbourg-acier-3, ville: strasbourg, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: vantour, niveau: 2, position: [-29.3, 6.5] }
+  - { id: strasbourg-plastique-3, ville: strasbourg, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: vantour, niveau: 2, position: [-34.2, 14.2] }
+  - { id: strasbourg-fer-3, ville: strasbourg, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: vantour, niveau: 2, position: [-36.0, 8.6] }
+  - { id: strasbourg-cuivre-3, ville: strasbourg, genre: extraction, nom: Mine de cuivre des Halles, produit: cuivre, maison: vantour, niveau: 2, position: [-40.9, 16.3] }
+  - { id: strasbourg-petrole-3, ville: strasbourg, genre: extraction, nom: Forage des Halles, produit: petrole, maison: vantour, niveau: 2, position: [-42.6, 10.8] }
+  - { id: strasbourg-gaz-3, ville: strasbourg, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, niveau: 2, position: [-47.5, 18.5] }
+  - { id: strasbourg-lithium-3, ville: strasbourg, genre: extraction, nom: Mine de lithium des Halles, produit: lithium, maison: vantour, niveau: 2, position: [-49.3, 13.0] }
+  - { id: strasbourg-velo-3, ville: strasbourg, genre: atelier, nom: Fabrique de vélos des Halles, produit: velo, maison: vantour, niveau: 2, position: [-15.1, 4.9] }
+  - { id: strasbourg-boutique-3, ville: strasbourg, genre: boutique, nom: Boutique des Halles, produits: [pain, velo, voiture], maison: vantour, position: [-8.5, 2.8] }
+  - { id: strasbourg-batterie-4, ville: strasbourg, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: brumeval, niveau: 2, position: [-22.7, -4.3] }
+  - { id: strasbourg-verre-4, ville: strasbourg, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: brumeval, niveau: 2, position: [-20.9, -9.8] }
+  - { id: strasbourg-acier-4, ville: strasbourg, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: brumeval, niveau: 2, position: [-29.3, -6.5] }
+  - { id: strasbourg-sable-4, ville: strasbourg, genre: extraction, nom: Carrière du Pont, produit: sable, maison: brumeval, niveau: 2, position: [-27.5, -12.0] }
+  - { id: strasbourg-fer-4, ville: strasbourg, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: brumeval, niveau: 2, position: [-36.0, -8.6] }
+  - { id: strasbourg-gaz-4, ville: strasbourg, genre: extraction, nom: Puits du Pont, produit: gaz, maison: brumeval, niveau: 2, position: [-34.2, -14.2] }
+  - { id: strasbourg-lithium-4, ville: strasbourg, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: brumeval, niveau: 2, position: [-41.8, -13.6] }
+  - { id: strasbourg-lampe-4, ville: strasbourg, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: brumeval, niveau: 2, position: [-15.1, -4.9] }
   - { id: strasbourg-boutique-4, ville: strasbourg, genre: boutique, nom: Boutique du Pont, produits: [pain, lampe, manteau], maison: brumeval, position: [-8.5, -2.7] }
-  - { id: strasbourg-laine-5, ville: strasbourg, genre: ferme, nom: Bergerie du Parc, produit: laine, maison: vantour, position: [-15.8, -16.8] }
-  - { id: strasbourg-drap-5, ville: strasbourg, genre: atelier, nom: Filature du Parc, produit: drap, maison: vantour, position: [-11.1, -20.2] }
-  - { id: strasbourg-manteau-5, ville: strasbourg, genre: atelier, nom: Confection du Parc, produit: manteau, maison: vantour, position: [-9.3, -12.9] }
-  - { id: strasbourg-boutique-5, ville: strasbourg, genre: boutique, nom: Boutique du Parc, produits: [pain, lampe, manteau], maison: vantour, position: [-5.2, -7.2] }
-  - { id: strasbourg-laine-6, ville: strasbourg, genre: ferme, nom: Bergerie du Théâtre, produit: laine, maison: brumeval, position: [-2.9, -22.9] }
-  - { id: strasbourg-drap-6, ville: strasbourg, genre: atelier, nom: Filature du Théâtre, produit: drap, maison: brumeval, position: [2.9, -22.9] }
-  - { id: strasbourg-manteau-6, ville: strasbourg, genre: atelier, nom: Confection du Théâtre, produit: manteau, maison: brumeval, position: [0.0, -15.9] }
+  - { id: strasbourg-circuit-5, ville: strasbourg, genre: atelier, nom: Usine de circuits du Parc, produit: circuit, maison: vantour, niveau: 2, position: [-13.5, -18.5] }
+  - { id: strasbourg-verre-5, ville: strasbourg, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: vantour, niveau: 2, position: [-17.6, -24.2] }
+  - { id: strasbourg-sable-5, ville: strasbourg, genre: extraction, nom: Carrière du Parc, produit: sable, maison: vantour, niveau: 2, position: [-21.7, -29.9] }
+  - { id: strasbourg-voiture-5, ville: strasbourg, genre: atelier, nom: Usine de voitures du Parc, produit: voiture, maison: vantour, niveau: 2, position: [-9.3, -12.9] }
+  - { id: strasbourg-boutique-5, ville: strasbourg, genre: boutique, nom: Boutique du Parc, produits: [pain, velo, voiture], maison: vantour, position: [-5.2, -7.2] }
+  - { id: strasbourg-laine-6, ville: strasbourg, genre: ferme, nom: Bergerie du Théâtre, produit: laine, maison: brumeval, niveau: 2, position: [-2.9, -22.9] }
+  - { id: strasbourg-drap-6, ville: strasbourg, genre: atelier, nom: Filature du Théâtre, produit: drap, maison: brumeval, niveau: 2, position: [2.9, -22.9] }
+  - { id: strasbourg-manteau-6, ville: strasbourg, genre: atelier, nom: Confection du Théâtre, produit: manteau, maison: brumeval, niveau: 2, position: [0.0, -15.9] }
   - { id: strasbourg-boutique-6, ville: strasbourg, genre: boutique, nom: Boutique du Théâtre, produits: [pain, lampe, manteau], maison: brumeval, position: [0.0, -8.9] }
   - { id: strasbourg-legume-7, ville: strasbourg, genre: ferme, nom: Potager des Remparts, produit: legume, a_vendre: 1800, position: [11.1, -20.2] }
   - { id: strasbourg-lait-7, ville: strasbourg, genre: ferme, nom: Étable des Remparts, produit: lait, a_vendre: 1800, position: [15.8, -16.8] }
@@ -390,6 +394,8 @@ noeuds:
   - { id: strasbourg-gisement-2, ville: strasbourg, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
   - { id: strasbourg-gisement-3, ville: strasbourg, genre: extraction, nom: Mine de lithium de la Lande, produit: lithium, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
   - { id: strasbourg-gisement-4, ville: strasbourg, genre: extraction, nom: Mine de fer du Ravin, produit: fer, a_vendre: 3200, gisement: 140000, position: [21.4, -15.5] }
+  - { id: strasbourg-gisement-5, ville: strasbourg, genre: extraction, nom: Forage de la Crête, produit: petrole, a_vendre: 3200, gisement: 120000, position: [8.2, -25.1] }
+  - { id: strasbourg-gisement-6, ville: strasbourg, genre: extraction, nom: Mine de cuivre de la Combe, produit: cuivre, a_vendre: 3200, gisement: 60000, position: [-8.2, -25.1] }
 
   # Bordeaux, 267991 habitants en réalité
   - { id: bordeaux, genre: ville, nom: "Bordeaux", habitants: 84000, position: [-29.5, 22.8], recoltes: { raisin: 40 } }
@@ -585,24 +591,30 @@ noeuds:
   - { id: le-havre, genre: ville, nom: "Le Havre", habitants: 66000, position: [-22.7, -41.7] }
   - { id: le-havre-ble-1, ville: le-havre, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: le-havre-pain-1, ville: le-havre, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
-  - { id: le-havre-boutique-1, ville: le-havre, genre: boutique, nom: Boutique du Marché, produits: [pain, jouet, fauteuil], maison: brumeval, position: [0.0, 8.9] }
+  - { id: le-havre-boutique-1, ville: le-havre, genre: boutique, nom: Boutique du Marché, produits: [pain, radio, fauteuil], maison: brumeval, position: [0.0, 8.9] }
   - { id: le-havre-ble-2, ville: le-havre, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 3, position: [-13.5, 18.5] }
   - { id: le-havre-pain-2, ville: le-havre, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 3, position: [-9.3, 12.9] }
   - { id: le-havre-boutique-2, ville: le-havre, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, fauteuil], maison: vantour, position: [-5.2, 7.2] }
-  - { id: le-havre-plastique-3, ville: le-havre, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: brumeval, position: [-21.8, 7.1] }
-  - { id: le-havre-petrole-3, ville: le-havre, genre: extraction, nom: Forage des Halles, produit: petrole, maison: brumeval, position: [-28.4, 9.2] }
-  - { id: le-havre-jouet-3, ville: le-havre, genre: atelier, nom: Fabrique de jouets des Halles, produit: jouet, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: le-havre-boutique-3, ville: le-havre, genre: boutique, nom: Boutique des Halles, produits: [pain, jouet, fauteuil], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: le-havre-plastique-4, ville: le-havre, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: vantour, position: [-21.8, -7.1] }
-  - { id: le-havre-petrole-4, ville: le-havre, genre: extraction, nom: Forage du Pont, produit: petrole, maison: vantour, position: [-28.4, -9.2] }
-  - { id: le-havre-jouet-4, ville: le-havre, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: vantour, position: [-15.1, -4.9] }
+  - { id: le-havre-circuit-3, ville: le-havre, genre: atelier, nom: Usine de circuits des Halles, produit: circuit, maison: brumeval, niveau: 2, position: [-20.9, 9.8] }
+  - { id: le-havre-plastique-3, ville: le-havre, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: brumeval, niveau: 2, position: [-22.7, 4.3] }
+  - { id: le-havre-cable-3, ville: le-havre, genre: atelier, nom: Câblerie des Halles, produit: cable, maison: brumeval, niveau: 2, position: [-27.5, 12.0] }
+  - { id: le-havre-verre-3, ville: le-havre, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: brumeval, niveau: 2, position: [-29.3, 6.5] }
+  - { id: le-havre-cuivre-3, ville: le-havre, genre: extraction, nom: Mine de cuivre des Halles, produit: cuivre, maison: brumeval, niveau: 2, position: [-34.2, 14.2] }
+  - { id: le-havre-petrole-3, ville: le-havre, genre: extraction, nom: Forage des Halles, produit: petrole, maison: brumeval, niveau: 2, position: [-36.0, 8.6] }
+  - { id: le-havre-sable-3, ville: le-havre, genre: extraction, nom: Carrière des Halles, produit: sable, maison: brumeval, niveau: 2, position: [-40.9, 16.3] }
+  - { id: le-havre-gaz-3, ville: le-havre, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, niveau: 2, position: [-42.6, 10.8] }
+  - { id: le-havre-radio-3, ville: le-havre, genre: atelier, nom: Fabrique de radios des Halles, produit: radio, maison: brumeval, niveau: 2, position: [-15.1, 4.9] }
+  - { id: le-havre-boutique-3, ville: le-havre, genre: boutique, nom: Boutique des Halles, produits: [pain, radio, fauteuil], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: le-havre-plastique-4, ville: le-havre, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: vantour, niveau: 2, position: [-21.8, -7.1] }
+  - { id: le-havre-petrole-4, ville: le-havre, genre: extraction, nom: Forage du Pont, produit: petrole, maison: vantour, niveau: 2, position: [-28.4, -9.2] }
+  - { id: le-havre-jouet-4, ville: le-havre, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: vantour, niveau: 2, position: [-15.1, -4.9] }
   - { id: le-havre-boutique-4, ville: le-havre, genre: boutique, nom: Boutique du Pont, produits: [pain, jouet, fauteuil], maison: vantour, position: [-8.5, -2.7] }
   - { id: le-havre-planche-5, ville: le-havre, genre: atelier, nom: Scierie du Parc, produit: planche, maison: brumeval, position: [-15.8, -16.8] }
   - { id: le-havre-cuir-5, ville: le-havre, genre: atelier, nom: Tannerie du Parc, produit: cuir, maison: brumeval, position: [-11.1, -20.2] }
   - { id: le-havre-bois-5, ville: le-havre, genre: ferme, nom: Forêt du Parc, produit: bois, maison: brumeval, position: [-19.9, -22.5] }
   - { id: le-havre-peau-5, ville: le-havre, genre: ferme, nom: Élevage du Parc, produit: peau, maison: brumeval, position: [-15.2, -25.9] }
   - { id: le-havre-fauteuil-5, ville: le-havre, genre: atelier, nom: Sellerie du Parc, produit: fauteuil, maison: brumeval, position: [-9.3, -12.9] }
-  - { id: le-havre-boutique-5, ville: le-havre, genre: boutique, nom: Boutique du Parc, produits: [pain, jouet, fauteuil], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: le-havre-boutique-5, ville: le-havre, genre: boutique, nom: Boutique du Parc, produits: [pain, radio, fauteuil], maison: brumeval, position: [-5.2, -7.2] }
   - { id: le-havre-planche-6, ville: le-havre, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, position: [-2.9, -22.9] }
   - { id: le-havre-cuir-6, ville: le-havre, genre: atelier, nom: Tannerie du Théâtre, produit: cuir, maison: vantour, position: [2.9, -22.9] }
   - { id: le-havre-bois-6, ville: le-havre, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, position: [-2.9, -29.9] }
@@ -621,11 +633,13 @@ noeuds:
   - { id: le-havre-boutique-9, ville: le-havre, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: le-havre-libre-1, ville: le-havre, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: le-havre-libre-2, ville: le-havre, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: le-havre-libre-3, ville: le-havre, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
-  - { id: le-havre-libre-4, ville: le-havre, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
+  - { id: le-havre-libre-3, ville: le-havre, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: le-havre-libre-4, ville: le-havre, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
+  - { id: le-havre-libre-5, ville: le-havre, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
   - { id: le-havre-gisement-1, ville: le-havre, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
   - { id: le-havre-gisement-2, ville: le-havre, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
   - { id: le-havre-gisement-3, ville: le-havre, genre: extraction, nom: Forage de la Lande, produit: petrole, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
+  - { id: le-havre-gisement-4, ville: le-havre, genre: extraction, nom: Mine de cuivre du Ravin, produit: cuivre, a_vendre: 3200, gisement: 140000, position: [21.4, -15.5] }
 
   # Dijon, 161830 habitants en réalité
   - { id: dijon, genre: ville, nom: "Dijon", habitants: 65000, position: [24.3, -11.6], recoltes: { raisin: 30 } }
@@ -867,35 +881,39 @@ noeuds:
   - { id: brest, genre: ville, nom: "Brest", habitants: 61000, position: [-67.0, -26.6], recoltes: { lait: 20, legume: 30 } }
   - { id: brest-ble-1, ville: brest, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: brest-pain-1, ville: brest, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
-  - { id: brest-boutique-1, ville: brest, genre: boutique, nom: Boutique du Marché, produits: [pain, lampe, meuble], maison: brumeval, position: [0.0, 8.9] }
+  - { id: brest-boutique-1, ville: brest, genre: boutique, nom: Boutique du Marché, produits: [pain, frigo, telephone], maison: brumeval, position: [0.0, 8.9] }
   - { id: brest-ble-2, ville: brest, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: vantour, niveau: 3, position: [-13.5, 18.5] }
   - { id: brest-pain-2, ville: brest, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: vantour, niveau: 3, position: [-9.3, 12.9] }
   - { id: brest-boutique-2, ville: brest, genre: boutique, nom: Boutique de la Gare, produits: [pain, lampe, meuble], maison: vantour, position: [-5.2, 7.2] }
-  - { id: brest-batterie-3, ville: brest, genre: atelier, nom: Usine de batteries des Halles, produit: batterie, maison: brumeval, position: [-20.9, 9.8] }
-  - { id: brest-verre-3, ville: brest, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: brumeval, position: [-22.7, 4.3] }
-  - { id: brest-acier-3, ville: brest, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: brumeval, position: [-27.5, 12.0] }
-  - { id: brest-sable-3, ville: brest, genre: extraction, nom: Carrière des Halles, produit: sable, maison: brumeval, position: [-29.3, 6.5] }
-  - { id: brest-fer-3, ville: brest, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: brumeval, position: [-34.2, 14.2] }
-  - { id: brest-gaz-3, ville: brest, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, position: [-36.0, 8.6] }
-  - { id: brest-lithium-3, ville: brest, genre: extraction, nom: Mine de lithium des Halles, produit: lithium, maison: brumeval, position: [-41.8, 13.6] }
-  - { id: brest-lampe-3, ville: brest, genre: atelier, nom: Fabrique de lampes des Halles, produit: lampe, maison: brumeval, position: [-15.1, 4.9] }
-  - { id: brest-boutique-3, ville: brest, genre: boutique, nom: Boutique des Halles, produits: [pain, lampe, meuble], maison: brumeval, position: [-8.5, 2.8] }
-  - { id: brest-batterie-4, ville: brest, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: vantour, position: [-22.7, -4.3] }
-  - { id: brest-verre-4, ville: brest, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: vantour, position: [-20.9, -9.8] }
-  - { id: brest-acier-4, ville: brest, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: vantour, position: [-29.3, -6.5] }
-  - { id: brest-sable-4, ville: brest, genre: extraction, nom: Carrière du Pont, produit: sable, maison: vantour, position: [-27.5, -12.0] }
-  - { id: brest-fer-4, ville: brest, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: vantour, position: [-36.0, -8.6] }
-  - { id: brest-gaz-4, ville: brest, genre: extraction, nom: Puits du Pont, produit: gaz, maison: vantour, position: [-34.2, -14.2] }
-  - { id: brest-lithium-4, ville: brest, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: vantour, position: [-41.8, -13.6] }
-  - { id: brest-lampe-4, ville: brest, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: vantour, position: [-15.1, -4.9] }
+  - { id: brest-moteur-3, ville: brest, genre: atelier, nom: Usine de moteurs des Halles, produit: moteur, maison: brumeval, niveau: 2, position: [-20.9, 9.8] }
+  - { id: brest-acier-3, ville: brest, genre: atelier, nom: Aciérie des Halles, produit: acier, maison: brumeval, niveau: 2, position: [-22.7, 4.3] }
+  - { id: brest-cable-3, ville: brest, genre: atelier, nom: Câblerie des Halles, produit: cable, maison: brumeval, niveau: 2, position: [-27.5, 12.0] }
+  - { id: brest-fer-3, ville: brest, genre: extraction, nom: Mine de fer des Halles, produit: fer, maison: brumeval, niveau: 2, position: [-29.3, 6.5] }
+  - { id: brest-plastique-3, ville: brest, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: brumeval, niveau: 2, position: [-34.2, 14.2] }
+  - { id: brest-cuivre-3, ville: brest, genre: extraction, nom: Mine de cuivre des Halles, produit: cuivre, maison: brumeval, niveau: 2, position: [-36.0, 8.6] }
+  - { id: brest-petrole-3, ville: brest, genre: extraction, nom: Forage des Halles, produit: petrole, maison: brumeval, niveau: 2, position: [-40.9, 16.3] }
+  - { id: brest-gaz-3, ville: brest, genre: extraction, nom: Puits des Halles, produit: gaz, maison: brumeval, niveau: 2, position: [-42.6, 10.8] }
+  - { id: brest-frigo-3, ville: brest, genre: atelier, nom: Fabrique de réfrigérateurs des Halles, produit: frigo, maison: brumeval, niveau: 2, position: [-15.1, 4.9] }
+  - { id: brest-boutique-3, ville: brest, genre: boutique, nom: Boutique des Halles, produits: [pain, frigo, telephone], maison: brumeval, position: [-8.5, 2.8] }
+  - { id: brest-batterie-4, ville: brest, genre: atelier, nom: Usine de batteries du Pont, produit: batterie, maison: vantour, niveau: 2, position: [-22.7, -4.3] }
+  - { id: brest-verre-4, ville: brest, genre: atelier, nom: Verrerie du Pont, produit: verre, maison: vantour, niveau: 2, position: [-20.9, -9.8] }
+  - { id: brest-acier-4, ville: brest, genre: atelier, nom: Aciérie du Pont, produit: acier, maison: vantour, niveau: 2, position: [-29.3, -6.5] }
+  - { id: brest-sable-4, ville: brest, genre: extraction, nom: Carrière du Pont, produit: sable, maison: vantour, niveau: 2, position: [-27.5, -12.0] }
+  - { id: brest-fer-4, ville: brest, genre: extraction, nom: Mine de fer du Pont, produit: fer, maison: vantour, niveau: 2, position: [-36.0, -8.6] }
+  - { id: brest-gaz-4, ville: brest, genre: extraction, nom: Puits du Pont, produit: gaz, maison: vantour, niveau: 2, position: [-34.2, -14.2] }
+  - { id: brest-lithium-4, ville: brest, genre: extraction, nom: Mine de lithium du Pont, produit: lithium, maison: vantour, niveau: 2, position: [-41.8, -13.6] }
+  - { id: brest-lampe-4, ville: brest, genre: atelier, nom: Fabrique de lampes du Pont, produit: lampe, maison: vantour, niveau: 2, position: [-15.1, -4.9] }
   - { id: brest-boutique-4, ville: brest, genre: boutique, nom: Boutique du Pont, produits: [pain, lampe, meuble], maison: vantour, position: [-8.5, -2.7] }
-  - { id: brest-planche-5, ville: brest, genre: atelier, nom: Scierie du Parc, produit: planche, maison: brumeval, niveau: 2, position: [-13.5, -18.5] }
-  - { id: brest-bois-5, ville: brest, genre: ferme, nom: Forêt du Parc, produit: bois, maison: brumeval, niveau: 2, position: [-17.6, -24.2] }
-  - { id: brest-meuble-5, ville: brest, genre: atelier, nom: Ébénisterie du Parc, produit: meuble, maison: brumeval, niveau: 2, position: [-9.3, -12.9] }
-  - { id: brest-boutique-5, ville: brest, genre: boutique, nom: Boutique du Parc, produits: [pain, lampe, meuble], maison: brumeval, position: [-5.2, -7.2] }
-  - { id: brest-planche-6, ville: brest, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, niveau: 2, position: [0.0, -22.9] }
-  - { id: brest-bois-6, ville: brest, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, niveau: 2, position: [0.0, -29.9] }
-  - { id: brest-meuble-6, ville: brest, genre: atelier, nom: Ébénisterie du Théâtre, produit: meuble, maison: vantour, niveau: 2, position: [0.0, -15.9] }
+  - { id: brest-circuit-5, ville: brest, genre: atelier, nom: Usine de circuits du Parc, produit: circuit, maison: brumeval, position: [-15.8, -16.8] }
+  - { id: brest-batterie-5, ville: brest, genre: atelier, nom: Usine de batteries du Parc, produit: batterie, maison: brumeval, position: [-11.1, -20.2] }
+  - { id: brest-verre-5, ville: brest, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: brumeval, position: [-19.9, -22.5] }
+  - { id: brest-sable-5, ville: brest, genre: extraction, nom: Carrière du Parc, produit: sable, maison: brumeval, position: [-15.2, -25.9] }
+  - { id: brest-lithium-5, ville: brest, genre: extraction, nom: Mine de lithium du Parc, produit: lithium, maison: brumeval, position: [-21.7, -29.9] }
+  - { id: brest-telephone-5, ville: brest, genre: atelier, nom: Fabrique de téléphones du Parc, produit: telephone, maison: brumeval, position: [-9.3, -12.9] }
+  - { id: brest-boutique-5, ville: brest, genre: boutique, nom: Boutique du Parc, produits: [pain, frigo, telephone], maison: brumeval, position: [-5.2, -7.2] }
+  - { id: brest-planche-6, ville: brest, genre: atelier, nom: Scierie du Théâtre, produit: planche, maison: vantour, niveau: 3, position: [0.0, -22.9] }
+  - { id: brest-bois-6, ville: brest, genre: ferme, nom: Forêt du Théâtre, produit: bois, maison: vantour, niveau: 3, position: [0.0, -29.9] }
+  - { id: brest-meuble-6, ville: brest, genre: atelier, nom: Ébénisterie du Théâtre, produit: meuble, maison: vantour, niveau: 3, position: [0.0, -15.9] }
   - { id: brest-boutique-6, ville: brest, genre: boutique, nom: Boutique du Théâtre, produits: [pain, lampe, meuble], maison: vantour, position: [0.0, -8.9] }
   - { id: brest-sucre-7, ville: brest, genre: atelier, nom: Sucrerie des Remparts, produit: sucre, a_vendre: 2800, position: [11.1, -20.2] }
   - { id: brest-ble-7, ville: brest, genre: ferme, nom: Ferme des Remparts, produit: ble, a_vendre: 1800, position: [15.8, -16.8] }
@@ -919,6 +937,8 @@ noeuds:
   - { id: brest-gisement-2, ville: brest, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
   - { id: brest-gisement-3, ville: brest, genre: extraction, nom: Mine de lithium de la Lande, produit: lithium, a_vendre: 3200, gisement: 100000, position: [26.4, 0.0] }
   - { id: brest-gisement-4, ville: brest, genre: extraction, nom: Mine de fer du Ravin, produit: fer, a_vendre: 3200, gisement: 80000, position: [21.4, -15.5] }
+  - { id: brest-gisement-5, ville: brest, genre: extraction, nom: Forage de la Crête, produit: petrole, a_vendre: 3200, gisement: 140000, position: [8.2, -25.1] }
+  - { id: brest-gisement-6, ville: brest, genre: extraction, nom: Mine de cuivre de la Combe, produit: cuivre, a_vendre: 3200, gisement: 120000, position: [-8.2, -25.1] }
 
   # Tours, 139259 habitants en réalité
   - { id: tours, genre: ville, nom: "Tours", habitants: 61000, position: [-17.3, -12.4], recoltes: { raisin: 20 } }
@@ -1392,14 +1412,20 @@ noeuds:
   - { id: avignon, genre: ville, nom: "Avignon", habitants: 49000, position: [22.3, 35.6], recoltes: { fruit: 30, legume: 30 } }
   - { id: avignon-ble-1, ville: avignon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: avignon-pain-1, ville: avignon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
-  - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, jouet, confiture], maison: vantour, position: [0.0, 8.9] }
+  - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, radio, confiture], maison: vantour, position: [0.0, 8.9] }
   - { id: avignon-ble-2, ville: avignon, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 2, position: [-13.5, 18.5] }
   - { id: avignon-pain-2, ville: avignon, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 2, position: [-9.3, 12.9] }
   - { id: avignon-boutique-2, ville: avignon, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, confiture], maison: brumeval, position: [-5.2, 7.2] }
-  - { id: avignon-plastique-3, ville: avignon, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: vantour, position: [-21.8, 7.1] }
-  - { id: avignon-petrole-3, ville: avignon, genre: extraction, nom: Forage des Halles, produit: petrole, maison: vantour, position: [-28.4, 9.2] }
-  - { id: avignon-jouet-3, ville: avignon, genre: atelier, nom: Fabrique de jouets des Halles, produit: jouet, maison: vantour, position: [-15.1, 4.9] }
-  - { id: avignon-boutique-3, ville: avignon, genre: boutique, nom: Boutique des Halles, produits: [pain, jouet, confiture], maison: vantour, position: [-8.5, 2.8] }
+  - { id: avignon-circuit-3, ville: avignon, genre: atelier, nom: Usine de circuits des Halles, produit: circuit, maison: vantour, position: [-20.9, 9.8] }
+  - { id: avignon-plastique-3, ville: avignon, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: vantour, position: [-22.7, 4.3] }
+  - { id: avignon-cable-3, ville: avignon, genre: atelier, nom: Câblerie des Halles, produit: cable, maison: vantour, position: [-27.5, 12.0] }
+  - { id: avignon-verre-3, ville: avignon, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: vantour, position: [-29.3, 6.5] }
+  - { id: avignon-cuivre-3, ville: avignon, genre: extraction, nom: Mine de cuivre des Halles, produit: cuivre, maison: vantour, position: [-34.2, 14.2] }
+  - { id: avignon-petrole-3, ville: avignon, genre: extraction, nom: Forage des Halles, produit: petrole, maison: vantour, position: [-36.0, 8.6] }
+  - { id: avignon-sable-3, ville: avignon, genre: extraction, nom: Carrière des Halles, produit: sable, maison: vantour, position: [-40.9, 16.3] }
+  - { id: avignon-gaz-3, ville: avignon, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, position: [-42.6, 10.8] }
+  - { id: avignon-radio-3, ville: avignon, genre: atelier, nom: Fabrique de radios des Halles, produit: radio, maison: vantour, position: [-15.1, 4.9] }
+  - { id: avignon-boutique-3, ville: avignon, genre: boutique, nom: Boutique des Halles, produits: [pain, radio, confiture], maison: vantour, position: [-8.5, 2.8] }
   - { id: avignon-plastique-4, ville: avignon, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: brumeval, position: [-21.8, -7.1] }
   - { id: avignon-petrole-4, ville: avignon, genre: extraction, nom: Forage du Pont, produit: petrole, maison: brumeval, position: [-28.4, -9.2] }
   - { id: avignon-jouet-4, ville: avignon, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: brumeval, position: [-15.1, -4.9] }
@@ -1411,7 +1437,7 @@ noeuds:
   - { id: avignon-fruit-5, ville: avignon, genre: ferme, nom: Verger du Parc, produit: fruit, maison: vantour, position: [-24.0, -28.1] }
   - { id: avignon-gaz-5, ville: avignon, genre: extraction, nom: Puits du Parc, produit: gaz, maison: vantour, position: [-19.3, -31.6] }
   - { id: avignon-confiture-5, ville: avignon, genre: atelier, nom: Confiturerie du Parc, produit: confiture, maison: vantour, position: [-9.3, -12.9] }
-  - { id: avignon-boutique-5, ville: avignon, genre: boutique, nom: Boutique du Parc, produits: [pain, jouet, confiture], maison: vantour, position: [-5.2, -7.2] }
+  - { id: avignon-boutique-5, ville: avignon, genre: boutique, nom: Boutique du Parc, produits: [pain, radio, confiture], maison: vantour, position: [-5.2, -7.2] }
   - { id: avignon-sucre-6, ville: avignon, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: brumeval, position: [-2.9, -22.9] }
   - { id: avignon-verre-6, ville: avignon, genre: atelier, nom: Verrerie du Théâtre, produit: verre, maison: brumeval, position: [2.9, -22.9] }
   - { id: avignon-betterave-6, ville: avignon, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: brumeval, position: [-2.9, -29.9] }
@@ -1432,11 +1458,13 @@ noeuds:
   - { id: avignon-boutique-9, ville: avignon, genre: boutique, nom: Boutique de la Fontaine, produit: pain, a_vendre: 2400, position: [8.5, 2.7] }
   - { id: avignon-libre-1, ville: avignon, genre: libre, nom: "Terrain du Moulin", a_vendre: 2400, position: [5.2, 7.2] }
   - { id: avignon-libre-2, ville: avignon, genre: libre, nom: "Terrain de l'Écluse", a_vendre: 2400, position: [9.3, 12.9] }
-  - { id: avignon-libre-3, ville: avignon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [13.5, 18.5] }
-  - { id: avignon-libre-4, ville: avignon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [17.6, 24.2] }
+  - { id: avignon-libre-3, ville: avignon, genre: libre, nom: "Terrain du Verger", a_vendre: 2400, position: [15.8, 16.8] }
+  - { id: avignon-libre-4, ville: avignon, genre: libre, nom: "Terrain de la Colline", a_vendre: 2400, position: [11.1, 20.2] }
+  - { id: avignon-libre-5, ville: avignon, genre: libre, nom: "Terrain du Vallon", a_vendre: 2400, position: [19.9, 22.5] }
   - { id: avignon-gisement-1, ville: avignon, genre: extraction, nom: Puits des Genêts, produit: gaz, a_vendre: 3200, gisement: 60000, position: [8.2, 25.1] }
   - { id: avignon-gisement-2, ville: avignon, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
   - { id: avignon-gisement-3, ville: avignon, genre: extraction, nom: Forage de la Lande, produit: petrole, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
+  - { id: avignon-gisement-4, ville: avignon, genre: extraction, nom: Mine de cuivre du Ravin, produit: cuivre, a_vendre: 3200, gisement: 140000, position: [21.4, -15.5] }
 
   # Poitiers, 89916 habitants en réalité
   - { id: poitiers, genre: ville, nom: "Poitiers", habitants: 49000, position: [-20.4, -1.2], recoltes: { ble: 20 } }
@@ -2297,18 +2325,26 @@ liens:
   - { de: strasbourg-pain-2, a: strasbourg-boutique-2 }
   - { de: strasbourg-pain-2, a: strasbourg-boutique-4 }
   - { de: strasbourg-pain-2, a: strasbourg-boutique-6 }
-  - { de: strasbourg-lampe-3, a: strasbourg-boutique-1 }
-  - { de: strasbourg-batterie-3, a: strasbourg-lampe-3 }
-  - { de: strasbourg-verre-3, a: strasbourg-lampe-3 }
-  - { de: strasbourg-acier-3, a: strasbourg-lampe-3 }
+  - { de: strasbourg-velo-3, a: strasbourg-boutique-1 }
+  - { de: strasbourg-moteur-3, a: strasbourg-velo-3 }
+  - { de: strasbourg-batterie-3, a: strasbourg-velo-3 }
+  - { de: strasbourg-cable-3, a: strasbourg-moteur-3 }
+  - { de: strasbourg-acier-3, a: strasbourg-velo-3 }
+  - { de: strasbourg-acier-3, a: strasbourg-moteur-3 }
   - { de: strasbourg-acier-3, a: strasbourg-batterie-3 }
-  - { de: strasbourg-sable-3, a: strasbourg-verre-3 }
+  - { de: strasbourg-plastique-3, a: strasbourg-cable-3 }
   - { de: strasbourg-fer-3, a: strasbourg-acier-3 }
-  - { de: strasbourg-gaz-3, a: strasbourg-verre-3 }
+  - { de: strasbourg-cuivre-3, a: strasbourg-cable-3 }
+  - { de: strasbourg-petrole-3, a: strasbourg-plastique-3 }
   - { de: strasbourg-gaz-3, a: strasbourg-acier-3 }
   - { de: strasbourg-lithium-3, a: strasbourg-batterie-3 }
-  - { de: strasbourg-lampe-3, a: strasbourg-boutique-3 }
-  - { de: strasbourg-lampe-3, a: strasbourg-boutique-5 }
+  - { de: strasbourg-velo-3, a: strasbourg-boutique-3 }
+  - { de: strasbourg-moteur-3, a: strasbourg-voiture-5 }
+  - { de: strasbourg-batterie-3, a: strasbourg-voiture-5 }
+  - { de: strasbourg-cable-3, a: strasbourg-circuit-5 }
+  - { de: strasbourg-acier-3, a: strasbourg-voiture-5 }
+  - { de: strasbourg-gaz-3, a: strasbourg-verre-5 }
+  - { de: strasbourg-velo-3, a: strasbourg-boutique-5 }
   - { de: strasbourg-lampe-4, a: strasbourg-boutique-2 }
   - { de: strasbourg-batterie-4, a: strasbourg-lampe-4 }
   - { de: strasbourg-verre-4, a: strasbourg-lampe-4 }
@@ -2321,11 +2357,12 @@ liens:
   - { de: strasbourg-lithium-4, a: strasbourg-batterie-4 }
   - { de: strasbourg-lampe-4, a: strasbourg-boutique-4 }
   - { de: strasbourg-lampe-4, a: strasbourg-boutique-6 }
-  - { de: strasbourg-manteau-5, a: strasbourg-boutique-1 }
-  - { de: strasbourg-manteau-5, a: strasbourg-boutique-3 }
-  - { de: strasbourg-laine-5, a: strasbourg-drap-5 }
-  - { de: strasbourg-drap-5, a: strasbourg-manteau-5 }
-  - { de: strasbourg-manteau-5, a: strasbourg-boutique-5 }
+  - { de: strasbourg-voiture-5, a: strasbourg-boutique-1 }
+  - { de: strasbourg-voiture-5, a: strasbourg-boutique-3 }
+  - { de: strasbourg-circuit-5, a: strasbourg-voiture-5 }
+  - { de: strasbourg-verre-5, a: strasbourg-circuit-5 }
+  - { de: strasbourg-sable-5, a: strasbourg-verre-5 }
+  - { de: strasbourg-voiture-5, a: strasbourg-boutique-5 }
   - { de: strasbourg-manteau-6, a: strasbourg-boutique-2 }
   - { de: strasbourg-manteau-6, a: strasbourg-boutique-4 }
   - { de: strasbourg-laine-6, a: strasbourg-drap-6 }
@@ -2570,6 +2607,7 @@ liens:
   - { de: le-havre-libre-2, a: le-havre, distance: 1 }
   - { de: le-havre-libre-3, a: le-havre, distance: 1 }
   - { de: le-havre-libre-4, a: le-havre, distance: 1 }
+  - { de: le-havre-libre-5, a: le-havre, distance: 1 }
   - { de: le-havre-ble-1, a: le-havre-pain-1 }
   - { de: le-havre-pain-1, a: le-havre-boutique-1 }
   - { de: le-havre-pain-1, a: le-havre-boutique-3 }
@@ -2578,11 +2616,18 @@ liens:
   - { de: le-havre-pain-2, a: le-havre-boutique-2 }
   - { de: le-havre-pain-2, a: le-havre-boutique-4 }
   - { de: le-havre-pain-2, a: le-havre-boutique-6 }
-  - { de: le-havre-jouet-3, a: le-havre-boutique-1 }
-  - { de: le-havre-plastique-3, a: le-havre-jouet-3 }
+  - { de: le-havre-radio-3, a: le-havre-boutique-1 }
+  - { de: le-havre-circuit-3, a: le-havre-radio-3 }
+  - { de: le-havre-plastique-3, a: le-havre-radio-3 }
+  - { de: le-havre-plastique-3, a: le-havre-cable-3 }
+  - { de: le-havre-cable-3, a: le-havre-circuit-3 }
+  - { de: le-havre-verre-3, a: le-havre-circuit-3 }
+  - { de: le-havre-cuivre-3, a: le-havre-cable-3 }
   - { de: le-havre-petrole-3, a: le-havre-plastique-3 }
-  - { de: le-havre-jouet-3, a: le-havre-boutique-3 }
-  - { de: le-havre-jouet-3, a: le-havre-boutique-5 }
+  - { de: le-havre-sable-3, a: le-havre-verre-3 }
+  - { de: le-havre-gaz-3, a: le-havre-verre-3 }
+  - { de: le-havre-radio-3, a: le-havre-boutique-3 }
+  - { de: le-havre-radio-3, a: le-havre-boutique-5 }
   - { de: le-havre-jouet-4, a: le-havre-boutique-2 }
   - { de: le-havre-plastique-4, a: le-havre-jouet-4 }
   - { de: le-havre-petrole-4, a: le-havre-plastique-4 }
@@ -2902,18 +2947,22 @@ liens:
   - { de: brest-pain-2, a: brest-boutique-2 }
   - { de: brest-pain-2, a: brest-boutique-4 }
   - { de: brest-pain-2, a: brest-boutique-6 }
-  - { de: brest-lampe-3, a: brest-boutique-1 }
-  - { de: brest-batterie-3, a: brest-lampe-3 }
-  - { de: brest-verre-3, a: brest-lampe-3 }
-  - { de: brest-acier-3, a: brest-lampe-3 }
-  - { de: brest-acier-3, a: brest-batterie-3 }
-  - { de: brest-sable-3, a: brest-verre-3 }
+  - { de: brest-frigo-3, a: brest-boutique-1 }
+  - { de: brest-moteur-3, a: brest-frigo-3 }
+  - { de: brest-acier-3, a: brest-frigo-3 }
+  - { de: brest-acier-3, a: brest-moteur-3 }
+  - { de: brest-cable-3, a: brest-moteur-3 }
   - { de: brest-fer-3, a: brest-acier-3 }
-  - { de: brest-gaz-3, a: brest-verre-3 }
+  - { de: brest-plastique-3, a: brest-cable-3 }
+  - { de: brest-cuivre-3, a: brest-cable-3 }
+  - { de: brest-petrole-3, a: brest-plastique-3 }
+  - { de: brest-gaz-3, a: brest-frigo-3 }
   - { de: brest-gaz-3, a: brest-acier-3 }
-  - { de: brest-lithium-3, a: brest-batterie-3 }
-  - { de: brest-lampe-3, a: brest-boutique-3 }
-  - { de: brest-lampe-3, a: brest-boutique-5 }
+  - { de: brest-frigo-3, a: brest-boutique-3 }
+  - { de: brest-acier-3, a: brest-batterie-5 }
+  - { de: brest-cable-3, a: brest-circuit-5 }
+  - { de: brest-gaz-3, a: brest-verre-5 }
+  - { de: brest-frigo-3, a: brest-boutique-5 }
   - { de: brest-lampe-4, a: brest-boutique-2 }
   - { de: brest-batterie-4, a: brest-lampe-4 }
   - { de: brest-verre-4, a: brest-lampe-4 }
@@ -2926,11 +2975,15 @@ liens:
   - { de: brest-lithium-4, a: brest-batterie-4 }
   - { de: brest-lampe-4, a: brest-boutique-4 }
   - { de: brest-lampe-4, a: brest-boutique-6 }
-  - { de: brest-meuble-5, a: brest-boutique-1 }
-  - { de: brest-meuble-5, a: brest-boutique-3 }
-  - { de: brest-planche-5, a: brest-meuble-5 }
-  - { de: brest-bois-5, a: brest-planche-5 }
-  - { de: brest-meuble-5, a: brest-boutique-5 }
+  - { de: brest-telephone-5, a: brest-boutique-1 }
+  - { de: brest-telephone-5, a: brest-boutique-3 }
+  - { de: brest-circuit-5, a: brest-telephone-5 }
+  - { de: brest-batterie-5, a: brest-telephone-5 }
+  - { de: brest-verre-5, a: brest-telephone-5 }
+  - { de: brest-verre-5, a: brest-circuit-5 }
+  - { de: brest-sable-5, a: brest-verre-5 }
+  - { de: brest-lithium-5, a: brest-batterie-5 }
+  - { de: brest-telephone-5, a: brest-boutique-5 }
   - { de: brest-meuble-6, a: brest-boutique-2 }
   - { de: brest-meuble-6, a: brest-boutique-4 }
   - { de: brest-planche-6, a: brest-meuble-6 }
@@ -3494,6 +3547,7 @@ liens:
   - { de: avignon-libre-2, a: avignon, distance: 1 }
   - { de: avignon-libre-3, a: avignon, distance: 1 }
   - { de: avignon-libre-4, a: avignon, distance: 1 }
+  - { de: avignon-libre-5, a: avignon, distance: 1 }
   - { de: avignon-ble-1, a: avignon-pain-1 }
   - { de: avignon-pain-1, a: avignon-boutique-1 }
   - { de: avignon-pain-1, a: avignon-boutique-3 }
@@ -3502,11 +3556,18 @@ liens:
   - { de: avignon-pain-2, a: avignon-boutique-2 }
   - { de: avignon-pain-2, a: avignon-boutique-4 }
   - { de: avignon-pain-2, a: avignon-boutique-6 }
-  - { de: avignon-jouet-3, a: avignon-boutique-1 }
-  - { de: avignon-plastique-3, a: avignon-jouet-3 }
+  - { de: avignon-radio-3, a: avignon-boutique-1 }
+  - { de: avignon-circuit-3, a: avignon-radio-3 }
+  - { de: avignon-plastique-3, a: avignon-radio-3 }
+  - { de: avignon-plastique-3, a: avignon-cable-3 }
+  - { de: avignon-cable-3, a: avignon-circuit-3 }
+  - { de: avignon-verre-3, a: avignon-circuit-3 }
+  - { de: avignon-cuivre-3, a: avignon-cable-3 }
   - { de: avignon-petrole-3, a: avignon-plastique-3 }
-  - { de: avignon-jouet-3, a: avignon-boutique-3 }
-  - { de: avignon-jouet-3, a: avignon-boutique-5 }
+  - { de: avignon-sable-3, a: avignon-verre-3 }
+  - { de: avignon-gaz-3, a: avignon-verre-3 }
+  - { de: avignon-radio-3, a: avignon-boutique-3 }
+  - { de: avignon-radio-3, a: avignon-boutique-5 }
   - { de: avignon-jouet-4, a: avignon-boutique-2 }
   - { de: avignon-plastique-4, a: avignon-jouet-4 }
   - { de: avignon-petrole-4, a: avignon-plastique-4 }

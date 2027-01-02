@@ -1,13 +1,18 @@
-import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueFournisseur, VueMaillon, VueRoute } from './api/contrat'
+import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueRoute } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const fin = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 const taux = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 })
 
 export const nombre = (n: number) => entier.format(n)
+/** Ce qu'une ville veut : souvent moins d'une unité par jour. Le serveur a déjà arrondi. */
+export const besoin = (n: number) => fin.format(n)
 export const pourcent = (n: number) => taux.format(n)
 /** Un montant, comme dans le journal : les centimes disparaissent à partir de 100 €. */
 export const euros = (centimes: number) => `${(Math.abs(centimes) < 10_000 ? precis : entier).format(centimes / 100)} €`
+/** Un montant d'un compte que l'on peut refaire : toujours au centime. */
+export const centime = (centimes: number) => `${precis.format(centimes / 100)} €`
 /** Un résultat : un gain porte son signe, lui aussi. */
 export const gain = (centimes: number) => `${centimes > 0 ? '+ ' : ''}${euros(centimes)}`
 
@@ -43,6 +48,10 @@ export function dire(alerte: VueAlerte): { titre: string; cause: string } {
   if (fournisseurs === 0) return { titre, cause: `${nom} : aucun bâtiment relié n’en livre` }
   return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${commande > 0 ? `. Une commande en a pris ${nombre(commande)}` : ''}${suffit ? '. Les réserves se remplissent' : ''}` }
 }
+
+/** Une matière qui manque plus haut dans la chaîne d'un atelier. */
+export const remonter = ({ produit, nom, nomVille }: VueAmont): { titre: string; cause: string } =>
+  ({ titre: `Manque ${de(produit)} plus haut dans la chaîne`, cause: `${nom}${nomVille ? `, ${a(nomVille)},` : ''} ne peut plus travailler` })
 
 /** Un événement : son nom, ce qu'il change, et jusqu'à quand. */
 export function raconter({ sorte, nomVille, famille, produit, effet, debut, fin, commence, jours }: VueAlea, carte: boolean): { titre: string; effet: string; quand: string } {

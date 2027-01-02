@@ -62,6 +62,7 @@ type Envoi struct {
 	Quantite int
 	Valeur   Centimes
 	Qualite  float64
+	Etapes   []Etape `json:",omitempty"` // comme celles d'un stock
 }
 
 // Attendu est tout ce qui est en route.
@@ -269,9 +270,11 @@ func recevoir(envois []Envoi, jour int, s *Stock, place int) (reste []Envoi, rec
 		e := &envois[i]
 		if n := min(e.Quantite, place-s.Quantite); e.Arrivee <= jour && n > 0 {
 			valeur := e.Valeur * Centimes(n) / Centimes(e.Quantite)
-			s.ajouter(n, e.Qualite, valeur)
+			etapes := repartir(e.Etapes, valeur)
+			s.ajouter(n, e.Qualite, valeur, etapes...)
 			e.Quantite -= n
 			e.Valeur -= valeur
+			e.Etapes = enlever(e.Etapes, etapes)
 			recu += n
 		}
 	}

@@ -96,6 +96,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Entrees []domaine.Stock
 				Rayons  []domaine.Rayon
 				Gros    domaine.EnGros
+				Sortie  domaine.Stock
 			}
 			var avant struct {
 				Jour    int
@@ -104,6 +105,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					Emprunts   []domaine.Emprunt
 					Batiments  []bati
 				}
+				Villes  []domaine.Ville
 				Journal []domaine.Evenement
 				Coupes  []domaine.Lien
 				Carte   domaine.Carte
@@ -246,6 +248,30 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if attendues := avant.Trajets; len(e.Routes) != len(attendues) || (forme >= 16 && (len(attendues) != 1 || attendues[0].Attendu() == 0 || e.Routes[0].EnRoute != attendues[0].Attendu() ||
 				e.Routes[0].ParJour != attendues[0].ParJour || e.Routes[0].Km != attendues[0].Km)) {
 				t.Errorf("routes reprises : %+v ; attendu : %+v", e.Routes, attendues)
+			}
+			// Le coût d'un atelier se détaille quel que soit son format. Avant le 18, ce qui était en réserve compte en une étape.
+			detailles, ateliers := 0, 0
+			for i, b := range e.Maisons[0].Batiments {
+				if b.Genre != domaine.Atelier {
+					continue
+				}
+				ateliers++
+				total := domaine.Centimes(0)
+				for _, x := range b.Details.Revient.Etapes {
+					total += x.Cout
+				}
+				if total != b.Details.Revient.Total {
+					t.Errorf("%s : les étapes font %v, le total %v", b.Id, total, b.Details.Revient.Total)
+				}
+				if len(avant.Maisons[0].Batiments[i].Sortie.Etapes) > 1 && len(b.Details.Revient.Etapes) > 1 {
+					detailles++
+				}
+			}
+			enAttente := slices.ContainsFunc(avant.Villes, func(v domaine.Ville) bool {
+				return slices.ContainsFunc(v.Routes, func(r domaine.Route) bool { return r.Attente != 0 })
+			})
+			if ateliers == 0 || (forme >= 18) != (detailles > 0) || (forme >= 18) != enAttente {
+				t.Errorf("%d ateliers sur %d détaillés, des clients en attente : %v", detailles, ateliers, enAttente)
 			}
 			fournisseurs, offerts := 0, 0
 			for i, b := range e.Maisons[0].Batiments {

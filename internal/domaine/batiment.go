@@ -52,11 +52,20 @@ type Stock struct {
 	// Valeur est ce qu'il a vraiment coûté, et Cout ce que cela fait par unité. Vidé, il garde le dernier coût connu.
 	Valeur Centimes
 	Cout   Centimes
+	// Etapes dit à quoi est allée Valeur, chez le joueur seulement. Vide, tout est à ce produit. Vidé, il garde les dernières connues.
+	Etapes []Etape `json:",omitempty"`
 }
 
-func (s *Stock) ajouter(quantite int, qualite float64, valeur Centimes) {
+// ajouter range une quantité, avec ce qu'elle a coûté et, si on le sait, à quelles étapes.
+func (s *Stock) ajouter(quantite int, qualite float64, valeur Centimes, etapes ...Etape) {
 	if quantite <= 0 {
 		return
+	}
+	if s.Quantite == 0 {
+		s.Etapes = nil
+	}
+	if len(s.Etapes) > 0 || len(etapes) > 0 {
+		s.Etapes = reunir(detail(s.Produit, s.Valeur, s.Etapes), detail(s.Produit, valeur, etapes))
 	}
 	total := s.Quantite + quantite
 	s.Qualite = (s.Qualite*float64(s.Quantite) + qualite*float64(quantite)) / float64(total)
@@ -67,16 +76,26 @@ func (s *Stock) ajouter(quantite int, qualite float64, valeur Centimes) {
 
 // retirer enlève une quantité, et donne ce qu'elle avait coûté. Rien ne se perd dans les arrondis : le dernier emporte le reste.
 func (s *Stock) retirer(quantite int) Centimes {
+	valeur, _ := s.detacher(quantite)
+	return valeur
+}
+
+// detacher fait de même, et dit à quelles étapes était allée cette valeur.
+func (s *Stock) detacher(quantite int) (Centimes, []Etape) {
 	if quantite <= 0 {
-		return 0
+		return 0, nil
 	}
-	valeur := s.Valeur
+	valeur, etapes := s.Valeur, s.Etapes
 	if quantite < s.Quantite {
 		valeur = s.Valeur * Centimes(quantite) / Centimes(s.Quantite)
+		if len(s.Etapes) > 0 {
+			etapes = repartir(s.Etapes, valeur)
+			s.Etapes = enlever(s.Etapes, etapes)
+		}
 	}
 	s.Quantite -= quantite
 	s.Valeur -= valeur
-	return valeur
+	return valeur, etapes
 }
 
 // CoutDeRevient est ce que coûte une unité de ce stock, au prix vraiment payé. Tant que rien n'y est passé, c'est celui du catalogue.

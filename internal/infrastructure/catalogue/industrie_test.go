@@ -1,12 +1,15 @@
 package catalogue
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/application"
 	"github.com/yroffin/archipel/internal/domaine"
 )
 
@@ -87,7 +90,8 @@ func auBassin(t *testing.T, c domaine.Catalogue) domaine.Monde {
 	return domaine.NouveauMonde(c, k, 1)
 }
 
-func TestLeJeuA41ProduitsDont17Vendus(t *testing.T) {
+// Critère : le catalogue contient 50 produits, dont 22 vendus, et aucune matière ne reste sans usage.
+func TestLeJeuA50ProduitsDont22Vendus(t *testing.T) {
 	c := catalogueDuJeu(t)
 	vendus, rares, utiles := 0, []string{}, map[string]bool{}
 	for _, p := range c.Produits {
@@ -109,7 +113,7 @@ func TestLeJeuA41ProduitsDont17Vendus(t *testing.T) {
 			t.Errorf("%s ne sert à rien", p.Id)
 		}
 	}
-	if len(c.Produits) != 41 || vendus != 17 || !slices.Equal(rares, []string{"petrole", "fer", "lithium"}) {
+	if len(c.Produits) != 50 || vendus != 22 || !slices.Equal(rares, []string{"petrole", "fer", "lithium", "cuivre"}) {
 		t.Errorf("%d produits, %d vendus, rares : %v", len(c.Produits), vendus, rares)
 	}
 }
@@ -130,7 +134,7 @@ func TestLeLithiumEstDansTroisVillesAuPlus(t *testing.T) {
 			villes[p.Id] = append(villes[p.Id], n.Ville)
 		}
 	}
-	for matiere, plafond := range map[string]int{"lithium": 3, "fer": 6, "petrole": 4} {
+	for matiere, plafond := range map[string]int{"lithium": 3, "fer": 6, "petrole": 6, "cuivre": 4} {
 		if n := len(villes[matiere]); n == 0 || n > plafond {
 			t.Errorf("%s dans %v", matiere, villes[matiere])
 		}
@@ -206,12 +210,12 @@ func TestUnContratDeMatiereRareDemandeUnGisementDansLaVille(t *testing.T) {
 }
 
 // Critère : les concurrents tiennent les trois villes du lithium. Dans chacune, le joueur ouvre un atelier de batteries et s'y fournit en gros. Il laisse de côté
-// les sites à vendre : tout vient des rivaux.
+// les sites à vendre : tout vient des rivaux. Il leur faut trois mois pour remplir les réserves de leur plus longue chaîne, et avoir de l'acier en trop.
 func TestLeJoueurSeFournitEnLithiumChezUnRival(t *testing.T) {
 	c := catalogueDuJeu(t)
 	m := domaine.NouveauMonde(c, carteDeFrance(t, c), 1)
 	m.Maisons[0].Tresorerie = domaine.Euros(100_000)
-	for range 60 {
+	for range 90 {
 		m = domaine.Journee(c, m)
 	}
 	var villes []string
@@ -252,17 +256,17 @@ func TestLeJoueurSeFournitEnLithiumChezUnRival(t *testing.T) {
 }
 
 // Une ville peut commander un produit de la grande industrie que le joueur n'y fait pas encore. Même la plus grande commande, acceptée le dernier jour, se livre à
-// temps avec des ateliers de niveau 1 et des matières importées : la lampe a la plus longue chaîne du jeu.
+// temps avec des ateliers de niveau 1 et des matières importées : la radio et le réfrigérateur ont la plus longue chaîne qui tienne sur les terrains libres d'une ville.
 func TestUneGrandeCommandeDeLaGrandeIndustrieSeLivreATemps(t *testing.T) {
 	c := catalogueDuJeu(t)
 	k := carteDeFrance(t, c)
-	for _, produit := range []string{"jouet", "outils", "lampe"} {
+	for produit, ville := range map[string]string{"jouet": "tours", "outils": "tours", "lampe": "tours", "radio": "bourges", "frigo": "bourges"} { // Bourges a cinq terrains libres
 		m := domaine.NouveauMonde(c, k, 1)
 		m.Maisons[0].Tresorerie = domaine.Euros(5_000_000)
 		p, _ := c.Produit(produit)
 		r := c.Commandes
 		parJour := domaine.Batiment{Genre: domaine.Atelier, Produit: produit, Niveau: 1}.Capacite(c)
-		x := domaine.Commande{Parue: m.Jour - r.Attente + 1, Ville: "tours", Produit: produit, Quantite: parJour * r.Duree * r.TailleMax / 100, Prix: p.PrixReference, Montant: 1000, Penalite: 10,
+		x := domaine.Commande{Parue: m.Jour - r.Attente + 1, Ville: ville, Produit: produit, Quantite: parJour * r.Duree * r.TailleMax / 100, Prix: p.PrixReference, Montant: 1000, Penalite: 10,
 			Expire: m.Jour + 1, Echeance: m.Jour + 1 + r.Duree + r.Ouverture}
 		m.Commandes = append(m.Commandes, x)
 		m = ordonner(t, m, func(m domaine.Monde) (domaine.Monde, error) { return domaine.Accepter(c, m, x.Parue) })
@@ -278,5 +282,151 @@ func TestUneGrandeCommandeDeLaGrandeIndustrieSeLivreATemps(t *testing.T) {
 			t.Errorf("%s : commande de %d manquée", produit, x.Quantite)
 		}
 		t.Logf("%s : %d livrés le jour %d, pour le jour %d", produit, x.Quantite, livree, x.Echeance)
+	}
+}
+
+// enMemoire garde une partie le temps d'un test.
+type enMemoire struct{ monde domaine.Monde }
+
+func (d *enMemoire) Charger(context.Context) (domaine.Monde, bool, error) { return d.monde, true, nil }
+func (d *enMemoire) Sauver(_ context.Context, m domaine.Monde) error      { d.monde = m; return nil }
+
+// laFiche donne le détail d'un bâtiment du joueur, tel que la page le reçoit.
+func laFiche(t *testing.T, c domaine.Catalogue, m domaine.Monde, id string) application.VueDetails {
+	t.Helper()
+	v, err := application.Reveiller(t.Context(), &enMemoire{m}, c, Cartes{Produits: c}, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	etats, arreter := v.Suivre("")
+	defer arreter()
+	for _, b := range (<-etats).Maisons[0].Batiments {
+		if b.Id == id {
+			return *b.Details
+		}
+	}
+	t.Fatalf("%s manque", id)
+	return application.VueDetails{}
+}
+
+// toutPourLaVoiture met dans une petite ville toute la chaîne de la voiture, au joueur, chaque bâtiment nommé par son produit.
+func toutPourLaVoiture(t *testing.T, c domaine.Catalogue) domaine.Monde {
+	t.Helper()
+	var noeuds, liens strings.Builder
+	suivis := map[string]bool{"voiture": true}
+	for _, p := range slices.Backward(c.Produits) { // un ingrédient vient avant ce qui l'utilise
+		if !suivis[p.Id] {
+			continue
+		}
+		genre := "extraction"
+		if len(p.Recette) > 0 {
+			genre = "atelier"
+		}
+		fmt.Fprintf(&noeuds, "  - { id: %s, genre: %s, maison: moi, produit: %s }\n", p.Id, genre, p.Id)
+		for _, i := range p.Recette {
+			suivis[i.Produit] = true
+			fmt.Fprintf(&liens, "  - { de: %s, a: %s }\n", i.Produit, p.Id)
+		}
+	}
+	source := "nom: Essai\nmaisons: [{ id: moi, nom: Moi, joueur: true, tresorerie: 900000 }]\nnoeuds:\n  - { id: port, genre: ville, nom: Port, habitants: 20000 }\n" +
+		"  - { id: boutique, genre: boutique, maison: moi, produit: voiture }\n" + noeuds.String() +
+		"liens:\n  - { de: voiture, a: boutique }\n  - { de: boutique, a: port, distance: 1 }\n" + liens.String()
+	k, err := LireCarte([]byte(source), "essai", c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return domaine.NouveauMonde(c, k, 1)
+}
+
+// Critère : quand une matière manque au début de la chaîne de la voiture, la fiche de l'atelier final la nomme. Elle le fait dès que la câblerie s'arrête, avant que
+// l'atelier final n'ait vidé ses réserves, et encore après.
+func TestLaFicheDeLaVoitureNommeLaMatiereQuiManque(t *testing.T) {
+	c := catalogueDuJeu(t)
+	m := toutPourLaVoiture(t, c)
+	for range 60 {
+		m = domaine.Journee(c, m)
+	}
+	if d := laFiche(t, c, m, "voiture"); len(d.Amont) != 0 || d.Amont == nil {
+		t.Fatalf("rien ne manque encore : %+v", d.Amont)
+	}
+	m = ordonner(t, m, func(m domaine.Monde) (domaine.Monde, error) { return domaine.Revendre(c, m, "cuivre") })
+	avant, apres := false, false
+	for range 400 {
+		m = domaine.Journee(c, m)
+		cable, d := leBatiment(t, m, "cable"), laFiche(t, c, m, "voiture")
+		if cable.Etat != domaine.Manque {
+			continue
+		}
+		if len(d.Amont) != 1 || d.Amont[0] != (application.VueAmont{Produit: "Minerai de cuivre", Batiment: "cable", Nom: "Atelier"}) {
+			t.Fatalf("jour %d, voiture %s : %+v", m.Jour, d.Etat, d.Amont)
+		}
+		avant, apres = avant || d.Etat != domaine.Manque, apres || d.Etat == domaine.Manque
+	}
+	if !avant || !apres {
+		t.Errorf("la câblerie manque de cuivre avant l'arrêt des voitures : %v, et après : %v", avant, apres)
+	}
+}
+
+// Critère : le coût de la voiture, étape par étape, fait son coût de revient au centime près, et chaque étape de sa chaîne y est.
+func TestLeCoutDUneVoitureSeLitEtapeParEtape(t *testing.T) {
+	c := catalogueDuJeu(t)
+	m := toutPourLaVoiture(t, c)
+	m = ordonner(t, m, func(m domaine.Monde) (domaine.Monde, error) { return domaine.Revendre(c, m, "lithium") },
+		func(m domaine.Monde) (domaine.Monde, error) {
+			return domaine.Fournir(c, m, "batterie", "lithium", domaine.Importation, 100)
+		})
+	for range 200 {
+		m = domaine.Journee(c, m)
+		r, total := laFiche(t, c, m, "voiture").Revient, domaine.Centimes(0)
+		for _, e := range r.Etapes {
+			total += e.Cout
+		}
+		if total != r.Total || r.Total != leBatiment(t, m, "voiture").Sortie.CoutDeRevient(c) {
+			t.Fatalf("jour %d : les étapes font %v, le total %v", m.Jour, total, r.Total)
+		}
+	}
+	r := laFiche(t, c, m, "voiture").Revient
+	var noms []string
+	for _, e := range r.Etapes {
+		noms = append(noms, e.Produit)
+		// Dix batteries demandent dix lithiums, à 5 € : importés, ils coûtent à peu près le double.
+		if e.Produit == "Lithium" && (e.Cout < domaine.Euros(85) || e.Cout > domaine.Euros(115)) {
+			t.Errorf("le lithium d'une voiture a coûté %v", e.Cout)
+		}
+	}
+	if !slices.Equal(noms, []string{"Sable", "Gaz", "Pétrole", "Minerai de fer", "Lithium", "Minerai de cuivre", "Verre", "Acier", "Plastique", "Batterie", "Câble", "Moteur", "Circuit", "Voiture électrique"}) || r.Estime {
+		t.Errorf("%v, estimé : %v", noms, r.Estime)
+	}
+}
+
+// Critère : une petite ville qui veut moins d'une voiture par jour en achète quand même, en proportion de ses habitants.
+func TestUnePetiteVilleAcheteDesVoitures(t *testing.T) {
+	c := catalogueDuJeu(t)
+	m := toutPourLaVoiture(t, c)
+	p, _ := c.Produit("voiture")
+	if n := m.Demande(m.Villes[0], p); n <= 0 || n >= 1 {
+		t.Fatalf("la ville veut %v voitures par jour : l'essai ne prouve rien", n)
+	}
+	vendues, attendues := 0, 0.0
+	for range 300 {
+		m = domaine.Journee(c, m)
+		r := leBatiment(t, m, "boutique").Rayons[0]
+		vendues += r.Fait
+		attendues += r.Part * m.Demande(m.Villes[0], p)
+	}
+	if ecart := attendues - float64(vendues); vendues < 50 || ecart < -3 || ecart > 3 {
+		t.Errorf("%d voitures vendues, attendu %.1f", vendues, attendues)
+	}
+}
+
+// Aucun produit n'est trop gros pour le plus petit bâtiment : un atelier en fait au moins un par jour, et une boutique pleine de rayons en garde un de chaque.
+func TestChaqueProduitTientDansLePlusPetitBatiment(t *testing.T) {
+	c := catalogueDuJeu(t)
+	for _, p := range c.Produits {
+		boutique := domaine.Batiment{Genre: domaine.Boutique, Niveau: 1, Rayons: make([]domaine.Rayon, domaine.RayonsMax)}
+		atelier := domaine.Batiment{Genre: domaine.Atelier, Produit: p.Id, Niveau: 1}
+		if atelier.Capacite(c) < 1 || (p.Besoin > 0 && boutique.PlaceRayon(c, p.Id) < 1) {
+			t.Errorf("%s : %d par jour, %d en rayon", p.Id, atelier.Capacite(c), boutique.PlaceRayon(c, p.Id))
+		}
 	}
 }

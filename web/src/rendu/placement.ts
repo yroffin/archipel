@@ -55,10 +55,12 @@ export function ecarter(rangee: readonly Boite[]): void {
  */
 export function descendre(rangees: readonly (readonly Boite[])[]): void {
   for (let r = rangees.length - 2; r >= 0; r--) {
-    let bas = 0
-    for (let fond = r + 1; fond < rangees.length; fond++) {
-      for (const a of rangees[fond]!) for (const b of rangees[r]!) if (b.y >= a.y && seTouchent(a, b)) bas = Math.max(bas, (a.haut + b.haut) / 2 + JEU - b.y + a.y)
+    for (let bas = 1; bas > 0;) { // descendue sous l'une, elle peut en toucher une autre
+      bas = 0
+      for (let fond = r + 1; fond < rangees.length; fond++) {
+        for (const a of rangees[fond]!) for (const b of rangees[r]!) if (seTouchent(a, b)) bas = Math.max(bas, (a.haut + b.haut) / 2 + JEU - b.y + a.y)
+      }
+      if (bas > 0) for (const b of rangees[r]!) b.y += bas
     }
-    if (bas > 0) for (const b of rangees[r]!) b.y += bas
   }
 }

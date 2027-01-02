@@ -156,6 +156,26 @@ export interface VuePriorite {
   readonly premier: boolean
 }
 
+export interface VueAmont {
+  readonly produit: string
+  readonly batiment: string
+  readonly nom: string
+  readonly nomVille: string
+}
+
+export interface VueEtape {
+  readonly produit: string
+  readonly cout: number
+  readonly part: number
+}
+
+export interface VueRevient {
+  readonly produit: string
+  readonly total: number
+  readonly etapes: readonly VueEtape[]
+  readonly estime: boolean
+}
+
 export type Voie = 'contrat' | 'importation'
 
 export interface VueAchat {
@@ -251,6 +271,8 @@ export interface VueDetails {
   readonly liens: readonly VueLiaison[]
   readonly priorites: readonly VuePriorite[]
   readonly manques: readonly string[]
+  readonly amont: readonly VueAmont[]
+  readonly revient: VueRevient | null
   readonly gisement: VueGisement | null
   readonly matieres: readonly VueMatiere[]
   readonly fournisseurs: readonly VueFournisseur[]

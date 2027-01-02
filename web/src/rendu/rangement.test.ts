@@ -14,14 +14,18 @@ it('ne croise pas deux liens quand c’est possible', () => {
   expect([...places.values()].every((p) => p.rang === 0)).toBe(true)
 })
 
+/** Les neuf de l'électrique, qui se servent les uns chez les autres, et de l'acier, du plastique, du verre et du gaz. */
+const ELECTRIQUE = ['cuivre', 'cable', 'moteur', 'circuit', 'radio', 'telephone', 'frigo', 'velo', 'voiture']
+const sansElectrique = tout.filter((p) => !ELECTRIQUE.includes(p.id))
 /** Les neuf de la grande industrie, qui croisent le gaz, le verre et la planche avec le reste. */
 const INDUSTRIE = ['petrole', 'fer', 'lithium', 'acier', 'plastique', 'batterie', 'jouet', 'outils', 'lampe']
-const sansIndustrie = tout.filter((p) => !INDUSTRIE.includes(p.id))
+const sansIndustrie = sansElectrique.filter((p) => !INDUSTRIE.includes(p.id))
 
 it.each([
-  { nom: 'les 41 produits du jeu', catalogue: tout, croises: 19, parGradin: [15, 9, 17] },
+  { nom: 'les 50 produits du jeu', catalogue: tout, croises: 63, parGradin: [16, 12, 22] },
+  { nom: 'les 41 d’avant l’électrique', catalogue: sansElectrique, croises: 19, parGradin: [15, 9, 17] },
   { nom: 'les 32 d’avant la grande industrie', catalogue: sansIndustrie, croises: 11, parGradin: [12, 6, 14] },
-])('range $nom, en quinconce au-delà de huit par gradin', ({ catalogue, croises, parGradin }) => {
+])('range $nom, sur deux rangs au-delà de huit par gradin, sur trois au-delà de dix-huit', ({ catalogue, croises, parGradin }) => {
   const debut = performance.now(), places = ranger(catalogue)
   expect(performance.now() - debut).toBeLessThan(1500)
   expect(places.size).toBe(catalogue.length)
@@ -29,8 +33,9 @@ it.each([
   const gradins = [0, 1, 2].map((g) => [...places.values()].filter((p) => p.gradin === g).sort((a, b) => a.x - b.x))
   expect(gradins.map((g) => g.length)).toEqual(parGradin)
   for (const gradin of gradins) {
-    gradin.forEach((p, i) => expect(p.rang).toBe(gradin.length > 8 ? i % 2 : 0))
-    for (const rang of [0, 1]) {
+    const rangs = gradin.length > 18 ? 3 : gradin.length > 8 ? 2 : 1
+    gradin.forEach((p, i) => expect(p.rang).toBe(i % rangs))
+    for (const rang of [0, 1, 2]) {
       const xs = gradin.filter((p) => p.rang === rang).map((p) => p.x)
       for (let i = 1; i < xs.length; i++) expect(xs[i]! - xs[i - 1]!).toBeGreaterThan(0.999)
     }

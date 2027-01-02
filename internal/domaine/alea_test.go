@@ -51,14 +51,14 @@ func TestUneFoireDoubleLaDemandeDUneFamilleDansUneVille(t *testing.T) {
 	temoin := creuser(m, 1)
 	m.Aleas = []Alea{{Sorte: Foire, Ville: "est", Famille: Alimentation, Effet: 200, Debut: 2, Fin: 4}}
 	if n := m.Demande(ville(m, "est"), p); n != 1000 {
-		t.Errorf("la veille, la ville veut déjà %d", n)
+		t.Errorf("la veille, la ville veut déjà %v", n)
 	}
 	m = creuser(m, 1)
 	if est, ouest := m.Demande(ville(m, "est"), p), m.Demande(ville(m, "ouest"), p); est != 2000 || ouest != 1000 {
-		t.Errorf("la ville de la foire veut %d, l'autre %d", est, ouest)
+		t.Errorf("la ville de la foire veut %v, l'autre %v", est, ouest)
 	}
 	if n := m.Demande(ville(m, "est"), autre); n != 1000 {
-		t.Errorf("une autre famille passe à %d", n)
+		t.Errorf("une autre famille passe à %v", n)
 	}
 	demande := func(m Monde, id string) int { return batiment(&m, id).Rayons[0].Demande }
 	if a, b := demande(m, "est-boutique"), demande(temoin, "est-boutique"); a < 2*b-1 || a > 2*b+1 {
@@ -79,7 +79,7 @@ func TestUneModeToucheToutesLesVilles(t *testing.T) {
 	pain, _ := fouille.Produit("pain")
 	m.Aleas = []Alea{{Sorte: Mode, Produit: "vaisselle", Effet: 150, Debut: 1, Fin: 9}, {Sorte: Foire, Ville: "est", Famille: Alimentation, Effet: 200, Debut: 1, Fin: 9}}
 	if est, ouest, autre := m.Demande(ville(m, "est"), p), m.Demande(ville(m, "ouest"), p), m.Demande(ville(m, "ouest"), pain); est != 3000 || ouest != 1500 || autre != 1000 {
-		t.Errorf("%d et %d vaisselles, %d pains", est, ouest, autre)
+		t.Errorf("%v et %v vaisselles, %v pains", est, ouest, autre)
 	}
 }
 
@@ -96,7 +96,7 @@ func TestToutRevientCommeAvant(t *testing.T) {
 		}
 		calme, gene = creuser(calme, 1), creuser(gene, 1)
 		chaud := gene.Jour >= 2 && gene.Jour <= 6
-		attendu, voulu := batiment(&calme, "est-ble").Fait, 1000
+		attendu, voulu := batiment(&calme, "est-ble").Fait, 1000.0
 		if chaud {
 			attendu, voulu = attendu*60/100, 1500
 		}
@@ -107,7 +107,7 @@ func TestToutRevientCommeAvant(t *testing.T) {
 			t.Errorf("jour %d : l'autre ville récolte %d au lieu de %d", gene.Jour, a, b)
 		}
 		if n := gene.Demande(ville(gene, "est"), p); n != voulu {
-			t.Errorf("jour %d : la ville veut %d au lieu de %d", gene.Jour, n, voulu)
+			t.Errorf("jour %d : la ville veut %v au lieu de %v", gene.Jour, n, voulu)
 		}
 	}
 	if len(gene.Aleas) != 0 || citer(gene, "EST : la canicule est finie.") != 1 || citer(gene, "La mode est passée : vaisselle.") != 1 {

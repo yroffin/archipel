@@ -154,8 +154,9 @@ func (m *Monde) transporter(c Catalogue, a *Maison) {
 		a.Tresorerie -= cout
 		a.Depenses += cout
 		qualite := de.Sortie.Qualite
-		x.Parti, x.Valeur, x.Cout = n, de.Sortie.retirer(n), cout
-		x.EnRoute = append(x.EnRoute, Envoi{Arrivee: m.Jour + jours, Quantite: n, Valeur: x.Valeur + cout, Qualite: qualite})
+		valeur, etapes := de.Sortie.detacher(n)
+		x.Parti, x.Valeur, x.Cout = n, valeur, cout
+		x.EnRoute = append(x.EnRoute, Envoi{Arrivee: m.Jour + jours, Quantite: n, Valeur: valeur + cout, Qualite: qualite, Etapes: reunir(detail(p.Id, valeur, etapes), []Etape{{Valeur: cout}})})
 	}
 	m.rangerTrajets()
 }

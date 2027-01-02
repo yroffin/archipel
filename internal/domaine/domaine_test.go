@@ -268,7 +268,7 @@ func TestUneVilleLointaineVientMoins(t *testing.T) {
 		t.Errorf("près : %+v, loin : %+v", pres, loin)
 	}
 	if b := m.Villes[0].Besoin(essai.Produits[1]); b != 750 {
-		t.Errorf("besoin : %d", b)
+		t.Errorf("besoin : %v", b)
 	}
 }
 

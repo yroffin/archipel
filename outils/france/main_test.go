@@ -79,10 +79,11 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 	for rang := range 13 { // autant que de chaînes qui tournent
 		for _, cas := range []struct {
 			chezSoi bool
-			rares   []string
-		}{{chezSoi: true}, {}, {rares: []string{"petrole"}}, {rares: []string{"fer"}}, {rares: []string{"lithium", "fer"}}} {
+			ici     []chaine
+		}{{chezSoi: true}, {}, {ici: bassins["Bordeaux"].chaines}, {ici: bassins["Metz"].chaines}, {ici: bassins["Clermont-Ferrand"].chaines}, {ici: bassins["Avignon"].chaines},
+			{ici: bassins["Brest"].chaines}, {ici: bassins["Strasbourg"].chaines}} {
 			fabrique := map[string]bool{}
-			tous := partager(rang, 60_000, 10, cas.chezSoi, cas.rares, c)
+			tous := partager(rang, 60_000, 10, cas.chezSoi, cas.ici, c)
 			for _, q := range tous {
 				fabrique[q.proprietaire()+q.dernier.produit] = true
 				if q.libre {
@@ -111,14 +112,15 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 			t.Errorf("%s : %v, %d terrains", p, rivaux[p], terrains[p])
 		}
 	}
-	for _, p := range []string{"jouet", "outils", "lampe"} {
+	for _, p := range []string{"jouet", "outils", "lampe", "radio", "telephone", "frigo", "velo", "voiture"} {
 		if len(rivaux[p]) != 2 {
 			t.Errorf("%s : %v", p, rivaux[p])
 		}
 	}
 }
 
-// Chaque ville d'une matière rare en a un gisement à vendre, limité, et les concurrents l'exploitent. La map reste jouable avec moins ou plus de chaînes, même
+// Chaque ville d'une matière rare en a un gisement à vendre, limité, et un concurrent au moins l'exploite. L'électrique n'est qu'à un seul des deux, et l'autre
+// se sert aussi du bassin. La map reste jouable avec moins ou plus de chaînes, même
 // quand le joueur commence dans l'une d'elles.
 func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
 	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
@@ -127,9 +129,9 @@ func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
 	}
 	parMatiere := map[string]int{}
 	var communes []ville
-	for i, nom := range slices.Sorted(maps.Keys(rares)) {
+	for i, nom := range slices.Sorted(maps.Keys(bassins)) {
 		communes = append(communes, commune(nom, "75", 900_000-i*50_000, -7+float64(i), 47))
-		for _, matiere := range rares[nom] {
+		for _, matiere := range bassins[nom].rares {
 			parMatiere[matiere]++
 		}
 	}
@@ -148,7 +150,8 @@ func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
 			t.Fatalf("%d boutiques : %v", boutiques, err)
 		}
 		for i, v := range villes {
-			for _, matiere := range rares[v.Nom] {
+			auBassin := map[string]bool{}
+			for _, matiere := range bassins[v.Nom].rares {
 				aVendre, tenus := 0, map[string]bool{}
 				for _, n := range k.Noeuds {
 					if n.Ville != identifiant(v.Nom) || n.Produit != matiere {
@@ -160,11 +163,52 @@ func TestLesMatieresRaresOntLeursVilles(t *testing.T) {
 						tenus[n.Maison] = true
 					}
 				}
-				if aVendre != 1 || (boutiques == 10 && i > 0 && len(tenus) != 2) {
+				maps.Copy(auBassin, tenus)
+				if aVendre != 1 || (boutiques == 10 && i > 0 && (len(tenus) == 0 || (matiere == "cuivre" && len(tenus) != 1))) {
 					t.Errorf("%d boutiques, %s, %s : %d à vendre, exploité par %v", boutiques, v.Nom, matiere, aVendre, tenus)
 				}
 			}
+			if boutiques == 10 && i > 0 && len(auBassin) != 2 {
+				t.Errorf("%s : le bassin n'est qu'à %v", v.Nom, auBassin)
+			}
 		}
+	}
+}
+
+// Une chaîne peut prendre ce qui lui manque à une autre de la même maison. Dans la map publiée, chaque atelier d'un concurrent reçoit de chez lui tous ses ingrédients.
+func TestChaqueAtelierDUnRivalEstServi(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := cartes.Fichiers.ReadFile("france.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	k, err := catalogue.LireCarte(source, "france", c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recus, ateliers := map[string][]string{}, 0
+	for _, l := range k.Liens {
+		if de, a := k.Noeud(l.De), k.Noeud(l.A); de.Maison == a.Maison {
+			recus[a.Id] = append(recus[a.Id], de.Produit)
+		}
+	}
+	for _, n := range k.Noeuds {
+		if n.Genre != domaine.Atelier || n.Maison == "" {
+			continue
+		}
+		ateliers++
+		p, _ := c.Produit(n.Produit)
+		for _, i := range p.Recette {
+			if !slices.Contains(recus[n.Id], i.Produit) {
+				t.Errorf("%s ne reçoit pas de %s", n.Id, i.Produit)
+			}
+		}
+	}
+	if ateliers < 200 {
+		t.Errorf("seulement %d ateliers", ateliers)
 	}
 }
 

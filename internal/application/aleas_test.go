@@ -33,7 +33,8 @@ func TestUneVilleCompteLesJoursDeSesEvenements(t *testing.T) {
 	}
 	// La mode compte déjà, la foire pas encore.
 	for _, attendu := range []struct {
-		jour, pain, gateau int
+		jour         int
+		pain, gateau float64
 	}{{10, 1000, 60}, {12, 2000, 120}} {
 		v.monde.Jour = attendu.jour
 		b := v.voir("v").Villes[0].Besoins

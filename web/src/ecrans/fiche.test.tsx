@@ -13,7 +13,7 @@ const vin: VueRayon = { id: 'vin', produit: 'Vin', regard: 'qualite', famille: '
 const boutique: VueBatiment = {
   id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, rayons: [pain],
   details: { etat: 'manque', fait: 500, capacite: 600, bonus: 0, clients: 616, perdus: 116, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false,
-    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], fournisseurs: [], enGros: null, du: 0, enRoute: 0 },
+    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], amont: [], revient: null, gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], fournisseurs: [], enGros: null, du: 0, enRoute: 0 },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [] }
@@ -316,4 +316,28 @@ it('montre ce qu’un rival vend en gros, sans rien dire du reste', () => {
   const offre = { batiment: 'f', nom: 'Fournil', maison: 'Régie', teinte: 'rival' as const, produit: 'Pain', prix: 130, qualite: 0.7, quantite: 900 }
   const html = page({ ...maison, joueur: false }, { ...boutique, id: 'f', genre: 'atelier', rayons: [], details: null }, [], [], '', null, offre)
   expect(html).toMatch(/restent secrets.*Il vend en gros.*1,30 €.*En acheter pour Boutique/)
+})
+const fonderie: VueBatiment = {
+  ...boutique, id: 'v', nom: 'Atelier des Roues', genre: 'atelier', produit: 'Voiture électrique', rayons: [],
+  details: { ...boutique.details!, etat: 'marche', revient: { produit: 'Voiture électrique', total: 50005, estime: false, etapes: [{ produit: 'Cuivre', cout: 1833, part: 0.037 }, { produit: 'Voiture électrique', cout: 47922, part: 0.958 }, { produit: '', cout: 250, part: 0.005 }] } },
+}
+it('montre le coût d’un atelier étape par étape, au centime, avec le transport à part', () => {
+  const html = page(maison, fonderie)
+  expect(html).toMatch(/Cuivre<\/td><td>18,33 €<\/td><td>4\s%<.*Voiture électrique<\/td><td>479,22 €.*Transport<\/td><td>2,50 €.*En tout<\/td><td>500,05 €/)
+  expect(html).toContain('vraiment coûté')
+  const neuf = page(maison, { ...fonderie, details: { ...fonderie.details!, revient: { ...fonderie.details!.revient!, estime: true } } })
+  expect(neuf).toContain('Rien n’est encore sorti d’ici')
+  expect(page(maison, boutique)).not.toContain('>Coût</button>')
+})
+it('nomme la matière qui manque au début de la chaîne, et mène à l’atelier qu’elle arrête', () => {
+  const amont = [{ produit: 'Cuivre', batiment: 'c', nom: 'Câblerie', nomVille: '' }, { produit: 'Pétrole', batiment: 'p', nom: 'Atelier du Quai', nomVille: 'Le Havre' }]
+  const html = page(maison, { ...fonderie, details: { ...fonderie.details!, amont } })
+  expect(html).toMatch(/Manque de cuivre plus haut dans la chaîne<\/strong><span>Câblerie ne peut plus travailler\.<\/span><button[^>]*>Voir Câblerie/)
+  expect(html).toContain('Atelier du Quai, au Havre, ne peut plus travailler.')
+  expect(html).not.toContain('Voir Atelier du Quai') // il n'est pas sur ce plateau
+})
+it('montre une demande de moins d’une unité par jour', () => {
+  const besoins = [{ ...besoin('Voiture électrique', 'equipement', 0.24), habituel: 0.24 }, { ...besoin('Téléphone', 'equipement', 6.5), habituel: 4 }]
+  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onFermer={rien} />)
+  expect(html).toMatch(/Voiture électrique<\/strong><small>0,24 \/ jour.*Téléphone.*4<span.*6,5</)
 })

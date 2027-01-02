@@ -43,7 +43,7 @@ Ce qui tranche en cas de doute :
 | **3. Échanger et industrialiser** | | | | |
 | 0010 | Acheter et vendre en gros à un rival | moyenne | 0002 | fait |
 | 0011 | Lancer la grande industrie : pétrole, fer, lithium, 41 produits | moyenne | 0005, 0009, 0010 | fait |
-| 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | à faire |
+| 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | fait |
 | **4. Conquérir** | | | | |
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0014 | à faire |
@@ -116,8 +116,8 @@ avec des erreurs claires.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
-| Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 41 produits dont 17 vendus, trois transformations d'affilée au plus | en partie ; suite en 0012 |
-| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | six matières et des gisements qui se vident ; pétrole, fer et lithium dans quelques villes seulement | acquis (0004, 0011) |
+| Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 50 produits dont 22 vendus, jusqu'à quatre transformations d'affilée | acquis (0012), avec moins de produits |
+| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sept matières et des gisements qui se vident ; pétrole, fer, lithium et cuivre dans quelques villes seulement | acquis (0004, 0011, 0012) |
 | Acheter hors de chez soi | des ports importent, parfois sans garantie de durée | non vérifié | contrat avec un producteur de la ville, ou importation | acquis (0020), pour les matières premières |
 | Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |

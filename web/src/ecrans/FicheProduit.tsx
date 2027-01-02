@@ -1,6 +1,6 @@
 import type { Etat, VueBilanProduits, VueFicheProduit } from '../api/contrat'
 import { chaine } from '../rendu/rangement'
-import { euros, nombre, periode, regards } from '../textes'
+import { besoin, euros, nombre, periode, regards } from '../textes'
 import { Resultat } from './Resultat'
 import { Volet } from './Volet'
 
@@ -70,7 +70,7 @@ export function FicheProduit({ produit, produits, etat, bilan, onChoisir }: Prop
       {vente && (
         <section>
           <h3>La demande</h3>
-          <dl><div><dt>Pour 1 000 habitants</dt><dd>{nombre(vente.besoin)} par jour</dd></div></dl>
+          <dl><div><dt>Pour 1 000 habitants</dt><dd>{besoin(vente.besoin)} par jour</dd></div></dl>
           <p className="discret">{regards[vente.regard]}</p>
         </section>
       )}

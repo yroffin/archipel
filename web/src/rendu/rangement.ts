@@ -3,17 +3,19 @@ import type { VueFicheProduit } from '../api/contrat'
 /** Les gradins, du premier plan au fond. */
 export const GRADINS = ['Du sol et des champs', 'À transformer', 'En rayon'] as const
 
-/** La place d'un produit. `x` se compte en pas entre deux produits, zéro au milieu. `rang` est 1 pour le rang du fond, quand son gradin en a deux. */
-export interface Place { readonly x: number; readonly gradin: number; readonly rang: 0 | 1 }
+/** La place d'un produit. `x` se compte en pas entre deux produits, zéro au milieu. `rang` est 0 pour le rang de devant, puis 1 et 2 derrière lui, quand son gradin en a plusieurs. */
+export interface Place { readonly x: number; readonly gradin: number; readonly rang: 0 | 1 | 2 }
 export type Places = ReadonlyMap<string, Place>
 
 type Produits = readonly VueFicheProduit[]
 interface Arete { readonly de: string; readonly a: string }
 type Ordres = readonly (readonly string[])[]
 
-/** Au-delà, un gradin se range sur deux rangs en quinconce : les noms gardent leur place. */
-const RANG_MAX = 8
-const rangDe = (i: number, n: number) => n > RANG_MAX && i % 2 ? 1 : 0
+/** Ce qu'un gradin a de rangs, au plus. */
+export const RANGS = 3
+/** Un gradin se range sur deux rangs en quinconce au-delà de huit produits, sur trois au-delà de dix-huit : les noms gardent leur place. */
+export const rangs = (n: number) => n > 18 ? 3 : n > 8 ? 2 : 1
+const rangDe = (i: number, n: number) => i % rangs(n) as Place['rang']
 /** Jusqu'où une place recule, en gradins : assez pour savoir ce qui passe devant quoi. */
 const recul = (p: Place) => p.gradin + p.rang * 0.4
 
@@ -64,8 +66,8 @@ export const croisements = (produits: Produits, places: Places): number => compt
 /** Le devant et le fond sont réguliers ; chaque produit du milieu se met entre ses voisins, à un pas au moins du suivant. */
 function placer(ordres: Ordres, voisins: ReadonlyMap<string, readonly string[]>): Map<string, Place> {
   const places = new Map<string, Place>()
-  /** Deux voisins sont à un pas, ou à un demi-pas quand ils ne sont pas sur le même rang. */
-  const ecart = (n: number) => n > RANG_MAX ? 0.5 : 1
+  /** Deux produits d'un même rang sont à un pas : deux voisins de rangs différents se serrent plus. */
+  const ecart = (n: number) => 1 / rangs(n)
   const largeur = Math.max(...ordres.map((o) => (o.length - 1) * ecart(o.length)))
   for (const g of [0, 2]) {
     const ordre = ordres[g]!, n = ordre.length, pas = Math.min(1.5 * ecart(n), largeur / Math.max(1, n - 1))

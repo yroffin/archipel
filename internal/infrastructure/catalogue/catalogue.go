@@ -22,7 +22,7 @@ type fichierProduits struct {
 			Quantite int    `yaml:"quantite"`
 		} `yaml:"recette"`
 		PrixReference float64 `yaml:"prix_reference"`
-		Besoin        int     `yaml:"besoin"`
+		Besoin        float64 `yaml:"besoin"`
 		Clients       string  `yaml:"clients"`
 		Famille       string  `yaml:"famille"`
 		Taille        int     `yaml:"taille"`

@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import type { Famille, VueAlea, VueBesoin, VueMaison, VueOffre, VueVille } from '../api/contrat'
-import { du, euros, nombre, pourcent } from '../textes'
+import { besoin, du, euros, nombre, pourcent } from '../textes'
 import { Bandeaux } from './Evenements'
 import { Familles } from './Familles'
 import { OffresDeGros } from './Gros'
@@ -29,7 +29,7 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
       <BonneTerre recoltes={ville.recoltes} />
       <Familles presentes={ville.besoins.map((b) => b.famille)} choisie={famille} onChoisir={onFamille} />
       <table className="tableau">
-        <thead><tr><th>Produit</th><th>Qui le vend</th><th>Vous</th><th>Rival, au mieux</th></tr></thead>
+        <thead><tr><th>Produit</th><th>Qui le vend</th><th>Vous</th><th>Rival, au&nbsp;mieux</th></tr></thead>
         <tbody>
           {besoins.map((b) => (
             <Fragment key={b.produit}>
@@ -53,7 +53,7 @@ function Ligne({ besoin: { produit, quantite, habituel, parts, prix, rival }, ou
   const vendu = parts.length > 0
   return (
     <tr>
-      <td>{vendu ? <button type="button" className="lien" aria-expanded={ouverte} onClick={onOuvrir}>{produit}</button> : <strong>{produit}</strong>}<small>{quantite === habituel ? `${nombre(quantite)} / jour` : <><span className="cache">D’habitude </span>{nombre(habituel)}<span aria-hidden="true"> → </span><span className="cache"> par jour, aujourd’hui </span><span className="change">{nombre(quantite)}</span></>}</small></td>
+      <td>{vendu ? <button type="button" className="lien" aria-expanded={ouverte} onClick={onOuvrir}>{produit}</button> : <strong>{produit}</strong>}<small>{quantite === habituel ? `${besoin(quantite)} / jour` : <><span className="cache">D’habitude </span>{besoin(habituel)}<span aria-hidden="true"> → </span><span className="cache"> par jour, aujourd’hui </span><span className="change">{besoin(quantite)}</span></>}</small></td>
       <td>{vendu ? <Parts parts={parts} /> : <span className="libre-ici">Personne : à prendre</span>}</td>
       <td>{prix === null ? '–' : euros(prix)}</td>
       <td>{rival === null ? '–' : euros(rival)}</td>

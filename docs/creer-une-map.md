@@ -86,7 +86,7 @@ Une matière qui a un `site` dans `config/produits.yaml`, comme le sable, l'argi
 Au niveau 1, un site en sort 250 unités par jour : 90 000 durent un an. Un concurrent ne sait pas remplacer un gisement vidé : lui en donner un
 grand, ou sans fin.
 
-Le pétrole, le fer et le lithium sont marqués `rare` dans le même fichier. Un producteur n'en vend sous contrat que dans une ville où la map met une
+Le pétrole, le fer, le lithium et le cuivre sont marqués `rare` dans le même fichier. Un producteur n'en vend sous contrat que dans une ville où la map met une
 `extraction` de cette matière. Partout ailleurs, il faut une route ou l'étranger. Un concurrent n'ouvre pas de route : lui donner toute sa chaîne dans la même
 ville.
 

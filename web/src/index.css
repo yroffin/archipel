@@ -289,9 +289,10 @@ details[open] > summary { margin-bottom: 6px; }
 .repere.rival i { top: 16px; background: var(--c-rival); }
 .repere.cout i { bottom: 16px; }
 .tableau { width: 100%; border-collapse: collapse; }
-.tableau th { font-size: 12px; font-weight: 500; color: var(--c-discret); text-align: left; white-space: nowrap; }
+.tableau th { font-size: 12px; font-weight: 500; color: var(--c-discret); text-align: left; }
 .tableau tr > * + * { padding-left: 10px; }
 .tableau tr > :nth-child(n + 3) { text-align: right; white-space: nowrap; }
+.tableau tr > th:nth-child(n) { white-space: normal; vertical-align: bottom; } /* un titre passe à la ligne plutôt que d'élargir le tableau */
 .tableau tbody > tr { position: relative; }
 .tableau tbody > tr:not(.detail):has(.lien):hover { background: var(--c-releve); }
 .tableau > tbody > tr > td { padding-top: 2px; padding-bottom: 2px; border-top: 1px solid var(--c-bord); line-height: 1.25; }
@@ -328,7 +329,6 @@ details[open] > summary { margin-bottom: 6px; }
   #racine:has(.gauche, .volet) .vue { height: calc(100% - var(--barre) - var(--pied) - var(--haut-fiche) + 12px); } /* la vue s'arrête au panneau, qui cacherait la ville ; 12px passent sous ses coins ronds */
   .offres td small { white-space: normal; }
   .par-produit { font-size: 13px; }
-  .tableau tr > th:nth-child(n) { white-space: normal; vertical-align: bottom; }
   .tableau > tbody > tr > td:nth-child(2) { width: 26%; }
   .deplier { top: calc(var(--barre) + 8px); left: 8px; }
   #racine:has(.volet) :is(.gauche, .deplier, .message:not(.fin, .alerte)) { display: none; }

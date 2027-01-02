@@ -216,7 +216,7 @@ func TestChangerDeProduitArreteDixJours(t *testing.T) {
 	}
 	m = ok(ChangerProduit(varie, m, "four", "brioche"))
 	b := batiment(&m, "four")
-	if b.Sortie != (Stock{Produit: "brioche"}) || len(b.Entrees) != 2 || b.Entrees[0].Quantite != 0 || b.Etat != Arret {
+	if !reflect.DeepEqual(b.Sortie, Stock{Produit: "brioche"}) || len(b.Entrees) != 2 || b.Entrees[0].Quantite != 0 || b.Etat != Arret {
 		t.Errorf("%+v", b)
 	}
 	for jour := 1; jour <= JoursDArret; jour++ {

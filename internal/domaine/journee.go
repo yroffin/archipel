@@ -142,7 +142,8 @@ func (a *Maison) livrer(c Catalogue, liens, priorites []Lien) {
 		}
 		envoyer := func(n, envoi int) {
 			envoi = min(envoi, libres[n])
-			places[n].ajouter(envoi, b.Sortie.Qualite, b.Sortie.retirer(envoi))
+			valeur, etapes := b.Sortie.detacher(envoi)
+			places[n].ajouter(envoi, b.Sortie.Qualite, valeur, etapes...)
 			libres[n] -= envoi
 			a.Flux[debut+n].Quantite += envoi
 		}
@@ -193,19 +194,26 @@ func (a *Maison) fabriquer(c Catalogue, b *Batiment) {
 		qualite += b.Entrees[i].Qualite * float64(besoin.Quantite)
 		unites += besoin.Quantite
 	}
-	matieres := Centimes(0)
+	matieres, etapes := Centimes(0), []Etape(nil)
 	for i, besoin := range p.Recette {
-		matieres += b.Entrees[i].retirer(voulu * besoin.Quantite)
+		valeur, siennes := b.Entrees[i].detacher(voulu * besoin.Quantite)
+		matieres += valeur
+		if a.Joueur { // le détail des concurrents ne se montre pas
+			etapes = reunir(etapes, detail(besoin.Produit, valeur, siennes))
+		}
 	}
-	a.produire(c, b, voulu, poidsIngredients*qualite/float64(unites)+(1-poidsIngredients)*b.savoirFaire(), matieres)
+	a.produire(c, b, voulu, poidsIngredients*qualite/float64(unites)+(1-poidsIngredients)*b.savoirFaire(), matieres, etapes...)
 }
 
-// produire ajoute ce qui sort d'un bâtiment. Une unité coûte ce qu'ont coûté ses matières, et son travail.
-func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64, matieres Centimes) {
+// produire ajoute ce qui sort d'un bâtiment. Une unité coûte ce qu'ont coûté ses matières, étape par étape, et son travail.
+func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64, matieres Centimes, etapes ...Etape) {
 	p, _ := c.Produit(b.Produit)
 	b.Fait = max(0, n)
 	travail := Centimes(b.Fait) * p.Travail
-	b.Sortie.ajouter(b.Fait, qualite, matieres+travail)
+	if len(etapes) > 0 {
+		etapes = append(etapes, Etape{p.Id, travail})
+	}
+	b.Sortie.ajouter(b.Fait, qualite, matieres+travail, etapes...)
 	a.depenser(b, travail)
 }
 

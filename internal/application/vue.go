@@ -154,8 +154,8 @@ type VueCarte struct {
 type VueBesoin struct {
 	Produit  string          `json:"produit"`
 	Famille  domaine.Famille `json:"famille"`
-	Quantite int             `json:"quantite"`
-	Habituel int             `json:"habituel"` // sans foire ni mode
+	Quantite float64         `json:"quantite"` // moins de 1 quand il s'en vend une tous les quelques jours
+	Habituel float64         `json:"habituel"` // sans foire ni mode
 	// Qui le vend, et au prix le plus bas de chacun. Vide ou nul sur la carte à deux niveaux.
 	Parts []VuePart         `json:"parts"`
 	Prix  *domaine.Centimes `json:"prix"`  // le vôtre, nul si vous n'en vendez pas ici
@@ -351,6 +351,8 @@ type VueDetails struct {
 	Liens        []VueLiaison      `json:"liens"`
 	Priorites    []VuePriorite     `json:"priorites"` // vide s'il ne se partage pas entre plusieurs ateliers
 	Manques      []string          `json:"manques"`   // les matières qui ont arrêté un atelier
+	Amont        []VueAmont        `json:"amont"`     // ce qui manque plus haut dans la chaîne d'un atelier
+	Revient      *VueRevient       `json:"revient"`   // nul ailleurs que dans un atelier
 	Gisement     *VueGisement      `json:"gisement"`  // nul ailleurs que dans une extraction
 	Matieres     []VueMatiere      `json:"matieres"`  // celles qu'un atelier peut acheter ailleurs
 	// Ce qu'il achète ou peut acheter en gros à une autre maison, et ce qu'il leur vend, nul pour une boutique.
@@ -480,6 +482,7 @@ func (v *MondeVivant) joueur() domaine.Maison {
 func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 	var liaisons []domaine.Liaison
 	var offres []domaine.OffreEnGros
+	var sources amont
 	var attente domaine.Centimes
 	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite}
 	if m.Joueur {
@@ -487,7 +490,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		if reste, menacee := m.AvantFaillite(); menacee {
 			vue.Comptes.AvantFaillite = &reste
 		}
-		attente = v.monde.ResteARemplir(v.catalogue, m)
+		attente, sources = v.monde.ResteARemplir(v.catalogue, m), v.remonter(m)
 		if pl.niveaux == 1 || pl.ville != "" {
 			liaisons, offres = v.monde.Liaisons(pl.ville), v.monde.OffresEnGros(pl.ville)
 		}
@@ -501,7 +504,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		}
 		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: v.nommer(b.Produit), Niveau: b.Niveau, Rayons: []VueRayon{}}
 		if m.Joueur {
-			vb.Details = v.voirDetails(m, b, attente, liaisons, offres)
+			vb.Details = v.voirDetails(m, b, attente, liaisons, offres, sources)
 		}
 		if b.Genre == domaine.Boutique {
 			var produits []string
@@ -552,12 +555,13 @@ func (v *MondeVivant) nommer(produits ...string) string {
 	return strings.Join(noms, ", ")
 }
 
-func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison, offres []domaine.OffreEnGros) *VueDetails {
+func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison, offres []domaine.OffreEnGros, sources amont) *VueDetails {
 	noeud := v.monde.Carte.Noeud(b.Id)
 	terre := v.bonus(noeud, b.Genre, b.Produit)
 	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
 		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}, Priorites: []VuePriorite{},
-		Manques: append([]string{}, b.Manques(v.catalogue)...), Matieres: v.voirMatieres(b), Fournisseurs: v.voirFournisseurs(b, offres), EnGros: v.voirVenteEnGros(b)}
+		Manques: append([]string{}, b.Manques(v.catalogue)...), Matieres: v.voirMatieres(b), Fournisseurs: v.voirFournisseurs(b, offres), EnGros: v.voirVenteEnGros(b),
+		Amont: v.voirAmont(sources, b), Revient: v.voirRevient(b)}
 	d.Du, d.EnRoute = v.monde.ResteDu(b.Id)
 	if b.Genre == domaine.Boutique {
 		d.Clients = clients(&b)
@@ -811,6 +815,17 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 	return vues
 }
 
+// lisible garde ce qu'il faut de décimales à un besoin : aucune à partir de 10, une à partir de 1, deux en dessous.
+func lisible(besoin float64) float64 {
+	pas := 100.0
+	if besoin >= 10 {
+		pas = 1
+	} else if besoin >= 1 {
+		pas = 10
+	}
+	return math.Round(besoin*pas) / pas
+}
+
 func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]comptoir) VueVille {
 	vue := VueVille{Id: ville.Id, Nom: ville.Nom, Habitants: ville.Habitants, Besoins: []VueBesoin{}, Parts: []VuePart{}, Offres: []VueOffre{}, Recoltes: v.voirRecoltes(ville.Id)}
 	for _, a := range v.monde.Aleas {
@@ -818,14 +833,14 @@ func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]compto
 			vue.Evenement = &a.Sorte
 		}
 	}
-	clients, servi := map[string]int{}, 0 // servi : ce que veut la ville des produits que quelqu'un y vend
+	clients, servi := map[string]float64{}, 0.0 // servi : ce que veut la ville des produits que quelqu'un y vend
 	vues := map[string]bool{}
 	for _, p := range v.catalogue.Produits {
 		besoin, vendu := v.monde.Demande(ville, p), false
 		if besoin == 0 {
 			continue
 		}
-		ici := VueBesoin{Produit: p.Nom, Famille: p.Famille, Quantite: besoin, Habituel: ville.Besoin(p), Parts: []VuePart{}}
+		ici := VueBesoin{Produit: p.Nom, Famille: p.Famille, Quantite: lisible(besoin), Habituel: lisible(ville.Besoin(p)), Parts: []VuePart{}}
 		parts := map[string]float64{}
 		for _, r := range ville.Routes {
 			c, existe := comptoirs[r.Boutique]
@@ -847,7 +862,7 @@ func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]compto
 				}
 			}
 			vendu = true
-			clients[c.maison.Id] += r.Clients
+			clients[c.maison.Id] += r.Part * besoin
 			if c.maison.Joueur && !vues[r.Boutique] {
 				vues[r.Boutique] = true
 				vue.Boutiques++
@@ -865,7 +880,7 @@ func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]compto
 	}
 	for _, m := range v.monde.Maisons {
 		if n := clients[m.Id]; n > 0 {
-			vue.Parts = append(vue.Parts, VuePart{Teinte: v.teinte(m.Id), Part: float64(n) / float64(max(1, servi))})
+			vue.Parts = append(vue.Parts, VuePart{Teinte: v.teinte(m.Id), Part: n / servi})
 		}
 	}
 	return vue

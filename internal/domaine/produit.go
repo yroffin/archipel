@@ -46,9 +46,9 @@ type Produit struct {
 	Site string
 	// Rare dit que seules quelques villes en ont : ailleurs, aucun producteur n'en vend sous contrat.
 	Rare bool
-	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas.
+	// PrixReference et Besoin, par jour pour 1 000 habitants, sont nuls pour ce que les clients n'achètent pas. Un besoin peut être de moins d'une unité.
 	PrixReference Centimes
-	Besoin        int
+	Besoin        float64
 	// Regard et Famille sont vides, eux aussi, pour ce qui ne se vend pas.
 	Regard  Regard
 	Famille Famille

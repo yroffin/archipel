@@ -61,9 +61,9 @@ class Element extends EventTarget {
   querySelectorAll(question: string) { return [...this.enfants].filter((e) => question.slice(6, -1) in e.dataset) }
 }
 
-const produits = lireCatalogue('\n  - id: tarte\n    nom: Tarte\n    travail: 1\n    recette:\n      - { produit: ble, quantite: 1 }\n    prix_reference: 4\n    besoin: 2\n    clients: prix\n')
+const tous = lireCatalogue('\n  - id: tarte\n    nom: Tarte\n    travail: 1\n    recette:\n      - { produit: ble, quantite: 1 }\n    prix_reference: 4\n    besoin: 2\n    clients: prix\n')
 
-const places = ranger(produits)
+const toutes = ranger(tous)
 
 beforeEach(() => {
   carte.gardes.clear()
@@ -78,7 +78,7 @@ interface Ecran { taille: [number, number]; libre: [number, number]; lettre: num
 const BUREAU: Ecran = { taille: [1280, 720], libre: [904, 556], lettre: 8, bord: 22, haut: 41, pastille: [30, 20] }
 const TELEPHONE: Ecran = { taille: [390, 844], libre: [382, 200], lettre: 5, bord: 8, haut: 16, pastille: [20, 14] }
 
-function ouvrir(ecran = BUREAU) {
+function ouvrir(ecran = BUREAU, produits = tous, places = toutes) {
   const scene = new Element(...ecran.taille), etiquettes = new Element(), libre = new Element(...ecran.libre)
   const noter = (sorte: string, cle: string) => { const e = new Element(); e.dataset[sorte] = cle; etiquettes.append(e); return e }
   const noms = new Map(produits.map((p) => [p.id, noter('ancre', p.id)]))
@@ -145,8 +145,8 @@ it.each([['un bureau', BUREAU], ['un téléphone', TELEPHONE], ['un téléphone 
     return Math.abs(p.x - q.x) < (p.l + q.l) / 2 && Math.abs(p.y - q.y) < (p.h + q.h) / 2
   }
   let montrees = 0
-  for (const { id } of produits) {
-    const eclaires = chaine(produits, id)
+  for (const { id } of tous) {
+    const eclaires = chaine(tous, id)
     for (const [cle, q] of quantites) q.hidden = !eclaires.has(cle.split(' ')[1]!)
     vitrine.montrer([], id)
     dessiner()
@@ -158,14 +158,21 @@ it.each([['un bureau', BUREAU], ['un téléphone', TELEPHONE], ['un téléphone 
   vitrine.liberer()
 })
 
-it('laisse voir les maquettes du rang de devant, tout en haut', () => {
-  const { noms, vitrine } = ouvrir()
+it.each([
+  ['deux rangs', tous.filter((p) => !['radio', 'telephone', 'frigo', 'velo', 'voiture'].includes(p.id)), 2],
+  ['trois rangs', tous, 3],
+] as const)('laisse voir les maquettes de chaque rang, tout en haut, sur %s', (_, produits, rangs) => {
+  const places = ranger(produits), { noms, vitrine } = ouvrir(BUREAU, produits, places)
   vitrine.montrer([], null)
   dessiner()
   const y = (id: string) => Number(noms.get(id)!.style.transform!.match(/-?[\d.]+/g)![1])
   const rang = (r: number) => [...places].filter(([, p]) => p.gradin === 2 && p.rang === r).map(([id]) => y(id))
-  // Entre les deux rangées de noms, il reste la hauteur des maquettes des deux rangs.
-  expect(Math.min(...rang(0)) - Math.max(...rang(1))).toBeGreaterThan(BUREAU.haut + 60)
+  expect(rang(rangs - 1)).not.toHaveLength(0)
+  expect(rang(rangs)).toHaveLength(0)
+  // Les noms du fond passent au-dessus : entre eux et la rangée d'avant, il reste la hauteur des maquettes des deux rangs.
+  expect(Math.min(...rang(rangs - 2)) - Math.max(...rang(rangs - 1))).toBeGreaterThan(BUREAU.haut + 60)
+  // Devant, entre deux rangées de noms, il reste celle d'un rang.
+  if (rangs === 3) expect(Math.min(...rang(0)) - Math.max(...rang(1))).toBeGreaterThan(BUREAU.haut + 30)
   vitrine.liberer()
 })
 

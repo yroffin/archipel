@@ -29,7 +29,7 @@ type VueIngredient struct {
 type VueVente struct {
 	Prix    domaine.Centimes `json:"prix"`  // le prix habituel
 	Marge   domaine.Centimes `json:"marge"` // à ce prix
-	Besoin  int              `json:"besoin"`
+	Besoin  float64          `json:"besoin"`
 	Regard  domaine.Regard   `json:"regard"`
 	Famille domaine.Famille  `json:"famille"`
 }

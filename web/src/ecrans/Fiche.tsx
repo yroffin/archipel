@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueOffreEnGros, VueRayon, VueRoute, VueVenteEnGros, Voie } from '../api/contrat'
-import { dire, duree, estGrave, euros, explication, genres, nombre, pourcent, solder } from '../textes'
+import { dire, duree, estGrave, euros, explication, genres, nombre, pourcent, remonter, solder } from '../textes'
 import { Ailleurs } from './Ailleurs'
 import { Confirmer } from './Confirmer'
 import { Reglage } from './Curseur'
@@ -10,6 +10,7 @@ import { Bandeaux } from './Evenements'
 import { Forme } from './Gauche'
 import { Gisement } from './Gisement'
 import { Grossistes, type Negocier, OffreDUnRival, Vente } from './Gros'
+import { Revient } from './Revient'
 import { type Expedier, Routes } from './Routes'
 import { Onglets, Volet } from './Volet'
 
@@ -63,6 +64,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
   return (
     <Volet nom="Bâtiment choisi" titre={batiment.nom} detail={detail} teinte={maison.teinte} onFermer={onFermer}>
       <Causes id={id} genre={genre} details={details} alertes={alertes.filter((a) => a.batiment === id || a.touches.includes(id))} onChoisir={onChoisir} />
+      {details.amont.length > 0 && <Amont amont={details.amont} onChoisir={onChoisir} />}
       <Bandeaux evenements={genants} />
       <Chiffres boutique={boutique} extraction={genre === 'extraction'} details={details} />
       <Onglets nom="Ce bâtiment" onglets={[
@@ -80,6 +82,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
             <Ailleurs batiment={id} details={details} matiere={matiere} onFournir={onFournir} />
             {genre === 'atelier' && grossistes}
           </> },
+        ...(details.revient ? [{ nom: 'Coût', contenu: <Revient revient={details.revient} /> }] : []),
         { nom: 'Liens', contenu: <>
           {details.liens.length > 0 ? <Liens liens={details.liens} onLien={onLien} /> : <p className="discret">Aucun de vos bâtiments de cette ville n’a besoin de lui, ni lui d’eux.</p>}
           {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
@@ -126,6 +129,24 @@ function Causes({ id, genre, details: { etat, manques, reprise, perdus }, alerte
       })}
       {perdus > 0 && <p>{perdus > 1 ? `${nombre(perdus)} clients sont repartis` : 'Un client est reparti'} sans rien hier.</p>}
       {reprise > 0 && <p>Il est fermé, et rouvrira le jour {nombre(reprise)}.</p>}
+    </div>
+  )
+}
+
+/** Ce qui arrête les ateliers dont celui-ci dépend. Un bâtiment d'une autre ville est nommé, sans bouton : il n'est pas sur ce plateau. */
+function Amont({ amont, onChoisir }: { amont: VueDetails['amont']; onChoisir: Props['onChoisir'] }) {
+  return (
+    <div className="etat manque">
+      {amont.map((m) => {
+        const { titre, cause } = remonter(m)
+        return (
+          <p key={`${m.batiment} ${m.produit}`}>
+            <strong><Forme grave />{titre}</strong>
+            <span>{cause}.</span>
+            {!m.nomVille && <button type="button" className="lien" onClick={() => onChoisir(m.batiment)}>Voir {m.nom}</button>}
+          </p>
+        )
+      })}
     </div>
   )
 }

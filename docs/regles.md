@@ -33,21 +33,28 @@ Un jour dure 2 secondes à la vitesse ×1.
 | Jouet | loisirs | 1 plastique | 15,00 € | 7,00 € | 2 | le prix |
 | Outils | équipement | 2 aciers, 1 planche | 34,00 € | 16,00 € | 1 | le prix |
 | Lampe | maison | 1 verre, 1 acier, 1 batterie | 54,00 € | 25,00 € | 1 | la qualité |
+| Radio | loisirs | 1 circuit, 1 plastique | 56,00 € | 26,00 € | 1 | le prix |
+| Téléphone | équipement | 2 circuits, 1 batterie, 1 verre | 130,00 € | 55,00 € | 0,5 | la qualité |
+| Réfrigérateur | maison | 4 aciers, 1 moteur, 2 gaz | 130,00 € | 60,00 € | 0,4 | le prix |
+| Vélo électrique | loisirs | 2 aciers, 1 moteur, 1 batterie | 140,00 € | 60,00 € | 0,4 | le prix |
+| Voiture électrique | équipement | 12 aciers, 2 moteurs, 10 batteries, 5 circuits | 1 500,00 € | 500,00 € | 0,03 | la qualité |
 
-Neuf ingrédients se fabriquent eux-mêmes en atelier : le sucre avec 2 betteraves, le verre avec 2 sables et 1 gaz, le drap avec 2 laines, la
+Douze ingrédients se fabriquent eux-mêmes en atelier : le sucre avec 2 betteraves, le verre avec 2 sables et 1 gaz, le drap avec 2 laines, la
 planche avec 2 bois, le papier avec 1 bois, le cuir avec 1 peau, l'acier avec 2 minerais de fer et 1 gaz, le plastique avec 2 pétroles, la batterie
-avec 1 lithium et 1 acier.
+avec 1 lithium et 1 acier, le câble avec 2 minerais de cuivre et 1 plastique, le moteur avec 1 acier et 2 câbles, le circuit avec 1 câble et 1 verre.
 
 Le besoin est celui de 1 000 habitants par jour. Un gros produit demande plus de place et de travail : sa taille divise ce qu'une ferme, une
 extraction ou un atelier fait en un jour, et ce que tient un stock.
 
 | Taille | Produits |
 | --- | --- |
-| 20 | meuble |
+| 200 | voiture électrique |
+| 20 | meuble, réfrigérateur |
+| 16 | vélo électrique |
 | 10 | manteau, fauteuil |
-| 8 | outils, lampe |
+| 8 | outils, lampe, moteur, radio, téléphone |
 | 5 | laine, drap, peau, cuir, chaussures, lithium, batterie |
-| 4 | bois, planche, sable, argile, gaz, pétrole, minerai de fer, verre, acier, plastique, vaisselle, carafe, confiture, livre, jouet |
+| 4 | bois, planche, sable, argile, gaz, pétrole, minerai de fer, minerai de cuivre, verre, acier, plastique, câble, circuit, vaisselle, carafe, confiture, livre, jouet |
 | 2 | raisin, vin, papier |
 | 1 | tous les autres |
 
@@ -60,7 +67,7 @@ La page « Produits » montre tout le catalogue sur trois gradins : ce qui vient
 vend. Le temps continue. Choisir un produit éclaire tout ce qu'il faut pour le faire, avec les quantités, et ouvre sa fiche : coût de revient,
 recette, et pour un produit vendu prix habituel, marge à ce prix et demande. Sa chaîne dit, étape par étape, ce que le joueur produit et le
 bâtiment à ouvrir pour le reste. Choisir une famille garde ses produits et tout ce qu'il faut pour les faire. Un gradin de plus de huit
-produits les range sur deux rangs, en quinconce. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne
+produits les range sur deux rangs, en quinconce, et sur trois au-delà de dix-huit. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne
 compte plus.
 
 ## Les événements
@@ -120,8 +127,8 @@ La capacité, les frais et le coût du niveau suivant sont multipliés par le ni
 ingrédients et à 40 % de l'atelier.
 
 ## Les gisements
-Le sable, l'argile, le gaz, le pétrole, le minerai de fer et le lithium ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle
-s'appelle carrière pour le sable et l'argile, puits pour le gaz, forage pour le pétrole, mine pour le fer et le lithium. La map dit où sont les gisements et ce que chacun contient ; sans quantité, il est sans fin.
+Le sable, l'argile, le gaz, le pétrole, le lithium et les minerais de fer et de cuivre ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle
+s'appelle carrière pour le sable et l'argile, puits pour le gaz, forage pour le pétrole, mine pour le fer, le lithium et le cuivre. La map dit où sont les gisements et ce que chacun contient ; sans quantité, il est sans fin.
 - **Ce qui est sorti l'est pour de bon** : un site revendu puis racheté contient ce qui restait. La fiche du site, ou du terrain, le dit.
 - **La durée** est ce qui reste, divisé par ce qui est sorti la veille. Un terrain la donne à pleine capacité. Sous 90 jours, le journal
   prévient, une seule fois par gisement.
@@ -133,15 +140,17 @@ Sur la France, du gaz est à vendre dans chaque ville, avec de l'argile ou du sa
 contiennent de 60 000 à 140 000 unités : au niveau 1, de huit mois à un an et demi de travail. Ceux des concurrents sont sans fin. Leurs
 emplacements sont inventés.
 
-**Trois matières sont rares** : seules quelques villes de France en ont. Chacune de ces villes a un gisement à vendre par matière.
+**Quatre matières sont rares** : seules quelques villes de France en ont. Chacune de ces villes a un gisement à vendre par matière.
 
 | Matière | Villes | Ce qu'en font les concurrents |
 | --- | --- | --- |
-| Lithium | Brest, Clermont-Ferrand, Strasbourg | des lampes |
+| Lithium | Brest, Clermont-Ferrand, Strasbourg | des lampes, et de l'électrique à Brest et à Strasbourg |
 | Minerai de fer | les trois mêmes, Cherbourg-en-Cotentin, Metz, Perpignan | des outils dans les trois dernières |
-| Pétrole | Avignon, Bordeaux, Le Havre, Troyes | des jouets |
+| Pétrole | Avignon, Bordeaux, Brest, Le Havre, Strasbourg, Troyes | des jouets, sauf à Brest et à Strasbourg |
+| Minerai de cuivre | Avignon, Brest, Le Havre, Strasbourg | des radios au Havre et à Avignon, des téléphones et des réfrigérateurs à Brest, des vélos et des voitures à Strasbourg |
 
-Ailleurs, elles arrivent par une route ou de l'étranger. Dans ces villes, les deux concurrents les exploitent, et vendent en gros ce qu'ils ont en trop.
+Ailleurs, elles arrivent par une route ou de l'étranger. Dans ces villes, les concurrents les exploitent, et vendent en gros ce qu'ils ont en trop. Le cuivre
+n'y a qu'un exploitant, comme le pétrole de Brest et de Strasbourg.
 
 ## Se fournir ailleurs
 Un atelier du joueur peut acheter les matières premières de sa recette, mais pas un produit déjà transformé.
@@ -169,6 +178,10 @@ achat en cours. Tout cela se règle dans `config/fournisseurs.yaml`. Les concurr
 
 **Le coût de revient** compte ce que les matières ont vraiment coûté, et suit chaque stock jusqu'en rayon. Une boutique montre celui de ce
 qu'elle a en rayon, et la page Produits la moyenne de tous les stocks du joueur. Sans stock, c'est celui du catalogue.
+
+**L'onglet « Coût » d'un atelier le détaille, étape par étape** : ce qui est allé à chaque matière, puis à chaque transformation, avec sa part du total. Le transport
+a sa ligne. Une matière achetée ailleurs, ou un ingrédient pris en gros, compte en une seule étape, à son prix d'achat. La somme des lignes est le coût d'une unité, au
+centime près. Tant que l'atelier n'a rien fait, l'onglet donne le coût du catalogue, et le dit.
 
 ## Le gros
 Une ferme, une extraction ou un atelier met son excédent en vente à un prix de gros, ou le réserve à sa maison. Un atelier ou une boutique se fournit
@@ -222,6 +235,8 @@ n'empêche pas les autres de vendre.
 
 ## Les clients
 Une ville veut 35 pains par jour pour 1 000 habitants : 700 pour Port-Sauge et ses 20 000 habitants.
+Elle peut vouloir moins d'une unité par jour : 0,6 voiture électrique à Port-Sauge. Ce qui ne fait pas un client entier attend le lendemain, boutique par boutique :
+une voiture se vend alors tous les deux ou trois jours, et rien n'est perdu.
 Chaque produit a ses clients. L'attrait d'une offre dépend de ce qu'ils regardent :
 - surtout le prix : `3 + 2 × qualité + réputation − 3 × prix / prix habituel − 0,25 × (distance − 1)` ;
 - surtout la qualité : `1 + 4 × qualité + réputation − 2 × prix / prix habituel − 0,25 × (distance − 1)`.
@@ -253,6 +268,9 @@ un seul volet à la fois : une fiche, les commandes, les comptes, la banque, le 
 - **Trop de…** : la réserve d'un atelier est pleine, ses boutiques et ses clients en gros prennent moins qu'il ne fait.
 
 Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouvre l'atelier sur de quoi l'acheter.
+
+**La fiche d'un atelier remonte sa chaîne** : si un atelier dont il dépend, même de loin, ne peut plus travailler, elle nomme la matière qui manque à la source et mène à
+l'atelier arrêté, avant même que ses propres réserves ne soient vides. Elle suit les liens, et les routes vers une autre ville.
 
 À gravité égale, ce qui manque le plus passe d'abord. Plusieurs boutiques privées du même produit dans une ville font une seule ligne. Une
 ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les trois premiers genres.
@@ -349,5 +367,5 @@ Chaque semaine aussi, il vend et achète en gros :
 
 Le journal dit ce qui touche le joueur.
 
-Sur la France, les deux concurrents vendent les mêmes produits dans une même ville. Le pain est partout, les autres changent d'une ville à
+Sur la France, les deux concurrents vendent les mêmes produits dans une même ville, sauf les produits électriques, qu'un seul y fait. Le pain est partout, les autres changent d'une ville à
 l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois à cinq terrains libres.

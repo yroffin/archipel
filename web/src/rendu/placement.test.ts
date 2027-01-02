@@ -40,3 +40,11 @@ it('descend une rangée qui touche celle de derrière, et seulement elle', () =>
   descendre([devant, milieu, fond, loin])
   expect([devant, milieu, fond, loin].map((r) => r.map((b) => b.y))).toEqual([[38, 38], [19, 19], [0, 0], [-60]])
 })
+
+it('descend encore quand elle tombe sur une autre, même si elle a déjà glissé plus bas qu’elle', () => {
+  const rangee = (y: number, ...xs: number[]) => xs.map((x) => ({ ...nom(x, 40, y), x }))
+  const devant = rangee(12, 0, 50), milieu = rangee(10, 0, 50), fond = rangee(0, 0, 50)
+  descendre([devant, milieu, fond])
+  for (const a of [...milieu, ...fond]) for (const b of devant) expect(seTouchent(a, b)).toBe(false)
+  for (const a of fond) for (const b of milieu) expect(seTouchent(a, b)).toBe(false)
+})

@@ -3,7 +3,6 @@ package domaine
 import (
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 )
 
@@ -58,11 +57,11 @@ func sortDepart(graine uint64) uint64 { return graine ^ 0x5deece66d1ce4e5b }
 func (m *Monde) DonnerUnSort() { m.Sort = sortDepart(m.Graine) }
 
 // Demande est ce que veut une ville d'un produit aujourd'hui : son besoin habituel, plus les foires et les modes.
-func (m Monde) Demande(v Ville, p Produit) int {
+func (m Monde) Demande(v Ville, p Produit) float64 {
 	n := v.Besoin(p)
 	for _, a := range m.Aleas {
 		if a.EnCours(m.Jour) && ((a.Sorte == Foire && a.Ville == v.Id && a.Famille == p.Famille) || (a.Sorte == Mode && a.Produit == p.Id)) {
-			n = int(math.Round(float64(n) * float64(a.Effet) / 100))
+			n = n * float64(a.Effet) / 100
 		}
 	}
 	return n
