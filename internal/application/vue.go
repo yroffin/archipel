@@ -43,6 +43,8 @@ type Etat struct {
 	Commandes []VueCommande `json:"commandes"`
 	// Banque est la même vue de partout.
 	Banque VueBanque `json:"banque"`
+	// Routes sont celles du joueur entre ses villes, les mêmes sur tous les plateaux, de la plus ancienne à la plus récente.
+	Routes []VueRoute `json:"routes"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -98,10 +100,11 @@ type VueGisement struct {
 // VueUsage est un bâtiment que l'on peut construire.
 type VueUsage struct {
 	Genre    domaine.Genre    `json:"genre"`
-	Produit  string           `json:"produit"` // son id
-	Nom      string           `json:"nom"`     // celui du produit
-	Famille  *domaine.Famille `json:"famille"` // celle du produit, nulle s'il ne se vend pas
-	Capacite int              `json:"capacite"`
+	Produit  string           `json:"produit"`  // son id
+	Nom      string           `json:"nom"`      // celui du produit
+	Famille  *domaine.Famille `json:"famille"`  // celle du produit, nulle s'il ne se vend pas
+	Capacite int              `json:"capacite"` // avec ce qu'y ajoute la terre
+	Bonus    int              `json:"bonus"`    // ce qu'elle ajoute à une ferme, en pourcentage
 	Frais    domaine.Centimes `json:"frais"`
 	Devis    VueDevis         `json:"devis"`
 }
@@ -118,6 +121,7 @@ type VueProduit struct {
 	Id      string           `json:"id"`
 	Nom     string           `json:"nom"`
 	Famille *domaine.Famille `json:"famille"` // nulle pour ce que les clients n'achètent pas
+	Bonus   int              `json:"bonus"`   // ce que la terre d'ici ajoute à une ferme, en pourcentage
 }
 
 // VuePriorite est un des ateliers qui se partagent ce que fait un bâtiment.
@@ -173,6 +177,7 @@ type VueVille struct {
 	Offres    []VueOffre  `json:"offres"`    // vide sur la carte à deux niveaux
 	// Evenement est celui de cette ville, annoncé ou en cours, nul s'il n'y en a pas.
 	Evenement *domaine.Sorte `json:"evenement"`
+	Recoltes  []VueRecolte   `json:"recoltes"` // ce que les fermes y récoltent mieux qu'ailleurs
 }
 
 // VuePart est la part des clients d'une ville que sert une maison.
@@ -193,7 +198,7 @@ type VueOffre struct {
 	Part     float64          `json:"part"`
 }
 
-// VueLien est une arête du graphe : ce qui a circulé la veille d'un nœud à un autre.
+// VueLien est une arête du graphe : ce qui a circulé la veille d'un nœud à un autre. Entre deux villes, c'est tout ce qui est en chemin.
 type VueLien struct {
 	De       string `json:"de"`
 	A        string `json:"a"`
@@ -271,7 +276,9 @@ type VueCompteVille struct {
 	Ventes   domaine.Centimes `json:"ventes"`
 	Depenses domaine.Centimes `json:"depenses"`
 	Achats   domaine.Centimes `json:"achats"` // la part des dépenses payée à d'autres, pour des matières
-	Resultat domaine.Centimes `json:"resultat"`
+	// Transport est la part payée pour ce que les routes y ont amené. La marchandise est dans les dépenses de la ville où elle va.
+	Transport domaine.Centimes `json:"transport"`
+	Resultat  domaine.Centimes `json:"resultat"`
 }
 
 // VueBilanProduits partage le même résultat entre les produits vendus.
@@ -324,9 +331,10 @@ type VueBatiment struct {
 type VueDetails struct {
 	Etat         domaine.Etat      `json:"etat"`
 	Fait         int               `json:"fait"`
-	Capacite     int               `json:"capacite"`
-	Clients      int               `json:"clients"` // venus la veille, pour une boutique
-	Perdus       int               `json:"perdus"`  // ceux qui sont repartis sans rien
+	Capacite     int               `json:"capacite"` // avec ce qu'y ajoute la terre
+	Bonus        int               `json:"bonus"`    // ce qu'elle ajoute à une ferme, en pourcentage
+	Clients      int               `json:"clients"`  // venus la veille, pour une boutique
+	Perdus       int               `json:"perdus"`   // ceux qui sont repartis sans rien
 	Frais        domaine.Centimes  `json:"frais"`
 	Ventes       domaine.Centimes  `json:"ventes"` // de la veille, comme les dépenses
 	Depenses     domaine.Centimes  `json:"depenses"`
@@ -343,7 +351,7 @@ type VueDetails struct {
 	Manques      []string          `json:"manques"`   // les matières qui ont arrêté un atelier
 	Gisement     *VueGisement      `json:"gisement"`  // nul ailleurs que dans une extraction
 	Matieres     []VueMatiere      `json:"matieres"`  // celles qu'un atelier peut acheter ailleurs
-	// Ce que perd un atelier qui se vend ou change de produit : ce qu'il doit encore à ses contrats, et ce qui est en route pour lui.
+	// Ce que perd un bâtiment qui se vend ou change de produit : ce qu'il doit encore à ses contrats, et ce qui est en route pour lui.
 	Du      domaine.Centimes `json:"du"`
 	EnRoute int              `json:"enRoute"`
 }
@@ -440,6 +448,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Couts = v.voirCouts()
 	e.Commandes = v.voirCommandes()
 	e.Banque = v.voirBanque()
+	e.Routes = v.voirRoutes()
 	return e
 }
 
@@ -538,7 +547,9 @@ func (v *MondeVivant) nommer(produits ...string) string {
 }
 
 func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente domaine.Centimes, liaisons []domaine.Liaison) *VueDetails {
-	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue), Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
+	noeud := v.monde.Carte.Noeud(b.Id)
+	terre := v.bonus(noeud, b.Genre, b.Produit)
+	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
 		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}, Priorites: []VuePriorite{},
 		Manques: append([]string{}, b.Manques(v.catalogue)...), Matieres: v.voirMatieres(b)}
 	d.Du, d.EnRoute = v.monde.ResteDu(b.Id)
@@ -547,7 +558,7 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 		d.Perdus = max(0, d.Clients-b.Fait)
 	}
 	if b.Genre == domaine.Extraction {
-		d.Gisement = v.voirGisement(v.monde.Carte.Noeud(b.Id), b.Fait)
+		d.Gisement = v.voirGisement(noeud, b.Fait)
 	}
 	if prix, possible := b.PrixAgrandir(v.catalogue); possible {
 		devis := deviser(m, prix, b.RemplissageDesTravaux(v.catalogue), attente)
@@ -562,7 +573,7 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 	if b.Genre != domaine.Extraction && len(b.Rayons) < domaine.RayonsMax {
 		for _, p := range v.catalogue.Produits {
 			if p.Id != b.Produit && !slices.ContainsFunc(b.Rayons, func(r domaine.Rayon) bool { return r.Produit == p.Id }) && v.catalogue.PeutFaire(b.Genre, p.Id) {
-				d.Produits = append(d.Produits, VueProduit{Id: p.Id, Nom: p.Nom, Famille: famille(p)})
+				d.Produits = append(d.Produits, VueProduit{Id: p.Id, Nom: p.Nom, Famille: famille(p), Bonus: v.bonus(noeud, b.Genre, p.Id)})
 			}
 		}
 	}
@@ -635,12 +646,13 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 		b.Investi += j.Investi
 		b.Interets += j.Interets
 		b.Emprunte += j.Emprunte
-		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats)
+		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats, 0)
 		for _, c := range j.Villes {
 			if comptes[c.Ville] == nil {
 				comptes[c.Ville] = &VueCompteVille{}
 			}
-			comptes[c.Ville].ajouter(c.Ventes, c.Depenses, c.Achats)
+			comptes[c.Ville].ajouter(c.Ventes, c.Depenses, c.Achats, c.Transport)
+			b.Total.Transport += c.Transport
 		}
 	}
 	if c := comptes[""]; c != nil { // une map à un niveau : ses bâtiments ne sont à aucune ville
@@ -723,7 +735,8 @@ func (c *VueCompteProduit) ajouter(x domaine.CompteDeProduit) {
 	c.Resultat += x.Resultat()
 }
 
-func (c *VueCompteVille) ajouter(ventes, depenses, achats domaine.Centimes) {
+func (c *VueCompteVille) ajouter(ventes, depenses, achats, transport domaine.Centimes) {
+	c.Transport += transport
 	c.Ventes += ventes
 	c.Achats += achats
 	c.Depenses += depenses
@@ -790,7 +803,7 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 }
 
 func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]comptoir) VueVille {
-	vue := VueVille{Id: ville.Id, Nom: ville.Nom, Habitants: ville.Habitants, Besoins: []VueBesoin{}, Parts: []VuePart{}, Offres: []VueOffre{}}
+	vue := VueVille{Id: ville.Id, Nom: ville.Nom, Habitants: ville.Habitants, Besoins: []VueBesoin{}, Parts: []VuePart{}, Offres: []VueOffre{}, Recoltes: v.voirRecoltes(ville.Id)}
 	for _, a := range v.monde.Aleas {
 		if a.Ville == ville.Id {
 			vue.Evenement = &a.Sorte
@@ -851,6 +864,9 @@ func (v *MondeVivant) voirVille(ville domaine.Ville, comptoirs map[string]compto
 
 // voirLiens donne toutes les arêtes, même celles où rien n'a encore circulé.
 func (v *MondeVivant) voirLiens(pl plateau) []VueLien {
+	if pl.niveaux == 2 && pl.ville == "" {
+		return v.relierLesVilles()
+	}
 	liens, ouverts := []VueLien{}, v.monde.LiensOuverts()
 	for _, m := range v.monde.Maisons {
 		for _, l := range ouverts {
@@ -936,8 +952,9 @@ func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 		for _, choix := range v.usages(n) {
 			futur := domaine.NouveauBatiment(v.catalogue, choix, false)
 			p, _ := v.catalogue.Produit(choix.EnRayon()[0])
+			terre := v.bonus(n, choix.Genre, choix.Produit)
 			vue.Usages = append(vue.Usages, VueUsage{Genre: choix.Genre, Produit: choix.Produit, Nom: v.nommer(choix.EnRayon()...), Famille: famille(p),
-				Capacite: futur.Capacite(v.catalogue), Frais: futur.Frais(v.catalogue),
+				Capacite: futur.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: futur.Frais(v.catalogue),
 				Devis: v.deviserTerrain(choix)})
 			if n.Genre == domaine.Extraction {
 				vue.Gisement = v.voirGisement(n, futur.Capacite(v.catalogue))

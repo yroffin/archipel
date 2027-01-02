@@ -4,6 +4,7 @@ import { du, euros, nombre, pourcent } from '../textes'
 import { Bandeaux } from './Evenements'
 import { Familles } from './Familles'
 import { Parts } from './Parts'
+import { BonneTerre } from './Recoltes'
 import { Volet } from './Volet'
 
 interface Props {
@@ -24,6 +25,7 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
   return (
     <Volet nom="Centre-ville choisi" titre={`Le marché ${du(ville.nom)}`} detail={`${nombre(ville.habitants)} habitants, ${pourcent(part)} pour vous`} onFermer={onFermer}>
       <Bandeaux evenements={evenements.filter((e) => e.ville === ville.id || e.ville === '')} />
+      <BonneTerre recoltes={ville.recoltes} />
       <Familles presentes={ville.besoins.map((b) => b.famille)} choisie={famille} onChoisir={onFamille} />
       <table className="tableau">
         <thead><tr><th>Produit</th><th>Qui le vend</th><th>Vous</th><th>Rival, au mieux</th></tr></thead>

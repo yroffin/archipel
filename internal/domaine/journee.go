@@ -28,7 +28,8 @@ func Journee(c Catalogue, avant Monde) Monde {
 	m.apparaitre(c)
 	m.changerLeSort(c)
 	m.changerLesCommandes(c)
-	liens, villes := m.LiensOuverts(), m.villesTouchees()
+	liens, terres := m.LiensOuverts(), m.Carte.bonnesTerres()
+	villes := m.villesUtiles(terres)
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		a.Ventes, a.Depenses = 0, a.Interets // ceux d'un remboursement de la veille au soir
@@ -46,6 +47,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		m.honorer(c, a)
 		a.livrer(c, liens, m.Priorites)
 		if a.Joueur {
+			m.transporter(c, a)
 			m.approvisionner(c, a)
 		}
 		for j := range a.Batiments {
@@ -60,7 +62,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 				var meteo float64
 				meteo, m.Hasard = Tirer(m.Hasard)
 				if rendement := m.rendement(b, villes); rendement > 0 {
-					a.recolter(c, b, pireRecolte+(meilleurRecolte-pireRecolte)*meteo, rendement)
+					a.recolter(c, b, pireRecolte+(meilleurRecolte-pireRecolte)*meteo, rendement*(100+bonus(terres, villes[b.Id], b.Produit))/100)
 				} else {
 					b.Etat, b.Fait = Panne, 0
 				}

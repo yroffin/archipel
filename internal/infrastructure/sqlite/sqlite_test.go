@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/yroffin/archipel/cartes"
 	"github.com/yroffin/archipel/config"
+	"github.com/yroffin/archipel/internal/application"
 	"github.com/yroffin/archipel/internal/domaine"
 	"github.com/yroffin/archipel/internal/infrastructure/catalogue"
 )
@@ -24,7 +26,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,6 +68,50 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 	}
 	if !reflect.DeepEqual(lu, m) {
 		t.Errorf("après 25 jours : %+v, attendu %+v", lu.Achats, m.Achats)
+	}
+}
+
+// Une partie rechargée pendant que tout roule continue comme si elle ne s'était jamais arrêtée, à l'unité près.
+func TestCeQuiEstSurLaRouteRevientAvecLaPartie(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Transport.Vitesse = 20 // plusieurs jours entre les villes du départ
+	lues := catalogue.Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers}}.Lister()
+	m := domaine.NouveauMonde(c, lues[slices.IndexFunc(lues, func(l application.CarteLue) bool { return l.Carte.Id == "france" })].Carte, 3)
+	for _, b := range m.Destinations(c, "tours-fromage-2") {
+		// Sa ville ne lui en livre plus : il faut de la place pour ce qui arrive.
+		m, err = domaine.Relier(m, m.Carte.Noeud(b.Id).Ville+"-fromage-2", b.Id, false)
+		if err == nil {
+			m, err = domaine.Expedier(c, m, "tours-fromage-2", b.Id, 20)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 30 {
+		m = domaine.Journee(c, m)
+	}
+	if len(m.Trajets) != 4 || len(m.Trajets[0].EnRoute) < 2 {
+		t.Fatalf("rien en route : %+v", m.Trajets)
+	}
+	fichier := filepath.Join(t.TempDir(), "partie.db")
+	d := ouvrir(t, fichier)
+	if err := errors.Join(d.Sauver(t.Context(), m), d.Fermer()); err != nil {
+		t.Fatal(err)
+	}
+	d = ouvrir(t, fichier)
+	defer d.Fermer()
+	lu, _, err := d.Charger(t.Context())
+	if err != nil || !reflect.DeepEqual(lu.Trajets, m.Trajets) {
+		t.Fatalf("%v : %+v\nattendu %+v", err, lu.Trajets, m.Trajets)
+	}
+	for range 15 {
+		m, lu = domaine.Journee(c, m), domaine.Journee(c, lu)
+	}
+	if !reflect.DeepEqual(lu, m) {
+		t.Errorf("après 15 jours : %+v\nattendu %+v", lu.Trajets, m.Trajets)
 	}
 }
 
@@ -159,7 +205,7 @@ func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
 
 // Une partie commencée avant les événements reçoit leur hasard, sans que sa météo change.
 func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

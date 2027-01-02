@@ -184,6 +184,7 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 		m.Liens, m.Coupes = slices.DeleteFunc(m.Liens, touche), slices.DeleteFunc(m.Coupes, touche)
 		m.oublierPriorites(touche)
 		a.oublierFlux(id)
+		m.quitterLaRoute(id, "")
 		return nil
 	})
 }
@@ -207,6 +208,7 @@ func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error)
 		b.equiper(p)
 		b.Etat, b.Fait, b.Reprise = Arret, 0, m.Jour+JoursDArret+1
 		a.oublierFlux(id)
+		m.quitterLaRoute(id, "")
 		m.oublierPriorites(func(l Lien) bool { return l.De == id || l.A == id })
 		m.relier(id)
 		m.noter("%s passe au produit « %s » et ferme %d jours.", m.situer(id), minuscule(p.Nom), JoursDArret)
@@ -250,6 +252,7 @@ func RetirerRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 			v := &m.Villes[j]
 			v.Routes = slices.DeleteFunc(v.Routes, func(r Route) bool { return r.Boutique == id && r.Produit == produit })
 		}
+		m.quitterLaRoute(id, produit)
 		p, _ := c.Produit(produit)
 		m.noter("%s : plus de rayon %s.", m.situer(id), minuscule(p.Nom))
 		return nil

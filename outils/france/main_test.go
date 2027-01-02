@@ -29,7 +29,7 @@ func TestChoisirSauteLesVillesTropProches(t *testing.T) {
 }
 
 func TestLaMapEcriteEstJouable(t *testing.T) {
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,6 +41,12 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 		}
 		if !k.DeuxNiveaux() || len(k.Fond) != 1 || k.Relief.Image != "essai-satellite.jpg" || k.Relief.Sud != 10 || k.Noeud("l-ile-d-ete").Habitants <= k.Noeud("tours").Habitants {
 			t.Errorf("%d boutiques : %+v", boutiques, k.Relief)
+		}
+		if n := k.Noeud("tours"); k.KmParUnite != kmParUnite || k.Bonus(k.Noeud("tours-boutique-1"), "raisin") != terres["Tours"]["raisin"] || len(k.Noeud("l-ile-d-ete").Recoltes) != 0 {
+			t.Errorf("échelle %v, Tours : %+v", k.KmParUnite, n.Recoltes)
+		}
+		if d := k.Distance("tours", "l-ile-d-ete"); d < 190 || d > 220 {
+			t.Errorf("%d km entre Tours et Paris", d)
 		}
 		parVille, libres := map[string]int{}, map[string]int{}
 		for _, n := range k.Noeuds {
@@ -61,7 +67,7 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 
 // Les rivaux et les terrains se partagent les quatorze chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
 func TestLesChainesSePartagentLesVilles(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +108,7 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 
 // Quelle que soit la place d'une ville dans la rotation, ses chaînes et ses gisements tiennent sur son plateau.
 func TestChaqueVilleASesGisements(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,6 +144,21 @@ func TestChaqueVilleASesGisements(t *testing.T) {
 		for i, v := range villes {
 			if ici := aVendre[identifiant(v.Nom)]; !ici["gaz"] || len(ici) < 2 || (i >= 13 && len(ici) != 3) {
 				t.Errorf("%s : %v", v.Nom, ici)
+			}
+		}
+	}
+}
+
+// Un produit mal écrit ne se verrait que le jour où sa ville est choisie.
+func TestLesBonnesTerresExistent(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ville, bonus := range terres {
+		for produit, n := range bonus {
+			if !c.PeutFaire(domaine.Ferme, produit) || n < 1 || n > domaine.BonusMax {
+				t.Errorf("%s : %s, %d %%", ville, produit, n)
 			}
 		}
 	}

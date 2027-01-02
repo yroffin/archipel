@@ -144,7 +144,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .achats { list-style: none; display: grid; gap: 8px; }
 .achats li { display: grid; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--c-releve); }
 .achats button { background: var(--c-halo); }
-.commande { display: grid; gap: 8px; padding-top: 4px; }
+.commande { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 4px; }
 .commande dd { white-space: nowrap; }
 .commande dd small { font-weight: 500; }
 .quantite { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
@@ -204,6 +204,7 @@ input[type='number'] { width: 110px; min-height: 36px; padding: 0 10px; font: in
 .maillon.arret { border-bottom-color: var(--c-arret); }
 .maillon.vide { border-bottom-color: var(--c-vide); }
 .maillon.panne { border-bottom-color: var(--c-panne); }
+.maillon.venu { background: none; border: 1px solid var(--c-accent); opacity: 1; }
 .maillon.absent { background: none; border: 1px dashed var(--c-discret); opacity: 1; color: var(--c-discret); }
 .maillon[aria-pressed='true'] { background: var(--c-releve); color: inherit; border-color: var(--c-choisi); box-shadow: 0 0 0 1px var(--c-choisi); }
 .vers { color: var(--c-discret); }

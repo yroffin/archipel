@@ -32,3 +32,8 @@ var Commandes []byte
 //
 //go:embed banque.yaml
 var Banque []byte
+
+// Transport dit ce que coûte une route entre deux villes, et le temps qu'elle prend.
+//
+//go:embed transport.yaml
+var Transport []byte

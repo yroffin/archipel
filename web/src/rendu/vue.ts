@@ -1,6 +1,6 @@
 import { AmbientLight, CircleGeometry, DirectionalLight, GridHelper, Group, Mesh, type Object3D, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import type { Etat } from '../api/contrat'
+import type { Etat, VueLien } from '../api/contrat'
 import { couleur, matiere } from './couleurs'
 import { Decor } from './decor'
 import { Fond } from './fond'
@@ -36,6 +36,7 @@ export class Vue {
   #partie = ''
   #ville = ''
   #approche = 1
+  #routes: { routes: readonly VueLien[]; choisi: string | null } = { routes: [], choisi: null } // celles de la carte
   #vitesse = 0
   #temps = 0
   #avant = 0
@@ -103,8 +104,26 @@ export class Vue {
       noeud.choisir(v.id === choisi)
     })
     this.#asseoir()
-    accorder(this.#liens, this.#aretes, etat.liens, (l) => `${l.de} ${l.a} ${l.produit}`, (l) => new Lien(l, lieux.get(l.de)!, lieux.get(l.a)!, neuf), (lien, l) => lien.montrer(l))
+    if (etat.niveaux === 2 && etat.ville === '') this.#relierLesVilles(etat.liens, choisi, neuf)
+    else accorder(this.#liens, this.#aretes, etat.liens, (l) => `${l.de} ${l.a} ${l.produit}`, (l) => new Lien(l, lieux.get(l.de)!, lieux.get(l.a)!, neuf, false), (lien, l) => lien.montrer(l))
     this.#decorer(etat)
+  }
+
+  /** Les routes de la carte vont d'une ville à l'autre, à la hauteur de leur sol. Ce qu'elles portent peut changer : elles restent les mêmes. */
+  #relierLesVilles(routes: readonly VueLien[], choisi: string | null, neuf: boolean): void {
+    this.#routes = { routes, choisi }
+    const ou = (id: string) => this.#villes.get(id)!.groupe.position
+    accorder(this.#liens, this.#aretes, routes, (l) => `${l.de}>${l.a}`, (l) => new Lien(l, ou(l.de), ou(l.a), neuf, true), (lien, l) => {
+      lien.montrer(l)
+      lien.choisir(`${l.de}>${l.a}` === choisi)
+    })
+  }
+
+  /** Le relief arrive après les villes : il les soulève, et leurs routes avec elles. */
+  #souleverLesRoutes(): void {
+    this.#asseoir()
+    accorder(this.#liens, this.#aretes, [], String, jamais, jamais)
+    this.#relierLesVilles(this.#routes.routes, this.#routes.choisi, false)
   }
 
   /** Recule juste assez pour voir toute la map. */
@@ -142,7 +161,7 @@ export class Vue {
     this.#sol.position.y = fond.length || ville ? -0.5 : -0.2
     this.#grille.visible = fond.length === 0 && !ville
     if (!fond.length) return
-    this.#fond = new Fond(fond, relief, () => this.#asseoir())
+    this.#fond = new Fond(fond, relief, () => this.#souleverLesRoutes())
     this.#scene.add(this.#fond.groupe)
   }
 
@@ -172,6 +191,7 @@ export class Vue {
   }
 
   #vider(): void {
+    this.#routes = { routes: [], choisi: null }
     this.#retirerDecor()
     if (this.#fond) {
       this.#scene.remove(this.#fond.groupe)
@@ -204,7 +224,7 @@ export class Vue {
       if (Math.hypot(e.clientX - debut.x, e.clientY - debut.y) > 5) return
       const cadre = toile.getBoundingClientRect()
       rayon.setFromCamera(new Vector2(((e.clientX - cadre.left) / cadre.width) * 2 - 1, 1 - ((e.clientY - cadre.top) / cadre.height) * 2), this.#camera)
-      let touche: Object3D | null = rayon.intersectObject(this.#noeuds, true)[0]?.object ?? null
+      let touche: Object3D | null = (rayon.intersectObject(this.#noeuds, true)[0] ?? rayon.intersectObject(this.#aretes, true).find((x) => x.object.userData.noeud))?.object ?? null // une ville passe devant ses routes
       while (touche && !touche.userData.noeud) touche = touche.parent
       choisir((touche?.userData.noeud as string | undefined) ?? null)
     }, { signal })

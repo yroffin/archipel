@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeCommande, DemandeConstruction, DemandeEmprunt, DemandeFourniture, DemandeLien, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeRemboursement, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt } from './contrat'
+import type { DemandeAchat, DemandeCommande, DemandeConstruction, DemandeEmprunt, DemandeFourniture, DemandeLien, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffreRoute } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -38,6 +38,7 @@ export const ordres = {
   commande: (demande: DemandeCommande) => envoyer('commande', demande),
   emprunt: (demande: DemandeEmprunt) => envoyer('emprunt', demande),
   remboursement: (demande: DemandeRemboursement) => envoyer('remboursement', demande),
+  route: (demande: DemandeRoute) => envoyer('route', demande),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
 }
 
@@ -54,6 +55,12 @@ export const lireOffre = ({ batiment, produit, voie, parJour }: DemandeFournitur
 
 /** Ce que donnerait un emprunt, avant de le signer. */
 export const lireEmprunt = ({ montant, ans }: DemandeEmprunt) => chiffrer<VueOffreEmprunt>('emprunt', { montant: String(montant), ans: String(ans) })
+
+/** Ce que donnerait une route, avant de l'ouvrir. */
+export const lireRoute = ({ de, a, parJour }: DemandeRoute) => chiffrer<VueOffreRoute>('route', { de, a, parJour: String(parJour) })
+
+/** Où une route peut partir d'un bâtiment, le plus proche d'abord. */
+export const lireDestinations = (batiment: string) => chiffrer<readonly VueDestination[]>('destinations', { batiment })
 
 /** Demande ce que donnerait un ordre, sans le donner. Un refus lève une erreur, avec le message du serveur. */
 async function chiffrer<Offre>(chemin: string, question: Record<string, string>): Promise<Offre> {

@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"maps"
 	"math"
 	"net/http"
 	"os"
@@ -56,6 +57,45 @@ var gisements = []int{60_000, 100_000, 80_000, 140_000, 120_000}
 
 // carreaux nomme les gisements à vendre hors des chaînes.
 var carreaux = []string{"des Genêts", "du Coteau", "de la Lande"}
+
+// terres donne ce qui se récolte mieux autour d'une ville, en pourcentage : les vignes, les plaines à blé et les élevages connus de chacune.
+var terres = map[string]map[string]int{
+	"Reims":                 {"raisin": 30, "betterave": 20},
+	"Troyes":                {"raisin": 20, "ble": 20},
+	"Dijon":                 {"raisin": 30},
+	"Bordeaux":              {"raisin": 40},
+	"Montpellier":           {"raisin": 30},
+	"Perpignan":             {"raisin": 20, "fruit": 30},
+	"Strasbourg":            {"raisin": 20},
+	"Angers":                {"raisin": 20, "fruit": 20},
+	"Tours":                 {"raisin": 20},
+	"Orléans":               {"ble": 30, "betterave": 20},
+	"Bourges":               {"ble": 30},
+	"Poitiers":              {"ble": 20},
+	"Toulouse":              {"ble": 20},
+	"Amiens":                {"betterave": 30, "ble": 20},
+	"Lille":                 {"betterave": 30, "legume": 20},
+	"Dunkerque":             {"legume": 20},
+	"Brest":                 {"legume": 30, "lait": 20},
+	"Lorient":               {"legume": 20, "lait": 20},
+	"Rennes":                {"lait": 30},
+	"Cherbourg-en-Cotentin": {"lait": 30},
+	"Rouen":                 {"lait": 20, "fruit": 20},
+	"Le Mans":               {"lait": 20},
+	"Besançon":              {"lait": 30, "bois": 20},
+	"Annecy":                {"lait": 30},
+	"Clermont-Ferrand":      {"lait": 20, "peau": 20},
+	"Limoges":               {"peau": 40, "laine": 20},
+	"Pau":                   {"laine": 30, "bois": 20},
+	"La Rochelle":           {"lait": 20},
+	"Avignon":               {"fruit": 30, "legume": 30},
+	"Valence":               {"fruit": 40},
+	"Nantes":                {"legume": 30},
+	"Ajaccio":               {"laine": 20, "fruit": 20},
+	"Metz":                  {"fruit": 20, "bois": 20},
+	"Mulhouse":              {"bois": 30},
+	"Grenoble":              {"bois": 20},
+}
 
 type ville struct {
 	Nom         string `json:"nom"`
@@ -106,7 +146,7 @@ func ecrire(nombre int, ecart float64, boutiques int, depart []string, sortie st
 		return err
 	}
 	nom := strings.TrimSuffix(sortie, ".yaml")
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		return err
 	}
@@ -404,7 +444,7 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		id := identifiant(v.Nom)
 		habitants := int(math.Round(populationJeu*math.Sqrt(float64(v.Population)/populationMediane)/1000)) * 1000
 		fmt.Fprintf(&noeuds, "\n  # %s, %d habitants en réalité\n", v.Nom, v.Population)
-		fmt.Fprintf(&noeuds, "  - { id: %s, genre: ville, nom: %q, habitants: %d, position: [%.1f, %.1f] }\n", id, v.Nom, habitants, v.x, v.z)
+		fmt.Fprintf(&noeuds, "  - { id: %s, genre: ville, nom: %q, habitants: %d, position: [%.1f, %.1f]%s }\n", id, v.Nom, habitants, v.x, v.z, recoltes(v.Nom))
 		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), c)
 		de := func(quoi string, i int) string { return fmt.Sprintf("%s-%s-%d", id, quoi, i+1) }
 		sites := rang // les villes ne commencent pas toutes par la même quantité
@@ -497,13 +537,14 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 # Les habitants du jeu ne sont pas les vrais : les écarts entre villes sont réduits pour que chacune fasse vivre %d boutiques.
 nom: France
 description: %d villes, %d boutiques dans chacune. Vous commencez à %s. Partout, des terrains sont à vendre, et certains attendent votre idée.
+echelle: %d
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: %d }
   - { id: brumeval, nom: Régie Brumeval, tresorerie: %d }
   - { id: vantour, nom: Comptoir Vantour, tresorerie: %d }
 
-noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
+noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), kmParUnite, parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
 	f.Write(noeuds.Bytes())
 	f.WriteString("\nliens:\n")
 	f.Write(liens.Bytes())
@@ -518,6 +559,17 @@ noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, 
 	fmt.Fprintf(&f, "\nrelief: { altitudes: %s, image: %s, cadre: [%g, %g, %g, %g], hauteur: %.2f }\n", nom+altitudes, nom+satellite,
 		decor.ouest, decor.nord, decor.est, decor.sud, decor.hauteur)
 	return f.Bytes()
+}
+
+func recoltes(ville string) string {
+	var bonus []string
+	for _, produit := range slices.Sorted(maps.Keys(terres[ville])) {
+		bonus = append(bonus, fmt.Sprintf("%s: %d", produit, terres[ville][produit]))
+	}
+	if len(bonus) == 0 {
+		return ""
+	}
+	return ", recoltes: { " + strings.Join(bonus, ", ") + " }"
 }
 
 func enumerer(noms []string) string {

@@ -75,6 +75,8 @@ type Monde struct {
 	Aleas []Alea
 	// Achats est ce que les ateliers du joueur achètent ailleurs (décision 0019).
 	Achats []Achat
+	// Trajets sont les routes du joueur entre ses villes (décision 0023).
+	Trajets []Trajet
 	// Commandes réunit les offres des villes et celles qui ont été prises, et SortCommandes est leur hasard à elles (décision 0020).
 	Commandes     []Commande
 	SortCommandes uint64
@@ -284,7 +286,7 @@ func (b *Batiment) equiper(p Produit) {
 }
 
 // Estimer donne une valeur aux stocks d'une partie d'avant les achats, et à ce qui a été livré à une commande avant la décision 0021 : celle
-// du catalogue.
+// du catalogue. Ce qui était en route avant la décision 0023 prend la qualité d'un achat.
 func (m Monde) Estimer(c Catalogue) Monde {
 	m = m.Copie()
 	estimer := func(s *Stock) {
@@ -302,6 +304,13 @@ func (m Monde) Estimer(c Catalogue) Monde {
 			}
 			for k := range b.Rayons {
 				estimer(&b.Rayons[k].Stock)
+			}
+		}
+	}
+	for i := range m.Achats {
+		for j := range m.Achats[i].EnRoute {
+			if e := &m.Achats[i].EnRoute[j]; e.Qualite == 0 {
+				e.Qualite = qualiteAchetee
 			}
 		}
 	}
@@ -355,6 +364,10 @@ func (m Monde) Copie() Monde {
 	m.Achats = slices.Clone(m.Achats)
 	for i := range m.Achats {
 		m.Achats[i].EnRoute = slices.Clone(m.Achats[i].EnRoute)
+	}
+	m.Trajets = slices.Clone(m.Trajets)
+	for i := range m.Trajets {
+		m.Trajets[i].EnRoute = slices.Clone(m.Trajets[i].EnRoute)
 	}
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)

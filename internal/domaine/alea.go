@@ -68,9 +68,9 @@ func (m Monde) Demande(v Ville, p Produit) int {
 	return n
 }
 
-// villesTouchees donne la ville de chaque nœud, ou rien les jours où aucun événement ne gêne un bâtiment.
-func (m *Monde) villesTouchees() map[string]string {
-	if !slices.ContainsFunc(m.Aleas, func(a Alea) bool { return a.EnCours(m.Jour) && !a.Sorte.surLaDemande() }) {
+// villesUtiles donne la ville de chaque nœud, ou rien les jours où ni un événement ni une bonne terre n'y change quelque chose.
+func (m *Monde) villesUtiles(terres []Noeud) map[string]string {
+	if len(terres) == 0 && !slices.ContainsFunc(m.Aleas, func(a Alea) bool { return a.EnCours(m.Jour) && !a.Sorte.surLaDemande() }) {
 		return nil
 	}
 	return m.Carte.villes()

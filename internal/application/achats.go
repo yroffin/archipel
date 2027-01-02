@@ -127,17 +127,24 @@ func (v *MondeVivant) Chiffrer(id, produit string, voie domaine.Voie, parJour in
 	return o, nil
 }
 
-// prixDeVente est le plus bas des boutiques que livre un atelier du joueur, ou le prix habituel s'il n'en livre aucune.
+// prixDeVente est le plus bas des boutiques que livre un atelier du joueur, même par la route, ou le prix habituel s'il n'en livre aucune.
 func (v *MondeVivant) prixDeVente(atelier string, p domaine.Produit) domaine.Centimes {
 	joueur, bas := v.joueur(), domaine.Centimes(0)
-	for _, l := range v.monde.LiensOuverts() {
-		if l.De != atelier {
-			continue
-		}
-		if b := batiment(joueur, l.A); b != nil {
+	livrer := func(a string) {
+		if b := batiment(joueur, a); b != nil {
 			if r := rayon(b, p.Id); r != nil && (bas == 0 || r.Prix < bas) {
 				bas = r.Prix
 			}
+		}
+	}
+	for _, x := range v.monde.Trajets {
+		if x.De == atelier && !x.Fermee {
+			livrer(x.A)
+		}
+	}
+	for _, l := range v.monde.LiensOuverts() {
+		if l.De == atelier {
+			livrer(l.A)
 		}
 	}
 	if bas == 0 {

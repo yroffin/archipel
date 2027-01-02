@@ -31,6 +31,8 @@ type Carte struct {
 	Fond []Contour
 	// Relief est nul si les terres sont plates. Lui non plus ne compte dans aucune règle.
 	Relief *Relief
+	// KmParUnite est l'échelle des places des villes. Nulle, c'est celle de la France. Elle ne sert qu'aux routes.
+	KmParUnite float64
 }
 
 // Relief est un décor posé sur les terres : deux images qui couvrent le même rectangle du plateau.
@@ -41,6 +43,9 @@ type Relief struct {
 	Ouest, Nord, Est, Sud float64
 	Hauteur               float64
 }
+
+// BonusMax est le plus grand bonus de récolte, en pourcentage.
+const BonusMax = 100
 
 // HauteurMax garde les montagnes sous la caméra.
 const HauteurMax = 6
@@ -75,7 +80,15 @@ type Noeud struct {
 	AVendre Centimes
 	// Gisement est ce que le sol contient sous une extraction, au début de la partie. Nul, il est sans fin.
 	Gisement int
+	// Recoltes est ce que les fermes d'une ville récoltent mieux qu'ailleurs.
+	Recoltes []Recolte
 	Place    *Place // nulle tant que Disposer ne l'a pas choisie
+}
+
+// Recolte est un bonus, en pourcentage de ce que donne un champ ailleurs.
+type Recolte struct {
+	Produit string
+	Bonus   int
 }
 
 // EnRayon donne les produits d'une boutique.
@@ -162,6 +175,9 @@ func (k Carte) Verifier(c Catalogue) error {
 	if len(k.Maisons) > maisonsMax {
 		faute("%d maisons : le maximum est %d", len(k.Maisons), maisonsMax)
 	}
+	if k.KmParUnite < 0 {
+		faute("échelle : il faut un nombre de kilomètres positif")
+	}
 	for i, c := range k.Fond {
 		if len(c) < 3 {
 			faute("fond %d : un contour a au moins trois points", i+1)
@@ -182,6 +198,7 @@ func (k Carte) Verifier(c Catalogue) error {
 		if n.Apparait < 0 {
 			faute("nœud %s : le jour d'apparition ne peut pas être négatif", n.Id)
 		}
+		k.verifierRecoltes(c, n, niveaux, faute)
 		if n.Genre == CentreVille {
 			if n.Apparait <= 1 {
 				villes++
@@ -222,6 +239,24 @@ func (k Carte) Verifier(c Catalogue) error {
 		}
 	}
 	return errors.Join(fautes...)
+}
+
+// verifierRecoltes : un bonus vaut pour les fermes d'une ville, qui a donc son plateau.
+func (k Carte) verifierRecoltes(c Catalogue, n Noeud, niveaux bool, faute func(string, ...any)) {
+	if len(n.Recoltes) == 0 {
+		return
+	}
+	if n.Genre != CentreVille || !niveaux {
+		faute("nœud %s : seule une ville a des recoltes, sur une map à deux niveaux", n.Id)
+	}
+	for _, r := range n.Recoltes {
+		if !c.PeutFaire(Ferme, r.Produit) {
+			faute("ville %s : %q ne se récolte pas", n.Id, r.Produit)
+		}
+		if r.Bonus < 1 || r.Bonus > BonusMax {
+			faute("ville %s : un bonus de récolte va de 1 à %d %%", n.Id, BonusMax)
+		}
+	}
 }
 
 func (k Carte) verifierRelief(faute func(string, ...any)) {

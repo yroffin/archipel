@@ -27,12 +27,12 @@ export function parFamille<T extends { readonly famille: Famille | null }>(produ
   return [null, ...ordre].map((f) => ({ nom: f ? familles[f] : 'À transformer', produits: produits.filter((p) => p.famille === f) })).filter((g) => g.produits.length > 0)
 }
 
-interface ListeProps { nom: string; produits: readonly { readonly id: string; readonly nom: string; readonly famille: Famille | null }[]; choisi: string | undefined; onChoisir: (id: string) => void }
+interface ListeProps { nom: string; produits: readonly { readonly id: string; readonly nom: string; readonly famille: Famille | null; readonly bonus?: number }[]; choisi: string | undefined; onChoisir: (id: string) => void }
 
-/** Un produit à choisir dans une liste, rangée par famille s'il y en a plusieurs. */
+/** Un produit à choisir dans une liste, rangée par famille s'il y en a plusieurs. Le bonus est celui de la terre d'ici. */
 export function ListeDeProduits({ nom, produits, choisi, onChoisir }: ListeProps) {
   const groupes = parFamille(produits)
-  const options = (liste: ListeProps['produits']) => liste.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)
+  const options = (liste: ListeProps['produits']) => liste.map((p) => <option key={p.id} value={p.id}>{p.nom}{p.bonus ? ` (+${p.bonus} %)` : ''}</option>)
   return (
     <select aria-label={nom} value={choisi} onChange={(e) => onChoisir(e.target.value)}>
       {groupes.length > 1 ? groupes.map((g) => <optgroup key={g.nom} label={g.nom}>{options(g.produits)}</optgroup>) : options(produits)}

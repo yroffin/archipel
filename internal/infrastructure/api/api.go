@@ -101,6 +101,13 @@ type DemandeRemboursement struct {
 	Numero int `json:"numero"`
 }
 
+// DemandeRoute ouvre une route entre deux bâtiments, change sa quantité, ou la ferme avec 0.
+type DemandeRoute struct {
+	De      string `json:"de"`
+	A       string `json:"a"`
+	ParJour int    `json:"parJour"` // au plus
+}
+
 // DemandePartie commence une partie sur une map.
 type DemandePartie struct {
 	Carte string `json:"carte"`
@@ -130,6 +137,30 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/commande", recevoir(func(d DemandeCommande) error { return monde.Accepter(d.Numero) }))
 	mux.HandleFunc("POST /api/emprunt", recevoir(func(d DemandeEmprunt) error { return monde.Emprunter(d.Montant, d.Ans) }))
 	mux.HandleFunc("POST /api/remboursement", recevoir(func(d DemandeRemboursement) error { return monde.Rembourser(d.Numero) }))
+	mux.HandleFunc("POST /api/route", recevoir(func(d DemandeRoute) error { return monde.Expedier(d.De, d.A, d.ParJour) }))
+	// « ?de=&a=&parJour= » : ce que donnerait une route, avant de l'ouvrir.
+	mux.HandleFunc("GET /api/route", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		parJour, err := strconv.Atoi(q.Get("parJour"))
+		if err != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		offre, err := monde.ChiffrerRoute(q.Get("de"), q.Get("a"), parJour)
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(offre)
+	})
+	// « ?batiment= » : où une route peut partir de ce bâtiment.
+	mux.HandleFunc("GET /api/destinations", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(monde.VoirDestinations(r.URL.Query().Get("batiment")))
+	})
 	// « ?montant=&ans= » : ce que donnerait un emprunt, avant de le signer.
 	mux.HandleFunc("GET /api/emprunt", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()

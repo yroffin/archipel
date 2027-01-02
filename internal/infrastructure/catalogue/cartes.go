@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -79,8 +80,9 @@ func (d Cartes) Image(nom string) ([]byte, error) {
 // LireCarte donne une map prête à jouer, ou dit ce qui ne va pas.
 func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Carte, error) {
 	var f struct {
-		Nom         string `yaml:"nom"`
-		Description string `yaml:"description"`
+		Nom         string   `yaml:"nom"`
+		Description string   `yaml:"description"`
+		Echelle     *float64 `yaml:"echelle"`
 		Maisons     []struct {
 			Id         string  `yaml:"id"`
 			Nom        string  `yaml:"nom"`
@@ -88,19 +90,20 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 			Tresorerie float64 `yaml:"tresorerie"`
 		} `yaml:"maisons"`
 		Noeuds []struct {
-			Id        string    `yaml:"id"`
-			Nom       string    `yaml:"nom"`
-			Genre     string    `yaml:"genre"`
-			Maison    string    `yaml:"maison"`
-			Produit   string    `yaml:"produit"`
-			Produits  []string  `yaml:"produits"`
-			Ville     string    `yaml:"ville"`
-			Habitants int       `yaml:"habitants"`
-			Niveau    int       `yaml:"niveau"`
-			Apparait  int       `yaml:"apparait"`
-			AVendre   float64   `yaml:"a_vendre"`
-			Gisement  *int      `yaml:"gisement"`
-			Position  []float64 `yaml:"position"`
+			Id        string         `yaml:"id"`
+			Nom       string         `yaml:"nom"`
+			Genre     string         `yaml:"genre"`
+			Maison    string         `yaml:"maison"`
+			Produit   string         `yaml:"produit"`
+			Produits  []string       `yaml:"produits"`
+			Ville     string         `yaml:"ville"`
+			Habitants int            `yaml:"habitants"`
+			Niveau    int            `yaml:"niveau"`
+			Apparait  int            `yaml:"apparait"`
+			AVendre   float64        `yaml:"a_vendre"`
+			Gisement  *int           `yaml:"gisement"`
+			Position  []float64      `yaml:"position"`
+			Recoltes  map[string]int `yaml:"recoltes"`
 		} `yaml:"noeuds"`
 		Liens []struct {
 			De       string `yaml:"de"`
@@ -123,6 +126,11 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 		k.Maisons = append(k.Maisons, domaine.MaisonDeCarte{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: centimes(a.Tresorerie)})
 	}
 	var fautes []error
+	if f.Echelle != nil {
+		if k.KmParUnite = *f.Echelle; k.KmParUnite == 0 {
+			fautes = append(fautes, errors.New("échelle : il faut un nombre de kilomètres positif"))
+		}
+	}
 	for _, n := range f.Noeuds {
 		noeud := domaine.Noeud{Id: n.Id, Nom: n.Nom, Genre: domaine.Genre(n.Genre), Maison: n.Maison, Produit: n.Produit, Produits: n.Produits, Ville: n.Ville,
 			Habitants: n.Habitants, Niveau: n.Niveau, Apparait: n.Apparait, AVendre: centimes(n.AVendre)}
@@ -137,6 +145,9 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 			noeud.Place = &domaine.Place{X: n.Position[0], Z: n.Position[1]}
 		default:
 			fautes = append(fautes, fmt.Errorf("nœud %s : la position s'écrit [x, z]", n.Id))
+		}
+		for _, p := range slices.Sorted(maps.Keys(n.Recoltes)) {
+			noeud.Recoltes = append(noeud.Recoltes, domaine.Recolte{Produit: p, Bonus: n.Recoltes[p]})
 		}
 		k.Noeuds = append(k.Noeuds, noeud)
 	}

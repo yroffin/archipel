@@ -56,16 +56,19 @@ type Achat struct {
 	Perdu int // payé à un contrat, sans place pour le ranger
 }
 
-// Envoi est une importation déjà payée. Ce qui ne tient pas en réserve le jour dit attend la place.
+// Envoi est ce qui est en route, par une importation ou entre deux villes, et déjà payé. Ce qui ne tient pas en réserve le jour dit attend la place.
 type Envoi struct {
 	Arrivee  int
 	Quantite int
 	Valeur   Centimes
+	Qualite  float64
 }
 
 // Attendu est tout ce qui est en route.
-func (a Achat) Attendu() (n int) {
-	for _, e := range a.EnRoute {
+func (a Achat) Attendu() int { return attendus(a.EnRoute) }
+
+func attendus(envois []Envoi) (n int) {
+	for _, e := range envois {
 		n += e.Quantite
 	}
 	return n
@@ -216,7 +219,7 @@ func (m *Monde) approvisionner(c Catalogue, a *Maison) {
 			}
 			continue
 		}
-		x.recevoir(m.Jour, s, place)
+		x.EnRoute, x.Recu = recevoir(x.EnRoute, m.Jour, s, place)
 		if x.Arretee {
 			continue
 		}
@@ -236,31 +239,36 @@ func (m *Monde) approvisionner(c Catalogue, a *Maison) {
 		x.Bloquee = false
 		a.acheter(b, prix)
 		// Commandé la veille, c'est parti dans la nuit : le délai se compte depuis la veille.
-		x.EnRoute = append(x.EnRoute, Envoi{Arrivee: m.Jour - 1 + c.Fournisseurs.Delai, Quantite: n, Valeur: prix})
+		x.EnRoute = append(x.EnRoute, Envoi{Arrivee: m.Jour - 1 + c.Fournisseurs.Delai, Quantite: n, Valeur: prix, Qualite: qualiteAchetee})
 	}
 	m.rangerAchats()
 }
 
 // recevoir range ce qui est arrivé, dans la limite de la place. Le reste attend.
-func (x *Achat) recevoir(jour int, s *Stock, place int) {
-	for i := range x.EnRoute {
-		e := &x.EnRoute[i]
+func recevoir(envois []Envoi, jour int, s *Stock, place int) (reste []Envoi, recu int) {
+	for i := range envois {
+		e := &envois[i]
 		if n := min(e.Quantite, place-s.Quantite); e.Arrivee <= jour && n > 0 {
 			valeur := e.Valeur * Centimes(n) / Centimes(e.Quantite)
-			s.ajouter(n, qualiteAchetee, valeur)
+			s.ajouter(n, e.Qualite, valeur)
 			e.Quantite -= n
 			e.Valeur -= valeur
-			x.Recu += n
+			recu += n
 		}
 	}
-	x.EnRoute = slices.DeleteFunc(x.EnRoute, func(e Envoi) bool { return e.Quantite == 0 })
+	return slices.DeleteFunc(envois, func(e Envoi) bool { return e.Quantite == 0 }), recu
 }
 
-// Livre est ce que les bâtiments du joueur ont livré la veille à un atelier.
+// Livre est ce que les bâtiments du joueur ont livré la veille à un atelier, par un lien ou par la route.
 func (m Monde) Livre(atelier, produit string) (n int) {
 	for _, f := range m.maison(m.Carte.joueur()).Flux {
 		if f.A == atelier && f.Produit == produit {
 			n += f.Quantite
+		}
+	}
+	for _, x := range m.Trajets {
+		if x.A == atelier && x.Produit == produit {
+			n += x.Recu
 		}
 	}
 	return n
@@ -280,14 +288,19 @@ func (m Monde) Manque(c Catalogue, b Batiment, produit string) int {
 	return max(0, besoin)
 }
 
+// besoinDuJour est ce qu'un atelier consomme d'un ingrédient en un jour. Quand ses boutiques le freinent, ce n'est que pour ce qu'il fait.
+func (b Batiment) besoinDuJour(c Catalogue, produit string) int {
+	n := b.Consommation(c, produit)
+	if b.Etat == Plein {
+		n = n / max(1, b.Capacite(c)) * b.Fait
+	}
+	return n
+}
+
 // manque est ce qu'il faut faire partir aujourd'hui : ce que l'atelier consomme, moins ce que le joueur lui a livré lui-même et ce que son
 // contrat lui apporte. Il ne part jamais plus que ce qui tiendra en réserve à l'arrivée.
 func (m *Monde) manque(c Catalogue, b *Batiment, x Achat, libre int) int {
-	besoin := b.Consommation(c, x.Produit)
-	if b.Etat == Plein { // ses boutiques le freinent : il ne consomme que ce qu'il fait
-		besoin = besoin / max(1, b.Capacite(c)) * b.Fait
-	}
-	besoin -= m.Livre(b.Id, x.Produit)
+	besoin := b.besoinDuJour(c, x.Produit) - m.Livre(b.Id, x.Produit)
 	if contrat := m.achat(b.Id, x.Produit, Contrat); contrat != nil {
 		besoin -= contrat.ParJour
 	}
@@ -301,7 +314,7 @@ func (m *Monde) rangerAchats() {
 	})
 }
 
-// ResteDu est ce qu'il faut encore payer aux contrats d'un atelier, et ce qu'il a en route.
+// ResteDu est ce qu'il faut encore payer aux contrats d'un bâtiment, et ce qui est en route pour lui.
 func (m Monde) ResteDu(atelier string) (du Centimes, enRoute int) {
 	for _, a := range m.Achats {
 		if a.Atelier != atelier {
@@ -311,6 +324,11 @@ func (m Monde) ResteDu(atelier string) (du Centimes, enRoute int) {
 			du += Centimes((a.Fin-m.Jour)*a.ParJour) * a.Prix
 		}
 		enRoute += a.Attendu()
+	}
+	for _, x := range m.Trajets {
+		if x.A == atelier {
+			enRoute += x.Attendu()
+		}
 	}
 	return du, enRoute
 }

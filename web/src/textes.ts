@@ -1,4 +1,4 @@
-import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueMaillon } from './api/contrat'
+import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueMaillon, VueRoute } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -28,7 +28,7 @@ export const estGrave = (souci: Souci) => souci === 'retard' || souci === 'ruptu
 
 /** Un problème en cours : ce qui ne va pas, puis sa cause, chiffrée. */
 export function dire(alerte: VueAlerte): { titre: string; cause: string } {
-  const { souci, produit, nom, fait, voulu, fournisseurs, suffit, commande } = alerte
+  const { souci, produit, nom, fait, voulu, fournisseurs, parRoute, suffit, commande } = alerte
   const qui = fournisseurs > 1 ? `${nom} et ${pluriel(fournisseurs - 1, 'autre')}` : nom
   switch (souci) {
     case 'retard': return { titre: `Commande ${de(produit)} en retard`, cause: fournisseurs === 0 ? `Aucun atelier n’en fait ici, il en faudrait ${nombre(voulu)} par jour` : `${qui} : ${nombre(fait)} par jour, il en faudrait ${nombre(voulu)}` }
@@ -37,6 +37,7 @@ export function dire(alerte: VueAlerte): { titre: string; cause: string } {
     case 'trop': return { titre: `Trop ${de(produit)}`, cause: `${nom} : ${nombre(fait)} en réserve, ${pluriel(voulu, 'vendu')} par jour` }
   }
   const titre = souci === 'rupture' ? `Plus ${de(produit)}` : `Manque ${de(produit)}`
+  if (fournisseurs === 0 && parRoute) return { titre, cause: fait > 0 ? `${nom} : ${nombre(fait)} par jour venus d’ailleurs, pour ${pluriel(voulu, 'demandé')}` : `${nom} : rien n’est arrivé par la route hier` }
   if (fournisseurs === 0 && fait > 0 && souci === 'matiere') return { titre, cause: `${nom} : ${nombre(fait)} par jour achetés ailleurs, pour ${pluriel(voulu, 'demandé')}` }
   if (fournisseurs === 0) return { titre, cause: `${nom} : aucun bâtiment relié n’en livre` }
   return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${commande > 0 ? `. Une commande en a pris ${nombre(commande)}` : ''}${suffit ? '. Les réserves se remplissent' : ''}` }
@@ -60,7 +61,8 @@ export function raconter({ sorte, nomVille, famille, produit, effet, debut, fin,
 }
 
 /** Ce que dit un maillon d'une chaîne, en deux mots. */
-export function rythme({ genre, batiments, etat, fait, vides }: VueMaillon): string {
+export function rythme({ genre, batiments, etat, fait, vides, parRoute }: VueMaillon): string {
+  if (batiments.length === 0 && parRoute) return 'par la route'
   if (batiments.length === 0) return 'à ouvrir'
   if (vides > 0) return `${nombre(vides)} vide${vides > 1 ? 's' : ''}`
   switch (etat) {
@@ -103,7 +105,18 @@ export function suivre({ voie, parJour, prix, fin, jours, arretee, arrivee, enRo
   return [arretee ? 'Arrêtée : ce qui est en route arrive' : `Jusqu’à ${nombre(parJour)} par jour, à ${euros(prix)} cette semaine`, route]
 }
 
-/** Ce que perd un atelier qui se vend ou change de produit. */
+/** Où en est une route, ligne par ligne. */
+export function cheminer({ km, jours, parJour, parUnite, revient, parti, cout, enRoute, arrivee, fermee, bloquee }: VueRoute): string[] {
+  const hier = parti > 0 ? `Hier : ${pluriel(parti, 'parti')}, ${euros(cout)} de transport` : 'Rien n’est parti hier. Si cela dure, sa ville prend tout, ou la place manque à l’arrivée'
+  return [
+    `Transport : ${euros(parUnite)} par unité livrée, qui revient alors à ${euros(revient)}`,
+    fermee ? 'Fermée : ce qui est en route arrive' : `Jusqu’à ${nombre(parJour)} par jour, ${nombre(km)} km en ${duree(jours)}`,
+    ...(bloquee || (fermee && parti === 0) ? [] : [hier]),
+    enRoute > 0 ? `${nombre(enRoute)} en route, prochaine arrivée le jour ${nombre(arrivee)}` : 'Rien en route',
+  ]
+}
+
+/** Ce que perd un bâtiment qui se vend ou change de produit. */
 export function solder({ du, enRoute }: { du: number; enRoute: number }): string {
   return `${du > 0 ? ` Ses contrats se paient jusqu’au bout, tout de suite : ${euros(du)}.` : ''}${enRoute > 0 ? ` Ce qui est en route, ${pluriel(enRoute, 'unité')}, est perdu.` : ''}`
 }

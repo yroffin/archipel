@@ -41,6 +41,7 @@ export interface VueUsage {
   readonly nom: string
   readonly famille: Famille | null
   readonly capacite: number
+  readonly bonus: number
   readonly frais: number
   readonly devis: VueDevis
 }
@@ -71,6 +72,7 @@ export interface VueCompteVille {
   readonly ventes: number
   readonly depenses: number
   readonly achats: number
+  readonly transport: number
   readonly resultat: number
 }
 
@@ -135,6 +137,7 @@ export interface VueProduit {
   readonly id: string
   readonly nom: string
   readonly famille: Famille | null
+  readonly bonus: number
 }
 
 export interface VueLiaison {
@@ -188,6 +191,7 @@ export interface VueDetails {
   readonly etat: EtatBatiment
   readonly fait: number
   readonly capacite: number
+  readonly bonus: number
   readonly clients: number
   readonly perdus: number
   readonly frais: number
@@ -282,6 +286,11 @@ export interface VueOffre {
 
 export type Sorte = 'foire' | 'mode' | 'canicule' | 'panne'
 
+export interface VueRecolte {
+  readonly produit: string
+  readonly bonus: number
+}
+
 export interface VueVille {
   readonly id: string
   readonly nom: string
@@ -295,6 +304,7 @@ export interface VueVille {
   readonly terrains: number
   readonly offres: readonly VueOffre[]
   readonly evenement: Sorte | null
+  readonly recoltes: readonly VueRecolte[]
 }
 
 export interface VueLien {
@@ -328,6 +338,7 @@ export interface VueAlerte {
   readonly fait: number
   readonly voulu: number
   readonly fournisseurs: number
+  readonly parRoute: boolean
   readonly suffit: boolean
   readonly commande: number
   readonly touches: readonly string[]
@@ -338,6 +349,7 @@ export interface VueMaillon {
   readonly nom: string
   readonly genre: Genre
   readonly batiments: readonly string[]
+  readonly parRoute: boolean
   readonly etat: EtatBatiment
   readonly fait: number
   readonly vides: number
@@ -420,6 +432,30 @@ export interface VueBanque {
   readonly emprunts: readonly VueEmprunt[]
 }
 
+export interface VueRoute {
+  readonly de: string
+  readonly a: string
+  readonly villeDe: string
+  readonly villeA: string
+  readonly nomDe: string
+  readonly nomA: string
+  readonly nomVilleDe: string
+  readonly nomVilleA: string
+  readonly produit: string
+  readonly km: number
+  readonly jours: number
+  readonly parJour: number
+  readonly parUnite: number
+  readonly revient: number
+  readonly parti: number
+  readonly cout: number
+  readonly recu: number
+  readonly enRoute: number
+  readonly arrivee: number
+  readonly bloquee: boolean
+  readonly fermee: boolean
+}
+
 export interface Etat {
   readonly partie: string
   readonly carte: string
@@ -445,6 +481,7 @@ export interface Etat {
   readonly evenements: readonly VueAlea[]
   readonly commandes: readonly VueCommande[]
   readonly banque: VueBanque
+  readonly routes: readonly VueRoute[]
 }
 
 export interface VueCarte {
@@ -497,6 +534,25 @@ export interface VueOffreEmprunt {
   readonly mensualite: number
   readonly interets: number
   readonly premiere: number
+}
+
+export interface VueOffreRoute {
+  readonly km: number
+  readonly jours: number
+  readonly parUnite: number
+  readonly parJour: number
+  readonly revient: number
+  readonly marge: number | null
+}
+
+export interface VueDestination {
+  readonly id: string
+  readonly nom: string
+  readonly ville: string
+  readonly km: number
+  readonly jours: number
+  readonly parUnite: number
+  readonly besoin: number
 }
 
 export interface DemandeAchat {
@@ -559,6 +615,12 @@ export interface DemandeRayon {
 
 export interface DemandeRemboursement {
   readonly numero: number
+}
+
+export interface DemandeRoute {
+  readonly de: string
+  readonly a: string
+  readonly parJour: number
 }
 
 export interface DemandeTravaux {

@@ -3,6 +3,8 @@ import type { Etat, VueAlerte, VueChaine, VueMaison, VueTerrain, VueVille } from
 import { a, dire, du, estGrave, euros, genres, nombre, rythme } from '../textes'
 import { Evenements } from './Evenements'
 import { Icone } from './Icones'
+import { BonnesTerres } from './Recoltes'
+import { ListeDesRoutes } from './Routes'
 import { Pays } from './Pays'
 
 interface Props {
@@ -33,7 +35,9 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
         onAilleurs={(x) => carte ? onEntrer(x.ville, x.ailleurs, x.produit) : onChoisir(x.ailleurs, x.produit)} />
       <Evenements evenements={etat.evenements} ville={etat.ville} carte={carte} onVoir={(ville) => carte ? onEntrer(ville, ville) : onChoisir(ville)} />
       {carte
-        ? <Pays villes={etat.villes} comptes={joueur?.comptes?.bilan.villes ?? []} jours={joueur?.comptes?.bilan.jours ?? 0} onEntrer={onEntrer} />
+        ? <><Pays villes={etat.villes} comptes={joueur?.comptes?.bilan.villes ?? []} jours={joueur?.comptes?.bilan.jours ?? 0} onEntrer={onEntrer} />
+          <ListeDesRoutes routes={etat.routes} choisi={choisi} onChoisir={onChoisir} />
+          <BonnesTerres villes={etat.villes} onEntrer={onEntrer} /></>
         : <>
           {joueur && <Chaines chaines={etat.chaines} maison={joueur} choisi={choisi} onChoisir={onChoisir} />}
           <Marches villes={etat.villes} choisi={choisi} onChoisir={onChoisir} />
@@ -100,7 +104,7 @@ export function Chaines({ chaines, maison, choisi, onChoisir }: { chaines: reado
               return (
                 <Fragment key={cle}>
                   {i > 0 && c.nom && <span className="vers" aria-hidden="true">›</span>}
-                  <button type="button" className={`maillon ${absent ? 'absent' : m.etat}`} disabled={absent} title={genres[m.genre]} aria-pressed={choisi !== null && m.batiments.includes(choisi)}
+                  <button type="button" className={`maillon ${absent ? (m.parRoute ? 'venu' : 'absent') : m.etat}`} disabled={absent} title={genres[m.genre]} aria-pressed={choisi !== null && m.batiments.includes(choisi)}
                     aria-expanded={plusieurs ? ouvert === cle : undefined} onClick={() => plusieurs ? setOuvert(ouvert === cle ? '' : cle) : onChoisir(m.batiments[0]!)}>
                     <span>{nom}</span>
                     <small>{!absent && grave !== null && <Forme grave={grave} />}{rythme(m)}</small>

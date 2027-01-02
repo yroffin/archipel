@@ -3,8 +3,8 @@
 ## Une journée
 1. Les nœuds de la map prévus ce jour apparaissent, et les événements du jour commencent ou finissent. Puis les stocks suivent les liens,
    dans la limite de la place : trois jours de travail. Ce que les villes ont commandé part avant tout le reste. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
-   atelier à livrer d'abord. Ce que les ateliers du joueur achètent ailleurs arrive ensuite.
-2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
+   atelier à livrer d'abord. Les routes du joueur livrent alors ce qui arrive et prennent ce qui reste. Ce que ses ateliers achètent ailleurs arrive ensuite.
+2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo, et davantage sur une bonne terre. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
 4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Le rival décide, puis une maison à plus de 2 000 euros de découvert
@@ -154,6 +154,33 @@ achat en cours. Tout cela se règle dans `config/fournisseurs.yaml`. Les concurr
 **Le coût de revient** compte ce que les matières ont vraiment coûté, et suit chaque stock jusqu'en rayon. Une boutique montre celui de ce
 qu'elle a en rayon, et la page Produits la moyenne de tous les stocks du joueur. Sans stock, c'est celui du catalogue.
 
+## Les routes
+Sur une map à deux niveaux, le joueur ouvre une route d'une de ses fermes, extractions ou ateliers vers un de ses bâtiments d'une autre ville qui a besoin
+de ce produit, ou qui le vend. Il choisit une quantité par jour, au plus.
+
+| | |
+| --- | --- |
+| Prix | 0,10 € pour 100 km et une unité de taille 1 ; une vaisselle, de taille 4, coûte quatre fois plus |
+| Délai | un jour par tranche de 200 km, même commencée |
+| Distance | à vol d'oiseau : 76 km de Tours au Mans, 298 de Tours à Bordeaux, 582 de Tours à Marseille |
+
+- **Sa ville est servie d'abord** : une route prend ce que les liens et les commandes laissent. De plusieurs routes, la plus ancienne se sert en premier.
+- **Il ne part que ce qui tiendra à l'arrivée**, en comptant ce qui y est vendu ou consommé chaque jour et ce qui est déjà en route. Le reste ne part pas et
+  ne se paie pas. Si la place manque quand même le jour dit, la marchandise attend à la porte.
+- **Le transport se paie au départ**, et s'ajoute au coût de revient de ce qui voyage. Si la caisse n'y suffit pas, rien ne part, et le journal le dit.
+- **Fermer une route, ou vendre le bâtiment d'où elle part**, arrête les départs ; ce qui roule arrive. Vendre ou transformer celui où elle mène, ou en retirer
+  le rayon, perd ce qui roule. La fiche le dit avant de confirmer.
+
+L'onglet « Liens » d'un bâtiment montre ses routes et en ouvre une, après avoir donné le coût du transport et la marge à l'arrivée. Sur la carte, des grains
+circulent entre les villes reliées, et un clic sur une route montre ce que coûte chaque unité livrée. Tout cela se règle dans `config/transport.yaml`.
+Les concurrents n'ouvrent pas de route.
+
+## Les bonnes terres
+Une map peut donner à une ville un bonus de récolte, produit par produit. Sur la France, les fermes de Bordeaux récoltent 40 % de raisin en plus, celles de
+Valence 40 % de fruits, celles d'Orléans 30 % de blé. Il vaut pour toutes les fermes de la ville, celles des concurrents comprises, et ne change
+ni les autres produits ni la qualité. Le panneau de gauche de la carte donne la liste, et le marché d'une ville, la fiche d'un terrain et celle d'une ferme le
+rappellent. Une partie commencée sur une map sans bonnes terres n'en a pas.
+
 ## Les rayons
 Une boutique a un à quatre rayons, un par produit, chacun avec son prix. Ils se partagent sa réserve à parts égales. Ensemble, ils ne
 vendent pas plus que sa capacité : quand elle est trop petite, chacun sert la même part de ce qu'il pouvait vendre. Un rayon vide
@@ -172,10 +199,10 @@ La réputation est celle de la maison. Elle rejoint lentement la qualité vendue
 
 ## La carte et les villes
 Sur une map à deux niveaux, la carte ne montre que les villes : un clic y entre, Échap ou le nom de la map, dans la barre, en sort. Le temps continue
-partout. Chaque ville a ses fermes, ses ateliers et ses boutiques, et rien ne circule d'une ville à l'autre. La caisse et la
+partout. Chaque ville a ses fermes, ses ateliers et ses boutiques, et rien ne circule d'une ville à l'autre, sauf par une route. La caisse et la
 réputation d'une maison sont les mêmes partout. Un repère rouge signale une ville où des clients repartent de chez vous sans rien.
 Le relief et l'image satellite de la map de France sont un décor, comme les rues, les maisons, les champs et les bois autour des
-bâtiments d'une ville : rien de cela ne change le commerce.
+bâtiments d'une ville : rien de cela ne change le commerce. Seule la distance entre deux villes compte, pour les routes.
 
 ## Ce que montre l'écran
 La colonne mène à la carte, aux produits, aux commandes, avec le nombre d'offres qui attendent, aux comptes, à la banque, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
@@ -197,7 +224,7 @@ Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouv
 ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les trois premiers genres.
 
 **Vos chaînes**, dans une ville, suit chaque produit que le joueur y vend, de la matière à la boutique, avec l'état de chaque étape. Un bâtiment qui
-sert deux produits est dans les deux chaînes. **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
+sert deux produits est dans les deux chaînes. Ce qui vient d'une autre ville y est « par la route ». **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
 
 **Le marché d'une ville** a une ligne par produit demandé : qui le vend, le prix du joueur et le plus bas des concurrents. Un clic sur la ligne
 montre les boutiques. Ce que personne ne vend est signalé.
@@ -206,11 +233,12 @@ montre les boutiques. Ce que personne ne vend est signalé.
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
 
 ## Les comptes
-Le résultat d'une journée est ce que les boutiques et les commandes encaissent, moins les frais, la production, les achats de matières, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
+Le résultat d'une journée est ce que les boutiques et les commandes encaissent, moins les frais, la production, les achats de matières, le transport, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
 investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Ce qui est emprunté ou rendu à la banque est aussi à part. Les intérêts ne sont à aucune ville : ils ont leur ligne. La page « Comptes » montre les ventes, les dépenses et le
-résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
+résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats et du transport, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
-c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
+c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Ce qui part par la route passe, au
+coût réel et avec son transport, des dépenses de sa ville à celles de la ville où il va. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
 
 **Par produit**, la même page partage ce résultat, sur les mêmes 30 jours, entre les produits vendus, du meilleur au pire :
 - **Le coût** est ce qu'a vraiment coûté ce qui est vendu, achats ailleurs compris.
@@ -258,7 +286,7 @@ ou transformés depuis moins de 10 jours. Si la caisse n'y suffit pas, elle pré
 bandeau dit combien il reste avant la faillite.
 
 ## Changer d'avis
-- **Les liens** : un bâtiment que le joueur construit se relie seul aux siens, dans la même ville, quand l'un a besoin de l'autre. Sa fiche
+- **Les liens** : un bâtiment que le joueur construit se relie seul aux siens, dans la même ville, quand l'un a besoin de l'autre. Une route, elle, s'ouvre à la main. Sa fiche
   montre tous ses liens possibles, et chacun se coupe ou se rétablit. Un lien coupé ne livre rien dès le lendemain. Il le reste tant que
   les deux bâtiments existent, même si l'un change de produit.
 - **Qui est livré d'abord** : quand un bâtiment fournit plusieurs ateliers, sa fiche permet d'en choisir un. Il reçoit ce qu'il lui faut, dans la

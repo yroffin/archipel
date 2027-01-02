@@ -27,11 +27,11 @@ export function FicheTerrain({ terrain: t, onConstruire, onFermer }: Props) {
         </div>
         {usage.genre === 'boutique'
           ? <ChoixDesRayons usages={duGenre} choisis={choix.produits} max={t.rayonsMax} onChoisir={(produits) => setChoix({ ...choix, produits })} />
-          : <ListeDeProduits nom="Produit" produits={duGenre.map((u) => ({ id: u.produit, nom: u.nom, famille: u.famille }))} choisi={usage.produit} onChoisir={(produit) => setChoix({ ...choix, produits: [produit] })} />}
+          : <ListeDeProduits nom="Produit" produits={duGenre.map((u) => ({ id: u.produit, nom: u.nom, famille: u.famille, bonus: u.bonus }))} choisi={usage.produit} onChoisir={(produit) => setChoix({ ...choix, produits: [produit] })} />}
       </>}
       <dl>
         {t.gisement && <Gisement gisement={t.gisement} rythme="à pleine capacité" />}
-        <dt>Capacité par jour</dt><dd>{nombre(usage.capacite)}</dd>
+        <dt>Capacité par jour</dt><dd>{nombre(usage.capacite)}{usage.bonus > 0 && <small> (bonne terre, +{nombre(usage.bonus)} %)</small>}</dd>
         <dt>Frais par jour</dt><dd>{euros(usage.frais)}</dd>
       </dl>
       {devis ? <Devis devis={devis} /> : <p className="discret">Calcul du remplissage…</p>}

@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport et les maps.
 package catalogue
 
 import (
@@ -101,16 +101,22 @@ type fichierBanque struct {
 	} `yaml:"taux"`
 }
 
+type fichierTransport struct {
+	Prix    float64 `yaml:"prix"`
+	Vitesse int     `yaml:"vitesse"`
+}
+
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs, commandes, banque []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
 	var f fichierFournisseurs
 	var x fichierCommandes
 	var k fichierBanque
+	var t fichierTransport
 	var c domaine.Catalogue
-	errP, errB, errE, errF, errC, errK := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k)
+	errP, errB, errE, errF, errC, errK, errT := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -129,7 +135,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque []byt
 	if errK != nil {
 		errK = fmt.Errorf("banque.yaml : %w", errK)
 	}
-	if err := errors.Join(errP, errB, errE, errF, errC, errK); err != nil {
+	if errT != nil {
+		errT = fmt.Errorf("transport.yaml : %w", errT)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -149,6 +158,7 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque []byt
 		Prime: x.Prime, Penalite: x.Penalite, TailleMin: x.Taille.Min, TailleMax: x.Taille.Max, JourRival: x.Rival.Jour, ChanceRival: x.Rival.Chance}
 	c.Banque = domaine.Banque{Durees: k.Durees, Minimum: centimes(k.Minimum), Revente: k.Plafond.Revente, Resultat: k.Plafond.Resultat,
 		TauxMin: centiemes(k.Taux.Min), TauxMax: centiemes(k.Taux.Max), TauxDecouvert: centiemes(k.Taux.Decouvert)}
+	c.Transport = domaine.Transport{Prix: centimes(t.Prix), Vitesse: t.Vitesse}
 	for _, x := range e.Evenements {
 		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}
 		if (x.Demande == nil) == (x.Production == nil) || (x.Demande == nil) != (x.Genre != "") {

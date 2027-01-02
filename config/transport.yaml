@@ -1,0 +1,3 @@
+# Ce que coûte une route entre deux villes du joueur. Une route ouverte suit ces chiffres dès le lendemain.
+prix: 0.10      # en euros, pour 100 km et une unité de taille 1, comme un pain ; un manteau, de taille 10, coûte dix fois plus
+vitesse: 200    # km par jour : une tranche commencée compte pour un jour entier

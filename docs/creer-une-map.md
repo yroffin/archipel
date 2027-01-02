@@ -69,6 +69,7 @@ plus chère en demande davantage.
 | `gisement` | pour une extraction, ce que contient son sol, en unités ; sans lui, il est sans fin |
 | `ville` | la ville où est le bâtiment, pour une map à deux niveaux |
 | `habitants` | pour une ville |
+| `recoltes` | pour une ville d'une map à deux niveaux, ce que ses fermes récoltent mieux, de 1 à 100 % : `{ raisin: 30, ble: 20 }` |
 | `niveau` | de 1 à 5, facultatif |
 | `position` | `[x, z]`, facultatif : sans elle, le jeu place le nœud. `z` grandit vers le bas de l'écran. Laisser 5 entre deux nœuds |
 
@@ -95,7 +96,9 @@ entre dans l'une d'elles :
   - { id: ma-ferme, ville: port, genre: ferme, maison: moi, produit: ble }
 ```
 
-- Si un bâtiment a une ville, tous en ont une, et un lien reste dans sa ville.
+- Si un bâtiment a une ville, tous en ont une, et un lien reste dans sa ville. Le joueur peut ouvrir des routes payantes entre ses villes.
+- `echelle` est le nombre de kilomètres par unité de position entre deux villes, 8 sans elle. Elle décide du prix et de la durée des routes : avec
+  `echelle: 5`, deux villes placées à 40 unités l'une de l'autre sont à 200 km.
 - La `position` d'un bâtiment se compte depuis le centre de sa ville. Sans elle, les boutiques entourent le centre, puis viennent
   les ateliers, les fermes et les extractions : déclarer les chaînes dans le même ordre les met chacune sur un rayon.
 - `fond` dessine des terres sous les villes. C'est une liste de contours, chacun une liste de points `[x, z]` :

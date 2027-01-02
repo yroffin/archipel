@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,6 +197,54 @@ func TestUnEmpruntSeChiffreAvantDeSeSigner(t *testing.T) {
 		reponse.Body.Close()
 		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Mois == 12 && lu.Mensualite > 0 && lu.Taux != "") || (code == http.StatusOK) != (lu.Message == "") {
 			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
+		}
+	}
+}
+
+func TestUneRouteSeChiffrePuisSOuvre(t *testing.T) {
+	s := serveur(t)
+	lire := func(chemin string, vers any) int {
+		reponse, err := s.Client().Get(s.URL + chemin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reponse.Body.Close()
+		if err := json.NewDecoder(reponse.Body).Decode(vers); err != nil {
+			t.Fatal(err)
+		}
+		return reponse.StatusCode
+	}
+	// La partie d'essai est sur une map à un niveau : rien n'y mène.
+	var destinations []application.VueDestination
+	if code := lire("/api/destinations?batiment=joueur-atelier", &destinations); code != http.StatusOK || destinations == nil || len(destinations) != 0 {
+		t.Errorf("%d, %+v", code, destinations)
+	}
+	if code := envoyer(t, s, "/api/recommencer", `{"carte":"france"}`, ""); code != http.StatusNoContent {
+		t.Fatalf("nouvelle partie : %d", code)
+	}
+	if code := lire("/api/destinations?batiment=tours-pain-1", &destinations); code != http.StatusOK || len(destinations) != 4 || destinations[0].Ville != "Le Mans" {
+		t.Fatalf("%d, %+v", code, destinations)
+	}
+	for question, code := range map[string]int{
+		"de=tours-pain-1&a=" + destinations[0].Id + "&parJour=10":       http.StatusOK,
+		"de=tours-pain-1&a=" + destinations[0].Id + "&parJour=beaucoup": http.StatusBadRequest,
+		"de=tours-pain-1&a=tours-boutique-1&parJour=10":                 http.StatusConflict,
+	} {
+		var lu struct {
+			application.VueOffreRoute
+			Message string
+		}
+		if recu := lire("/api/route?"+question, &lu); recu != code || (code == http.StatusOK) != (lu.Km > 0 && lu.Jours == 1 && lu.Marge != nil) || (code == http.StatusOK) != (lu.Message == "") {
+			t.Errorf("%s : %d, %+v", question, recu, lu)
+		}
+	}
+	for corps, code := range map[string]int{
+		`{"de":"tours-pain-1","a":"` + destinations[0].Id + `","parJour":10}`: http.StatusNoContent,
+		`{"de":"tours-pain-1","a":"tours-boutique-1","parJour":10}`:           http.StatusConflict,
+		`{"de":"tours-pain-1","vers":"ici"}`:                                  http.StatusBadRequest,
+	} {
+		if recu := envoyer(t, s, "/api/route", corps, ""); recu != code {
+			t.Errorf("%s : %d", corps, recu)
 		}
 	}
 }

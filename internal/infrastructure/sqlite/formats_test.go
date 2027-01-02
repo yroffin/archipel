@@ -20,6 +20,7 @@ import (
 // mapTemoin est petite, et se sert de tout ce qu'une map peut contenir.
 const mapTemoin = `
 nom: Témoin
+echelle: 50
 maisons:
   - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
   - { id: rival, nom: Les Frères Corbin, tresorerie: 4000 }
@@ -38,8 +39,9 @@ noeuds:
   - { id: sa-boutique, ville: port, genre: boutique, maison: rival, produits: [pain, fromage] }
   - { id: son-lait, ville: port, genre: ferme, maison: rival, produit: lait }
   - { id: sa-fromagerie, ville: port, genre: atelier, maison: rival, produit: fromage }
-  - { id: phare, genre: ville, nom: Le Phare, habitants: 8000, apparait: 10, position: [10, 0] }
+  - { id: phare, genre: ville, nom: Le Phare, habitants: 8000, apparait: 10, position: [10, 0], recoltes: { lait: 20 } }
   - { id: terrain, ville: phare, genre: boutique, produit: pain, apparait: 60, a_vendre: 2400 }
+  - { id: jetee, ville: phare, genre: libre, nom: Terrain de la Jetée, apparait: 10, a_vendre: 2400 }
 liens:
   - { de: ma-ferme, a: mon-atelier }
   - { de: mon-atelier, a: ma-boutique }
@@ -52,6 +54,7 @@ liens:
   - { de: sa-fromagerie, a: sa-boutique }
   - { de: sa-boutique, a: port, distance: 2 }
   - { de: terrain, a: phare, distance: 1 }
+  - { de: jetee, a: phare, distance: 1 }
 fond:
   - [[-20, -10], [20, -10], [0, 20]]
 relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20, 20], hauteur: 3 }
@@ -59,7 +62,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,19 +88,20 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				t.Fatal(err)
 			}
 			// Ce que toute partie doit retrouver, quel que soit son format.
+			type bati struct {
+				Id   string
+				Prix domaine.Centimes
+				// Avant les rayons, le stock d'une boutique était là.
+				Genre   domaine.Genre
+				Entrees []domaine.Stock
+				Rayons  []domaine.Rayon
+			}
 			var avant struct {
 				Jour    int
 				Maisons []struct {
 					Tresorerie domaine.Centimes
 					Emprunts   []domaine.Emprunt
-					Batiments  []struct {
-						Id   string
-						Prix domaine.Centimes
-						// Avant les rayons, le stock d'une boutique était là.
-						Genre   domaine.Genre
-						Entrees []domaine.Stock
-						Rayons  []domaine.Rayon
-					}
+					Batiments  []bati
 				}
 				Journal []domaine.Evenement
 				Coupes  []domaine.Lien
@@ -112,6 +116,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Achats []domaine.Achat
 				// Les offres et les commandes acceptées.
 				Commandes []domaine.Commande
+				// Les routes et ce qu'elles portent.
+				Trajets []domaine.Trajet
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -136,6 +142,9 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 						reduire(&a.Batiments[j].Prix)
 					}
 				}
+			}
+			for i := range avant.Maisons { // la page ne regarde que le port
+				avant.Maisons[i].Batiments = slices.DeleteFunc(avant.Maisons[i].Batiments, func(b bati) bool { return avant.Carte.Noeud(b.Id).Ville == "phare" })
 			}
 			if moi := e.Maisons[0]; e.Jour != avant.Jour || moi.Comptes.Tresorerie != avant.Maisons[0].Tresorerie || len(moi.Batiments) != len(avant.Maisons[0].Batiments) {
 				t.Errorf("jour %d, %+v ; attendu : %+v", e.Jour, moi, avant)
@@ -231,6 +240,10 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				emprunts[0].Payees != attendus[0].Payees || emprunts[0].Mensualite != attendus[0].Mensualite)) {
 				t.Errorf("emprunts repris : %+v ; attendu : %+v", emprunts, attendus)
 			}
+			if attendues := avant.Trajets; len(e.Routes) != len(attendues) || (forme >= 16 && (len(attendues) != 1 || attendues[0].Attendu() == 0 || e.Routes[0].EnRoute != attendues[0].Attendu() ||
+				e.Routes[0].ParJour != attendues[0].ParJour || e.Routes[0].Km != attendues[0].Km)) {
+				t.Errorf("routes reprises : %+v ; attendu : %+v", e.Routes, attendues)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -298,6 +311,10 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.ChangerProduit(c, m, "quai", "fromage")
 		case 36:
 			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Contrat, 50)
+		case 28:
+			m, err = domaine.Construire(c, m, "jetee", domaine.Atelier, []string{"vaisselle"})
+		case 29:
+			m, err = domaine.Expedier(c, m, "ma-carriere", "jetee", 30)
 		case 37:
 			for _, x := range m.Commandes {
 				m, err = domaine.Accepter(c, m, x.Parue)

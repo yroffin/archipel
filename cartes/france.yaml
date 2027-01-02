@@ -1,9 +1,10 @@
 # Écrit par « make carte-france ». Ne pas modifier à la main : copier ce fichier sous un autre nom.
-# Villes, places et populations : INSEE, par l'API Découpage administratif (geo.api.gouv.fr), Licence Ouverte, lues le 2027-01-01.
+# Villes, places et populations : INSEE, par l'API Découpage administratif (geo.api.gouv.fr), Licence Ouverte, lues le 2027-01-02.
 # Contour : Natural Earth, domaine public. Altitudes : IGN, Licence Ouverte. Image : Sentinel-2 2016 par EOX, CC-BY 4.0.
 # Les habitants du jeu ne sont pas les vrais : les écarts entre villes sont réduits pour que chacune fasse vivre 10 boutiques.
 nom: France
 description: 40 villes, 9 boutiques dans chacune. Vous commencez à Tours, Angers et Le Mans. Partout, des terrains sont à vendre, et certains attendent votre idée.
+echelle: 8
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 12000 }
@@ -149,7 +150,7 @@ noeuds:
   - { id: lyon-gisement-2, ville: lyon, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 120000, position: [21.4, 15.5] }
 
   # Toulouse, 514819 habitants en réalité
-  - { id: toulouse, genre: ville, nom: "Toulouse", habitants: 117000, position: [-10.2, 40.3] }
+  - { id: toulouse, genre: ville, nom: "Toulouse", habitants: 117000, position: [-10.2, 40.3], recoltes: { ble: 20 } }
   - { id: toulouse-ble-1, ville: toulouse, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 5, position: [0.0, 22.9] }
   - { id: toulouse-pain-1, ville: toulouse, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 5, position: [0.0, 15.9] }
   - { id: toulouse-boutique-1, ville: toulouse, genre: boutique, nom: Boutique du Marché, produits: [pain, confiture, vin], maison: vantour, niveau: 2, position: [0.0, 8.9] }
@@ -241,7 +242,7 @@ noeuds:
   - { id: nice-gisement-2, ville: nice, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Nantes, 327734 habitants en réalité
-  - { id: nantes, genre: ville, nom: "Nantes", habitants: 93000, position: [-38.9, -10.3] }
+  - { id: nantes, genre: ville, nom: "Nantes", habitants: 93000, position: [-38.9, -10.3], recoltes: { legume: 30 } }
   - { id: nantes-ble-1, ville: nantes, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 4, position: [0.0, 22.9] }
   - { id: nantes-pain-1, ville: nantes, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 4, position: [0.0, 15.9] }
   - { id: nantes-boutique-1, ville: nantes, genre: boutique, nom: Boutique du Marché, produits: [pain, meuble, biscuit], maison: vantour, niveau: 2, position: [0.0, 8.9] }
@@ -287,7 +288,7 @@ noeuds:
   - { id: nantes-gisement-2, ville: nantes, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Montpellier, 310240 habitants en réalité
-  - { id: montpellier, genre: ville, nom: "Montpellier", habitants: 91000, position: [13.2, 40.2] }
+  - { id: montpellier, genre: ville, nom: "Montpellier", habitants: 91000, position: [13.2, 40.2], recoltes: { raisin: 30 } }
   - { id: montpellier-ble-1, ville: montpellier, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 4, position: [0.0, 22.9] }
   - { id: montpellier-pain-1, ville: montpellier, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 4, position: [0.0, 15.9] }
   - { id: montpellier-boutique-1, ville: montpellier, genre: boutique, nom: Boutique du Marché, produits: [pain, biscuit, manteau], maison: brumeval, niveau: 2, position: [0.0, 8.9] }
@@ -335,7 +336,7 @@ noeuds:
   - { id: montpellier-gisement-2, ville: montpellier, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
 
   # Strasbourg, 293771 habitants en réalité
-  - { id: strasbourg, genre: ville, nom: "Strasbourg", habitants: 88000, position: [50.4, -28.8] }
+  - { id: strasbourg, genre: ville, nom: "Strasbourg", habitants: 88000, position: [50.4, -28.8], recoltes: { raisin: 20 } }
   - { id: strasbourg-ble-1, ville: strasbourg, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 4, position: [0.0, 22.9] }
   - { id: strasbourg-pain-1, ville: strasbourg, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 4, position: [0.0, 15.9] }
   - { id: strasbourg-boutique-1, ville: strasbourg, genre: boutique, nom: Boutique du Marché, produits: [pain, manteau, soupe], maison: vantour, niveau: 2, position: [0.0, 8.9] }
@@ -378,7 +379,7 @@ noeuds:
   - { id: strasbourg-gisement-2, ville: strasbourg, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Bordeaux, 267991 habitants en réalité
-  - { id: bordeaux, genre: ville, nom: "Bordeaux", habitants: 84000, position: [-29.5, 22.8] }
+  - { id: bordeaux, genre: ville, nom: "Bordeaux", habitants: 84000, position: [-29.5, 22.8], recoltes: { raisin: 40 } }
   - { id: bordeaux-ble-1, ville: bordeaux, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: bordeaux-pain-1, ville: bordeaux, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
   - { id: bordeaux-boutique-1, ville: bordeaux, genre: boutique, nom: Boutique du Marché, produits: [pain, soupe, carafe], maison: brumeval, niveau: 2, position: [0.0, 8.9] }
@@ -424,7 +425,7 @@ noeuds:
   - { id: bordeaux-gisement-2, ville: bordeaux, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
 
   # Lille, 238246 habitants en réalité
-  - { id: lille, genre: ville, nom: "Lille", habitants: 79000, position: [5.2, -57.5] }
+  - { id: lille, genre: ville, nom: "Lille", habitants: 79000, position: [5.2, -57.5], recoltes: { betterave: 30, legume: 20 } }
   - { id: lille-ble-1, ville: lille, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 3, position: [0.0, 22.9] }
   - { id: lille-pain-1, ville: lille, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 3, position: [0.0, 15.9] }
   - { id: lille-boutique-1, ville: lille, genre: boutique, nom: Boutique du Marché, produits: [pain, carafe, livre], maison: vantour, position: [0.0, 8.9] }
@@ -473,7 +474,7 @@ noeuds:
   - { id: lille-gisement-2, ville: lille, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Rennes, 230890 habitants en réalité
-  - { id: rennes, genre: ville, nom: "Rennes", habitants: 78000, position: [-40.1, -22.5] }
+  - { id: rennes, genre: ville, nom: "Rennes", habitants: 78000, position: [-40.1, -22.5], recoltes: { lait: 30 } }
   - { id: rennes-ble-1, ville: rennes, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: rennes-pain-1, ville: rennes, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
   - { id: rennes-boutique-1, ville: rennes, genre: boutique, nom: Boutique du Marché, produits: [pain, livre, chaussures], maison: brumeval, position: [0.0, 8.9] }
@@ -520,7 +521,7 @@ noeuds:
   - { id: rennes-gisement-2, ville: rennes, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Reims, 177674 habitants en réalité
-  - { id: reims, genre: ville, nom: "Reims", habitants: 69000, position: [14.9, -38.3] }
+  - { id: reims, genre: ville, nom: "Reims", habitants: 69000, position: [14.9, -38.3], recoltes: { betterave: 20, raisin: 30 } }
   - { id: reims-ble-1, ville: reims, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 3, position: [0.0, 22.9] }
   - { id: reims-pain-1, ville: reims, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 3, position: [0.0, 15.9] }
   - { id: reims-boutique-1, ville: reims, genre: boutique, nom: Boutique du Marché, produits: [pain, chaussures, fauteuil], maison: vantour, position: [0.0, 8.9] }
@@ -615,7 +616,7 @@ noeuds:
   - { id: le-havre-gisement-2, ville: le-havre, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Dijon, 161830 habitants en réalité
-  - { id: dijon, genre: ville, nom: "Dijon", habitants: 65000, position: [24.3, -11.6] }
+  - { id: dijon, genre: ville, nom: "Dijon", habitants: 65000, position: [24.3, -11.6], recoltes: { raisin: 30 } }
   - { id: dijon-ble-1, ville: dijon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 3, position: [0.0, 22.9] }
   - { id: dijon-pain-1, ville: dijon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 3, position: [0.0, 15.9] }
   - { id: dijon-boutique-1, ville: dijon, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage, vaisselle], maison: vantour, position: [0.0, 8.9] }
@@ -658,7 +659,7 @@ noeuds:
   - { id: dijon-gisement-2, ville: dijon, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Angers, 159022 habitants en réalité
-  - { id: angers, genre: ville, nom: "Angers", habitants: 65000, position: [-29.3, -13.7] }
+  - { id: angers, genre: ville, nom: "Angers", habitants: 65000, position: [-29.3, -13.7], recoltes: { fruit: 20, raisin: 20 } }
   - { id: angers-ble-1, ville: angers, genre: ferme, nom: Ferme du Marché, produit: ble, maison: joueur, position: [0.0, 22.9] }
   - { id: angers-pain-1, ville: angers, genre: atelier, nom: Fournil du Marché, produit: pain, maison: joueur, position: [0.0, 15.9] }
   - { id: angers-boutique-1, ville: angers, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage], maison: joueur, position: [0.0, 8.9] }
@@ -699,7 +700,7 @@ noeuds:
   - { id: angers-gisement-3, ville: angers, genre: extraction, nom: Carrière de la Lande, produit: sable, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
 
   # Grenoble, 156140 habitants en réalité
-  - { id: grenoble, genre: ville, nom: "Grenoble", habitants: 64000, position: [30.8, 18.3] }
+  - { id: grenoble, genre: ville, nom: "Grenoble", habitants: 64000, position: [30.8, 18.3], recoltes: { bois: 20 } }
   - { id: grenoble-ble-1, ville: grenoble, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 3, position: [0.0, 22.9] }
   - { id: grenoble-pain-1, ville: grenoble, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 3, position: [0.0, 15.9] }
   - { id: grenoble-boutique-1, ville: grenoble, genre: boutique, nom: Boutique du Marché, produits: [pain, brioche, confiture], maison: vantour, position: [0.0, 8.9] }
@@ -748,7 +749,7 @@ noeuds:
   - { id: grenoble-gisement-2, ville: grenoble, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Clermont-Ferrand, 146351 habitants en réalité
-  - { id: clermont-ferrand, genre: ville, nom: "Clermont-Ferrand", habitants: 62000, position: [5.9, 9.9] }
+  - { id: clermont-ferrand, genre: ville, nom: "Clermont-Ferrand", habitants: 62000, position: [5.9, 9.9], recoltes: { lait: 20, peau: 20 } }
   - { id: clermont-ferrand-ble-1, ville: clermont-ferrand, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: clermont-ferrand-pain-1, ville: clermont-ferrand, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
   - { id: clermont-ferrand-boutique-1, ville: clermont-ferrand, genre: boutique, nom: Boutique du Marché, produits: [pain, confiture, vin], maison: brumeval, position: [0.0, 8.9] }
@@ -799,7 +800,7 @@ noeuds:
   - { id: clermont-ferrand-gisement-2, ville: clermont-ferrand, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
 
   # Le Mans, 146249 habitants en réalité
-  - { id: le-mans, genre: ville, nom: "Le Mans", habitants: 62000, position: [-22.1, -20.6] }
+  - { id: le-mans, genre: ville, nom: "Le Mans", habitants: 62000, position: [-22.1, -20.6], recoltes: { lait: 20 } }
   - { id: le-mans-ble-1, ville: le-mans, genre: ferme, nom: Ferme du Marché, produit: ble, maison: joueur, position: [0.0, 22.9] }
   - { id: le-mans-pain-1, ville: le-mans, genre: atelier, nom: Fournil du Marché, produit: pain, maison: joueur, position: [0.0, 15.9] }
   - { id: le-mans-boutique-1, ville: le-mans, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage], maison: joueur, position: [0.0, 8.9] }
@@ -840,7 +841,7 @@ noeuds:
   - { id: le-mans-gisement-3, ville: le-mans, genre: extraction, nom: Carrière de la Lande, produit: sable, a_vendre: 3200, gisement: 60000, position: [26.4, 0.0] }
 
   # Brest, 142346 habitants en réalité
-  - { id: brest, genre: ville, nom: "Brest", habitants: 61000, position: [-67.0, -26.6] }
+  - { id: brest, genre: ville, nom: "Brest", habitants: 61000, position: [-67.0, -26.6], recoltes: { lait: 20, legume: 30 } }
   - { id: brest-ble-1, ville: brest, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: brest-pain-1, ville: brest, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
   - { id: brest-boutique-1, ville: brest, genre: boutique, nom: Boutique du Marché, produits: [pain, meuble, biscuit], maison: brumeval, position: [0.0, 8.9] }
@@ -886,7 +887,7 @@ noeuds:
   - { id: brest-gisement-2, ville: brest, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
 
   # Tours, 139259 habitants en réalité
-  - { id: tours, genre: ville, nom: "Tours", habitants: 61000, position: [-17.3, -12.4] }
+  - { id: tours, genre: ville, nom: "Tours", habitants: 61000, position: [-17.3, -12.4], recoltes: { raisin: 20 } }
   - { id: tours-ble-1, ville: tours, genre: ferme, nom: Ferme du Marché, produit: ble, maison: joueur, position: [0.0, 22.9] }
   - { id: tours-pain-1, ville: tours, genre: atelier, nom: Fournil du Marché, produit: pain, maison: joueur, position: [0.0, 15.9] }
   - { id: tours-boutique-1, ville: tours, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage], maison: joueur, position: [0.0, 8.9] }
@@ -925,7 +926,7 @@ noeuds:
   - { id: tours-gisement-3, ville: tours, genre: extraction, nom: Carrière de la Lande, produit: sable, a_vendre: 3200, gisement: 80000, position: [26.4, 0.0] }
 
   # Amiens, 136449 habitants en réalité
-  - { id: amiens, genre: ville, nom: "Amiens", habitants: 60000, position: [-2.1, -47.3] }
+  - { id: amiens, genre: ville, nom: "Amiens", habitants: 60000, position: [-2.1, -47.3], recoltes: { betterave: 30, ble: 20 } }
   - { id: amiens-ble-1, ville: amiens, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: amiens-pain-1, ville: amiens, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
   - { id: amiens-boutique-1, ville: amiens, genre: boutique, nom: Boutique du Marché, produits: [pain, manteau, soupe], maison: brumeval, position: [0.0, 8.9] }
@@ -968,7 +969,7 @@ noeuds:
   - { id: amiens-gisement-2, ville: amiens, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 120000, position: [21.4, 15.5] }
 
   # Annecy, 132117 habitants en réalité
-  - { id: annecy, genre: ville, nom: "Annecy", habitants: 59000, position: [34.7, 8.3] }
+  - { id: annecy, genre: ville, nom: "Annecy", habitants: 59000, position: [34.7, 8.3], recoltes: { lait: 30 } }
   - { id: annecy-ble-1, ville: annecy, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 3, position: [0.0, 22.9] }
   - { id: annecy-pain-1, ville: annecy, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 3, position: [0.0, 15.9] }
   - { id: annecy-boutique-1, ville: annecy, genre: boutique, nom: Boutique du Marché, produits: [pain, soupe, carafe], maison: vantour, position: [0.0, 8.9] }
@@ -1014,7 +1015,7 @@ noeuds:
   - { id: annecy-gisement-2, ville: annecy, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
 
   # Limoges, 129937 habitants en réalité
-  - { id: limoges, genre: ville, nom: "Limoges", habitants: 59000, position: [-12.2, 8.9] }
+  - { id: limoges, genre: ville, nom: "Limoges", habitants: 59000, position: [-12.2, 8.9], recoltes: { laine: 20, peau: 40 } }
   - { id: limoges-ble-1, ville: limoges, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 3, position: [0.0, 22.9] }
   - { id: limoges-pain-1, ville: limoges, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 3, position: [0.0, 15.9] }
   - { id: limoges-boutique-1, ville: limoges, genre: boutique, nom: Boutique du Marché, produits: [pain, carafe, livre], maison: brumeval, position: [0.0, 8.9] }
@@ -1063,7 +1064,7 @@ noeuds:
   - { id: limoges-gisement-2, ville: limoges, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 120000, position: [21.4, 15.5] }
 
   # Metz, 122572 habitants en réalité
-  - { id: metz, genre: ville, nom: "Metz", habitants: 57000, position: [35.4, -36.2] }
+  - { id: metz, genre: ville, nom: "Metz", habitants: 57000, position: [35.4, -36.2], recoltes: { bois: 20, fruit: 20 } }
   - { id: metz-ble-1, ville: metz, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: metz-pain-1, ville: metz, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: metz-boutique-1, ville: metz, genre: boutique, nom: Boutique du Marché, produits: [pain, livre, chaussures], maison: vantour, position: [0.0, 8.9] }
@@ -1110,7 +1111,7 @@ noeuds:
   - { id: metz-gisement-2, ville: metz, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
 
   # Perpignan, 121616 habitants en réalité
-  - { id: perpignan, genre: ville, nom: "Perpignan", habitants: 57000, position: [3.9, 52.9] }
+  - { id: perpignan, genre: ville, nom: "Perpignan", habitants: 57000, position: [3.9, 52.9], recoltes: { fruit: 30, raisin: 20 } }
   - { id: perpignan-ble-1, ville: perpignan, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: perpignan-pain-1, ville: perpignan, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: perpignan-boutique-1, ville: perpignan, genre: boutique, nom: Boutique du Marché, produits: [pain, chaussures, fauteuil], maison: brumeval, position: [0.0, 8.9] }
@@ -1160,7 +1161,7 @@ noeuds:
   - { id: perpignan-gisement-2, ville: perpignan, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
 
   # Besançon, 118489 habitants en réalité
-  - { id: besancon, genre: ville, nom: "Besançon", habitants: 56000, position: [33.6, -10.6] }
+  - { id: besancon, genre: ville, nom: "Besançon", habitants: 56000, position: [33.6, -10.6], recoltes: { bois: 20, lait: 30 } }
   - { id: besancon-ble-1, ville: besancon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: besancon-pain-1, ville: besancon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: besancon-boutique-1, ville: besancon, genre: boutique, nom: Boutique du Marché, produits: [pain, fauteuil, fromage], maison: vantour, position: [0.0, 8.9] }
@@ -1205,7 +1206,7 @@ noeuds:
   - { id: besancon-gisement-2, ville: besancon, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 120000, position: [21.4, 15.5] }
 
   # Rouen, 117662 habitants en réalité
-  - { id: rouen, genre: ville, nom: "Rouen", habitants: 56000, position: [-13.5, -40.9] }
+  - { id: rouen, genre: ville, nom: "Rouen", habitants: 56000, position: [-13.5, -40.9], recoltes: { fruit: 20, lait: 20 } }
   - { id: rouen-ble-1, ville: rouen, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: rouen-pain-1, ville: rouen, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: rouen-boutique-1, ville: rouen, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage, vaisselle], maison: brumeval, position: [0.0, 8.9] }
@@ -1248,7 +1249,7 @@ noeuds:
   - { id: rouen-gisement-2, ville: rouen, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
 
   # Orléans, 116357 habitants en réalité
-  - { id: orleans, genre: ville, nom: "Orléans", habitants: 55000, position: [-5.6, -19.1] }
+  - { id: orleans, genre: ville, nom: "Orléans", habitants: 55000, position: [-5.6, -19.1], recoltes: { betterave: 20, ble: 30 } }
   - { id: orleans-ble-1, ville: orleans, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: orleans-pain-1, ville: orleans, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: orleans-boutique-1, ville: orleans, genre: boutique, nom: Boutique du Marché, produits: [pain, vaisselle, brioche], maison: vantour, position: [0.0, 8.9] }
@@ -1293,7 +1294,7 @@ noeuds:
   - { id: orleans-gisement-2, ville: orleans, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Mulhouse, 104978 habitants en réalité
-  - { id: mulhouse, genre: ville, nom: "Mulhouse", habitants: 53000, position: [46.2, -17.4] }
+  - { id: mulhouse, genre: ville, nom: "Mulhouse", habitants: 53000, position: [46.2, -17.4], recoltes: { bois: 30 } }
   - { id: mulhouse-ble-1, ville: mulhouse, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: mulhouse-pain-1, ville: mulhouse, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: mulhouse-boutique-1, ville: mulhouse, genre: boutique, nom: Boutique du Marché, produits: [pain, brioche, confiture], maison: brumeval, position: [0.0, 8.9] }
@@ -1342,7 +1343,7 @@ noeuds:
   - { id: mulhouse-gisement-2, ville: mulhouse, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 60000, position: [21.4, 15.5] }
 
   # Avignon, 92188 habitants en réalité
-  - { id: avignon, genre: ville, nom: "Avignon", habitants: 49000, position: [22.3, 35.6] }
+  - { id: avignon, genre: ville, nom: "Avignon", habitants: 49000, position: [22.3, 35.6], recoltes: { fruit: 30, legume: 30 } }
   - { id: avignon-ble-1, ville: avignon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: avignon-pain-1, ville: avignon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, confiture, vin], maison: vantour, position: [0.0, 8.9] }
@@ -1393,7 +1394,7 @@ noeuds:
   - { id: avignon-gisement-2, ville: avignon, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Poitiers, 89916 habitants en réalité
-  - { id: poitiers, genre: ville, nom: "Poitiers", habitants: 49000, position: [-20.4, -1.2] }
+  - { id: poitiers, genre: ville, nom: "Poitiers", habitants: 49000, position: [-20.4, -1.2], recoltes: { ble: 20 } }
   - { id: poitiers-ble-1, ville: poitiers, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: poitiers-pain-1, ville: poitiers, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: poitiers-boutique-1, ville: poitiers, genre: boutique, nom: Boutique du Marché, produits: [pain, vin, meuble], maison: brumeval, position: [0.0, 8.9] }
@@ -1434,7 +1435,7 @@ noeuds:
   - { id: poitiers-gisement-2, ville: poitiers, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Dunkerque, 86263 habitants en réalité
-  - { id: dunkerque, genre: ville, nom: "Dunkerque", habitants: 48000, position: [-1.5, -62.9] }
+  - { id: dunkerque, genre: ville, nom: "Dunkerque", habitants: 48000, position: [-1.5, -62.9], recoltes: { legume: 20 } }
   - { id: dunkerque-ble-1, ville: dunkerque, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: dunkerque-pain-1, ville: dunkerque, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: dunkerque-boutique-1, ville: dunkerque, genre: boutique, nom: Boutique du Marché, produits: [pain, meuble, biscuit], maison: vantour, position: [0.0, 8.9] }
@@ -1480,7 +1481,7 @@ noeuds:
   - { id: dunkerque-gisement-2, ville: dunkerque, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
 
   # Pau, 80441 habitants en réalité
-  - { id: pau, genre: ville, nom: "Pau", habitants: 46000, position: [-27.2, 44.2] }
+  - { id: pau, genre: ville, nom: "Pau", habitants: 46000, position: [-27.2, 44.2], recoltes: { bois: 20, laine: 30 } }
   - { id: pau-ble-1, ville: pau, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: pau-pain-1, ville: pau, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: pau-boutique-1, ville: pau, genre: boutique, nom: Boutique du Marché, produits: [pain, biscuit, manteau], maison: brumeval, position: [0.0, 8.9] }
@@ -1528,7 +1529,7 @@ noeuds:
   - { id: pau-gisement-2, ville: pau, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # La Rochelle, 79851 habitants en réalité
-  - { id: la-rochelle, genre: ville, nom: "La Rochelle", habitants: 46000, position: [-35.2, 4.7] }
+  - { id: la-rochelle, genre: ville, nom: "La Rochelle", habitants: 46000, position: [-35.2, 4.7], recoltes: { lait: 20 } }
   - { id: la-rochelle-ble-1, ville: la-rochelle, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: la-rochelle-pain-1, ville: la-rochelle, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: la-rochelle-boutique-1, ville: la-rochelle, genre: boutique, nom: Boutique du Marché, produits: [pain, manteau, soupe], maison: vantour, position: [0.0, 8.9] }
@@ -1571,7 +1572,7 @@ noeuds:
   - { id: la-rochelle-gisement-2, ville: la-rochelle, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Cherbourg-en-Cotentin, 78258 habitants en réalité
-  - { id: cherbourg-en-cotentin, genre: ville, nom: "Cherbourg-en-Cotentin", habitants: 46000, position: [-39.6, -43.5] }
+  - { id: cherbourg-en-cotentin, genre: ville, nom: "Cherbourg-en-Cotentin", habitants: 46000, position: [-39.6, -43.5], recoltes: { lait: 30 } }
   - { id: cherbourg-en-cotentin-ble-1, ville: cherbourg-en-cotentin, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: cherbourg-en-cotentin-pain-1, ville: cherbourg-en-cotentin, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: cherbourg-en-cotentin-boutique-1, ville: cherbourg-en-cotentin, genre: boutique, nom: Boutique du Marché, produits: [pain, soupe, carafe], maison: brumeval, position: [0.0, 8.9] }
@@ -1617,7 +1618,7 @@ noeuds:
   - { id: cherbourg-en-cotentin-gisement-2, ville: cherbourg-en-cotentin, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Ajaccio, 76320 habitants en réalité
-  - { id: ajaccio, genre: ville, nom: "Ajaccio", habitants: 45000, position: [59.4, 63.7] }
+  - { id: ajaccio, genre: ville, nom: "Ajaccio", habitants: 45000, position: [59.4, 63.7], recoltes: { fruit: 20, laine: 20 } }
   - { id: ajaccio-ble-1, ville: ajaccio, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: ajaccio-pain-1, ville: ajaccio, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: ajaccio-boutique-1, ville: ajaccio, genre: boutique, nom: Boutique du Marché, produits: [pain, carafe, livre], maison: vantour, position: [0.0, 8.9] }
@@ -1666,7 +1667,7 @@ noeuds:
   - { id: ajaccio-gisement-2, ville: ajaccio, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Valence, 64458 habitants en réalité
-  - { id: valence, genre: ville, nom: "Valence", habitants: 41000, position: [23.1, 21.9] }
+  - { id: valence, genre: ville, nom: "Valence", habitants: 41000, position: [23.1, 21.9], recoltes: { fruit: 40 } }
   - { id: valence-ble-1, ville: valence, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: valence-pain-1, ville: valence, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: valence-boutique-1, ville: valence, genre: boutique, nom: Boutique du Marché, produits: [pain, livre, chaussures], maison: brumeval, position: [0.0, 8.9] }
@@ -1713,7 +1714,7 @@ noeuds:
   - { id: valence-gisement-2, ville: valence, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
 
   # Bourges, 64186 habitants en réalité
-  - { id: bourges, genre: ville, nom: "Bourges", habitants: 41000, position: [-1.0, -8.0] }
+  - { id: bourges, genre: ville, nom: "Bourges", habitants: 41000, position: [-1.0, -8.0], recoltes: { ble: 30 } }
   - { id: bourges-ble-1, ville: bourges, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: bourges-pain-1, ville: bourges, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: bourges-boutique-1, ville: bourges, genre: boutique, nom: Boutique du Marché, produits: [pain, chaussures, fauteuil], maison: vantour, position: [0.0, 8.9] }
@@ -1763,7 +1764,7 @@ noeuds:
   - { id: bourges-gisement-2, ville: bourges, genre: extraction, nom: Carrière du Coteau, produit: sable, a_vendre: 3200, gisement: 100000, position: [21.4, 15.5] }
 
   # Troyes, 62088 habitants en réalité
-  - { id: troyes, genre: ville, nom: "Troyes", habitants: 41000, position: [15.1, -24.9] }
+  - { id: troyes, genre: ville, nom: "Troyes", habitants: 41000, position: [15.1, -24.9], recoltes: { ble: 20, raisin: 20 } }
   - { id: troyes-ble-1, ville: troyes, genre: ferme, nom: Ferme du Marché, produit: ble, maison: brumeval, niveau: 2, position: [0.0, 22.9] }
   - { id: troyes-pain-1, ville: troyes, genre: atelier, nom: Fournil du Marché, produit: pain, maison: brumeval, niveau: 2, position: [0.0, 15.9] }
   - { id: troyes-boutique-1, ville: troyes, genre: boutique, nom: Boutique du Marché, produits: [pain, fauteuil, fromage], maison: brumeval, position: [0.0, 8.9] }
@@ -1808,7 +1809,7 @@ noeuds:
   - { id: troyes-gisement-2, ville: troyes, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 80000, position: [21.4, 15.5] }
 
   # Lorient, 58329 habitants en réalité
-  - { id: lorient, genre: ville, nom: "Lorient", habitants: 39000, position: [-56.3, -17.4] }
+  - { id: lorient, genre: ville, nom: "Lorient", habitants: 39000, position: [-56.3, -17.4], recoltes: { lait: 20, legume: 20 } }
   - { id: lorient-ble-1, ville: lorient, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
   - { id: lorient-pain-1, ville: lorient, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
   - { id: lorient-boutique-1, ville: lorient, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage, vaisselle], maison: vantour, position: [0.0, 8.9] }

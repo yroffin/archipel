@@ -32,7 +32,9 @@ type CompteDeVille struct {
 	Ventes   Centimes
 	Depenses Centimes
 	Achats   Centimes
-	Produits []CompteDeProduit // vide pour un jour d'avant la décision 0021
+	// Transport est ce qu'a coûté ce qui est parti pour elle. Il est dans ses dépenses, avec la marchandise, qui sort de celles de la ville d'où elle vient.
+	Transport Centimes
+	Produits  []CompteDeProduit // vide pour un jour d'avant la décision 0021
 }
 
 // depenser paie ce que coûte la journée d'un bâtiment.
@@ -100,6 +102,7 @@ func (m *Monde) compter(c Catalogue, a *Maison) {
 
 func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
 	ou, l := m.Carte.villes(), a.livraisons(c)
+	l.expedier(m.Trajets)
 	var comptes []CompteDeVille
 	compte := func(ville string) *CompteDeVille {
 		i := slices.IndexFunc(comptes, func(v CompteDeVille) bool { return v.Ville == ville })
@@ -116,6 +119,19 @@ func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
 		v.Depenses += b.Depenses
 		v.Achats += b.Achats
 		v.compterParProduit(c, l, b)
+	}
+	// Ce qui part change de ville au prix qu'il a coûté : la ville qui vend porte le coût de ce qu'elle vend, et celui de la route.
+	for _, x := range m.Trajets {
+		if x.Parti == 0 {
+			continue
+		}
+		v := compte(ou[x.De])
+		v.Depenses -= x.Valeur
+		v.produit("").Cout -= x.Valeur
+		v = compte(ou[x.A])
+		v.Depenses += x.Valeur + x.Cout
+		v.Transport += x.Cout
+		v.produit("").Cout += x.Valeur + x.Cout
 	}
 	// Une commande se compte dans la ville où elle est livrée, mais dans aucun bâtiment.
 	niveaux := m.Carte.DeuxNiveaux()

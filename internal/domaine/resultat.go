@@ -77,6 +77,15 @@ func (a *Maison) livraisons(c Catalogue) livraisons {
 	return l
 }
 
+// expedier y ajoute ce qui est parti par la route.
+func (l livraisons) expedier(trajets []Trajet) {
+	for _, x := range trajets {
+		if x.Parti > 0 {
+			l.departs[x.De] = append(l.departs[x.De], Flux{De: x.De, A: x.A, Produit: x.Produit, Quantite: x.Parti})
+		}
+	}
+}
+
 // partager donne les frais d'un bâtiment aux produits vendus qu'il a servis dans la journée, selon les quantités. Ce qui va à un ingrédient
 // suit les livraisons de l'atelier qui le fait. Le reste d'une division va au dernier servi, et sans livraison, tout va à « aucun produit ».
 func (l livraisons) partager(b *Batiment, frais Centimes, donner func(produit string, part Centimes)) {

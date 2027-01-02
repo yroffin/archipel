@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon, Voie } from '../api/contrat'
+import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon, VueRoute, Voie } from '../api/contrat'
 import { dire, estGrave, euros, explication, genres, nombre, pourcent, solder } from '../textes'
 import { Ailleurs } from './Ailleurs'
 import { Confirmer } from './Confirmer'
@@ -9,6 +9,7 @@ import { ListeDeProduits } from './Familles'
 import { Bandeaux } from './Evenements'
 import { Forme } from './Gauche'
 import { Gisement } from './Gisement'
+import { type Expedier, Routes } from './Routes'
 import { Onglets, Volet } from './Volet'
 
 interface Props {
@@ -20,6 +21,10 @@ interface Props {
   evenements: readonly VueAlea[]
   /** La matière que l'on vient acheter, vide sinon. */
   matiere: string
+  jour: number
+  /** Toutes les vôtres, ou rien sur une map sans autre ville où aller. */
+  routes: readonly VueRoute[] | null
+  onRoute: Expedier
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
   onRayon: (produit: string, ouvert: boolean) => void
@@ -33,7 +38,7 @@ interface Props {
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, evenements, matiere, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
   const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
@@ -55,7 +60,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, onPrix, 
       <Onglets nom="Ce bâtiment" onglets={[
         boutique
           ? { nom: 'Rayons', contenu: <>
-            <Rayons rayons={rayons} stocks={details.stocks} onPrix={onPrix} onRetirer={(p) => onRayon(p, false)} />
+            <Rayons id={id} routes={routes} rayons={rayons} stocks={details.stocks} onPrix={onPrix} onRetirer={(p) => onRayon(p, false)} />
             {details.produits.length > 0 && <NouveauRayon produits={details.produits} onAjouter={(p) => onRayon(p, true)} />}
           </> }
           : { nom: 'Production', contenu: <>
@@ -68,8 +73,10 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, onPrix, 
         { nom: 'Liens', contenu: <>
           {details.liens.length > 0 ? <Liens liens={details.liens} onLien={onLien} /> : <p className="discret">Aucun de vos bâtiments de cette ville n’a besoin de lui, ni lui d’eux.</p>}
           {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
+          {routes && <Routes batiment={id} genre={genre} jour={jour} routes={routes} onRoute={onRoute} />}
         </> },
         { nom: 'Bâtiment', contenu: <>
+          {details.bonus > 0 && <p>Bonne terre : elle récolte {nombre(details.bonus)} % de plus qu’ailleurs.</p>}
           <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>
           {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
           {!boutique && details.produits.length > 0 && <AutreProduit details={details} onProduit={onProduit} />}
@@ -209,7 +216,7 @@ function Etals({ rayons }: { rayons: readonly VueRayon[] }) {
 }
 
 /** Vos rayons, un par ligne. Un clic choisit celui dont on règle le prix. */
-function Rayons({ rayons, stocks, onPrix, onRetirer }: { rayons: readonly VueRayon[]; stocks: VueDetails['stocks']; onPrix: Props['onPrix']; onRetirer: (produit: string) => void }) {
+function Rayons({ id, routes, rayons, stocks, onPrix, onRetirer }: { id: string; routes: readonly VueRoute[] | null; rayons: readonly VueRayon[]; stocks: VueDetails['stocks']; onPrix: Props['onPrix']; onRetirer: (produit: string) => void }) {
   const [choisi, setChoisi] = useState(rayons[0]?.id)
   const rang = Math.max(0, rayons.findIndex((r) => r.id === choisi))
   return (
@@ -230,7 +237,7 @@ function Rayons({ rayons, stocks, onPrix, onRetirer }: { rayons: readonly VueRay
             {i === rang && <>
               <Reglage key={`${r.id} ${r.prix}`} rayon={r} onPrix={(prix) => onPrix(r.id, prix)} />
               {quantite > 0 && <p className="discret">Qualité en rayon : {pourcent(qualite)}.</p>}
-              {rayons.length > 1 && <Confirmer key={r.id} libelle={`Retirer le rayon « ${r.produit.toLocaleLowerCase('fr')} »`} onOui={() => onRetirer(r.id)}>Son stock est perdu.</Confirmer>}
+              {rayons.length > 1 && <Confirmer key={r.id} libelle={`Retirer le rayon « ${r.produit.toLocaleLowerCase('fr')} »`} onOui={() => onRetirer(r.id)}>Son stock est perdu{routes?.some((x) => x.a === id && x.produit === r.produit) && ', la route qui le livre ferme et ce qu’elle porte est perdu'}.</Confirmer>}
             </>}
           </li>
         )

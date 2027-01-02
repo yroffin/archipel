@@ -67,6 +67,11 @@ func enReserve(m Monde) (total Centimes) {
 			total += e.Valeur
 		}
 	}
+	for _, x := range m.Trajets {
+		for _, e := range x.EnRoute {
+			total += e.Valeur
+		}
+	}
 	for _, x := range m.Commandes {
 		if x.Maison == "joueur" && x.Reglee == 0 {
 			total += x.Valeur

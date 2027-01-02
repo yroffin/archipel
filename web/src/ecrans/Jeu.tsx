@@ -15,6 +15,7 @@ import { Gauche } from './Gauche'
 import { Journal } from './Journal'
 import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirProduit } from './navigation'
 import { Partie } from './Partie'
+import { cleDeRoute, type Expedier, FicheRoute } from './Routes'
 import { Produits } from './Produits'
 
 export function Jeu() {
@@ -30,7 +31,7 @@ export function Jeu() {
   const ouvrir = (id: string | null, matiere?: string) => naviguer((n) => choisir(n, id, matiere))
   const ouvrirProduit = useCallback((id: string | null) => naviguer((n) => choisirProduit(n, id)), []) // la vitrine se referait avec une autre
   const clic = useRef<(id: string | null) => void>(ouvrir)
-  useEffect(() => { clic.current = surLaCarte ? (id) => id ? entrer(id) : ouvrir(null) : ouvrir })
+  useEffect(() => { clic.current = surLaCarte ? (id) => id && !etat.routes.some((r) => cleDeRoute(r) === id) ? entrer(id) : ouvrir(id) : ouvrir })
   const toile = useRef<HTMLCanvasElement>(null)
   const vue = useRef<Vue | null>(null)
 
@@ -63,6 +64,7 @@ export function Jeu() {
   const joueur = etat?.maisons.find((m) => m.joueur)
   const maison = etat?.maisons.find((m) => m.batiments.some((b) => b.id === choisi))
   const batiment = maison?.batiments.find((b) => b.id === choisi)
+  const expedier: Expedier = (de, a, parJour) => donner(ordres.route({ de, a, parJour }))
   const ville = etat?.villes.find((v) => v.id === choisi)
   const terrain = etat?.terrains.find((t) => t.id === choisi)
 
@@ -82,7 +84,7 @@ export function Jeu() {
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
         {!volet && !produits && <>
           {maison && batiment && (
-            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
+            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
               onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
@@ -92,6 +94,7 @@ export function Jeu() {
               onFournir={(produit, voie, parJour) => donner(ordres.fourniture({ batiment: batiment.id, produit, voie, parJour }))}
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
           )}
+          {surLaCarte && choisi && <FicheRoute key={choisi} routes={etat.routes.filter((r) => cleDeRoute(r) === choisi)} onRoute={expedier} onEntrer={entrer} onFermer={() => ouvrir(null)} />}
           {terrain && (
             <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => ouvrir(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />

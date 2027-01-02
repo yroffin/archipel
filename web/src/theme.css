@@ -37,6 +37,7 @@
   --c-grain: #e6ad2f; /* ce qui circule sur les liens */
   --c-personne: #b9b6ae; /* les clients qui n'achètent rien */
   --c-choisi: #e6ad2f;
+  --c-route: #fff6e0; /* entre deux villes, sur la carte : elle se détache du satellite */
 
   /* Le décor d'une ville : plus pâle que les nœuds, pour s'effacer derrière eux */
   --c-pre: #dde5d3;

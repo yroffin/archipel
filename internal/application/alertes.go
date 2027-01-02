@@ -36,8 +36,10 @@ type VueAlerte struct {
 	Fait  int `json:"fait"`
 	Voulu int `json:"voulu"`
 	// Fournisseurs est le nombre de bâtiments reliés qui font ce produit : les chiffres les comptent tous. À 0, aucun n'en livre.
-	Fournisseurs int  `json:"fournisseurs"`
-	Suffit       bool `json:"suffit"` // ils en font assez : les réserves se remplissent
+	Fournisseurs int `json:"fournisseurs"`
+	// ParRoute dit qu'une route ouverte en amène d'une autre ville.
+	ParRoute bool `json:"parRoute"`
+	Suffit   bool `json:"suffit"` // ils en font assez : les réserves se remplissent
 	// Commande est ce qu'une commande a pris la veille, avant les boutiques dont le rayon est vide.
 	Commande int `json:"commande"`
 	// Touches donne les bâtiments qui en souffrent, sans celui qui est en cause.
@@ -57,9 +59,11 @@ type VueMaillon struct {
 	Nom       string        `json:"nom"` // celui du produit ; vide pour les boutiques
 	Genre     domaine.Genre `json:"genre"`
 	Batiments []string      `json:"batiments"` // vide s'il reste à ouvrir
-	Etat      domaine.Etat  `json:"etat"`      // le pire des leurs ; pour des boutiques, celui de ce rayon
-	Fait      int           `json:"fait"`      // produit ou vendu la veille
-	Vides     int           `json:"vides"`     // les rayons vides
+	// ParRoute dit qu'une route relie ici ce maillon à une autre ville : elle en amène le produit, ou l'emporte vers d'autres boutiques.
+	ParRoute bool         `json:"parRoute"`
+	Etat     domaine.Etat `json:"etat"`  // le pire des leurs ; pour des boutiques, celui de ce rayon
+	Fait     int          `json:"fait"`  // produit ou vendu la veille
+	Vides    int          `json:"vides"` // les rayons vides
 }
 
 // quartier est ce que le joueur a dans une ville, ou partout sur une map à un niveau.
@@ -104,7 +108,7 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 		tout = append(tout, pesee{a, a.Voulu - a.Fait})
 	}
 	for _, q := range v.quartiers(pl) {
-		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.livres(q.id)}
+		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.monde.Trajets, v.livres(q.id)}
 		ajouter := func(a VueAlerte, perte int) {
 			a.Ville, a.NomVille = q.id, q.nom
 			tout = append(tout, pesee{a, perte})
@@ -154,6 +158,11 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 						vendus += r.Fait
 					}
 				}
+				for _, x := range v.monde.Trajets {
+					if x.De == b.Id {
+						vendus += x.Parti
+					}
+				}
 				ajouter(VueAlerte{Souci: Trop, Produit: p.Nom, Batiment: b.Id, Nom: b.Nom, Fait: b.Sortie.Quantite, Voulu: vendus, Touches: []string{}}, 0)
 			}
 		}
@@ -199,11 +208,17 @@ type reseau struct {
 	batiments []*domaine.Batiment
 	liens     []domaine.Lien
 	achats    []domaine.Achat
+	trajets   []domaine.Trajet
 	livres    map[string]int // ce que les commandes ont pris la veille de chaque produit
 }
 
-// recu est ce qu'un atelier a reçu la veille de ce qu'il achète.
+// recu est ce qu'un bâtiment a reçu la veille de ce qu'il achète, et par la route.
 func (g reseau) recu(atelier, produit string) (n int) {
+	for _, x := range g.trajets {
+		if x.A == atelier && x.Produit == produit {
+			n += x.Recu
+		}
+	}
 	for _, a := range g.achats {
 		if a.Atelier == atelier && a.Produit == produit {
 			n += a.Recu
@@ -259,6 +274,9 @@ func (g reseau) expliquer(souci Souci, p domaine.Produit, touches []*domaine.Bat
 	if souci == Rupture && a.Fournisseurs > 0 {
 		a.Commande = g.livres[p.Id]
 	}
+	a.ParRoute = slices.ContainsFunc(g.trajets, func(x domaine.Trajet) bool {
+		return !x.Fermee && x.Produit == p.Id && slices.ContainsFunc(touches, func(b *domaine.Batiment) bool { return b.Id == x.A })
+	})
 	a.Suffit = a.Fait > 0 && a.Fait-a.Commande >= a.Voulu
 	for _, b := range touches {
 		if b.Id != a.Batiment {
@@ -315,18 +333,23 @@ func (v *MondeVivant) voirChaines(pl plateau) []VueChaine {
 	}
 	for _, q := range v.quartiers(pl) {
 		ranges := map[string]bool{}
+		arrivent, partent := v.parLaRoute(q)
 		for _, p := range v.catalogue.Produits {
 			if p.Besoin == 0 || !slices.ContainsFunc(q.batiments, func(b *domaine.Batiment) bool { return b.Produit == p.Id || rayon(b, p.Id) != nil }) {
 				continue
 			}
-			c, utiles := VueChaine{Nom: p.Nom}, v.recettes(p.Id)
+			c, utiles := VueChaine{Nom: p.Nom}, v.recettes(p.Id, arrivent)
 			for _, etape := range v.catalogue.Produits {
 				if utiles[etape.Id] {
 					ranges[etape.Id] = true
-					c.Maillons = append(c.Maillons, v.maillon(q, etape))
+					m := v.maillon(q, etape)
+					m.ParRoute = arrivent[etape.Id]
+					c.Maillons = append(c.Maillons, m)
 				}
 			}
-			c.Maillons = append(c.Maillons, boutiques(q, p.Id))
+			b := boutiques(q, p.Id)
+			b.ParRoute = partent[p.Id]
+			c.Maillons = append(c.Maillons, b)
 			chaines = append(chaines, c)
 		}
 		reste := VueChaine{}
@@ -342,11 +365,29 @@ func (v *MondeVivant) voirChaines(pl plateau) []VueChaine {
 	return chaines
 }
 
-// recettes donne un produit et tout ce qu'il faut pour le faire, jusqu'aux matières.
-func (v *MondeVivant) recettes(produit string) map[string]bool {
+// parLaRoute donne les produits qu'une route ouverte amène dans un quartier sans que rien ne les y fasse, et ceux qu'elle en emporte.
+func (v *MondeVivant) parLaRoute(q quartier) (arrivent, partent map[string]bool) {
+	arrivent, partent = map[string]bool{}, map[string]bool{}
+	for _, x := range v.monde.Trajets {
+		if x.Fermee {
+			continue
+		}
+		for _, b := range q.batiments {
+			partent[x.Produit] = partent[x.Produit] || b.Id == x.De
+			arrivent[x.Produit] = arrivent[x.Produit] || b.Id == x.A
+		}
+	}
+	for _, b := range q.batiments {
+		delete(arrivent, b.Produit)
+	}
+	return arrivent, partent
+}
+
+// recettes donne un produit et tout ce qu'il faut pour le faire ici, jusqu'aux matières. Ce qui arrive tout fait n'a besoin de rien.
+func (v *MondeVivant) recettes(produit string, arrivent map[string]bool) map[string]bool {
 	tous := map[string]bool{produit: true}
 	for _, p := range slices.Backward(v.catalogue.Produits) { // un ingrédient vient avant ce qui l'utilise
-		if tous[p.Id] {
+		if tous[p.Id] && !arrivent[p.Id] {
 			for _, i := range p.Recette {
 				tous[i.Produit] = true
 			}

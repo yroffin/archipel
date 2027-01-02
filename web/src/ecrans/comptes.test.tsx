@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import type { Famille, VueBilan, VueCompteProduit } from '../api/contrat'
 import { Comptes } from './Comptes'
 
-const lanterne = { id: 'a', nom: 'Lanterne', ventes: 50000, depenses: 20000, achats: 0, resultat: 30000 }
+const lanterne = { id: 'a', nom: 'Lanterne', ventes: 50000, depenses: 20000, achats: 0, transport: 0, resultat: 30000 }
 const ligne = (id: string, nom: string, famille: Famille | null, vendus: number, ventes: number, cout: number, frais: number): VueCompteProduit =>
   ({ id, nom, famille, vendus, ventes, cout, frais, resultat: ventes - cout - frais, villes: [] })
 const bilan: VueBilan = {
@@ -13,8 +13,8 @@ const bilan: VueBilan = {
     nonAttribue: ligne('', 'Non attribué', null, 0, 0, 90000, 10000), total: ligne('', 'Toute la maison', null, 7900, 1918000, 1186000, 700000),
   },
   jours: 30, investi: 1200000, interets: 0, emprunte: 0, premierJour: 2, caisses: [2000000, 1900000, 2100000], resultats: [5000, -100000, 200000],
-  villes: [lanterne, { id: 'b', nom: 'Le Port', ventes: 10000, depenses: 11200, achats: 0, resultat: -1200 }],
-  total: { id: '', nom: 'Toute la maison', ventes: 60000, depenses: 31200, achats: 0, resultat: 28800 },
+  villes: [lanterne, { id: 'b', nom: 'Le Port', ventes: 10000, depenses: 11200, achats: 0, transport: 0, resultat: -1200 }],
+  total: { id: '', nom: 'Toute la maison', ventes: 60000, depenses: 31200, achats: 0, transport: 0, resultat: 28800 },
 }
 const rien = () => {}
 const page = (b: VueBilan, famille: Famille | null = null) => renderToStaticMarkup(<Comptes bilan={b} famille={famille} onFamille={rien} onProduit={rien} onEntrer={rien} onFermer={rien} />)
@@ -42,7 +42,9 @@ it('attend le prochain jour quand l’historique est vide, et tient sur un seul'
 })
 it('montre à part ce que coûtent les matières achetées ailleurs', () => {
   expect(page(bilan)).not.toContain('dont achats')
-  expect(page({ ...bilan, villes: [{ ...lanterne, achats: 4500 }] })).toMatch(/<td>200 €<small>dont achats 45,00 €<\/small><\/td>/)
+  expect(page({ ...bilan, villes: [{ ...lanterne, achats: 4500, transport: 0 }] })).toMatch(/<td>200 €<small>dont achats 45,00 €<\/small><\/td>/)
+  expect(page(bilan)).not.toContain('dont transport')
+  expect(page({ ...bilan, villes: [{ ...lanterne, transport: 900 }] })).toMatch(/<td>200 €<small>dont transport 9,00 €<\/small><\/td>/)
 })
 
 /** L'onglet des produits, cellule par cellule. */

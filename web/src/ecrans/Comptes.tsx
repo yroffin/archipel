@@ -29,6 +29,7 @@ export function Comptes({ bilan, onEntrer, onFermer, ...produits }: Props) {
 function ParVille({ bilan, onEntrer }: Pick<Props, 'bilan' | 'onEntrer'>) {
   const { villes, interets, total } = bilan
   return (
+    <>
     <table className="offres">
       <caption className="discret">{periode(bilan)}</caption>
       <thead><tr><th>Ville</th><th>Ventes</th><th>Dépenses</th><th>Résultat</th></tr></thead>
@@ -43,12 +44,14 @@ function ParVille({ bilan, onEntrer }: Pick<Props, 'bilan' | 'onEntrer'>) {
       </tbody>
       {(villes.length > 1 || interets > 0) && <tfoot><tr><td>{total.nom}</td><Montants {...total} /></tr></tfoot>}
     </table>
+    {total.transport > 0 && <p className="discret">Ce qui part par la route quitte les dépenses de sa ville, et passe avec le transport dans celles de la ville où il va.</p>}
+    </>
   )
 }
 
-/** Ce que coûtent les matières achetées ailleurs se lit sous les dépenses, dont elles font partie. */
-function Montants({ ventes, depenses, achats, resultat }: { ventes: number; depenses: number; achats: number; resultat: number }) {
-  return <><td>{euros(ventes)}</td><td>{euros(depenses)}{achats > 0 && <small>dont achats {euros(achats)}</small>}</td><td className={resultat < 0 ? 'alerte' : ''}>{euros(resultat)}</td></>
+/** Ce que coûtent les matières achetées ailleurs et le transport se lit sous les dépenses, dont ils font partie. */
+function Montants({ ventes, depenses, achats, transport, resultat }: { ventes: number; depenses: number; achats: number; transport: number; resultat: number }) {
+  return <><td>{euros(ventes)}</td><td>{euros(depenses)}{achats > 0 && <small>dont achats {euros(achats)}</small>}{transport > 0 && <small>dont transport {euros(transport)}</small>}</td><td className={resultat < 0 ? 'alerte' : ''}>{euros(resultat)}</td></>
 }
 
 /** Ce que rapporte chaque produit vendu, du meilleur au pire. Une famille choisie cache le reste et le total, qui ne sont pas à elle. */
