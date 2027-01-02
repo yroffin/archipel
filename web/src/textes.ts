@@ -138,8 +138,8 @@ export function brider(boutique: boolean, frein: Frein): string {
 }
 
 /** Où en est un achat, ligne par ligne. */
-export function suivre({ voie, parJour, prix, fin, jours, arretee, arrivee, enRoute }: VueAchat): string[] {
-  if (voie === 'contrat') return [`${nombre(parJour)} par jour à ${euros(prix)}, jusqu’au jour ${nombre(fin)} (encore ${pluriel(jours, 'jour')})`]
+export function suivre({ voie, parJour, prix, fin, jours, reconduit, arretee, arrivee, enRoute }: VueAchat): string[] {
+  if (voie === 'contrat') return [`${nombre(parJour)} par jour à ${euros(prix)}, encore ${pluriel(jours, 'jour')}`, `${reconduit ? 'Reconduit tout seul' : 'Finit'} le jour ${nombre(fin)}`]
   const route = enRoute > 0 ? `${nombre(enRoute)} en route, prochaine arrivée le jour ${nombre(arrivee)}` : 'Rien en route : vos bâtiments suffisent, ou la commande part demain'
   return [arretee ? 'Arrêtée : ce qui est en route arrive' : `Jusqu’à ${nombre(parJour)} par jour, à ${euros(prix)} cette semaine`, route]
 }

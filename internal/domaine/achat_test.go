@@ -2,6 +2,7 @@ package domaine
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 )
@@ -51,7 +52,8 @@ func TestUnContratLivreLeLendemainAuPrixSigne(t *testing.T) {
 	if a.Prix != vendeurs.Cout("gaz")*3/2 || a.Recu != offre || b.Fait != offre || b.Achats != Centimes(offre)*a.Prix {
 		t.Fatalf("%+v, %d pots, %v d'achats", a, b.Fait, b.Achats)
 	}
-	// Il s'arrête après 60 livraisons, toutes payées au même prix.
+	// Le joueur ne le reconduit pas : il s'arrête après 60 livraisons, toutes payées au même prix.
+	m = reussir(t)(Reconduire(m, "poterie", "gaz", false))
 	total := b.Achats
 	for range 70 {
 		m = vivreAvec(m, 1)
@@ -301,25 +303,136 @@ func TestLesPrixDImportationNeDependentQueDeLaGraine(t *testing.T) {
 	}
 }
 
-func TestUnContratSeRenouvelleTelQuel(t *testing.T) {
-	m := sansGaz()
-	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 40))
-	fin := m.Achats[0].Fin
-	refuse := func(quantite int, attendu error) {
-		t.Helper()
-		if _, err := Fournir(vendeurs, m, "poterie", "gaz", Contrat, quantite); !errors.Is(err, attendu) {
-			t.Errorf("jour %d, %d : %v", m.Jour, quantite, err)
+func TestUnContratEnCoursNeSeSignePasDeNouveau(t *testing.T) {
+	m := reussir(t)(Fournir(vendeurs, sansGaz(), "poterie", "gaz", Contrat, 40))
+	for _, jours := range []int{0, 55} { // même dans ses derniers jours
+		m = vivreAvec(m, jours)
+		for quantite, attendu := range map[int]error{40: ErrContrat, 1: ErrContrat, 0: ErrEngage} {
+			if _, err := Fournir(vendeurs, m, "poterie", "gaz", Contrat, quantite); !errors.Is(err, attendu) {
+				t.Errorf("jour %d, %d : %v", m.Jour, quantite, err)
+			}
 		}
 	}
-	refuse(40, ErrContrat)
-	refuse(0, ErrEngage)
-	m = vivreAvec(m, fin-7-m.Jour)
-	refuse(1, ErrContrat) // ce serait le rompre
-	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 40))
-	if a := m.Achats[0]; len(m.Achats) != 1 || a.Fin != fin+60 || a.ParJour != 40 {
-		t.Errorf("%+v", m.Achats)
+}
+
+// sousContrat signe 40 gaz par jour, et donne son dernier jour. Le joueur a de quoi payer.
+func sousContrat(t *testing.T) (Monde, int) {
+	t.Helper()
+	m := reussir(t)(Fournir(vendeurs, sansGaz(), "poterie", "gaz", Contrat, 40))
+	return m, m.Achats[0].Fin
+}
+
+func TestUnContratSeReconduitSansUnJourSansLivraison(t *testing.T) {
+	m, fin := sousContrat(t)
+	prix := m.Achats[0].Prix
+	for range 150 {
+		if m = vivreAvec(m, 1); len(m.Achats) != 1 || m.Achats[0].Recu != 40 || batiment(&m, "poterie").Achats != 40*prix {
+			t.Fatalf("jour %d : %+v", m.Jour, m.Achats)
+		}
+		if m.Jour == fin {
+			if du, _ := m.ResteDu("poterie"); m.Achats[0].Fin != fin+60 || du != 60*40*prix {
+				t.Errorf("le jour %d : %+v, %v dus", fin, m.Achats[0], du)
+			}
+		}
+		// Rien n'a changé, et rien ne se perd : rien à lire.
+		if n := citer(m, "le contrat"); n != 0 {
+			t.Fatalf("jour %d : %+v", m.Jour, m.Journal)
+		}
 	}
-	refuse(40, ErrContrat)
+	if m.Achats[0].Fin != fin+120 {
+		t.Errorf("%+v", m.Achats[0])
+	}
+}
+
+func TestUnContratQueLeJoueurArreteFinitLeJourDit(t *testing.T) {
+	m, fin := sousContrat(t)
+	m = reussir(t)(Reconduire(vivreAvec(m, 20), "poterie", "gaz", false))
+	avant := m.Copie()
+	m = vivreAvec(m, fin-m.Jour)
+	if batiment(&m, "poterie").Achats == 0 || len(m.Achats) != 0 || citer(m, "le contrat finit dans 7 jours (gaz)") != 1 || citer(m, "le contrat est fini (gaz)") != 1 {
+		t.Errorf("le dernier jour se livre et se paie : %+v, journal : %+v", m.Achats, m.Journal)
+	}
+	if m = vivreAvec(m, 1); batiment(&m, "poterie").Achats != 0 {
+		t.Errorf("payé après la fin : %v", batiment(&m, "poterie").Achats)
+	}
+	// Il change d'avis la veille : rien ne s'arrête.
+	m = vivreAvec(avant, fin-1-avant.Jour)
+	m = vivreAvec(reussir(t)(Reconduire(m, "poterie", "gaz", true)), 2)
+	if len(m.Achats) != 1 || m.Achats[0].Fin != fin+60 || m.Achats[0].Recu != 40 || citer(m, "est fini") != 0 {
+		t.Errorf("%+v, journal : %+v", m.Achats, m.Journal)
+	}
+	for _, x := range [][2]string{{"poterie", "argile"}, {"boutique", "gaz"}} {
+		if n, err := Reconduire(m, x[0], x[1], true); !errors.Is(err, ErrSansContrat) || !reflect.DeepEqual(n, m) {
+			t.Errorf("%v : %v", x, err)
+		}
+	}
+}
+
+func TestUnContratReconduitPrendLeNouveauPrix(t *testing.T) {
+	m, fin := sousContrat(t)
+	ancien := m.Achats[0].Prix
+	m = vivreAvec(m, 5)
+	cher := vendeurs
+	cher.Fournisseurs.PrixContrat = 190
+	for m.Jour < fin {
+		m = Journee(cher, m)
+		if n := batiment(&m, "poterie").Achats; n != 40*ancien {
+			t.Fatalf("jour %d : la période en cours change de prix, %v", m.Jour, n)
+		}
+	}
+	nouveau := cher.PrixContrat("gaz")
+	if texte := fmt.Sprintf("le contrat est reconduit jusqu'au jour %d, à %v au lieu de %v (gaz).", fin+60, nouveau, ancien); nouveau == ancien || m.Achats[0].Prix != nouveau || citer(m, texte) != 1 {
+		t.Errorf("« %s » attendu : %+v, journal : %+v", texte, m.Achats, m.Journal)
+	}
+	if m = Journee(cher, m); batiment(&m, "poterie").Achats != 40*nouveau {
+		t.Errorf("le lendemain : %v", batiment(&m, "poterie").Achats)
+	}
+}
+
+// C'est la caisse du soir qui compte, celle que le joueur voit : à zéro, le contrat repart ; un centime de moins, il s'arrête.
+func TestUneCaisseNegativeArreteLeContrat(t *testing.T) {
+	m, fin := sousContrat(t)
+	m = vivreAvec(m, fin-1-m.Jour)
+	temoin := vivreAvec(m, 1)
+	journee := temoin.Maisons[0].Tresorerie - m.Maisons[0].Tresorerie
+	for _, x := range []struct {
+		soir    Centimes
+		contrat int
+	}{{0, 1}, {-1, 0}} {
+		n := m.Copie()
+		n.Maisons[0].Tresorerie = x.soir - journee
+		n = vivreAvec(n, 1)
+		if n.Maisons[0].Tresorerie != x.soir {
+			t.Fatalf("l'essai ne prouve rien : %v en caisse", n.Maisons[0].Tresorerie)
+		}
+		if len(n.Achats) != x.contrat || citer(n, "la caisse est négative, le contrat s'arrête (gaz)") != 1-x.contrat {
+			t.Errorf("%v le soir : %+v, journal : %+v", x.soir, n.Achats, n.Journal)
+		}
+	}
+}
+
+// Critère : vendre l'atelier ne paie que la période en cours, le premier jour d'une reconduction comme le dernier.
+func TestVendreUnAtelierNePaieQueLaPeriodeEnCours(t *testing.T) {
+	m, fin := sousContrat(t)
+	prix := m.Achats[0].Prix
+	for jour, jours := range map[int]int{fin - 1: 1, fin: 60, fin + 20: 40} {
+		n := vivreAvec(m, jour-m.Jour)
+		caisse, revente := n.Maisons[0].Tresorerie, n.PrixDeRevente(vendeurs, *batiment(&n, "poterie"))
+		n = reussir(t)(Revendre(vendeurs, n, "poterie"))
+		if paye := caisse + revente - n.Maisons[0].Tresorerie; paye != Centimes(jours*40)*prix || len(n.Achats) != 0 {
+			t.Errorf("le jour %d : %v payés, attendu %d jours ; %+v", jour, paye, jours, n.Achats)
+		}
+	}
+}
+
+func TestLeJournalPrevientDUnContratQuiCoutePourRien(t *testing.T) {
+	m := NouveauMonde(vendeurs, bassin(0), 1)
+	m = vivreAvec(m, 10) // le puits suffit : la réserve est pleine
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 50))
+	m = vivreAvec(m, m.Achats[0].Fin-7-m.Jour)
+	if m.Achats[0].Perdu != 50 || citer(m, "le contrat se reconduit dans 7 jours (gaz), et 50 payés se sont perdus aujourd'hui, faute de place.") != 1 {
+		t.Errorf("%+v, journal : %+v", m.Achats, m.Journal)
+	}
 }
 
 func TestOnNAcheteQueDesMatieresPremieres(t *testing.T) {

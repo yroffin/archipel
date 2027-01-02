@@ -11,8 +11,12 @@ n'a rien à montrer.
   qui est en route est donc toujours payé, et il n'en part jamais plus que la réserve n'en prendra.
 - **Le prix d'une importation se calcule** : il se tire de la graine, de la matière et de la semaine. Rien n'en est gardé, et il ne touche ni à
   `Hasard`, ni à `Sort` (décision 0018). Acheter ne change donc pas le temps qu'il fait.
-- **Un contrat garde son prix et son dernier jour** : changer `config/fournisseurs.yaml` ne touche que les suivants. Renouvelé, il s'allonge
-  sans changer de quantité ; sinon, ce serait une façon de le rompre.
+- **Un contrat garde son prix et son dernier jour** : changer `config/fournisseurs.yaml` ne touche que les suivants, et les périodes suivantes.
+- **Un contrat se reconduit tout seul**, sans changer de quantité ; sinon, ce serait une façon de le rompre. *Jusqu'à la version 0.30, il se renouvelait à la main dans
+  ses 7 derniers jours : 3 secondes à la vitesse ×5, et un atelier arrêté si on les manquait.* `Achat.Reconduit` le dit. Il est faux dans une partie d'avant le
+  format 27 : personne n'y a accepté d'être engagé plus loin.
+- **La caisse se juge le soir** du dernier jour, ventes encaissées : c'est celle que le joueur voit. Le matin, les achats du jour la creusent toujours.
+- **Le journal se tait quand rien ne change** : une ligne tous les 60 jours par matière cacherait celles qui demandent une décision.
 - **Solder un contrat est un investissement**, comme un terrain : l'ordre se donne entre deux journées, et le résultat du jour n'en dit rien.
 - **Chaque stock connaît ce qu'il a coûté** (`Stock.Valeur`), et le passe à ce qui en est fait. Le reste d'une division va à ce qui part en
   dernier : aucun centime ne se perd. Le rival, lui, fixe ses prix sur le coût du catalogue, puisqu'il n'achète rien. *Depuis la décision 0024, il

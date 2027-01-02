@@ -9,12 +9,14 @@ interface Props {
   /** Le nom de celle que l'on vient chercher, vide sinon. */
   matiere: string
   onFournir: (produit: string, voie: Voie, parJour: number) => void
+  /** Dit si un contrat repart tout seul à sa fin. */
+  onReconduire: (produit: string, reconduit: boolean) => void
 }
 
 const voies: Record<Voie, string> = { contrat: 'Contrat local', importation: 'Importation' }
 
 /** Ce qu'un atelier achète ailleurs que chez vous, et de quoi acheter plus. */
-export function Ailleurs({ batiment, details: { matieres, manques }, matiere, onFournir }: Props) {
+export function Ailleurs({ batiment, details: { matieres, manques }, matiere, onFournir, onReconduire }: Props) {
   const [ouvert, setOuvert] = useState(() => matiere !== '' || matieres.some((m) => manques.includes(m.nom) && m.achats.length === 0))
   const ici = useRef<HTMLDetailsElement>(null)
   const amener = useRef(matiere !== '') // une fois : ensuite, c'est le joueur qui fait défiler
@@ -30,7 +32,7 @@ export function Ailleurs({ batiment, details: { matieres, manques }, matiere, on
     <section>
       {achats.length > 0 && <>
         <h3>Acheté ailleurs</h3>
-        <ul className="achats">{achats.map(({ m, a }) => <Achat key={`${m.id} ${a.voie}`} matiere={m} achat={a} onFournir={onFournir} />)}</ul>
+        <ul className="achats">{achats.map(({ m, a }) => <Achat key={`${m.id} ${a.voie}`} matiere={m} achat={a} onFournir={onFournir} onReconduire={onReconduire} />)}</ul>
       </>}
       <details ref={ici} open={ouvert} onToggle={(e) => setOuvert(e.currentTarget.open)}>
         <summary>Se fournir ailleurs</summary>
@@ -41,15 +43,15 @@ export function Ailleurs({ batiment, details: { matieres, manques }, matiere, on
 }
 
 /** Un achat en cours : ce qu'il coûte, jusqu'à quand, et ce qui s'est perdu. */
-function Achat({ matiere: { id, nom, duree: jours, prixContrat }, achat, onFournir }: { matiere: VueMatiere; achat: VueAchat; onFournir: Props['onFournir'] }) {
-  const { voie, parJour, perdu, bloquee, arretee, renouvelable } = achat
+function Achat({ matiere: { id, nom }, achat, onFournir, onReconduire }: { matiere: VueMatiere; achat: VueAchat } & Pick<Props, 'onFournir' | 'onReconduire'>) {
+  const { voie, perdu, bloquee, arretee, reconduit } = achat
   return (
     <li>
       <strong>{nom} : {voies[voie].toLocaleLowerCase('fr')}</strong>
       {suivre(achat).map((ligne) => <p key={ligne}>{ligne}</p>)}
       {perdu > 0 && <p className="alerte">La réserve était pleine hier : {nombre(perdu)} payés et perdus.</p>}
       {bloquee && <p className="alerte">La caisse ne suffit pas : rien n’est parti hier.</p>}
-      {renouvelable && <button type="button" onClick={() => onFournir(id, 'contrat', parJour)}>Renouveler {duree(jours)} à {euros(prixContrat)}</button>}
+      {voie === 'contrat' && <button type="button" onClick={() => onReconduire(id, !reconduit)}>{reconduit ? 'Ne pas reconduire' : 'Reconduire'}</button>}
       {voie === 'importation' && !arretee && <button type="button" onClick={() => onFournir(id, 'importation', 0)}>Arrêter l’importation</button>}
     </li>
   )
@@ -82,7 +84,7 @@ function Commande({ batiment, matieres, voulue, onPret, onFournir }: { batiment:
       </div>
       {signe ? <p className="discret">Votre contrat court encore.</p> : !contrat && <p className="discret">{m.produite ? 'Le producteur de la ville n’a plus rien à offrir.' : 'Aucun gisement dans cette ville, donc aucun producteur : faites-en venir par une route, ou de l’étranger.'}</p>}
       <p className="discret">{voie === 'contrat'
-        ? `Un producteur de la ville livre dès demain, ${nombre(m.offre)} par jour au plus. Pendant ${duree(m.duree)}, tout se paie, même ce qui ne tient pas en réserve.`
+        ? `Un producteur de la ville livre dès demain, ${nombre(m.offre)} par jour au plus. Pendant ${duree(m.duree)}, tout se paie, même ce qui ne tient pas en réserve. Il se reconduit ensuite tout seul, au prix du jour ; « Ne pas reconduire » l’arrête à la fin de la période en cours.`
         : `La première livraison arrive ${duree(m.delai)} après la commande. Seul ce que vos bâtiments ne livrent pas part, et se paie au départ. Le prix change chaque semaine ; vous arrêtez quand vous voulez.`}</p>
       <label className="quantite"><span>Par jour <small className="discret">(il en faut {nombre(m.consommation)}{m.livre > 0 && `, vous en livrez ${nombre(m.livre)}`})</small></span>
         <input type="number" inputMode="numeric" min={1} max={voie === 'contrat' ? m.offre : undefined} step={1} value={saisie ?? defaut} onChange={(e) => setSaisie(e.target.value)} /></label>

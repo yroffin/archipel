@@ -39,13 +39,14 @@ interface Props {
   onLien: (de: string, a: string, ouvert: boolean) => void
   onPriorite: (atelier: string) => void
   onFournir: (produit: string, voie: Voie, parJour: number) => void
+  onReconduire: (produit: string, reconduit: boolean) => void
   onVendre: () => void
   onChoisir: (id: string, matiere?: string) => void
   onFermer: () => void
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, acheteurs, onNegoce, onGros, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, acheteurs, onNegoce, onGros, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onReconduire, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
   const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
@@ -79,7 +80,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
               {details.gisement && <Gisement gisement={details.gisement} rythme="au rythme actuel" />}
               {details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
             </dl>
-            <Ailleurs batiment={id} details={details} matiere={matiere} onFournir={onFournir} />
+            <Ailleurs batiment={id} details={details} matiere={matiere} onFournir={onFournir} onReconduire={onReconduire} />
             {genre === 'atelier' && grossistes}
           </> },
         ...(details.revient ? [{ nom: 'Coût', contenu: <Revient revient={details.revient} /> }] : []),

@@ -64,7 +64,7 @@ func TestUneMatiereQuiManqueSAcheteAilleurs(t *testing.T) {
 	if len(d.Matieres) != 2 || d.Matieres[1].Id != "gaz" || d.Matieres[1].Consommation != 500 || d.Matieres[1].Offre != 250 || d.Matieres[1].PrixContrat != 150 {
 		t.Fatalf("%+v", d.Matieres)
 	}
-	if a := d.Matieres[1].Achats; len(a) != 1 || a[0].Recu != 250 || a[0].Jours != 59 || a[0].Renouvelable || d.Du != 59*250*150 {
+	if a := d.Matieres[1].Achats; len(a) != 1 || a[0].Recu != 250 || a[0].Jours != 59 || !a[0].Reconduit || d.Du != 59*250*150 {
 		t.Errorf("%+v, %v dus", a, d.Du)
 	}
 	// Sans vendeur, rien ne se propose.

@@ -25,16 +25,16 @@ type VueMatiere struct {
 
 // VueAchat est un achat en cours.
 type VueAchat struct {
-	Voie         domaine.Voie     `json:"voie"`
-	ParJour      int              `json:"parJour"`
-	Prix         domaine.Centimes `json:"prix"`         // le prix signé, ou celui de la semaine
-	Fin          int              `json:"fin"`          // le dernier jour d'un contrat, 0 pour une importation
-	Jours        int              `json:"jours"`        // ceux qui restent à un contrat
-	Renouvelable bool             `json:"renouvelable"` // il finit bientôt
-	Arretee      bool             `json:"arretee"`      // plus rien ne part, mais ce qui est en route arrive
-	Arrivee      int              `json:"arrivee"`      // le jour de la prochaine, 0 si rien n'est en route
-	EnRoute      int              `json:"enRoute"`
-	Bloquee      bool             `json:"bloquee"` // la caisse n'a pas suffi
+	Voie      domaine.Voie     `json:"voie"`
+	ParJour   int              `json:"parJour"`
+	Prix      domaine.Centimes `json:"prix"`      // le prix signé, ou celui de la semaine
+	Fin       int              `json:"fin"`       // le dernier jour d'un contrat, 0 pour une importation
+	Jours     int              `json:"jours"`     // ceux qui restent à un contrat
+	Reconduit bool             `json:"reconduit"` // un contrat qui repart tout seul après son dernier jour
+	Arretee   bool             `json:"arretee"`   // plus rien ne part, mais ce qui est en route arrive
+	Arrivee   int              `json:"arrivee"`   // le jour de la prochaine, 0 si rien n'est en route
+	EnRoute   int              `json:"enRoute"`
+	Bloquee   bool             `json:"bloquee"` // la caisse n'a pas suffi
 	// La veille : ce qui est entré en réserve, et ce qui a été payé sans y tenir.
 	Recu  int `json:"recu"`
 	Perdu int `json:"perdu"`
@@ -78,7 +78,7 @@ func (v *MondeVivant) voirMatieres(b domaine.Batiment) []VueMatiere {
 			if a.Atelier != b.Id || a.Produit != e.Produit {
 				continue
 			}
-			vue := VueAchat{Voie: a.Voie, ParJour: a.ParJour, Prix: a.Prix, Fin: a.Fin, Renouvelable: v.monde.Renouvelable(v.catalogue, a), Arretee: a.Arretee,
+			vue := VueAchat{Voie: a.Voie, ParJour: a.ParJour, Prix: a.Prix, Fin: a.Fin, Reconduit: a.Reconduit, Arretee: a.Arretee,
 				EnRoute: a.Attendu(), Bloquee: a.Bloquee, Recu: a.Recu, Perdu: a.Perdu}
 			if a.Voie == domaine.Importation {
 				vue.Prix = m.PrixImport
@@ -100,6 +100,11 @@ func (v *MondeVivant) Fournir(batiment, produit string, voie domaine.Voie, parJo
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) {
 		return domaine.Fournir(v.catalogue, m, batiment, produit, voie, parJour)
 	})
+}
+
+// Reconduire dit si un contrat repartira tout seul à sa fin.
+func (v *MondeVivant) Reconduire(batiment, produit string, oui bool) error {
+	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Reconduire(m, batiment, produit, oui) })
 }
 
 // Chiffrer dit ce que donnerait un achat, ou pourquoi il serait refusé. Rien ne change.

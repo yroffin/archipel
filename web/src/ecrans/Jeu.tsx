@@ -110,6 +110,7 @@ export function Jeu() {
               onLien={(de, a, ouvert) => donner(ordres.lien({ de, a, ouvert }))}
               onPriorite={(a) => donner(ordres.priorite({ de: batiment.id, a }))}
               onFournir={(produit, voie, parJour) => donner(ordres.fourniture({ batiment: batiment.id, produit, voie, parJour }))}
+              onReconduire={(produit, reconduit) => donner(ordres.reconduction({ batiment: batiment.id, produit, reconduit }))}
               onNegoce={(de, a, parJour) => donner(ordres.negoce({ de, a, parJour }))}
               onGros={(prix) => donner(ordres.gros({ batiment: batiment.id, prix }))}
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />

@@ -4,8 +4,8 @@
 contrat:          # un producteur indépendant de la ville, livré le lendemain
   prix: 150
   part: 50        # ce qu'il offre par jour, en pourcentage de ce qu'un atelier de niveau 1 consomme, pour tous les ateliers de la ville
-  duree: 60       # en jours : tout est payé jusqu'au bout
-  avis: 7         # jours avant la fin où il prévient, et où l'on peut renouveler
+  duree: 60       # en jours : tout est payé jusqu'au bout, puis il repart pour autant
+  avis: 7         # jours avant la fin où le journal prévient, si le joueur l'arrête ou s'il coûte pour rien
 importation:      # l'étranger, sans engagement
   prix: 200
   ecart: 15       # le prix change chaque semaine, d'autant de points au plus au-dessus ou au-dessous

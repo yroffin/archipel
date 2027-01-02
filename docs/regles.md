@@ -177,17 +177,20 @@ Un atelier du joueur peut acheter les matières premières de sa recette, mais p
 | | Contrat local | Importation |
 | --- | --- | --- |
 | Vendeur | un producteur de la ville | l'étranger |
-| Prix, face au coût de revient | 50 % de plus, fixé à la signature | le double, à 15 % près ; il change chaque semaine, le même partout |
+| Prix, face au coût de revient | 50 % de plus, fixé pour 60 jours | le double, à 15 % près ; il change chaque semaine, le même partout |
 | Première livraison | le lendemain | 10 jours après la commande |
 | Quantité par jour | la moitié de ce qu'un atelier de niveau 1 consomme, pour tous les ateliers de la ville | libre |
-| Engagement | 60 jours, tout est payé | aucun : ce qui est en route arrive |
+| Engagement | 60 jours, tout est payé ; il se reconduit tout seul | aucun : ce qui est en route arrive |
 | Matière rare | seulement dans une ville qui en a un gisement, à n'importe qui et même épuisé | partout |
 
 - **Ce qui vient du joueur passe d'abord.** Une importation ne fait partir que ce qui manque pour travailler un jour à plein, et se paie au départ. Si
   la caisse n'y suffit pas, rien ne part, et le journal le dit.
-- **Un contrat se paie même quand la réserve est pleine** : ce qui n'y tient pas est perdu, et la fiche le dit. Il ne se rompt pas. Il prévient
-  7 jours avant sa fin, et se renouvelle alors d'un clic pour 60 jours de plus, avec la même quantité.
-- **Vendre l'atelier ou changer son produit** arrête ses importations, perd ce qui est en route, et paie d'un coup ce qui reste dû à ses contrats.
+- **Un contrat se paie même quand la réserve est pleine** : ce qui n'y tient pas est perdu, et la fiche le dit. Il ne se rompt pas.
+- **Un contrat se reconduit tout seul** pour 60 jours, le soir de son dernier jour, avec la même quantité et au prix que le producteur propose alors. Si ce prix a
+  changé, le journal donne les deux. « Ne pas reconduire » l'arrête à la fin de la période en cours, à tout moment, et « Reconduire » l'annule. Si la caisse est
+  négative ce soir-là, le contrat s'arrête, et le journal le dit. 7 jours avant, le journal ne prévient que s'il va finir, ou si une partie vient de se
+  perdre faute de place.
+- **Vendre l'atelier ou changer son produit** arrête ses importations, perd ce qui est en route, et paie d'un coup ce qui reste dû à ses contrats : au plus les 60 jours en cours.
   La fiche donne ce montant avant de confirmer. Si la caisse n'y suffit pas, c'est refusé.
 - **Une panne** arrête les extractions, pas les achats. Ce qui s'achète a la qualité d'une ferme ou d'une extraction de niveau 1.
 

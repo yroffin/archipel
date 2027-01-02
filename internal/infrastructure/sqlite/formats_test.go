@@ -283,6 +283,9 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 					repris += len(m.Achats)
 					for _, a := range m.Achats {
 						enRoute += a.EnRoute
+						if a.Voie == domaine.Contrat && a.Reconduit != (forme >= 27) {
+							t.Errorf("format %d : contrat reconduit : %v", forme, a.Reconduit)
+						}
 					}
 				}
 			}

@@ -216,7 +216,7 @@ export interface VueAchat {
   readonly prix: number
   readonly fin: number
   readonly jours: number
-  readonly renouvelable: boolean
+  readonly reconduit: boolean
   readonly arretee: boolean
   readonly arrivee: number
   readonly enRoute: number
@@ -958,6 +958,12 @@ export interface DemandeFourniture {
   readonly produit: string
   readonly voie: Voie
   readonly parJour: number
+}
+
+export interface DemandeReconduction {
+  readonly batiment: string
+  readonly produit: string
+  readonly reconduit: boolean
 }
 
 export interface DemandeGros {

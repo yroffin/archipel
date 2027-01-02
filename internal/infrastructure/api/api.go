@@ -94,6 +94,13 @@ type DemandeFourniture struct {
 	ParJour  int          `json:"parJour"` // 0 arrête une importation
 }
 
+// DemandeReconduction dit si un contrat repart tout seul à sa fin.
+type DemandeReconduction struct {
+	Batiment  string `json:"batiment"`
+	Produit   string `json:"produit"`
+	Reconduit bool   `json:"reconduit"`
+}
+
 // DemandeCommande accepte la commande d'une ville.
 type DemandeCommande struct {
 	Numero int `json:"numero"`
@@ -195,6 +202,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/rayon", recevoir(func(d DemandeRayon) error { return monde.ChangerRayon(d.Batiment, d.Produit, d.Ouvert) }))
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
 	mux.HandleFunc("POST /api/fourniture", recevoir(func(d DemandeFourniture) error { return monde.Fournir(d.Batiment, d.Produit, d.Voie, d.ParJour) }))
+	mux.HandleFunc("POST /api/reconduction", recevoir(func(d DemandeReconduction) error { return monde.Reconduire(d.Batiment, d.Produit, d.Reconduit) }))
 	mux.HandleFunc("POST /api/commande", recevoir(func(d DemandeCommande) error { return monde.Accepter(d.Numero) }))
 	mux.HandleFunc("POST /api/rythme", recevoir(func(d DemandeRythme) error { return monde.Presser(d.Numero, d.Vite) }))
 	mux.HandleFunc("POST /api/emprunt", recevoir(func(d DemandeEmprunt) error { return monde.Emprunter(d.Montant, d.Ans) }))

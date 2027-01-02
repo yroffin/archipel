@@ -95,6 +95,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		}
 		m.prelever(c, a)
 		if a.Joueur {
+			m.reconduireLesContrats(c, a)
 			m.alerter(c, a)
 		} else {
 			m.decider(c, h, a)

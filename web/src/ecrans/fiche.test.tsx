@@ -18,7 +18,7 @@ const boutique: VueBatiment = {
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, absorbee: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, prises: 0, limite: 0, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null }
 const rien = () => {}
-const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} acheteurs={[boutique]} onNegoce={rien} onGros={rien} onFournir={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
+const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} acheteurs={[boutique]} onNegoce={rien} onGros={rien} onFournir={rien} onReconduire={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
 
 it('explique ce qui coince et bloque les travaux trop chers', () => {
   const html = page(maison, boutique)
@@ -255,29 +255,30 @@ it('prévient dans la fiche des bâtiments qu’un événement gêne, et dit qua
 })
 
 const gaz: VueMatiere = { id: 'gaz', nom: 'Gaz', consommation: 500, livre: 0, manque: 500, offre: 250, produite: true, duree: 60, delai: 10, prixContrat: 135, prixImport: 182, achats: [] }
-const contrat = { voie: 'contrat' as const, parJour: 100, prix: 135, fin: 61, jours: 12, renouvelable: false, arretee: false, arrivee: 0, enRoute: 0, bloquee: false, recu: 100, perdu: 0 }
+const contrat = { voie: 'contrat' as const, parJour: 100, prix: 135, fin: 61, jours: 12, reconduit: true, arretee: false, arrivee: 0, enRoute: 0, bloquee: false, recu: 100, perdu: 0 }
 const importe = { ...contrat, voie: 'importation' as const, prix: 182, fin: 0, jours: 0, arrivee: 21, enRoute: 800 }
 const poterie = (plus: Partial<VueMatiere>, details = {}): VueBatiment => ({ ...boutique, genre: 'atelier', produit: 'Vaisselle', rayons: [], details: { ...boutique.details!, etat: 'marche', matieres: [{ ...gaz, ...plus }], ...details } })
 const net = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
 it('montre les achats en cours : la quantité, le prix, la fin ou la prochaine arrivée', () => {
   const html = net(page(maison, poterie({ achats: [contrat, importe] })))
-  expect(html).toMatch(/Gaz : contrat local.*100 par jour à 1,35 €, jusqu’au jour 61 \(encore 12 jours\).*Gaz : importation.*Jusqu’à 100 par jour, à 1,82 € cette semaine.*800 en route, prochaine arrivée le jour 21.*Arrêter l’importation/)
-  expect(html).not.toMatch(/Renouveler|payés et perdus|rien n’est parti/)
+  expect(html).toMatch(/Gaz : contrat local.*100 par jour à 1,35 €, encore 12 jours.*Reconduit tout seul le jour 61.*Ne pas reconduire<.*Gaz : importation.*Jusqu’à 100 par jour, à 1,82 € cette semaine.*800 en route, prochaine arrivée le jour 21.*Arrêter l’importation/)
+  expect(html).not.toMatch(/Finit le jour|payés et perdus|rien n’est parti/)
   const arretee = net(page(maison, poterie({ achats: [{ ...importe, arretee: true }] })))
   expect(arretee).toContain('Arrêtée : ce qui est en route arrive')
   expect(arretee).not.toContain('Arrêter l’importation')
 })
-it('dit ce qu’un contrat fait perdre, ce que la caisse bloque, et propose de renouveler', () => {
-  const html = net(page(maison, poterie({ achats: [{ ...contrat, perdu: 40, renouvelable: true }, { ...importe, bloquee: true }] })))
+it('dit ce qu’un contrat fait perdre, ce que la caisse bloque, et qu’il finira', () => {
+  const html = net(page(maison, poterie({ achats: [{ ...contrat, perdu: 40, reconduit: false }, { ...importe, bloquee: true }] })))
   expect(html).toContain('La réserve était pleine hier : 40 payés et perdus.')
-  expect(html).toContain('Renouveler 60 jours à 1,35 €')
+  expect(html).toMatch(/Finit le jour 61<.*>Reconduire</)
+  expect(html).not.toMatch(/Reconduit tout seul|Ne pas reconduire/)
   expect(html).toContain('rien n’est parti hier')
 })
 it('n’ouvre la commande que si une matière manque, ou si l’on vient la chercher', () => {
   expect(page(maison, poterie({}))).toMatch(/<details><summary>Se fournir ailleurs/)
   expect(page(maison, poterie({}, { manques: ['Gaz'] }))).toMatch(/<details open=""><summary>/)
   const venu = net(page(maison, poterie({}), [], [], 'Gaz'))
-  expect(venu).toMatch(/aria-pressed="true">Contrat local.*250 par jour au plus\. Pendant 60 jours, tout se paie.*value="250".*disabled=""[^>]*>Signer pour 60 jours/) // rien ne se signe avant d'avoir vu le prix
+  expect(venu).toMatch(/aria-pressed="true">Contrat local.*250 par jour au plus\. Pendant 60 jours, tout se paie.*Il se reconduit ensuite tout seul.*« Ne pas reconduire » l’arrête.*value="250".*disabled=""[^>]*>Signer pour 60 jours/) // rien ne se signe avant d'avoir vu le prix
   const epuise = net(page(maison, poterie({ offre: 0 }), [], [], 'Gaz'))
   expect(epuise).toMatch(/disabled="">Contrat local.*n’a plus rien à offrir.*arrive 10 jours après.*value="500".*Commander/)
   const rare = net(page(maison, poterie({ offre: 0, produite: false }), [], [], 'Gaz'))

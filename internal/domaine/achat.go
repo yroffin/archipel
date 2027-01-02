@@ -47,6 +47,8 @@ type Achat struct {
 	// Un contrat garde son prix jusqu'à son dernier jour.
 	Prix Centimes
 	Fin  int
+	// Reconduit dit qu'un contrat repart tout seul après son dernier jour.
+	Reconduit bool
 	// Une importation arrêtée n'envoie plus rien, mais ce qui est en route arrive.
 	Arretee bool
 	EnRoute []Envoi // le plus ancien d'abord
@@ -77,14 +79,15 @@ func attendus(envois []Envoi) (n int) {
 
 // Les refus d'un achat.
 var (
-	ErrMatiere  = errors.New("cet atelier n'achète que les matières premières de sa recette")
-	ErrVendeur  = errors.New("personne n'en vend")
-	ErrFerme    = errors.New("cet atelier est fermé pour l'instant")
-	ErrQuantite = errors.New("cette quantité n'est pas possible")
-	ErrOffre    = errors.New("le producteur de la ville n'en offre pas autant")
-	ErrRare     = errors.New("aucun producteur de la ville n'en a : il faut un gisement ici")
-	ErrContrat  = errors.New("ce contrat court encore : il se renouvelle tel quel, dans ses derniers jours")
-	ErrEngage   = errors.New("un contrat ne se rompt pas")
+	ErrMatiere     = errors.New("cet atelier n'achète que les matières premières de sa recette")
+	ErrVendeur     = errors.New("personne n'en vend")
+	ErrFerme       = errors.New("cet atelier est fermé pour l'instant")
+	ErrQuantite    = errors.New("cette quantité n'est pas possible")
+	ErrOffre       = errors.New("le producteur de la ville n'en offre pas autant")
+	ErrRare        = errors.New("aucun producteur de la ville n'en a : il faut un gisement ici")
+	ErrContrat     = errors.New("ce contrat court encore : il se reconduit tel quel, ou finit le jour dit")
+	ErrEngage      = errors.New("un contrat ne se rompt pas")
+	ErrSansContrat = errors.New("cet atelier n'a pas de contrat pour cette matière")
 )
 
 // Achetable dit si un atelier peut acheter ce produit : une matière première de sa recette.
@@ -158,12 +161,19 @@ func (m *Monde) achat(atelier, produit string, voie Voie) *Achat {
 	return nil
 }
 
-// Renouvelable dit si un contrat approche assez de sa fin pour en signer un autre à sa place.
-func (m Monde) Renouvelable(c Catalogue, a Achat) bool {
-	return a.Voie == Contrat && a.Fin-m.Jour <= c.Fournisseurs.Avis
+// Reconduire dit si un contrat du joueur repartira tout seul à sa fin. Cela se change tant qu'il court.
+func Reconduire(avant Monde, atelier, produit string, oui bool) (Monde, error) {
+	return agir(avant, atelier, func(m *Monde, _ *Maison, _ *Batiment) error {
+		x := m.achat(atelier, produit, Contrat)
+		if x == nil {
+			return ErrSansContrat
+		}
+		x.Reconduit = oui
+		return nil
+	})
 }
 
-// Fournir signe ou renouvelle un contrat, commande une importation, en change la quantité, ou l'arrête avec une quantité nulle.
+// Fournir signe un contrat, qui se reconduira, commande une importation, en change la quantité, ou l'arrête avec une quantité nulle.
 func Fournir(c Catalogue, avant Monde, atelier, produit string, voie Voie, parJour int) (Monde, error) {
 	return agir(avant, atelier, func(m *Monde, _ *Maison, b *Batiment) error {
 		deja := m.achat(atelier, produit, voie)
@@ -181,7 +191,7 @@ func Fournir(c Catalogue, avant Monde, atelier, produit string, voie Voie, parJo
 			return ErrFerme
 		}
 		if voie == Contrat {
-			if deja != nil && (!m.Renouvelable(c, *deja) || parJour != deja.ParJour) {
+			if deja != nil {
 				return ErrContrat
 			}
 			if !m.Produite(c, atelier, produit) {
@@ -190,14 +200,9 @@ func Fournir(c Catalogue, avant Monde, atelier, produit string, voie Voie, parJo
 			if parJour > m.Offre(c, atelier, produit) {
 				return ErrOffre
 			}
-			if deja == nil {
-				m.Achats = append(m.Achats, Achat{Atelier: atelier, Produit: produit, Voie: voie})
-				deja = &m.Achats[len(m.Achats)-1]
-				deja.Fin = m.Jour
-			}
-			// Renouvelé, il s'ajoute aux jours qui restent : on ne raccourcit pas un engagement.
-			deja.ParJour, deja.Prix, deja.Fin = parJour, c.PrixContrat(produit), deja.Fin+c.Fournisseurs.Duree
-			m.noter("%s : contrat signé, %d par jour à %v (%s), jusqu'au jour %d.", m.situer(atelier), parJour, deja.Prix, minuscule(p.Nom), deja.Fin)
+			x := Achat{Atelier: atelier, Produit: produit, Voie: voie, ParJour: parJour, Prix: c.PrixContrat(produit), Fin: m.Jour + c.Fournisseurs.Duree, Reconduit: true}
+			m.Achats = append(m.Achats, x)
+			m.noter("%s : contrat signé, %d par jour à %v (%s), reconduit tout seul le jour %d.", m.situer(atelier), parJour, x.Prix, minuscule(p.Nom), x.Fin)
 			return nil
 		}
 		if parJour == 0 {
@@ -231,11 +236,12 @@ func (m *Monde) approvisionner(c Catalogue, a *Maison) {
 			x.Perdu = x.ParJour - x.Recu
 			s.ajouter(x.Recu, qualiteAchetee, Centimes(x.Recu)*x.Prix)
 			a.acheter(b, Centimes(x.ParJour)*x.Prix)
-			switch m.Jour {
-			case x.Fin - c.Fournisseurs.Avis:
-				m.noter("%s : le contrat finit dans %d jours (%s).", m.situer(b.Id), c.Fournisseurs.Avis, minuscule(p.Nom))
-			case x.Fin:
-				m.noter("%s : le contrat est fini (%s).", m.situer(b.Id), minuscule(p.Nom))
+			if m.Jour == x.Fin-c.Fournisseurs.Avis {
+				if !x.Reconduit {
+					m.noter("%s : le contrat finit dans %d jours (%s).", m.situer(b.Id), c.Fournisseurs.Avis, minuscule(p.Nom))
+				} else if x.Perdu > 0 {
+					m.noter("%s : le contrat se reconduit dans %d jours (%s), et %d payés se sont perdus aujourd'hui, faute de place.", m.situer(b.Id), c.Fournisseurs.Avis, minuscule(p.Nom), x.Perdu)
+				}
 			}
 			continue
 		}
@@ -381,11 +387,40 @@ func (m *Monde) manque(c Catalogue, b *Batiment, x Achat, libre int) int {
 	return min(besoin, libre+(c.Fournisseurs.Delai-1)*max(0, besoin)-x.Attendu())
 }
 
-// rangerAchats oublie les contrats finis, et les importations arrêtées dont tout est arrivé.
+// rangerAchats oublie les importations arrêtées dont tout est arrivé.
 func (m *Monde) rangerAchats() {
 	m.Achats = slices.DeleteFunc(m.Achats, func(a Achat) bool {
-		return (a.Voie == Contrat && a.Fin <= m.Jour) || (a.Voie == Importation && a.Arretee && len(a.EnRoute) == 0)
+		return a.Voie == Importation && a.Arretee && len(a.EnRoute) == 0
 	})
+}
+
+// reconduireLesContrats fait repartir ceux du joueur dont c'est le dernier jour, au prix d'aujourd'hui, ou les oublie. La caisse se juge le soir, une fois les
+// ventes encaissées : c'est celle que le joueur voit.
+func (m *Monde) reconduireLesContrats(c Catalogue, a *Maison) {
+	gardes := m.Achats[:0]
+	for _, x := range m.Achats {
+		if x.Voie != Contrat || x.Fin > m.Jour {
+			gardes = append(gardes, x)
+			continue
+		}
+		p, _ := c.Produit(x.Produit)
+		prix := c.PrixContrat(x.Produit)
+		switch {
+		case !x.Reconduit:
+			m.noter("%s : le contrat est fini (%s).", m.situer(x.Atelier), minuscule(p.Nom))
+			continue
+		case a.Tresorerie < 0:
+			m.noter("%s : la caisse est négative, le contrat s'arrête (%s).", m.situer(x.Atelier), minuscule(p.Nom))
+			continue
+		}
+		x.Fin = m.Jour + c.Fournisseurs.Duree
+		if prix != x.Prix {
+			m.noter("%s : le contrat est reconduit jusqu'au jour %d, à %v au lieu de %v (%s).", m.situer(x.Atelier), x.Fin, prix, x.Prix, minuscule(p.Nom))
+			x.Prix = prix
+		}
+		gardes = append(gardes, x)
+	}
+	m.Achats = gardes
 }
 
 // ResteDu est ce qu'il faut encore payer aux contrats d'un bâtiment, et ce qui est en route pour lui.

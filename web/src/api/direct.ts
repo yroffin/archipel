@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePlacement, DemandePriorite, DemandePrix, DemandeProduit, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeRythme, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre, VuePlace } from './contrat'
+import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePlacement, DemandePriorite, DemandePrix, DemandeProduit, DemandeReconduction, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeRythme, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre, VuePlace } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -35,6 +35,7 @@ export const ordres = {
   produit: (demande: DemandeProduit) => envoyer('produit', demande),
   rayon: (demande: DemandeRayon) => envoyer('rayon', demande),
   fourniture: (demande: DemandeFourniture) => envoyer('fourniture', demande),
+  reconduction: (demande: DemandeReconduction) => envoyer('reconduction', demande),
   gros: (demande: DemandeGros) => envoyer('gros', demande),
   negoce: (demande: DemandeNegoce) => envoyer('negoce', demande),
   vente: (demande: DemandeVente) => envoyer('vente', demande),

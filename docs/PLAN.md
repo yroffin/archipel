@@ -58,7 +58,7 @@ Ce qui tranche en cas de doute :
 | 0026 | Reconnaître un bâtiment d'un coup d'œil, et voir ses produits sur son toit | moyenne | 0016 | fait |
 | 0027 | Poser ses bâtiments où l'on veut, dans une ville à sa taille | grande | 0007, 0026 | fait |
 | 0028 | Compter sur ses gisements : plus riches, et jamais tout à fait vides | petite | 0004, 0027 | fait |
-| 0029 | Signer un contrat local qui se reconduit tout seul | petite | 0020 | à faire |
+| 0029 | Signer un contrat local qui se reconduit tout seul | petite | 0020 | fait |
 | 0030 | Revendre les produits d'un rival en un geste | petite | 0010, 0017 | à faire |
 | 0031 | Vendre sa production aux rivaux, jusque dans les villes voisines | moyenne | 0007, 0009, 0010, 0028 | à faire |
 | 0025 | Faire grandir une ville en lui apportant ce qui lui manque | moyenne | 0023, 0024, 0027 | à faire |
