@@ -1,28 +1,33 @@
 # Les chiffres de chaque genre de bâtiment. Les montants sont en euros.
 # terrain est ce que vaut un bâtiment que la map vous donne au départ : il se revend la moitié, et son terrain revient en vente à ce prix.
-# La capacité, les frais et le coût des travaux sont ceux du niveau 1 : ils sont multipliés par le niveau.
+# La capacité, les frais et le coût des travaux sont ceux du niveau 1. La capacité et les travaux sont multipliés par le niveau.
+# frais_par_niveau est ce que chaque niveau de plus ajoute aux frais, en pourcentage de ceux du niveau 1 : un grand bâtiment coûte moins cher par unité.
 batiments:
   - genre: ferme
     capacite: 1000      # unités produites par jour
     frais: 20           # par jour, même à l'arrêt
+    frais_par_niveau: 60
     travaux: 2400       # pour passer au niveau 2
     terrain: 1800
     niveau_max: 5
   - genre: extraction    # une carrière, un puits, un forage ou une mine
     capacite: 1000
     frais: 60
+    frais_par_niveau: 60
     travaux: 4200
     terrain: 3200
     niveau_max: 5
   - genre: atelier
     capacite: 500
     frais: 40
+    frais_par_niveau: 60
     travaux: 3600
     terrain: 2800
     niveau_max: 5
   - genre: boutique
     capacite: 600       # ventes par jour, tous rayons ensemble
     frais: 30
+    frais_par_niveau: 60
     travaux: 3000
     terrain: 2400
     niveau_max: 5

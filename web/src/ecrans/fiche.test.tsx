@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { Famille, VueAlea, VueAlerte, VueBatiment, VueBesoin, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille, VueMatiere, VueOffreAchat, VueOffreEnGros, VueRoute } from '../api/contrat'
+import type { Famille, Frein, VueAlea, VueAlerte, VueBatiment, VueBesoin, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille, VueMatiere, VueOffreAchat, VueOffreEnGros, VueRoute } from '../api/contrat'
 import { Chiffres } from './Ailleurs'
 import { Fiche } from './Fiche'
 import { ChoixDesRayons, FicheTerrain } from './FicheTerrain'
@@ -12,7 +12,7 @@ const pain: VueRayon = { id: 'pain', produit: 'Pain', regard: 'prix', famille: '
 const vin: VueRayon = { id: 'vin', produit: 'Vin', regard: 'qualite', famille: 'alimentation', prix: 550, prixReference: 550, prixMaximal: 1650, pas: 5, cout: 340, demande: 90, part: 0.2, rival: null }
 const boutique: VueBatiment = {
   id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, rayons: [pain],
-  details: { etat: 'manque', fait: 500, capacite: 600, bonus: 0, clients: 616, perdus: 116, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false,
+  details: { etat: 'manque', fait: 500, capacite: 600, bonus: 0, clients: 616, perdus: 116, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false, frein: 'matieres',
     devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], amont: [], revient: null, gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], fournisseurs: [], enGros: null, du: 0, enRoute: 0 },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [boutique] }
@@ -31,6 +31,16 @@ it('montre ce qu’un bâtiment a coûté la veille, et ce qu’une boutique a e
   expect(html).toContain('<dt>Dépensé hier</dt><dd>150 €</dd>')
   expect(html).toMatch(/<dt>Encaissé hier<\/dt><dd>4\s000 €<\/dd>/)
   expect(page(maison, { ...boutique, genre: 'ferme', rayons: [] })).not.toContain('Encaissé')
+})
+it('dit ce qui bride un bâtiment avant de payer, et prévient sans interdire', () => {
+  const avec = (frein: Frein, genre: VueBatiment['genre'] = 'boutique') => page(maison, { ...boutique, genre, rayons: genre === 'boutique' ? [pain] : [], details: { ...boutique.details!, peutPayer: true, frein } })
+  expect(avec('clients')).toMatch(/class="alerte">[^<]*n’amènera pas de clients par lui-même\.<\/p><button type="button" class="principal">Agrandir/)
+  expect(avec('matieres')).toMatch(/class="alerte">[^<]*marchandise qui lui manque.*class="principal">Agrandir/)
+  expect(avec('matieres', 'atelier')).toMatch(/class="alerte">[^<]*matières qui lui manquent.*class="principal">Agrandir/)
+  expect(avec('place')).toMatch(/class="discret">Elle est trop petite.*class="principal">Agrandir/)
+  expect(avec('place', 'atelier')).toMatch(/class="discret">Il travaille à plein/)
+  expect(avec('inconnu')).toMatch(/class="alerte">[^<]*Attendez demain/)
+  expect(avec('arret', 'extraction')).toMatch(/class="alerte">[^<]*à l’arrêt/)
 })
 it('ne propose rien chez un rival', () => {
   const html = page({ ...maison, joueur: false }, { ...boutique, details: null })

@@ -14,10 +14,10 @@ var essai = Catalogue{Produits: []Produit{
 	{Id: "ble", Nom: "Blé", Travail: Euros(2)},
 	{Id: "pain", Nom: "Pain", Travail: Euros(1), Recette: []Ingredient{{"ble", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
 }, Batiments: []Fiche{
-	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), Travaux: Euros(12_000), NiveauMax: 5, Terrain: Euros(4_000)},
-	{Genre: Extraction, Capacite: 1000, Frais: Euros(300), Travaux: Euros(20_000), NiveauMax: 5, Terrain: Euros(8_000)},
-	{Genre: Atelier, Capacite: 500, Frais: Euros(200), Travaux: Euros(18_000), NiveauMax: 5, Terrain: Euros(6_000)},
-	{Genre: Boutique, Capacite: 600, Frais: Euros(150), Travaux: Euros(15_000), NiveauMax: 5, Terrain: Euros(5_000)},
+	{Genre: Ferme, Capacite: 1000, Frais: Euros(100), FraisParNiveau: 60, Travaux: Euros(12_000), NiveauMax: 5, Terrain: Euros(4_000)},
+	{Genre: Extraction, Capacite: 1000, Frais: Euros(300), FraisParNiveau: 60, Travaux: Euros(20_000), NiveauMax: 5, Terrain: Euros(8_000)},
+	{Genre: Atelier, Capacite: 500, Frais: Euros(200), FraisParNiveau: 60, Travaux: Euros(18_000), NiveauMax: 5, Terrain: Euros(6_000)},
+	{Genre: Boutique, Capacite: 600, Frais: Euros(150), FraisParNiveau: 60, Travaux: Euros(15_000), NiveauMax: 5, Terrain: Euros(5_000)},
 }}
 
 // carte a deux villes, une chaîne par maison, une seconde boutique à acheter le jour 3 et une ville le jour 10.
@@ -229,6 +229,29 @@ func TestAgrandirCouteEtAgrandit(t *testing.T) {
 	}
 	if b := batiment(&m, "joueur-ferme"); b.Capacite(essai) != 2000 || m.Maisons[0].Tresorerie != Euros(8_000) {
 		t.Errorf("capacité %d, caisse %v", b.Capacite(essai), m.Maisons[0].Tresorerie)
+	}
+}
+
+// Critère : au niveau 5, 3,4 fois les frais du niveau 1, pour cinq fois sa capacité. Un concurrent qui agrandit paie pareil.
+func TestUnGrandBatimentCouteMoinsCherParUnite(t *testing.T) {
+	for _, g := range Genres {
+		petit, grand := Batiment{Genre: g, Niveau: 1}, Batiment{Genre: g, Niveau: 5}
+		if grand.Frais(essai)*10 != petit.Frais(essai)*34 || grand.Capacite(essai) != 5*petit.Capacite(essai) {
+			t.Errorf("%s : %v puis %v de frais, pour %d puis %d", g, petit.Frais(essai), grand.Frais(essai), petit.Capacite(essai), grand.Capacite(essai))
+		}
+	}
+	m := NouveauMonde(essai, carte, 1)
+	rival := m.maison("brumeval")
+	rival.Tresorerie = Euros(1_000_000)
+	batiment(&m, "brumeval-boutique").Etat = Manque // ce qui le décide
+	for m.investir(essai, rival); batiment(&m, "brumeval-ferme").Niveau < 5; m.investir(essai, rival) {
+	}
+	batiment(&m, "joueur-ferme").Niveau = 5
+	m = vivre(m, 1)
+	travail := func(b *Batiment) Centimes { return Centimes(b.Fait) * Euros(2) }
+	lui, moi := batiment(&m, "brumeval-ferme"), batiment(&m, "joueur-ferme")
+	if paye := lui.Depenses - travail(lui); paye != Euros(340) || paye != moi.Depenses-travail(moi) {
+		t.Errorf("le concurrent paie %v, le joueur %v", paye, moi.Depenses-travail(moi))
 	}
 }
 

@@ -352,6 +352,7 @@ type VueDetails struct {
 	Stocks       []VueStock        `json:"stocks"`
 	PrixAgrandir *domaine.Centimes `json:"prixAgrandir"` // nul au niveau maximal
 	PeutPayer    bool              `json:"peutPayer"`
+	Frein        domaine.Frein     `json:"frein"`    // ce qui le bride : agrandir ne change que la place
 	Devis        *VueDevis         `json:"devis"`    // celui des travaux, nul au niveau maximal
 	Arret        int               `json:"arret"`    // les jours de fermeture d'un changement de produit
 	Reprise      int               `json:"reprise"`  // le jour où il rouvre, 0 s'il n'est ni à l'arrêt ni en panne
@@ -571,7 +572,7 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 	d := &VueDetails{Etat: b.Etat, Fait: b.Fait, Capacite: b.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: b.Frais(v.catalogue), Ventes: b.Ventes, Depenses: b.Depenses, Stocks: []VueStock{},
 		Arret: domaine.JoursDArret, Revente: v.monde.PrixDeRevente(v.catalogue, b), Produits: []VueProduit{}, Liens: []VueLiaison{}, Priorites: []VuePriorite{},
 		Manques: append([]string{}, b.Manques(v.catalogue)...), Matieres: v.voirMatieres(b), Fournisseurs: v.voirFournisseurs(b, offres), EnGros: v.voirVenteEnGros(b),
-		Amont: v.voirAmont(sources, b), Revient: v.voirRevient(b)}
+		Amont: v.voirAmont(sources, b), Revient: v.voirRevient(b), Frein: v.monde.Frein(v.catalogue, b)}
 	d.Du, d.EnRoute = v.monde.ResteDu(b.Id)
 	if b.Genre == domaine.Boutique {
 		d.Clients = clients(&b)

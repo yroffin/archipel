@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueOffreEnGros, VueRayon, VueRoute, VueVenteEnGros, Voie } from '../api/contrat'
-import { dire, duree, estGrave, euros, explication, genres, nombre, pourcent, remonter, solder } from '../textes'
+import { brider, dire, duree, estGrave, euros, explication, genres, nombre, pourcent, remonter, solder } from '../textes'
 import { Ailleurs } from './Ailleurs'
 import { Confirmer } from './Confirmer'
 import { Reglage } from './Curseur'
@@ -92,7 +92,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
         { nom: 'Bâtiment', contenu: <>
           {details.bonus > 0 && <p>Bonne terre : elle récolte {nombre(details.bonus)} % de plus qu’ailleurs.</p>}
           <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>
-          {details.etat !== 'vide' && <Travaux details={details} onAgrandir={onAgrandir} />}
+          {details.etat !== 'vide' && <Travaux boutique={boutique} details={details} onAgrandir={onAgrandir} />}
           {details.enGros && details.enGros.clients.length > 0 ? <Preavis vente={details.enGros} /> : <>
             {!boutique && details.produits.length > 0 && <AutreProduit details={details} onProduit={onProduit} />}
             <section>
@@ -166,10 +166,12 @@ function Stock({ produit, quantite, place, qualite }: VueDetails['stocks'][numbe
   return <><dt>{produit} en stock</dt><dd>{nombre(quantite)} / {nombre(place)}</dd><dt>Qualité : {produit.toLocaleLowerCase('fr')}</dt><dd>{pourcent(qualite)}</dd></>
 }
 
-function Travaux({ details: { prixAgrandir, peutPayer, devis }, onAgrandir }: { details: VueDetails; onAgrandir: () => void }) {
+/** Ce qui bride le bâtiment se lit avant de payer : agrandir ne règle que le manque de place. */
+function Travaux({ boutique, details: { prixAgrandir, peutPayer, devis, frein }, onAgrandir }: { boutique: boolean; details: VueDetails; onAgrandir: () => void }) {
   if (prixAgrandir === null) return <p className="discret">Taille maximale atteinte.</p>
   return (
     <section>
+      <p className={frein === 'place' ? 'discret' : 'alerte'}>{brider(boutique, frein)}</p>
       <button type="button" className="principal" disabled={!peutPayer} onClick={onAgrandir}>Agrandir pour {euros(prixAgrandir)}</button>
       {!peutPayer && <p className="discret">La caisse ne suffit pas encore.</p>}
       {devis && <Devis devis={devis} />}

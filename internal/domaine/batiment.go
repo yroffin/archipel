@@ -151,12 +151,14 @@ func (b Batiment) Capacite(c Catalogue) int {
 	return p.parTaille(c.Fiche(b.Genre).Capacite * b.Niveau)
 }
 
-// Frais est ce qu'il coûte chaque jour, même arrêté. Seul un gisement vide ne coûte plus rien.
+// Frais est ce qu'il coûte chaque jour, même arrêté. Chaque niveau ajoute moins que le premier : un grand bâtiment coûte moins cher par
+// unité. Seul un gisement vide ne coûte plus rien.
 func (b Batiment) Frais(c Catalogue) Centimes {
 	if b.Etat == Vide {
 		return 0
 	}
-	return c.Fiche(b.Genre).Frais * Centimes(b.Niveau)
+	f := c.Fiche(b.Genre)
+	return f.Frais * Centimes(100+f.FraisParNiveau*(b.Niveau-1)) / 100
 }
 
 // PrixAgrandir est le coût du niveau suivant. possible est faux au niveau maximal.

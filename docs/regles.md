@@ -123,9 +123,21 @@ règle dans `config/commandes.yaml`.
 | Atelier | 500 unités de taille 1 | 40 euros | 3 600 euros |
 | Boutique | 600 ventes | 30 euros | 3 000 euros |
 
-La capacité, les frais et le coût du niveau suivant sont multipliés par le niveau. Le niveau maximal est 5. Ces chiffres sont dans
+La capacité et le coût du niveau suivant sont multipliés par le niveau. Les frais montent moins vite : chaque niveau ajoute 60 % de ceux du niveau 1. Au
+niveau 5, le maximum, un bâtiment fait cinq fois plus pour 3,4 fois les frais, chez un concurrent comme chez le joueur. Ces chiffres sont dans
 `config/batiments.yaml`. Chaque niveau ajoute 10 points de savoir-faire, à partir de 50. La qualité d'un produit vient à 60 % de ses
 ingrédients et à 40 % de l'atelier.
+
+**Avant d'agrandir, la fiche dit ce qui bride le bâtiment**, d'après la veille :
+
+| Ce qui bride | Une boutique | Une ferme, une extraction ou un atelier |
+| --- | --- | --- |
+| La place | elle refuse des clients, ou un rayon plein ne tient pas la journée | il travaille à plein, et tout part |
+| Les clients | elle les sert tous, et pourrait en servir plus | il lui reste de la marchandise de la veille |
+| Les matières | sa marchandise manque | il lui manque un ingrédient |
+
+Agrandir ne règle que le manque de place. Dans les autres cas, comme pendant un arrêt, ou tant que le bâtiment n'a pas travaillé un jour à sa taille, la fiche
+prévient, sans interdire.
 
 ## Les gisements
 Le sable, l'argile, le gaz, le pétrole, le lithium et les minerais de fer et de cuivre ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle

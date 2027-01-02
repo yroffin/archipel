@@ -33,12 +33,13 @@ type fichierProduits struct {
 
 type fichierBatiments struct {
 	Batiments []struct {
-		Genre     string  `yaml:"genre"`
-		Capacite  int     `yaml:"capacite"`
-		Frais     float64 `yaml:"frais"`
-		Travaux   float64 `yaml:"travaux"`
-		NiveauMax int     `yaml:"niveau_max"`
-		Terrain   float64 `yaml:"terrain"`
+		Genre          string  `yaml:"genre"`
+		Capacite       int     `yaml:"capacite"`
+		Frais          float64 `yaml:"frais"`
+		FraisParNiveau int     `yaml:"frais_par_niveau"`
+		Travaux        float64 `yaml:"travaux"`
+		NiveauMax      int     `yaml:"niveau_max"`
+		Terrain        float64 `yaml:"terrain"`
 	} `yaml:"batiments"`
 }
 
@@ -185,7 +186,7 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 		c.Produits = append(c.Produits, produit)
 	}
 	for _, f := range b.Batiments {
-		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax, Terrain: centimes(f.Terrain)})
+		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), FraisParNiveau: f.FraisParNiveau, Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax, Terrain: centimes(f.Terrain)})
 	}
 	c.Intervalle = e.Intervalle
 	c.Fournisseurs = domaine.Fournisseurs{PrixContrat: f.Contrat.Prix, Part: f.Contrat.Part, Duree: f.Contrat.Duree, Avis: f.Contrat.Avis,

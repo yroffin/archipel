@@ -118,13 +118,15 @@ type Catalogue struct {
 	Publicite Publicite
 }
 
-// Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Capacite, Frais et Travaux sont multipliés par le niveau.
+// Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Capacite et Travaux sont multipliés par le niveau.
 type Fiche struct {
-	Genre     Genre
-	Capacite  int
-	Frais     Centimes // par jour
-	Travaux   Centimes // pour passer au niveau suivant
-	NiveauMax int
+	Genre    Genre
+	Capacite int
+	Frais    Centimes // par jour
+	// FraisParNiveau est ce que chaque niveau de plus ajoute aux frais, en pourcentage de Frais.
+	FraisParNiveau int
+	Travaux        Centimes // pour passer au niveau suivant
+	NiveauMax      int
 	// Terrain est le prix d'un terrain avec son bâtiment, pour ceux du début : la map ne leur en donne pas.
 	Terrain Centimes
 }
@@ -238,6 +240,9 @@ func (c Catalogue) verifierBatiments() error {
 		}
 		if f.Frais < 0 || f.Travaux < 0 {
 			fautes = append(fautes, fmt.Errorf("%s : un montant ne peut pas être négatif", f.Genre))
+		}
+		if f.FraisParNiveau < 1 || f.FraisParNiveau > 100 {
+			fautes = append(fautes, fmt.Errorf("%s : frais_par_niveau va de 1 à 100 %% des frais du niveau 1", f.Genre))
 		}
 		if f.Terrain <= 0 {
 			fautes = append(fautes, fmt.Errorf("%s : il faut un prix de terrain", f.Genre))

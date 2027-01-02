@@ -48,7 +48,7 @@ Ce qui tranche en cas de doute :
 | 0008 | Gagner une partie : un objectif et une échéance | petite | 0018 | fait |
 | 0022 | Investir chez ses rivaux : cours, graphiques, dividendes | moyenne | 0014 | fait |
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | fait |
-| 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
+| 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | fait |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | à faire |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | à faire |
 
@@ -203,7 +203,8 @@ l'électrique viennent de la décision 0026.
 - **Les commandes rapportent beaucoup, et sans danger.** Les accepter toutes ajoute de 19 à 32 % selon la graine, et aucune n'a été livrée en
   retard sur 156.
 - **Le départ est de nouveau jouable** depuis que Le Mans a perdu son bonus de lait : la vaisselle et la carafe importée repassent sans emprunt.
-- **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse. C'est l'étape 0006.
+- **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse : remplir les réserves vide la caisse. Depuis l'étape 0006, n'agrandir que ce que sa fiche
+  dit trop petit rapporte de 14 à 17 % de plus en un an qu'attendre, sur quatre graines (décision 0030).
 - **Les rivaux sont devenus très riches** : 4,0 et 4,7 millions d'euros au bout d'un an, deux fois plus qu'avant l'électrique, et 10 à 12 millions au
   bout de trois ans. Ils n'en font rien, et 750 terrains sont toujours à vendre. En bourse (0015), ils pourraient racheter le joueur sans
   effort, et il ne pourrait pas les racheter : leur argent doit d'abord servir à quelque chose (0007).

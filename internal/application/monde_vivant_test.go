@@ -14,10 +14,10 @@ var essai = domaine.Catalogue{Produits: []domaine.Produit{
 	{Id: "ble", Nom: "Blé", Travail: 200},
 	{Id: "pain", Nom: "Pain", Travail: 100, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 2}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix, Famille: domaine.Alimentation},
 }, Batiments: []domaine.Fiche{
-	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, Travaux: 1_200_000, NiveauMax: 5, Terrain: 400_000},
-	{Genre: domaine.Extraction, Capacite: 1000, Frais: 30_000, Travaux: 2_000_000, NiveauMax: 5, Terrain: 800_000},
-	{Genre: domaine.Atelier, Capacite: 500, Frais: 20_000, Travaux: 1_800_000, NiveauMax: 5, Terrain: 600_000},
-	{Genre: domaine.Boutique, Capacite: 600, Frais: 15_000, Travaux: 1_500_000, NiveauMax: 5, Terrain: 500_000},
+	{Genre: domaine.Ferme, Capacite: 1000, Frais: 10_000, FraisParNiveau: 60, Travaux: 1_200_000, NiveauMax: 5, Terrain: 400_000},
+	{Genre: domaine.Extraction, Capacite: 1000, Frais: 30_000, FraisParNiveau: 60, Travaux: 2_000_000, NiveauMax: 5, Terrain: 800_000},
+	{Genre: domaine.Atelier, Capacite: 500, Frais: 20_000, FraisParNiveau: 60, Travaux: 1_800_000, NiveauMax: 5, Terrain: 600_000},
+	{Genre: domaine.Boutique, Capacite: 600, Frais: 15_000, FraisParNiveau: 60, Travaux: 1_500_000, NiveauMax: 5, Terrain: 500_000},
 }}
 
 type maps []CarteLue

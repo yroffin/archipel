@@ -53,8 +53,8 @@ func TestUnProduitVenduAUneFamille(t *testing.T) {
 }
 
 func TestBatimentsRefuses(t *testing.T) {
-	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: extraction, capacite: 1000, frais: 60, travaux: 4200, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
-	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
+	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, frais_par_niveau: 60, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: extraction, capacite: 1000, frais: 60, frais_par_niveau: 60, travaux: 4200, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, frais_par_niveau: 60, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
+	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, frais_par_niveau: 60, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
 	if _, err := Lire(config.Produits, []byte(bon+boutique), config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite); err != nil {
 		t.Fatal(err)
 	}
@@ -62,6 +62,7 @@ func TestBatimentsRefuses(t *testing.T) {
 		"il manque le genre \"boutique\"": bon,
 		"ne peut pas être négatif":        bon + strings.Replace(boutique, "30,", "-30,", 1),
 		"boutique : il faut une capacit":  bon + strings.Replace(boutique, "600", "0", 1),
+		"boutique : frais_par_niveau va":  bon + strings.Replace(boutique, "frais_par_niveau: 60, ", "", 1),
 		"boutique : il faut un prix de t": bon + strings.Replace(boutique, ", terrain: 2000", "", 1),
 		"déclaré deux fois":               bon + boutique + boutique,
 		"\"moulin\" n'existe pas":         bon + boutique + strings.Replace(boutique, "boutique", "moulin", 1),

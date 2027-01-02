@@ -1,4 +1,4 @@
-import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueNouvelle, VueObjectif, VueRoute } from './api/contrat'
+import type { EtatBatiment, Frein, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueNouvelle, VueObjectif, VueRoute } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -118,6 +118,17 @@ export function explication(genre: Genre, etat: EtatBatiment, manques: readonly 
   if (etat === 'vide') return 'Le gisement est vide : le site est fermé et ne coûte plus rien.'
   if (etat === 'panne') return `Un événement arrête ${genre === 'extraction' ? 'le site' : 'le travail'}. Ses frais continuent${genre === 'extraction' ? ', mais son gisement ne baisse pas' : ''}.`
   return manques.length ? `Il manque des matières : ${manques.join(', ').toLocaleLowerCase('fr')}.` : etats[genre as Bati][etat]
+}
+
+/** Ce qui bride un bâtiment, et ce qu'agrandir y changera. */
+export function brider(boutique: boolean, frein: Frein): string {
+  switch (frein) {
+    case 'place': return boutique ? 'Elle est trop petite pour ses clients. Agrandir en servira davantage si ses fournisseurs suivent, mais n’en amènera pas d’autres.' : 'Il travaille à plein, et tout ce qu’il fait trouve preneur. Agrandir lui en fera faire davantage, si tout le reste de sa chaîne suit.'
+    case 'clients': return boutique ? 'Elle sert déjà tous ses clients, et peut en servir plus. Agrandir n’amènera pas de clients par lui-même.' : 'On lui prend moins qu’il ne peut faire. Agrandir améliore sa qualité, mais n’amènera pas de clients par lui-même.'
+    case 'matieres': return boutique ? 'C’est la marchandise qui lui manque, pas la place. Agrandir n’amènera ni marchandise ni clients par lui-même.' : 'Ce sont les matières qui lui manquent, pas la place. Agrandir n’en amènera pas par lui-même.'
+    case 'arret': return 'Il est à l’arrêt : ce n’est pas une question de taille. Agrandir ne le fera pas rouvrir plus tôt.'
+    case 'inconnu': return 'Il n’a pas encore travaillé à cette taille. Attendez demain pour savoir ce qui le bride.'
+  }
 }
 
 /** Où en est un achat, ligne par ligne. */

@@ -135,6 +135,8 @@ export interface VueStock {
   readonly qualite: number
 }
 
+export type Frein = 'place' | 'clients' | 'matieres' | 'arret' | 'inconnu'
+
 export interface VueProduit {
   readonly id: string
   readonly nom: string
@@ -265,6 +267,7 @@ export interface VueDetails {
   readonly stocks: readonly VueStock[]
   readonly prixAgrandir: number | null
   readonly peutPayer: boolean
+  readonly frein: Frein
   readonly devis: VueDevis | null
   readonly arret: number
   readonly reprise: number
