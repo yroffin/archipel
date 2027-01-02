@@ -11,11 +11,12 @@ export interface Boite {
 }
 
 const JEU = 3 // l'écart que gardent deux textes
+const DESCENTES = 20 // au plus, pour une rangée : hors de l'écran, des positions immenses s'arrondissent trop pour s'écarter juste
 
 /** Ce qu'il faut d'un milieu à l'autre pour que deux textes côte à côte ne se touchent pas. */
 const pas = (a: Boite, b: Boite) => (a.large + b.large) / 2 + JEU
 
-const memeHauteur = (a: Boite, b: Boite) => Math.abs(a.y - b.y) < (a.haut + b.haut) / 2 + JEU
+const memeHauteur = (a: Boite, b: Boite) => Math.abs(a.y - b.y) < (a.haut + b.haut) / 2 + JEU - 1e-6
 
 export function seTouchent(a: Boite, b: Boite): boolean {
   return memeHauteur(a, b) && Math.abs(a.x - b.x) < pas(a, b) - 1e-6
@@ -55,12 +56,13 @@ export function ecarter(rangee: readonly Boite[]): void {
  */
 export function descendre(rangees: readonly (readonly Boite[])[]): void {
   for (let r = rangees.length - 2; r >= 0; r--) {
-    for (let bas = 1; bas > 0;) { // descendue sous l'une, elle peut en toucher une autre
-      bas = 0
+    for (let essai = 0; essai < DESCENTES; essai++) { // descendue sous l'une, elle peut en toucher une autre
+      let bas = 0
       for (let fond = r + 1; fond < rangees.length; fond++) {
         for (const a of rangees[fond]!) for (const b of rangees[r]!) if (seTouchent(a, b)) bas = Math.max(bas, (a.haut + b.haut) / 2 + JEU - b.y + a.y)
       }
-      if (bas > 0) for (const b of rangees[r]!) b.y += bas
+      if (bas === 0) break
+      for (const b of rangees[r]!) b.y += bas
     }
   }
 }

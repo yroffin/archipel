@@ -47,10 +47,11 @@ const tracer = (aretes: readonly Arete[], places: Places): Trace[] => aretes.map
 /** De quel côté d'un lien tombe un autre point. */
 const cote = (t: Trace, x: number, z: number) => t.dx * (z - t.z) - t.dz * (x - t.x)
 
-/** Combien de paires de liens se croisent. Deux liens qui partent ou arrivent au même produit ne se croisent pas. Appelée des milliers de fois. */
-function compter(traces: readonly Trace[]): number {
+/** Combien de paires de liens se croisent. Deux liens qui partent ou arrivent au même produit ne se croisent pas. Appelée des milliers de fois : elle s'arrête dès que `assez` est atteint. */
+function compter(traces: readonly Trace[], assez = Infinity): number {
   let total = 0
   for (let i = 0; i < traces.length; i++) {
+    if (total >= assez) return total
     const un = traces[i]!
     for (let j = i + 1; j < traces.length; j++) {
       const deux = traces[j]!
@@ -84,11 +85,13 @@ function placer(ordres: Ordres, voisins: ReadonlyMap<string, readonly string[]>)
   return places
 }
 
-/** Ce que l'on veut le plus petit possible : d'abord les croisements, puis les liens qui passent sur un autre produit, puis leur longueur. */
-function defaut(aretes: readonly Arete[], places: Places): number {
+/** Ce que l'on veut le plus petit possible : d'abord les croisements, puis les liens qui passent sur un autre produit, puis leur longueur.
+ * Un rangement qui atteint `assez` ne sera pas gardé : inutile de finir son compte. */
+function defaut(aretes: readonly Arete[], places: Places, assez = Infinity): number {
   const toutes = [...places.values()], traces = tracer(aretes, places)
-  let total = compter(traces) * 1000
+  let total = compter(traces, assez / 1000) * 1000
   for (const { de, a, x, z, dx, dz } of traces) {
+    if (total >= assez) return total
     total += Math.abs(dx)
     for (const p of toutes) {
       const t = (recul(p) - z) / dz
@@ -110,7 +113,7 @@ export function ranger(produits: Produits): Places {
   let ordres = GRADINS.map((_, g) => produits.filter((p) => gradin(p) === g).map((p) => p.id))
   let places = placer(ordres, voisins), mieux = defaut(aretes, places)
   const essayer = (essai: string[][]) => {
-    const p = placer(essai, voisins), d = defaut(aretes, p)
+    const p = placer(essai, voisins), d = defaut(aretes, p, mieux)
     if (d >= mieux - 1e-9) return false
     ;[ordres, places, mieux] = [essai, p, d]
     return true

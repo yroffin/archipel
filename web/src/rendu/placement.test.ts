@@ -48,3 +48,13 @@ it('descend encore quand elle tombe sur une autre, même si elle a déjà gliss�
   for (const a of [...milieu, ...fond]) for (const b of devant) expect(seTouchent(a, b)).toBe(false)
   for (const a of fond) for (const b of milieu) expect(seTouchent(a, b)).toBe(false)
 })
+
+it('finit toujours de descendre, quelles que soient les hauteurs', () => {
+  const rangee = (y: number) => [0, 50].map((x) => ({ ...nom(x, 40, y), x }))
+  for (let i = 0; i < 20_000; i++) {
+    const y = i * 0.0371, devant = rangee(y + (i * 0.618) % 19), fond = rangee(y)
+    descendre([devant, fond])
+    expect(devant.some((a) => fond.some((b) => seTouchent(a, b)))).toBe(false)
+  }
+  for (const y of [1e9, 1e14, 1e17, Infinity, NaN]) descendre([rangee(y), rangee(y), rangee(y)]) // un nom derrière la caméra
+})
