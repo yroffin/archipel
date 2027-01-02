@@ -10,6 +10,7 @@ import { Bandeaux } from './Evenements'
 import { Forme } from './Gauche'
 import { Gisement } from './Gisement'
 import { Grossistes, type Negocier, OffreDUnRival, Vente } from './Gros'
+import type { Gestes } from './Revendre'
 import { Revient } from './Revient'
 import { type Expedier, Routes } from './Routes'
 import { Onglets, Volet } from './Volet'
@@ -27,9 +28,12 @@ interface Props {
   /** Toutes les vôtres, ou rien sur une map sans autre ville où aller. */
   routes: readonly VueRoute[] | null
   onRoute: Expedier
-  /** Ce que vend en gros le bâtiment d'un concurrent, et ceux des vôtres qui peuvent l'acheter. */
+  /** Ce que vend en gros le bâtiment d'un concurrent, toutes les offres de la ville, et ceux des vôtres qui peuvent l'acheter. */
   offre: VueOffreEnGros | undefined
+  offres: readonly VueOffreEnGros[]
   acheteurs: readonly VueBatiment[]
+  onRevendre: Gestes['onRevendre']
+  onPoser: Gestes['onPoser']
   onNegoce: Negocier
   onGros: (prix: number) => void
   onPrix: (produit: string, prix: number) => void
@@ -46,7 +50,7 @@ interface Props {
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, acheteurs, onNegoce, onGros, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onReconduire, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, routes, onRoute, offre, offres, acheteurs, onRevendre, onPoser, onNegoce, onGros, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onReconduire, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
   const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
@@ -56,7 +60,7 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
         <Bandeaux evenements={genants} />
         {rayons.length > 0 && <Etals rayons={rayons} />}
         <p className="discret">Ses stocks et ses comptes restent secrets.</p>
-        {offre && <OffreDUnRival offre={offre} acheteurs={acheteurs} onChoisir={onChoisir} />}
+        {offre && <OffreDUnRival offre={offre} offres={offres} acheteurs={acheteurs} onRevendre={onRevendre} onPoser={onPoser} onChoisir={onChoisir} />}
       </Volet>
     )
   }
@@ -87,9 +91,9 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
         { nom: 'Liens', contenu: <>
           {details.liens.length > 0 ? <Liens liens={details.liens} onLien={onLien} /> : <p className="discret">Aucun de vos bâtiments de cette ville n’a besoin de lui, ni lui d’eux.</p>}
           {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
-          {details.enGros && <Vente vente={details.enGros} onVendre={onGros} />}
           {routes && <Routes batiment={id} genre={genre} jour={jour} routes={routes} onRoute={onRoute} />}
         </> },
+        ...(details.enGros ? [{ nom: 'Vente en gros', contenu: <Vente vente={details.enGros} onVendre={onGros} /> }] : []),
         { nom: 'Bâtiment', contenu: <>
           {details.bonus > 0 && <p>Bonne terre : elle récolte {nombre(details.bonus)} % de plus qu’ailleurs.</p>}
           <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>
@@ -245,7 +249,7 @@ function Preavis({ vente: { avis, fin } }: { vente: VueVenteEnGros }) {
   return (
     <section>
       <p>Il livre un client en gros : il ne peut ni se vendre ni changer de produit.</p>
-      <p className="discret">{fin > 0 ? `Vous êtes libre après le jour ${nombre(fin)}.` : `Dans l’onglet « Liens », gardez tout pour vous : vous serez libre ${duree(avis)} plus tard.`}</p>
+      <p className="discret">{fin > 0 ? `Vous êtes libre après le jour ${nombre(fin)}.` : `Dans l’onglet « Vente en gros », gardez tout pour vous : vous serez libre ${duree(avis)} plus tard.`}</p>
     </section>
   )
 }

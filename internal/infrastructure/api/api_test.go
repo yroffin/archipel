@@ -147,6 +147,7 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/gros", `{"batiment":"joueur-atelier","prix":120}`, "", http.StatusNoContent},
 		{"/api/gros", `{"batiment":"joueur-atelier","prix":0}`, "", http.StatusNoContent},
 		{"/api/negoce", `{"de":"brumeval-ferme","a":"joueur-atelier","parJour":10}`, "", http.StatusConflict},
+		{"/api/rayon-en-gros", `{"de":"brumeval-ferme","a":"joueur-atelier","parJour":10}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"joueur-ferme"}`, "", http.StatusNoContent},
 		{"/api/recommencer", `{"carte":"deux-rives"}`, "https://ailleurs.example", http.StatusForbidden},

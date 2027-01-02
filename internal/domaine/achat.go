@@ -81,7 +81,7 @@ func attendus(envois []Envoi) (n int) {
 var (
 	ErrMatiere     = errors.New("cet atelier n'achète que les matières premières de sa recette")
 	ErrVendeur     = errors.New("personne n'en vend")
-	ErrFerme       = errors.New("cet atelier est fermé pour l'instant")
+	ErrFerme       = errors.New("ce bâtiment est fermé pour l'instant")
 	ErrQuantite    = errors.New("cette quantité n'est pas possible")
 	ErrOffre       = errors.New("le producteur de la ville n'en offre pas autant")
 	ErrRare        = errors.New("aucun producteur de la ville n'en a : il faut un gisement ici")

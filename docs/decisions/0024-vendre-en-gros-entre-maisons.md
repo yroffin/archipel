@@ -20,7 +20,12 @@ pour le joueur et pour ses rivaux.
   rival qui achète au-dessus du catalogue aurait vendu à perte sans le savoir.
 - **Une offre réservée, absente ou trop loin donne le même refus.** Un message plus précis aurait révélé ce que le rival garde pour lui.
 
-Mesuré sur la France, graine 1, pendant un an, aux prix de départ :
+- **Revendre les produits d'un rival est un seul ordre**, `OuvrirRayonEnGros` : il enchaîne l'ouverture du rayon et le choix du fournisseur sur une copie du monde, et rend
+  l'ancien si l'un des deux est refusé. Deux appels de la page auraient pu laisser un rayon vide. *Depuis la version 0.32.*
+- **Un rival demande 160 % de ce que cela lui a coûté.** *Jusqu'à la version 0.31, c'était 130 %.* Le geste est devenu facile, et ne doit pas remplacer le fait de produire.
+  Le prix conseillé au joueur s'arrête au plafond des acheteurs, 150 % du catalogue : sans cela, personne n'aurait acheté à ce prix.
+
+Mesuré sur la France, graine 1, pendant un an, aux prix de départ, quand un rival demandait 130 % :
 
 | | |
 | --- | --- |
@@ -33,4 +38,7 @@ Conséquences :
 - Le format des parties passe à 17. Une partie d'avant reprend sans offre ; les concurrents font les leurs à leur prochaine semaine.
 - Acheter est tout de suite utile au joueur, vendre presque pas : au bout d'un an, 95 % des ateliers des rivaux sont pleins, et il y a de 0 à 4 négoces en cours
   sur toute la map. Les rivaux n'auront besoin de lui que quand ils ouvriront d'autres bâtiments (étape 0007).
+- À 160 %, au-dessus de leur propre plafond, les rivaux ne s'achètent plus rien entre eux : sur un an, de 92 000 à 105 000 € à 130 %, et rien à 160, sur deux graines. Le joueur
+  reste leur seul fournisseur possible. Leurs caisses n'en changent que de −11 à +13 %.
+- À 160 %, ce que l'on revend au prix habituel laisse 24 % de marge sur un manteau, 5 % sur un fromage, 1 % sur un vin et rien sur un pain.
 - Réserver sa production pour étouffer un rival est possible, mais n'a d'effet que s'il en achète.

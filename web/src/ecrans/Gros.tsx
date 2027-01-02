@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { VueBatiment, VueFournisseur, VueOffreEnGros, VueVenteEnGros } from '../api/contrat'
 import { duree, euros, nombre, pourcent, recevoir } from '../textes'
 import { Confirmer } from './Confirmer'
+import { aRevendre, type Gestes, type OffreARevendre, Revendre } from './Revendre'
 
 /** Achète en gros à un bâtiment d'une autre maison, change la quantité, ou arrête avec 0. */
 export type Negocier = (de: string, a: string, parJour: number) => void
@@ -77,7 +78,6 @@ export function Vente({ vente, onVendre }: { vente: VueVenteEnGros; onVendre: (p
   const offert = prix > 0 && fin === 0
   return (
     <section>
-      <h3>Vente en gros</h3>
       <p>{fin > 0 ? `Offre retirée : ses clients sont encore livrés jusqu’au jour ${nombre(fin)}.` : offert ? `Son excédent se vend ${euros(prix)} l’unité à toutes les maisons de la ville.` : 'Tout est réservé à vos bâtiments. Les autres maisons n’en voient rien.'}</p>
       <dl>
         <dt>Excédent attendu demain</dt><dd>{nombre(excedent)}</dd>
@@ -109,8 +109,12 @@ function PrixDeGros({ vente: { prix, cout, conseille, prixMaximal }, offert, onV
   )
 }
 
-/** L'offre d'un concurrent, et ceux de vos bâtiments qui peuvent s'en servir. */
-export function OffreDUnRival({ offre, acheteurs, onChoisir }: { offre: VueOffreEnGros; acheteurs: readonly VueBatiment[]; onChoisir: (id: string) => void }) {
+/** L'offre à proposer d'abord, puis les autres du même produit, la moins chère en tête. */
+const avecLesAutres = (offre: OffreARevendre, offres: readonly VueOffreEnGros[]) => [offre, ...offres.filter(aRevendre).filter((o) => o.produit === offre.produit && o.batiment !== offre.batiment)]
+
+/** L'offre d'un concurrent, ceux de vos bâtiments qui s'en servent, et la boutique qui pourrait la revendre. Les offres sont toutes celles de la ville. */
+export function OffreDUnRival({ offre, offres, acheteurs, onRevendre, ...gestes }: Gestes & { offre: VueOffreEnGros; offres: readonly VueOffreEnGros[]; acheteurs: readonly VueBatiment[] }) {
+  const [ouvert, setOuvert] = useState(false)
   return (
     <section>
       <h3>Il vend en gros</h3>
@@ -119,15 +123,20 @@ export function OffreDUnRival({ offre, acheteurs, onChoisir }: { offre: VueOffre
         <dt>Qualité</dt><dd>{pourcent(offre.qualite)}</dd>
         <dt>Excédent</dt><dd>{nombre(offre.quantite)}</dd>
       </dl>
-      {acheteurs.length === 0
-        ? <p className="discret">Aucun de vos bâtiments d’ici n’en a besoin.</p>
-        : <ul className="liens">{acheteurs.map((b) => <li key={b.id}><button type="button" className="lien" onClick={() => onChoisir(b.id)}>En acheter pour {b.nom}</button></li>)}</ul>}
+      {acheteurs.length > 0 && <ul className="liens">{acheteurs.map((b) => <li key={b.id}><button type="button" className="lien" onClick={() => gestes.onChoisir(b.id)}>En acheter pour {b.nom}</button></li>)}</ul>}
+      {aRevendre(offre)
+        ? <details open={ouvert} onToggle={(e) => setOuvert(e.currentTarget.open)}>
+          <summary>Revendre ici</summary>
+          {ouvert && <Revendre offres={avecLesAutres(offre, offres)} onRevendre={(...ordre) => { setOuvert(false); onRevendre(...ordre) }} {...gestes} />}
+        </details>
+        : acheteurs.length === 0 && <p className="discret">Aucun de vos bâtiments d’ici n’en a besoin.</p>}
     </section>
   )
 }
 
-/** Tout ce qui se vend en gros dans une ville. */
-export function OffresDeGros({ offres, onChoisir }: { offres: readonly VueOffreEnGros[]; onChoisir: (id: string) => void }) {
+/** Tout ce qui se vend en gros dans une ville. Ce que les clients achètent se revend d'ici. */
+export function OffresDeGros({ offres, onRevendre, ...gestes }: Gestes & { offres: readonly VueOffreEnGros[] }) {
+  const [ouverte, setOuverte] = useState('')
   return (
     <section>
       <h3>À vendre en gros</h3>
@@ -137,10 +146,14 @@ export function OffresDeGros({ offres, onChoisir }: { offres: readonly VueOffreE
           <thead><tr><th>Vendeur</th><th>Prix</th><th>Qualité</th><th>Quantité</th></tr></thead>
           <tbody>
             {offres.map((o) => (
-              <tr key={o.batiment}>
-                <td><strong>{o.produit}</strong><small><span className={`puce ${o.teinte}`} /><button type="button" className="lien" title={o.maison} onClick={() => onChoisir(o.batiment)}>{o.nom}</button></small></td>
-                <td>{euros(o.prix)}</td><td>{pourcent(o.qualite)}</td><td>{nombre(o.quantite)}</td>
-              </tr>
+              <Fragment key={o.batiment}>
+                <tr>
+                  <td><strong>{o.produit}</strong><small><span className={`puce ${o.teinte}`} /><button type="button" className="lien" title={o.maison} onClick={() => gestes.onChoisir(o.batiment)}>{o.nom}</button></small>
+                    {aRevendre(o) && <button type="button" className="lien" aria-expanded={ouverte === o.batiment} onClick={() => setOuverte(ouverte === o.batiment ? '' : o.batiment)}>Revendre ici</button>}</td>
+                  <td>{euros(o.prix)}</td><td>{pourcent(o.qualite)}</td><td>{nombre(o.quantite)}</td>
+                </tr>
+                {aRevendre(o) && ouverte === o.batiment && <tr className="detail"><td colSpan={4}><Revendre offres={avecLesAutres(o, offres)} onRevendre={(...ordre) => { setOuverte(''); onRevendre(...ordre) }} {...gestes} /></td></tr>}
+              </Fragment>
             ))}
           </tbody>
         </table>}

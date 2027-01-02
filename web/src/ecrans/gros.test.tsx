@@ -2,18 +2,20 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import type { VueFournisseur, VueOffreEnGros, VueVenteEnGros } from '../api/contrat'
 import { Achat, Grossistes, OffreDUnRival, OffresDeGros, Vente } from './Gros'
+import { type OffreARevendre, Revendre } from './Revendre'
 
 const rien = () => {}
+const gestes = { onRevendre: rien, onPoser: rien, onChoisir: rien }
 const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
-const offre: VueOffreEnGros = { batiment: 'four', nom: 'Fournil du Quai', maison: 'Régie Brumeval', teinte: 'rival', produit: 'Pain', prix: 130, qualite: 0.7, quantite: 900 }
+const offre: VueOffreEnGros = { batiment: 'four', nom: 'Fournil du Quai', maison: 'Régie Brumeval', teinte: 'rival', produit: 'Pain', prix: 130, qualite: 0.7, quantite: 900, revente: null }
 const libre: VueFournisseur = { offre, besoin: 120, marge: 30, parJour: 0, recu: 0, paye: 0, bloque: false, fin: 0 }
 const pris: VueFournisseur = { ...libre, parJour: 100, recu: 100, paye: 13000 }
 const grossistes = (fournisseurs: VueFournisseur[]) => lire(renderToStaticMarkup(<Grossistes batiment="b" fournisseurs={fournisseurs} onNegoce={rien} onChoisir={rien} />))
 
 it('montre dans la ville chaque offre de gros : vendeur, prix, qualité et quantité', () => {
-  const html = lire(renderToStaticMarkup(<OffresDeGros offres={[offre, { ...offre, batiment: 'puits', nom: 'Puits', produit: 'Gaz', prix: 78 }]} onChoisir={rien} />))
+  const html = lire(renderToStaticMarkup(<OffresDeGros {...gestes} offres={[offre, { ...offre, batiment: 'puits', nom: 'Puits', produit: 'Gaz', prix: 78 }]} />))
   expect(html).toMatch(/Pain<\/strong>.*puce rival.*title="Régie Brumeval">Fournil du Quai<.*<td>1,30 €<\/td><td>70 %<\/td><td>900<\/td>.*Gaz<.*0,78 €/)
-  expect(renderToStaticMarkup(<OffresDeGros offres={[]} onChoisir={rien} />)).toContain('Aucune maison n’a d’excédent')
+  expect(renderToStaticMarkup(<OffresDeGros {...gestes} offres={[]} />)).toContain('Aucune maison n’a d’excédent')
 })
 it('montre ce qu’un fournisseur a livré et ce qui a été payé', () => {
   const html = grossistes([pris])
@@ -56,7 +58,36 @@ it('dit jusqu’à quand ses clients sont livrés une fois l’offre retirée', 
 })
 it('mène de l’offre d’un rival à ceux de vos bâtiments qui en ont besoin', () => {
   const boutique = { id: 'b', nom: 'Boutique du Port', x: 0, z: 0, genre: 'boutique' as const, produit: 'Pain', produits: ['pain'], niveau: 1, details: null, rayons: [] }
-  const voir = (acheteurs: (typeof boutique)[]) => lire(renderToStaticMarkup(<OffreDUnRival offre={offre} acheteurs={acheteurs} onChoisir={rien} />))
+  const voir = (acheteurs: (typeof boutique)[]) => lire(renderToStaticMarkup(<OffreDUnRival {...gestes} offre={offre} offres={[offre]} acheteurs={acheteurs} />))
   expect(voir([boutique])).toMatch(/Pain, l’unité<\/dt><dd>1,30 €.*>En acheter pour Boutique du Port</)
   expect(voir([])).toContain('Aucun de vos bâtiments d’ici')
+})
+
+const revendable: OffreARevendre = { ...offre, batiment: 'chai', nom: 'Chai du Quai', produit: 'Vin', prix: 442, revente: { produit: 'vin', habituel: 550, marge: 108, demande: 90, boutiques: [{ id: 'b', nom: 'Boutique du Port', refus: '' }] } }
+const sansRayon = (boutiques: OffreARevendre['revente']['boutiques']): OffreARevendre => ({ ...revendable, revente: { ...revendable.revente, boutiques } })
+const revendre = (...offres: OffreARevendre[]) => lire(renderToStaticMarkup(<Revendre {...gestes} offres={offres} />))
+it('donne le prix d’achat, le prix en rayon, la marge et la quantité avant de revendre', () => {
+  expect(revendre(revendable)).toMatch(/Prix d’achat<\/dt><dd>4,42 €.*habituel en rayon<\/dt><dd>5,50 €.*Marge par unité<\/dt><dd class="">1,08 €.*disponible<\/dt><dd>900.*Boutique du Port.*value="90".*<button type="submit" class="principal">Ouvrir le rayon/)
+  expect(revendre({ ...revendable, quantite: 30 })).toContain('value="30"')
+  expect(revendre({ ...revendable, revente: { ...revendable.revente, marge: -10 } })).toContain('à perte')
+})
+it('propose d’abord la première offre, et laisse choisir le vendeur et la boutique', () => {
+  const html = revendre(revendable, { ...revendable, batiment: 'cave', nom: 'Cave des Halles', prix: 460 })
+  expect(html).toMatch(/aria-label="Vendeur en gros".*<option value="chai" selected="">4,42 € : Chai du Quai.*<option value="cave">4,60 € : Cave des Halles/)
+  expect(html).toContain('<dd>4,42 €</dd>')
+  expect(html).not.toContain('aria-label="Boutique"')
+  expect(revendre(sansRayon([{ id: 'p', nom: 'Pleine', refus: 'une boutique a quatre rayons au plus' }, { id: 'b', nom: 'Port', refus: '' }, { id: 'g', nom: 'Gare', refus: '' }]))).toMatch(/aria-label="Boutique"><option value="b" selected="">Port<\/option><option value="g">Gare<\/option><\/select>/)
+})
+it('dit pourquoi aucune boutique ne peut le vendre, et mène au remède', () => {
+  const pleine = revendre(sansRayon([{ id: 'b', nom: 'Boutique du Port', refus: 'une boutique a quatre rayons au plus' }]))
+  expect(pleine).toMatch(/class="lien">Boutique du Port<\/button><p>Impossible ici : une boutique a quatre rayons au plus\..*>Ouvrir une boutique neuve</)
+  expect(pleine).not.toContain('Ouvrir le rayon')
+  expect(revendre(sansRayon([]))).toMatch(/Vous n’avez pas de boutique dans cette ville.*>Ouvrir une boutique neuve</)
+  expect(renderToStaticMarkup(<Revendre {...gestes} onPoser={null} offres={[sansRayon([])]} />)).not.toContain('boutique neuve')
+})
+it('propose de revendre depuis la fiche du rival et depuis les offres de la ville', () => {
+  const fiche = renderToStaticMarkup(<OffreDUnRival {...gestes} offre={revendable} offres={[revendable]} acheteurs={[]} />)
+  expect(fiche).toContain('<summary>Revendre ici</summary>')
+  expect(fiche).not.toContain('Aucun de vos bâtiments')
+  expect(renderToStaticMarkup(<OffresDeGros {...gestes} offres={[revendable, offre]} />).match(/Revendre ici/g)).toHaveLength(1) // une matière ne se revend pas
 })

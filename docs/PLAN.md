@@ -59,7 +59,7 @@ Ce qui tranche en cas de doute :
 | 0027 | Poser ses bâtiments où l'on veut, dans une ville à sa taille | grande | 0007, 0026 | fait |
 | 0028 | Compter sur ses gisements : plus riches, et jamais tout à fait vides | petite | 0004, 0027 | fait |
 | 0029 | Signer un contrat local qui se reconduit tout seul | petite | 0020 | fait |
-| 0030 | Revendre les produits d'un rival en un geste | petite | 0010, 0017 | à faire |
+| 0030 | Revendre les produits d'un rival en un geste | petite | 0010, 0017 | fait |
 | 0031 | Vendre sa production aux rivaux, jusque dans les villes voisines | moyenne | 0007, 0009, 0010, 0028 | à faire |
 | 0025 | Faire grandir une ville en lui apportant ce qui lui manque | moyenne | 0023, 0024, 0027 | à faire |
 | 0032 | Racheter la boutique d'un rival | moyenne | 0015, 0025, 0027, 0030 | à faire |
@@ -72,7 +72,7 @@ sens à la carte. La dernière vague donne un but, ouvre la bourse pour investir
 rivaux dorment sur des millions, ils rachèteraient le joueur sans effort. La cinquième corrige ce que montre une année de jeu, avant toute nouveauté.
 La sixième rend les villes lisibles, laisse y choisir sa place, puis donne une raison d'y apporter ce que personne n'y vend.
 Les étapes 0028 et 0029 viennent de parties jouées : les gisements se vidaient trop vite, et un contrat se renouvelait à la main.
-Les étapes 0030 et 0031 font commercer avec les rivaux pour de bon : le gros existe depuis l'étape 0010, mais il est caché, et aucun rival n'achète vraiment au joueur.
+Les étapes 0030 et 0031 font commercer avec les rivaux pour de bon. Revendre leurs produits tient maintenant en un geste (0030), mais aucun rival n'achète vraiment au joueur.
 L'étape 0032 vient en dernier : tant que les villes ont de la place, une boutique neuve rapporte plus qu'une boutique rachetée.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
@@ -149,7 +149,7 @@ avec des erreurs claires.
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), mais une seule map a un objectif, la France |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
-| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis pour acheter (0010), mais peu visible : 0030 ; les rivaux n'achètent presque rien au joueur : 0031 |
+| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis pour acheter (0010, 0030) ; les rivaux n'achètent presque rien au joueur : 0031 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une notoriété par ville, qui amplifie la réputation de la maison ; un budget par ville | acquis (0013), sans choix du média ni marque par produit |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour les rivaux aussi (0007) |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | émission, rachat, dividende, prise de contrôle et absorption ; le joueur peut perdre sa maison | acquis (0022, 0015) ; détail ci-dessous |
@@ -224,7 +224,7 @@ avant le jour 365, dette et émissions déduites.
 - **Les commandes restent la meilleure affaire** : de 30 à 60 % de plus qu'attendre, 160 acceptées et aucune manquée sur quatre graines. Elles vidaient les boutiques sans
   raison, ce que l'étape 0024 a corrigé.
 - **Revendre en gros rapporte moins qu'avant**, mais toujours plus que produire soi-même un manteau : 156 000 € de plus pour trois boutiques, et 93 000 avec
-  `gros.prix` à 160 au lieu de 130, dans `config/fournisseurs.yaml`.
+  `gros.prix` à 160 au lieu de 130, dans `config/fournisseurs.yaml`. C'est le réglage depuis l'étape 0030.
 - **Les rivaux jouent enfin** : ils achètent environ 70 des 750 terrains la première année, et finissent avec 1,2 à 1,4 million chacun. Ils redeviennent très riches ensuite : Brumeval
   a de 16 à 20 millions au bout de trois ans (décision 0031).
 - **Une petite maison est à la portée du joueur** : sans rien faire d'autre, il contrôle Corvaine vers le jour 200. Les deux grandes ne le sont qu'en profitant du

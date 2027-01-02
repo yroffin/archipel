@@ -240,6 +240,20 @@ export interface VueMatiere {
   readonly achats: readonly VueAchat[]
 }
 
+export interface VueRevendeur {
+  readonly id: string
+  readonly nom: string
+  readonly refus: string
+}
+
+export interface VueRevente {
+  readonly produit: string
+  readonly habituel: number
+  readonly marge: number
+  readonly demande: number
+  readonly boutiques: readonly VueRevendeur[]
+}
+
 export interface VueOffreEnGros {
   readonly batiment: string
   readonly nom: string
@@ -249,6 +263,7 @@ export interface VueOffreEnGros {
   readonly prix: number
   readonly qualite: number
   readonly quantite: number
+  readonly revente: VueRevente | null
 }
 
 export interface VueFournisseur {
@@ -373,6 +388,7 @@ export interface VueBesoin {
   readonly parts: readonly VuePart[]
   readonly prix: number | null
   readonly rival: number | null
+  readonly gros: number | null
 }
 
 export interface VueOffre {
@@ -978,6 +994,12 @@ export interface DemandeLien {
 }
 
 export interface DemandeNegoce {
+  readonly de: string
+  readonly a: string
+  readonly parJour: number
+}
+
+export interface DemandeRayonEnGros {
   readonly de: string
   readonly a: string
   readonly parJour: number

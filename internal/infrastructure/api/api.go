@@ -143,6 +143,13 @@ type DemandeNegoce struct {
 	ParJour int    `json:"parJour"` // au plus
 }
 
+// DemandeRayonEnGros ouvre un rayon dans une boutique, livré par le bâtiment d'une autre maison.
+type DemandeRayonEnGros struct {
+	De      string `json:"de"`
+	A       string `json:"a"`
+	ParJour int    `json:"parJour"` // au plus
+}
+
 // DemandeActions achète des actions d'une maison, ou en vend si le nombre est négatif. Sur celle du joueur, c'est un rachat ou une émission.
 type DemandeActions struct {
 	Maison  string `json:"maison"`
@@ -210,6 +217,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/route", recevoir(func(d DemandeRoute) error { return monde.Expedier(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/gros", recevoir(func(d DemandeGros) error { return monde.VendreEnGros(d.Batiment, d.Prix) }))
 	mux.HandleFunc("POST /api/negoce", recevoir(func(d DemandeNegoce) error { return monde.SeFournir(d.De, d.A, d.ParJour) }))
+	mux.HandleFunc("POST /api/rayon-en-gros", recevoir(func(d DemandeRayonEnGros) error { return monde.OuvrirRayonEnGros(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/actions", recevoir(func(d DemandeActions) error { return monde.Echanger(d.Maison, d.Actions) }))
 	mux.HandleFunc("POST /api/fondateur", recevoir(func(d DemandeActions) error { return monde.AcheterAuFondateur(d.Maison, d.Actions) }))
 	mux.HandleFunc("POST /api/entree", recevoir(func(DemandeEntree) error { return monde.EntrerEnBourse() }))

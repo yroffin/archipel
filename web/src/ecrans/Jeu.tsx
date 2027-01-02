@@ -21,6 +21,7 @@ import { Partie } from './Partie'
 import { BarrePoser, FichePoser, usePlacement } from './Poser'
 import { cleDeRoute, type Expedier, FicheRoute } from './Routes'
 import { Produits } from './Produits'
+import type { Gestes } from './Revendre'
 
 export function Jeu() {
   const [navigation, naviguer] = useState(DEPART)
@@ -75,6 +76,10 @@ export function Jeu() {
   const expedier: Expedier = (de, a, parJour) => donner(ordres.route({ de, a, parJour }))
   const ville = etat?.villes.find((v) => v.id === choisi)
   const terrain = etat?.terrains.find((t) => t.id === choisi)
+  const offres = etat?.villes.find((v) => v.gros.some((o) => o.batiment === choisi))?.gros ?? []
+  const revendre: Gestes['onRevendre'] = (de, a, parJour) => donner(ordres.rayonEnGros({ de, a, parJour }))
+  const aBatir = etat?.terrains.find((t) => t.usages.some((u) => u.genre === 'boutique')) // là où l'on ne choisit pas sa place, une boutique neuve prend un terrain à vendre
+  const poserBoutique = placement ? (produit: string) => preparer({ genre: 'boutique', produits: [produit] }) : aBatir ? () => ouvrir(aBatir.id) : null
 
   return (
     <>
@@ -102,7 +107,7 @@ export function Jeu() {
         {placement && projet && <FichePoser placement={placement} projet={projet} verdict={verdict} onProjet={preparer} />}
         {!volet && !entiere && <>
           {maison && batiment && (
-            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} offre={etat.villes.flatMap((v) => v.gros).find((o) => o.batiment === batiment.id)} acheteurs={joueur.batiments.filter((b) => b.details?.fournisseurs.some((f) => f.offre.batiment === batiment.id))} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
+            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} offre={offres.find((o) => o.batiment === batiment.id)} offres={offres} onRevendre={revendre} onPoser={poserBoutique} acheteurs={joueur.batiments.filter((b) => b.details?.fournisseurs.some((f) => f.offre.batiment === batiment.id))} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
               onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
@@ -120,7 +125,7 @@ export function Jeu() {
             <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => ouvrir(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
           )}
-          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons.filter((m) => !m.absorbee)} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onPublicite={(budget) => donner(ordres.publicite({ ville: ville.id, budget }))} onFermer={() => ouvrir(null)} />}
+          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons.filter((m) => !m.absorbee)} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onRevendre={revendre} onPoser={poserBoutique} onPublicite={(budget) => donner(ordres.publicite({ ville: ville.id, budget }))} onFermer={() => ouvrir(null)} />}
         </>}
       </>}
       {etat?.objectif?.issue?.bilan && joueur?.comptes && !etat.finie && <BilanObjectif objectif={etat.objectif} issue={etat.objectif.issue} comptes={joueur.comptes} dette={etat.banque.dette} onContinuer={() => donner(ordres.suite())} onNouvelle={() => setCartes(true)} />}

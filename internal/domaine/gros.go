@@ -113,6 +113,34 @@ func SeFournir(c Catalogue, avant Monde, de, a string, parJour int) (Monde, erro
 	})
 }
 
+// OuvrirRayonEnGros ouvre dans une boutique du joueur le rayon de ce que vend une autre maison, et la prend pour fournisseur. Si l'un des deux est refusé, rien
+// n'est fait.
+func OuvrirRayonEnGros(c Catalogue, avant Monde, de, a string, parJour int) (Monde, error) {
+	_, source := avant.chez(de)
+	if source == nil {
+		return avant, ErrReserve
+	}
+	m, err := AjouterRayon(c, avant, a, source.Sortie.Produit)
+	if err != nil {
+		return avant, err
+	}
+	if m, err = SeFournir(c, m, de, a, parJour); err != nil {
+		return avant, err
+	}
+	return m, nil
+}
+
+// RefusDeRayonEnGros dit pourquoi une boutique ne peut pas ouvrir un rayon garni en gros, ou rien. L'offre elle-même n'est pas regardée.
+func (b Batiment) RefusDeRayonEnGros(c Catalogue, produit string) error {
+	if err := b.refuserRayon(c, produit); err != nil {
+		return err
+	}
+	if b.Etat == Arret {
+		return ErrFerme
+	}
+	return nil
+}
+
 // negoce donne le rang de ce que l'un achète à l'autre, ou -1.
 func (m Monde) negoce(de, a string) int {
 	return slices.IndexFunc(m.Negoces, func(x Negoce) bool { return x.De == de && x.A == a })

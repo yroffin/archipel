@@ -220,8 +220,14 @@ chez une autre maison, dans la même ville : matières, produits transformés et
 - **Une offre réservée ne se voit pas**, et un refus ne dit pas pourquoi. Ce que deux concurrents s'échangent se voit sur le plateau, sans quantité.
 
 Le marché d'une ville donne toutes les offres : le vendeur, le prix, la qualité et la quantité. La fiche d'un concurrent qui vend mène à ceux des bâtiments du
-joueur qui peuvent s'en servir. « Se fournir en gros », dans la fiche d'un atelier ou d'une boutique, montre la marge avant d'acheter. L'onglet « Liens » met
-en vente, propose un prix et nomme les clients. Tout cela se règle dans `config/fournisseurs.yaml`.
+joueur qui peuvent s'en servir. « Se fournir en gros », dans la fiche d'un atelier ou d'une boutique, montre la marge avant d'acheter. L'onglet « Vente en gros »
+d'une ferme, d'une extraction ou d'un atelier met en vente, propose un prix et nomme les clients. Le prix proposé est celui que demanderait un concurrent, sans
+dépasser ce qu'un autre accepte de payer. Tout cela se règle dans `config/fournisseurs.yaml`.
+
+**« Revendre ici »** ouvre un rayon dans une boutique du joueur et le fait livrer en gros par un concurrent dès le lendemain, d'un seul ordre : si le rayon ou l'achat
+est refusé, rien n'est fait. Ce geste est sur la ligne d'un produit du marché que le joueur ne vend pas, dans la fiche du concurrent et dans « À vendre en gros ». On choisit
+le vendeur, le moins cher d'abord sur la ligne du marché, puis la boutique et la quantité. Le prix d'achat, le prix habituel en rayon, la marge et la quantité disponible se
+lisent avant. Si aucune boutique de la ville ne peut ouvrir ce rayon, l'écran dit pourquoi pour chacune, y mène, et propose d'en ouvrir une neuve.
 
 ## Les routes
 Sur une map à deux niveaux, le joueur ouvre une route d'une de ses fermes, extractions ou ateliers vers un de ses bâtiments d'une autre ville qui a besoin
@@ -360,7 +366,7 @@ gisement à vendre montre sa matière, posée au sol.
 sert deux produits est dans les deux chaînes. Ce qui vient d'une autre ville y est « par la route », et ce que seule une autre maison livre, « en gros ». **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
 
 **Le marché d'une ville** a une ligne par produit demandé : qui le vend, le prix du joueur et le plus bas des concurrents. Un clic sur la ligne
-montre les boutiques. Ce que personne ne vend est signalé. La notoriété de chaque maison, la publicité du joueur et les offres de gros sont dessous.
+montre les boutiques. Ce que personne ne vend est signalé. Ce que le joueur ne vend pas et qu'un concurrent a en trop porte son prix de gros, et « Revendre ici ». La notoriété de chaque maison, la publicité du joueur et les offres de gros sont dessous.
 
 **Un prix** se règle face à deux repères : le coût de revient, et le concurrent le moins cher là où mène la boutique. Il ne change qu'avec le
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
@@ -555,7 +561,7 @@ ce qu'il garde, s'y ajoute, étalé sur 30 jours. Il n'en fait plus nulle part q
 50 %, et n'y met jamais plus que ce que sa caisse peut payer pendant 30 jours.
 
 **Le gros.** Chaque semaine aussi, il vend et achète en gros :
-- **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 30 % de plus que ce que cela lui a
+- **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 60 % de plus que ce que cela lui a
   coûté, et jamais moins que ce coût. Dès qu'un des siens en manque, il le garde, avec le même préavis que le joueur.
 - **Il achète ce dont il manque** : un rayon vide, ou un ingrédient qui a arrêté un atelier. Il prend l'offre la moins chère, sans dépasser 150 % du coût du
   catalogue, ni perdre sa marge en rayon. Il lâche un fournisseur devenu trop cher, ou qui ne livre plus rien.

@@ -12,5 +12,5 @@ importation:      # l'étranger, sans engagement
   delai: 10       # jours entre la commande et la première arrivée
 gros:             # ce que les maisons se vendent entre elles, dans une même ville
   avis: 7         # jours où un fournisseur qui arrête livre encore ses clients
-  prix: 130       # ce que demande un concurrent, face à ce que cela lui a vraiment coûté ; plus de 100
+  prix: 160       # ce que demande un concurrent, face à ce que cela lui a vraiment coûté ; plus de 100
   plafond: 150    # ce qu'il accepte de payer, face au coût du catalogue ; en boutique, il garde aussi sa marge

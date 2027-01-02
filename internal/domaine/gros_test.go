@@ -492,6 +492,69 @@ func TestLesOrdresDuGrosImpossiblesSontRefuses(t *testing.T) {
 	}
 }
 
+// Un seul ordre ouvre le rayon et choisit le fournisseur : il est livré dès le lendemain.
+func TestUnRayonEnGrosEstLivreDesLeLendemain(t *testing.T) {
+	m := auxEntrepots(t)
+	batiment(&m, "j-boutique").Rayons = []Rayon{{Stock: Stock{Produit: "pain"}, Prix: 160}}
+	m = reussir(t)(OuvrirRayonEnGros(grossiste, m, "r-poterie", "j-boutique", 40))
+	if b := batiment(&m, "j-boutique"); len(b.Rayons) != 2 || b.Rayons[1].Produit != "vaisselle" || len(m.Negoces) != 1 || m.Negoces[0] != (Negoce{De: "r-poterie", A: "j-boutique", Produit: "vaisselle", ParJour: 40}) {
+		t.Fatalf("%+v, %+v", b.Rayons, m.Negoces)
+	}
+	m = negocier(m, 1)
+	if x := m.Negoces[0]; x.Recu != 40 || x.Paye != 40*600 {
+		t.Errorf("le lendemain : %+v", x)
+	}
+	if r := batiment(&m, "j-boutique").Rayons[1]; r.Prix == 0 || r.Fait != 40 {
+		t.Errorf("le rayon : %+v", r)
+	}
+}
+
+// Une moitié d'ordre ne laisse jamais un rayon vide, ni un fournisseur sans rayon.
+func TestUnRayonEnGrosSOuvreToutEntierOuPasDuTout(t *testing.T) {
+	m := auxEntrepots(t)
+	vide := func() []Rayon { return []Rayon{{Stock: Stock{Produit: "pain"}, Prix: 160}} }
+	batiment(&m, "j-boutique").Rayons, batiment(&m, "j-sud").Rayons = vide(), vide()
+	fermee, pleine, garnie, reservee := m.Copie(), m.Copie(), m.Copie(), m.Copie()
+	batiment(&fermee, "j-boutique").Etat = Arret
+	for range RayonsMax - 1 {
+		b := batiment(&pleine, "j-boutique")
+		b.Rayons = append(b.Rayons, vide()...)
+	}
+	batiment(&garnie, "j-boutique").Rayons[0].Produit = "vaisselle"
+	batiment(&reservee, "r-poterie").Gros = EnGros{}
+	for nom, x := range map[string]struct {
+		m       Monde
+		de, a   string
+		n       int
+		attendu error
+	}{
+		"rayons pleins":          {pleine, "r-poterie", "j-boutique", 5, ErrRayonsMax},
+		"déjà en rayon":          {garnie, "r-poterie", "j-boutique", 5, ErrDeja},
+		"pas pour les clients":   {m, "r-gaz", "j-boutique", 5, ErrUsage},
+		"pas une boutique":       {m, "r-poterie", "j-argile", 5, ErrUsage},
+		"chez un autre":          {m, "r-poterie", "v-boutique", 5, ErrBatiment},
+		"vendeur inconnu":        {m, "inconnu", "j-boutique", 5, ErrReserve},
+		"offre réservée":         {reservee, "r-poterie", "j-boutique", 5, ErrReserve},
+		"dans une autre ville":   {m, "r-poterie", "j-sud", 5, ErrReserve},
+		"fermée pour travaux":    {fermee, "r-poterie", "j-boutique", 5, ErrFerme},
+		"sans quantité":          {m, "r-poterie", "j-boutique", 0, ErrQuantite},
+		"une quantité négative":  {m, "r-poterie", "j-boutique", -3, ErrQuantite},
+		"une quantité démesurée": {m, "r-poterie", "j-boutique", quantiteMaxi + 1, ErrQuantite},
+	} {
+		if n, err := OuvrirRayonEnGros(grossiste, x.m, x.de, x.a, x.n); !errors.Is(err, x.attendu) || !reflect.DeepEqual(n, x.m) {
+			t.Errorf("%s : %v, %d négoces", nom, err, len(n.Negoces))
+		}
+	}
+	for _, x := range []struct {
+		m       Monde
+		attendu error
+	}{{m, nil}, {pleine, ErrRayonsMax}, {garnie, ErrDeja}, {fermee, ErrFerme}} {
+		if err := batiment(&x.m, "j-boutique").RefusDeRayonEnGros(grossiste, "vaisselle"); !errors.Is(err, x.attendu) {
+			t.Errorf("%v attendu, reçu %v", x.attendu, err)
+		}
+	}
+}
+
 func TestUnAcheteurQuiChangeArreteSesAchats(t *testing.T) {
 	ok := reussir(t)
 	m := ok(SeFournir(grossiste, auxEntrepots(t), "r-gaz", "j-poterie", 5))

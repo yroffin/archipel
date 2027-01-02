@@ -59,7 +59,10 @@ func TestLaVilleMontreLesOffresDeGros(t *testing.T) {
 		t.Fatalf("%+v", gros)
 	}
 	attendue := VueOffreEnGros{Batiment: "r-fournil", Nom: "Fournil du Quai", Maison: "Régie", Teinte: v.teinte("brumeval"), Produit: "Pain", Prix: 650, Qualite: 0.7, Quantite: 900}
-	if gros[0] != attendue {
+	if gros[0].Revente == nil {
+		t.Error("les clients achètent du pain")
+	}
+	if gros[0].Revente = nil; gros[0] != attendue {
 		t.Errorf("%+v\nattendue : %+v", gros[0], attendue)
 	}
 	for _, ville := range v.voir("").Villes {
@@ -191,5 +194,96 @@ func TestUneChaineEtUneRuptureDisentCeQuiVientEnGros(t *testing.T) {
 	}
 	if m := maillon(); m == nil || !m.EnGros {
 		t.Errorf("sans fournil : %+v", m)
+	}
+}
+
+func TestLaLigneDuMarcheDonneLePrixDeGrosDeCeQueLeJoueurNeVendPas(t *testing.T) {
+	v := quartierEnGros(t)
+	pain := func() VueBesoin {
+		besoins := v.voir("v").Villes[0].Besoins
+		return besoins[slices.IndexFunc(besoins, func(b VueBesoin) bool { return b.Produit == "Pain" })]
+	}
+	if b := pain(); b.Prix == nil || b.Gros != nil {
+		t.Errorf("il en vend déjà : %+v", b)
+	}
+	v.monde.Maisons[0].Batiments = slices.DeleteFunc(v.monde.Maisons[0].Batiments, func(b domaine.Batiment) bool { return b.Id == "marche" })
+	if b := pain(); b.Prix != nil || b.Gros == nil || *b.Gros != 650 {
+		t.Errorf("il n'en vend pas : %+v", b)
+	}
+	if v.voir("").Villes[0].Besoins[0].Gros != nil {
+		t.Error("la carte ne donne pas de prix")
+	}
+	// Une offre vide n'est pas une occasion.
+	if v.monde.Fournisseur("r-fournil").Batiment.Sortie.Quantite = 0; pain().Gros != nil {
+		t.Errorf("plus rien en réserve : %+v", pain())
+	}
+}
+
+func TestUneOffreDitCeQueLeJoueurGagneraitALaRevendre(t *testing.T) {
+	v := quartierEnGros(t)
+	offre := func() *VueRevente { return v.voir("v").Villes[0].Gros[0].Revente }
+	pain, _ := v.catalogue.Produit("pain")
+	r := offre()
+	if r.Produit != "pain" || r.Habituel != pain.PrixReference || r.Marge != pain.PrixReference-650 || r.Demande != int(pain.Besoin*4+0.5) {
+		t.Errorf("%+v", r)
+	}
+	if len(r.Boutiques) != 1 || r.Boutiques[0].Id != "marche" || r.Boutiques[0].Refus != domaine.ErrDeja.Error() {
+		t.Errorf("elle en vend déjà : %+v", r.Boutiques)
+	}
+	regler(v, "marche", func(b *domaine.Batiment) { b.Rayons[0].Produit = "brioche" })
+	if r := offre(); r.Boutiques[0].Refus != "" {
+		t.Errorf("elle a trois places : %+v", r.Boutiques)
+	}
+	regler(v, "marche", func(b *domaine.Batiment) {
+		for len(b.Rayons) < domaine.RayonsMax {
+			b.Rayons = append(b.Rayons, b.Rayons[0])
+		}
+	})
+	if r := offre(); r.Boutiques[0].Refus != domaine.ErrRayonsMax.Error() {
+		t.Errorf("elle est pleine : %+v", r.Boutiques)
+	}
+	if err := v.OuvrirRayonEnGros("r-fournil", "marche", 10); !errors.Is(err, domaine.ErrRayonsMax) {
+		t.Errorf("l'ordre dit autre chose : %v", err)
+	}
+	v.monde.Maisons[0].Batiments = slices.DeleteFunc(v.monde.Maisons[0].Batiments, func(b domaine.Batiment) bool { return b.Id == "marche" })
+	if r := offre(); r == nil || r.Boutiques == nil || len(r.Boutiques) != 0 {
+		t.Errorf("sans boutique : %+v", r)
+	}
+	// Ce que les clients n'achètent pas, et ce que le joueur vend lui-même, ne se revendent pas.
+	offrir(v, "r-ferme", 30)
+	offrir(v, "fournil", 600)
+	for _, o := range v.voir("v").Villes[0].Gros {
+		if (o.Revente != nil) != (o.Batiment == "r-fournil") {
+			t.Errorf("%s : %+v", o.Nom, o.Revente)
+		}
+	}
+}
+
+func TestLaMoinsChereDesOffresVientDAbord(t *testing.T) {
+	v := quartierEnGros(t)
+	v.monde.Maisons[2].Batiments = append(v.monde.Maisons[2].Batiments, *v.monde.Fournisseur("r-fournil").Batiment)
+	autre := &v.monde.Maisons[2].Batiments[len(v.monde.Maisons[2].Batiments)-1]
+	autre.Id, autre.Gros.Prix = "r-fournil-2", 600
+	v.monde.Carte.Noeuds = append(slices.Clone(v.monde.Carte.Noeuds), domaine.Noeud{Id: "r-fournil-2", Genre: domaine.Atelier, Ville: "v"})
+	if gros := v.monde.OffresEnGros("v"); len(gros) != 2 {
+		t.Fatalf("%+v", gros)
+	}
+	if gros := v.voirOffresEnGros("v"); gros[0].Prix != 600 || gros[1].Prix != 650 || *prixDeGros(gros, "Pain") != 600 {
+		t.Errorf("%+v", gros)
+	}
+}
+
+func TestLePrixConseilleResteAcceptable(t *testing.T) {
+	v := quartierEnGros(t)
+	v.catalogue.Gros.Prix = 160 // plus que le plafond des acheteurs
+	conseil := func(cout domaine.Centimes) domaine.Centimes {
+		regler(v, "fournil", func(b *domaine.Batiment) { b.Sortie.Cout = cout })
+		return detailsDe(t, v, "fournil").EnGros.Conseille
+	}
+	if prix := conseil(500); prix != 750 {
+		t.Errorf("au coût du catalogue : %v", prix)
+	}
+	if prix := conseil(900); prix != 900 {
+		t.Errorf("il ne conseille pas de vendre à perte : %v", prix)
 	}
 }

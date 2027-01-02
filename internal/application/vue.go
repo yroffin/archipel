@@ -171,6 +171,8 @@ type VueBesoin struct {
 	Parts []VuePart         `json:"parts"`
 	Prix  *domaine.Centimes `json:"prix"`  // le vôtre, nul si vous n'en vendez pas ici
 	Rival *domaine.Centimes `json:"rival"` // celui du concurrent le moins cher, nul s'il n'y en a pas
+	// Gros est le prix du concurrent le moins cher qui en vend en gros ici, nul si personne n'en a, ou si vous en vendez déjà.
+	Gros *domaine.Centimes `json:"gros"`
 }
 
 // VueVille est un centre-ville.
@@ -851,6 +853,11 @@ func (v *MondeVivant) voirVilles(pl plateau) []VueVille {
 			}
 		} else {
 			vue.Notorietes, vue.Publicite = v.voirNotorietes(ville)
+			for i := range vue.Besoins {
+				if b := &vue.Besoins[i]; b.Prix == nil {
+					b.Gros = prixDeGros(gros, b.Produit)
+				}
+			}
 		}
 		if v.monde.PlacesLibres(v.catalogue) && pl.ville != "" {
 			vue.Prises, vue.Limite = v.monde.Occupation(v.catalogue, ville.Id)

@@ -283,8 +283,11 @@ details[open] > summary { margin-bottom: 6px; }
 .trois dt { font-size: 12px; color: var(--c-discret); white-space: nowrap; }
 .volet .trois dd { text-align: left; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .trois small { font-size: 13px; font-weight: 500; }
-.onglets { display: flex; gap: 18px; border-bottom: 1px solid var(--c-bord); }
-.onglets button { padding: 0; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--c-discret); }
+.onglets { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid var(--c-bord); }
+.onglets button { padding: 0; white-space: nowrap; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--c-discret); }
+/* Cinq onglets tiennent sur une ligne en se serrant. */
+.onglets:has(:nth-child(5)) { gap: 0 6px; justify-content: space-between; }
+.onglets:has(:nth-child(5)) button { font-size: 13px; }
 .onglets button[aria-selected='true'] { color: var(--c-texte); border-bottom-color: var(--c-accent); }
 .onglet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .onglet > section:first-child { padding-top: 0; border-top: 0; }
@@ -322,6 +325,7 @@ details[open] > summary { margin-bottom: 6px; }
 .tableau > tbody > tr > td:nth-child(2) { width: 34%; }
 .tableau > tbody > tr:not(.detail) > td:first-child .lien { display: block; min-height: 0; }
 .tableau > tbody > tr:not(.detail) > td:first-child .lien::after { content: ''; position: absolute; inset: 0; } /* toute la ligne se clique */
+.tableau .revendre { position: relative; z-index: 1; font-size: 13px; text-align: right; } /* au-dessus de la ligne, qui se clique aussi */
 .tableau small .change { font-weight: 700; color: var(--c-evenement); }
 .tableau tr > :first-child small { white-space: nowrap; }
 .tableau small { display: block; font-size: 12px; color: var(--c-discret); }

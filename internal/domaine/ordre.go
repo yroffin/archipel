@@ -239,13 +239,8 @@ func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error)
 // AjouterRayon met un produit de plus en vente dans une boutique du joueur, au prix habituel.
 func AjouterRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, _ *Maison, b *Batiment) error {
-		switch {
-		case b.Genre != Boutique || !c.PeutFaire(Boutique, produit):
-			return ErrUsage
-		case b.Recoit(produit):
-			return ErrDeja
-		case len(b.Rayons) >= RayonsMax:
-			return ErrRayonsMax
+		if err := b.refuserRayon(c, produit); err != nil {
+			return err
 		}
 		p, _ := c.Produit(produit)
 		b.Rayons = append(b.Rayons, nouveauRayon(p))
@@ -255,6 +250,19 @@ func AjouterRayon(c Catalogue, avant Monde, id, produit string) (Monde, error) {
 		m.noter("%s : un rayon de plus, %s.", m.situer(id), minuscule(p.Nom))
 		return nil
 	})
+}
+
+// refuserRayon dit pourquoi un bâtiment ne peut pas ouvrir ce rayon, ou rien.
+func (b Batiment) refuserRayon(c Catalogue, produit string) error {
+	switch {
+	case b.Genre != Boutique || !c.PeutFaire(Boutique, produit):
+		return ErrUsage
+	case b.Recoit(produit):
+		return ErrDeja
+	case len(b.Rayons) >= RayonsMax:
+		return ErrRayonsMax
+	}
+	return nil
 }
 
 // RetirerRayon enlève un produit d'une boutique du joueur. Son stock est perdu.

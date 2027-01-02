@@ -18,7 +18,7 @@ const boutique: VueBatiment = {
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, absorbee: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, prises: 0, limite: 0, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null }
 const rien = () => {}
-const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} acheteurs={[boutique]} onNegoce={rien} onGros={rien} onFournir={rien} onReconduire={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
+const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '', routes: readonly VueRoute[] | null = null, offre?: VueOffreEnGros) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} jour={1} routes={routes} onRoute={rien} offre={offre} offres={offre ? [offre] : []} acheteurs={[boutique]} onRevendre={rien} onPoser={null} onNegoce={rien} onGros={rien} onFournir={rien} onReconduire={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
 
 it('explique ce qui coince et bloque les travaux trop chers', () => {
   const html = page(maison, boutique)
@@ -64,14 +64,25 @@ it('montre un rayon par ligne, chacun avec son prix', () => {
   expect(rival).not.toContain('Stock')
 })
 const regie = { id: 'r', nom: 'Régie', joueur: false, teinte: 'rival' as const }
-const besoin = (produit: string, famille: Famille, quantite: number): VueBesoin => ({ produit, famille, quantite, habituel: quantite, parts: [], prix: null, rival: null })
+const besoin = (produit: string, famille: Famille, quantite: number): VueBesoin => ({ produit, famille, quantite, habituel: quantite, parts: [], prix: null, rival: null, gros: null })
 it('montre le marché d’une ville dans un seul tableau, une ligne par produit', () => {
   const besoins = [{ ...besoin('Pain', 'alimentation', 280), parts: [{ teinte: 'joueur' as const, part: 0.3 }, { teinte: 'rival' as const, part: 0.4 }], prix: 160, rival: 192 }, { ...besoin('Vin', 'alimentation', 32), parts: [{ teinte: 'rival' as const, part: 0.3 }], rival: 550 }, besoin('Manteau', 'habillement', 8)]
-  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[maison, regie]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onFermer={rien} />)
+  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[maison, regie]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onRevendre={rien} onPoser={null} onFermer={rien} />)
   expect(html.match(/<table/g)).toHaveLength(1)
   expect(html).toMatch(/Pain<\/button><small>280 \/ jour.*joueur" style="width:30.0%".*rival" style="width:40.0%".*<td>1,60 €<\/td><td>1,92 €<\/td>/)
   expect(html).toMatch(/Vin<\/button>.*<td>–<\/td><td>5,50 €<\/td>/)
   expect(html).toMatch(/<strong>Manteau<\/strong><small>8 \/ jour.*Personne : à prendre.*<td>–<\/td><td>–<\/td>/)
+})
+it('dit sur la ligne d’un produit que l’on peut le revendre, et à partir de quel prix', () => {
+  const vendu = { ...besoin('Vin', 'alimentation', 32), parts: [{ teinte: 'rival' as const, part: 0.3 }], rival: 550, gros: 442 }
+  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins: [vendu, { ...besoin('Pain', 'alimentation', 280), prix: 160 }, besoin('Manteau', 'habillement', 8)] }} evenements={[]} maisons={[maison, regie]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onRevendre={rien} onPoser={null} onFermer={rien} />)
+  expect(html).toMatch(/Vin<\/button>.*en gros dès 4,42 €<\/small><\/td><td><button[^>]*aria-expanded="false"[^>]*>Revendre ici<\/button><\/td><td>5,50 €.*Pain.*Manteau/)
+  expect(html.match(/Revendre ici/g)).toHaveLength(1)
+})
+it('donne son onglet à la vente en gros d’un atelier ou d’une ferme', () => {
+  const details = { ...boutique.details!, enGros: { prix: 0, cout: 100, conseille: 130, prixMaximal: 300, excedent: 40, avis: 7, fin: 0, vendu: 0, recette: 0, clients: [] } }
+  for (const genre of ['atelier', 'ferme'] as const) expect(page(maison, { ...boutique, genre, rayons: [], details })).toMatch(/role="tab"[^>]*>Vente en gros<.*role="tabpanel"[^>]*><section><p>Tout est réservé/)
+  expect(page(maison, boutique)).not.toContain('Vente en gros')
 })
 it('détaille un produit boutique par boutique, avec ceux qui n’achètent rien', () => {
   const offre: VueOffre = { boutique: 'b', nom: 'Boutique du Port', maison: 'Votre maison', teinte: 'joueur', produit: 'Pain', distance: 2, prix: 160, part: 0.6 }
@@ -152,7 +163,7 @@ it('dit ce que contient un gisement à vendre', () => {
 it('ne montre dans une ville que les produits de la famille choisie', () => {
   const vendu = { parts: [{ teinte: 'rival' as const, part: 0.6 }], rival: 160 }
   const besoins = [{ ...besoin('Pain', 'alimentation', 280), ...vendu }, besoin('Soupe', 'alimentation', 80), besoin('Meuble', 'maison', 8), { ...besoin('Carafe', 'maison', 16), ...vendu }]
-  const voir = (famille: Famille | null) => renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[]} famille={famille} onFamille={rien} onChoisir={rien} onPublicite={rien} onFermer={rien} />)
+  const voir = (famille: Famille | null) => renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[]} famille={famille} onFamille={rien} onChoisir={rien} onPublicite={rien} onRevendre={rien} onPoser={null} onFermer={rien} />)
   expect(voir('maison')).toMatch(/aria-pressed="true">Maison<.*Meuble.*Personne : à prendre.*Carafe/)
   expect(voir('maison')).not.toMatch(/pain|soupe/i)
   expect(voir('alimentation')).not.toMatch(/carafe|meuble/i)
@@ -239,7 +250,7 @@ const canicule: VueAlea = { sorte: 'canicule', ville: 'v', nomVille: 'Lanterne',
 it('dit dans la fiche d’une ville ce qui change, pour quels produits et jusqu’à quand', () => {
   const foire: VueAlea = { ...canicule, sorte: 'foire', famille: 'alimentation', genre: null, effet: 100 }
   const besoins = [{ ...besoin('Pain', 'alimentation', 4550), habituel: 2275 }, besoin('Livre', 'loisirs', 130)]
-  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[foire, { ...foire, ville: 'ailleurs', debut: 11 }]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onFermer={rien} />).replace(/[\u00a0\u202f]/g, ' ')
+  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[foire, { ...foire, ville: 'ailleurs', debut: 11 }]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onRevendre={rien} onPoser={null} onFermer={rien} />).replace(/[\u00a0\u202f]/g, ' ')
   expect(html.match(/Foire/g)).toHaveLength(1)
   expect(html).toMatch(/la demande double, jusqu’au jour 24 \(encore 3 jours\)\./)
   expect(html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|')).toMatch(/Pain\|D’habitude \|2 275\| → \| par jour, aujourd’hui \|4 550\|.*Livre\|130 \/ jour\|/)
@@ -310,7 +321,7 @@ it('annonce ce que coûtera un contrat à solder, et mène du puits à l’ateli
 it('dit ce que la terre ajoute à une ferme et à sa ville, seulement quand elle est bonne', () => {
   expect(page(maison, { ...boutique, genre: 'ferme', rayons: [], details: { ...boutique.details!, bonus: 30 } })).toContain('récolte 30 % de plus')
   expect(page(maison, boutique)).not.toContain('Bonne terre')
-  const marche = (v: VueVille) => renderToStaticMarkup(<FicheVille ville={v} evenements={[]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onFermer={rien} />)
+  const marche = (v: VueVille) => renderToStaticMarkup(<FicheVille ville={v} evenements={[]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onRevendre={rien} onPoser={null} onFermer={rien} />)
   expect(marche({ ...lanterne, recoltes: [{ produit: 'Raisin', bonus: 30 }, { produit: 'Betterave', bonus: 20 }] })).toContain('raisin +30 %, betterave +20 %')
   expect(marche(lanterne)).not.toContain('Bonne terre')
   expect(ficheTerrain({ ...phare, usages: [{ ...usage, genre: 'ferme', bonus: 30, capacite: 1300 }] })).toMatch(/1\s300<small> \(bonne terre, \+30 %\)/)
@@ -326,7 +337,7 @@ it('ne vend ni ne transforme un bâtiment qui livre encore un client en gros', (
   expect(page(maison, { ...atelier, details: { ...details, enGros: { ...details.enGros, clients: [] } } })).toMatch(/Passer au produit.*Vendre pour/)
 })
 it('montre ce qu’un rival vend en gros, sans rien dire du reste', () => {
-  const offre = { batiment: 'f', nom: 'Fournil', maison: 'Régie', teinte: 'rival' as const, produit: 'Pain', prix: 130, qualite: 0.7, quantite: 900 }
+  const offre = { batiment: 'f', nom: 'Fournil', maison: 'Régie', teinte: 'rival' as const, produit: 'Pain', prix: 130, qualite: 0.7, quantite: 900, revente: null }
   const html = page({ ...maison, joueur: false }, { ...boutique, id: 'f', genre: 'atelier', rayons: [], details: null }, [], [], '', null, offre)
   expect(html).toMatch(/restent secrets.*Il vend en gros.*1,30 €.*En acheter pour Boutique/)
 })
@@ -351,6 +362,6 @@ it('nomme la matière qui manque au début de la chaîne, et mène à l’atelie
 })
 it('montre une demande de moins d’une unité par jour', () => {
   const besoins = [{ ...besoin('Voiture électrique', 'equipement', 0.24), habituel: 0.24 }, { ...besoin('Téléphone', 'equipement', 6.5), habituel: 4 }]
-  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onFermer={rien} />)
+  const html = renderToStaticMarkup(<FicheVille ville={{ ...lanterne, besoins }} evenements={[]} maisons={[]} famille={null} onFamille={rien} onChoisir={rien} onPublicite={rien} onRevendre={rien} onPoser={null} onFermer={rien} />)
   expect(html).toMatch(/Voiture électrique<\/strong><small>0,24 \/ jour.*Téléphone.*4<span.*6,5</)
 })

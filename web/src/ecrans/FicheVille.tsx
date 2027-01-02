@@ -7,23 +7,24 @@ import { OffresDeGros } from './Gros'
 import { Parts } from './Parts'
 import { Publicite } from './Publicite'
 import { BonneTerre } from './Recoltes'
+import { aRevendre, type Gestes, Revendre } from './Revendre'
 import { Volet } from './Volet'
 
-interface Props {
+interface Props extends Gestes {
   ville: VueVille
   evenements: readonly VueAlea[]
   maisons: readonly Pick<VueMaison, 'id' | 'nom' | 'teinte' | 'joueur'>[]
   famille: Famille | null
   onFamille: (famille: Famille | null) => void
-  onChoisir: (batiment: string) => void
   /** Fixe ce que l'on dépense ici chaque jour pour se faire connaître, en centimes. */
   onPublicite: (budget: number) => void
   onFermer: () => void
 }
 
 /** Le marché d'une ville : une ligne par produit. Un clic sur une ligne montre ses boutiques. */
-export function FicheVille({ ville, evenements, maisons, famille, onFamille, onChoisir, onPublicite, onFermer }: Props) {
+export function FicheVille({ ville, evenements, maisons, famille, onFamille, onPublicite, onFermer, onRevendre, ...gestes }: Props) {
   const [ouvert, setOuvert] = useState('')
+  const [revendu, setRevendu] = useState('') // le produit dont on ouvre un rayon
   const besoins = ville.besoins.filter((b) => !famille || b.famille === famille)
   const part = ville.parts.find((p) => p.teinte === 'joueur')?.part ?? 0
   return (
@@ -37,8 +38,9 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
         <tbody>
           {besoins.map((b) => (
             <Fragment key={b.produit}>
-              <Ligne besoin={b} ouverte={ouvert === b.produit} onOuvrir={() => setOuvert(ouvert === b.produit ? '' : b.produit)} />
-              {ouvert === b.produit && <tr className="detail"><td colSpan={4}><Boutiques offres={ville.offres.filter((o) => o.produit === b.produit)} onChoisir={onChoisir} /></td></tr>}
+              <Ligne besoin={b} ouverte={ouvert === b.produit} onOuvrir={() => setOuvert(ouvert === b.produit ? '' : b.produit)} revendue={revendu === b.produit} onRevendre={() => setRevendu(revendu === b.produit ? '' : b.produit)} />
+              {b.gros !== null && revendu === b.produit && <tr className="detail"><td colSpan={4}><Revendre offres={ville.gros.filter(aRevendre).filter((o) => o.produit === b.produit && o.quantite > 0)} onRevendre={(...ordre) => { setRevendu(''); onRevendre(...ordre) }} {...gestes} /></td></tr>}
+              {ouvert === b.produit && <tr className="detail"><td colSpan={4}><Boutiques offres={ville.offres.filter((o) => o.produit === b.produit)} onChoisir={gestes.onChoisir} /></td></tr>}
             </Fragment>
           ))}
         </tbody>
@@ -49,18 +51,20 @@ export function FicheVille({ ville, evenements, maisons, famille, onFamille, onC
         <span><span className="puce personne" />N’achètent rien</span>
       </p>
       <Publicite ville={ville} onPublicite={onPublicite} />
-      <OffresDeGros offres={ville.gros} onChoisir={onChoisir} />
+      <OffresDeGros offres={ville.gros} onRevendre={onRevendre} {...gestes} />
     </Volet>
   )
 }
 
-function Ligne({ besoin: { produit, quantite, habituel, parts, prix, rival }, ouverte, onOuvrir }: { besoin: VueBesoin; ouverte: boolean; onOuvrir: () => void }) {
+interface LigneProps { besoin: VueBesoin; ouverte: boolean; onOuvrir: () => void; revendue: boolean; onRevendre: () => void }
+
+function Ligne({ besoin: { produit, quantite, habituel, parts, prix, rival, gros }, ouverte, onOuvrir, revendue, onRevendre }: LigneProps) {
   const vendu = parts.length > 0
   return (
     <tr>
       <td>{vendu ? <button type="button" className="lien" aria-expanded={ouverte} onClick={onOuvrir}>{produit}</button> : <strong>{produit}</strong>}<small>{quantite === habituel ? `${besoin(quantite)} / jour` : <><span className="cache">D’habitude </span>{besoin(habituel)}<span aria-hidden="true"> → </span><span className="cache"> par jour, aujourd’hui </span><span className="change">{besoin(quantite)}</span></>}</small></td>
-      <td>{vendu ? <Parts parts={parts} /> : <span className="libre-ici">Personne : à prendre</span>}</td>
-      <td>{prix === null ? '–' : euros(prix)}</td>
+      <td>{vendu ? <Parts parts={parts} /> : <span className="libre-ici">Personne : à prendre</span>}{gros !== null && <small>en gros dès {euros(gros)}</small>}</td>
+      <td>{prix !== null ? euros(prix) : gros === null ? '–' : <button type="button" className="lien revendre" aria-expanded={revendue} onClick={onRevendre}>Revendre ici</button>}</td>
       <td>{rival === null ? '–' : euros(rival)}</td>
     </tr>
   )
