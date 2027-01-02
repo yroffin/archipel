@@ -18,7 +18,7 @@ export function Cartes({ onChoisir, onFermer }: { onChoisir: (id: string) => voi
           <li key={c.id}>
             <div>
               <strong>{c.nom}</strong>
-              {c.erreur ? <pre className="alerte">{c.erreur}</pre> : <p className="discret">{c.description}</p>}
+              {c.erreur ? <pre className="alerte">{c.erreur}</pre> : <><p className="discret">{c.description}</p>{c.objectif && <p>Objectif : {c.objectif}.</p>}</>}
             </div>
             {!c.erreur && <button type="button" className="principal" aria-label={`Jouer sur ${c.nom}`} onClick={() => onChoisir(c.id)}>Jouer</button>}
           </li>

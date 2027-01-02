@@ -41,6 +41,8 @@ export const ordres = {
   emprunt: (demande: DemandeEmprunt) => envoyer('emprunt', demande),
   remboursement: (demande: DemandeRemboursement) => envoyer('remboursement', demande),
   route: (demande: DemandeRoute) => envoyer('route', demande),
+  /** Ferme le bilan de l'objectif, et continue la partie. */
+  suite: () => envoyer('suite', {}),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
 }
 

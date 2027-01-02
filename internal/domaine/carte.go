@@ -33,6 +33,8 @@ type Carte struct {
 	Relief *Relief
 	// KmParUnite est l'échelle des places des villes. Nulle, c'est celle de la France. Elle ne sert qu'aux routes.
 	KmParUnite float64
+	// Objectif est nul pour une partie libre.
+	Objectif *Objectif
 }
 
 // Relief est un décor posé sur les terres : deux images qui couvrent le même rectangle du plateau.
@@ -185,6 +187,9 @@ func (k Carte) Verifier(c Catalogue) error {
 	}
 	if k.Relief != nil {
 		k.verifierRelief(faute)
+	}
+	if k.Objectif != nil {
+		k.verifierObjectif(c, faute)
 	}
 	villes, niveaux := 0, k.DeuxNiveaux()
 	for i, n := range k.Noeuds {

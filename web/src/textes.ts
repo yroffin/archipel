@@ -1,4 +1,4 @@
-import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueRoute } from './api/contrat'
+import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueObjectif, VueRoute } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -136,6 +136,13 @@ export function recevoir({ offre, parJour, recu, paye, bloque }: VueFournisseur)
 /** Ce que perd un bâtiment qui se vend ou change de produit. */
 export function solder({ du, enRoute }: { du: number; enRoute: number }): string {
   return `${du > 0 ? ` Ses contrats se paient jusqu’au bout, tout de suite : ${euros(du)}.` : ''}${enRoute > 0 ? ` Ce qui est en route, ${pluriel(enRoute, 'unité')}, est perdu.` : ''}`
+}
+
+/** Où en est un objectif : « 394 000 € sur 1 000 000 € », « 3 sur 5 villes ». */
+export function avancer({ but, fait, voulu }: Pick<VueObjectif, 'but' | 'fait' | 'voulu'>): string {
+  if (but === 'caisse') return `${euros(fait)} sur ${euros(voulu)}`
+  if (but === 'dernier_debout') return `${nombre(fait)} sur ${nombre(voulu)} ${voulu > 1 ? 'rivaux ruinés' : 'rival ruiné'}`
+  return `${nombre(fait)} sur ${pluriel(voulu, but === 'commandes' ? 'commande' : 'ville')}`
 }
 
 /** Un nombre de jours. */

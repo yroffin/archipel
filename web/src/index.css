@@ -49,6 +49,10 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .perte, .menace dd { color: var(--c-perte); }
 .tendance { width: 84px; height: 24px; margin-left: -8px; overflow: visible; }
 .tendance polyline { fill: none; stroke: var(--c-choisi); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.but { display: grid; grid-template-columns: 1fr; }
+.bandeau .but .jauge { height: 3px; margin-top: 1px; background: var(--c-cadre-leve); }
+.but .jauge i { background: var(--c-choisi); }
+.phrase::first-letter { text-transform: uppercase; }
 .vitesses { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--c-cadre-leve); }
 .bandeau .vitesses button { min-height: 32px; min-width: 38px; padding: 0 8px; display: grid; place-items: center; }
 .bandeau .vitesses button[aria-pressed='true'] { background: var(--c-choisi); color: var(--c-cadre); }
@@ -164,6 +168,15 @@ input[type='number'] { width: 110px; min-height: 36px; padding: 0 10px; font: in
 
 .message { left: calc(50% + var(--colonne) / 2); bottom: 24px; transform: translateX(-50%); text-align: center; max-width: min(420px, calc(100% - 24px)); }
 .fin { top: 50%; bottom: auto; transform: translate(-50%, -50%); display: grid; gap: 12px; }
+
+/* Le bilan de l'objectif */
+.bilan { width: min(420px, calc(100% - 24px)); z-index: 1; text-align: left; }
+.bilan h2 { font-size: 22px; }
+.bilan .jauge { height: 8px; margin: 0; }
+.bilan dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.bilan dl > div { display: contents; }
+.bilan dd { text-align: right; font-weight: 600; }
+.bilan dd.perdu { color: var(--c-alerte); }
 
 /* Ce qui cloche : une forme en plus de la couleur */
 .forme { display: inline-block; flex: none; width: 10px; height: 10px; margin-right: 7px; background: var(--c-plein); }
@@ -309,6 +322,12 @@ details[open] > summary { margin-bottom: 6px; }
 .nouvelles { list-style: none; display: grid; gap: 7px; }
 
 @media (max-width: 1100px) and (min-width: 761px) { .tendance { display: none; } .bandeau, .bandeau dl { gap: 14px; } }
+
+/* La barre est trop courte pour les chiffres de l'objectif : la jauge et les jours suffisent, la page « Partie » a le reste. */
+@media (max-width: 900px) {
+  .but span, .but dd:not(.jauge), .bandeau dl:has(.menace) .but { display: none; }
+  .bandeau .but .jauge { height: 8px; margin-top: 5px; }
+}
 
 /* Un téléphone : la colonne passe en bas, et un seul panneau s'ouvre à la fois. */
 @media (max-width: 760px) {

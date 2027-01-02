@@ -9,7 +9,7 @@
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
 4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Le rival décide, puis une maison à plus de 2 000 euros de découvert
-   fait faillite.
+   fait faillite. L'objectif de la map, s'il y en a un, est jugé en dernier.
 
 Un jour dure 2 secondes à la vitesse ×1.
 
@@ -245,6 +245,26 @@ Chaque produit a ses clients. L'attrait d'une offre dépend de ce qu'ils regarde
 l'exponentielle de son attrait, divisée par la somme de toutes celles du même produit, plus 1 pour ceux qui n'achètent pas.
 La part de marché d'un rayon se compte sur les villes où mène sa boutique.
 La réputation est celle de la maison. Elle rejoint lentement la qualité vendue et baisse quand des clients repartent sans rien.
+
+## L'objectif
+Une map peut donner un objectif et une échéance. Sans lui, la partie est libre, et ne finit que par une faillite. Il y en a quatre sortes :
+
+| But | Ce qu'il faut |
+| --- | --- |
+| `caisse` | un montant en caisse, moins ce qui reste dû à la banque |
+| `part_de_marche` | une part des clients d'un produit, dans plusieurs villes le même jour. Ceux qui repartent sans rien ne comptent pas |
+| `commandes` | un nombre de commandes livrées à temps, depuis le début de la partie |
+| `dernier_debout` | tous les concurrents en faillite |
+
+- **Il est jugé chaque soir**, à partir du deuxième jour. « Avant le jour 365 » veut dire au plus tard le soir du 364.
+- **Atteint, la partie est gagnée** ce jour-là, une seule fois. **À l'échéance, elle est perdue.** Dans les deux cas, le temps s'arrête sur un bilan : où en
+  était l'objectif, la caisse, la dette et le résultat des 30 derniers jours.
+- **Continuer** ferme ce bilan pour de bon, et rend la vitesse d'avant. La suite est une partie libre : perdre son argent ne reprend pas une victoire.
+- **Une faillite passe avant** : elle finit la partie, et l'objectif n'est plus jugé.
+
+La barre montre l'avancement et les jours qui restent. Le choix d'une map donne son objectif, et la page « Partie » le garde, même fini. La France demande un
+million d'euros en caisse avant le jour 365. Les deux autres maps sont libres. Une partie garde la map de son début : commencée sans objectif, elle reste
+libre.
 
 ## La carte et les villes
 Sur une map à deux niveaux, la carte ne montre que les villes : un clic y entre, Échap ou le nom de la map, dans la barre, en sort. Le temps continue

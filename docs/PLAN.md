@@ -45,18 +45,19 @@ Ce qui tranche en cas de doute :
 | 0011 | Lancer la grande industrie : pétrole, fer, lithium, 41 produits | moyenne | 0005, 0009, 0010 | fait |
 | 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | fait |
 | **4. Affronter et gagner** | | | | |
-| 0008 | Gagner une partie : un objectif et une échéance | petite | 0018 | à faire |
+| 0008 | Gagner une partie : un objectif et une échéance | petite | 0018 | fait |
+| 0022 | Investir chez ses rivaux : cours, graphiques, dividendes | moyenne | 0014 | à faire |
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | à faire |
-| 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0014 | à faire |
+| 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | à faire |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
 Le parti pris : la variété d'abord, puis ce qui rend une partie intéressante tout de suite. Commandes et événements donnent quelque chose à
 décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt permet de voir plus grand dès le début ; le transport donne un
-sens à la carte. La dernière vague donne un but, puis des adversaires. La bourse la termine : tant que les rivaux dorment sur des millions, ils y
-rachèteraient le joueur sans effort.
+sens à la carte. La dernière vague donne un but, ouvre la bourse pour investir, puis donne des adversaires. Les rachats la terminent : tant que les
+rivaux dorment sur des millions, ils rachèteraient le joueur sans effort.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -83,7 +84,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Données | Fichier | État |
 | --- | --- | --- |
 | Produits, recettes, prix habituels, besoins | `config/produits.yaml` | fait |
-| Maps : maisons, nœuds, liens, gisements, puis objectifs | `cartes/*.yaml` | fait, à compléter en 0008 |
+| Maps : maisons, nœuds, liens, gisements, objectif | `cartes/*.yaml` | fait |
 | Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | fait |
 | Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | fait |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
@@ -124,13 +125,13 @@ avec des erreurs claires.
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix, agrandissent, vendent leur excédent en gros | en retard, 0007 |
-| But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | aucun, on s'arrête à la faillite | en retard, 0008 |
+| But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), un seul objectif à la fois |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) ; les rivaux achètent peu avant 0007 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
-| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0015 |
+| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0022 puis 0015 ; détail ci-dessous |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | une offre tous les 6 jours, 12 jours pour livrer, 20 % de prime ou de pénalité | acquis (0018) |
 | Événements | émeutes, maladies, découvertes | événements économiques | foire, mode, canicule, panne | acquis (0019) |
@@ -142,8 +143,27 @@ Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
 - **Ce qui reste est la rivalité.** Les rivaux vendent et s'enrichissent, mais ne prennent jamais rien au joueur : ni ses clients par la publicité
-  (0013), ni sa maison (0015), ni ses terrains (0007). Et aucune partie ne se gagne (0008).
+  (0013), ni sa maison (0015), ni ses terrains (0007).
 - **Recherche, villes qui grandissent et éditeur de map** sont les seuls autres sujets où les deux jeux ont de l'avance. Ils restent sans étape.
+
+### La bourse, avec un troisième jeu
+Offworld Trading Company (2016) est ajouté ici seulement : la bourse y est la façon de gagner, et son auteur a raconté ce qui n'a pas marché.
+
+| Sujet | Capitalism Plus (1996) | Offworld Trading Company (2016) | Pignon sur rue, prévu en 0022 et 0015 |
+| --- | --- | --- | --- |
+| Le cours | fixé par le marché ; bénéfice et valeur comptable par action affichés | caisse, stocks et bâtiments, moins la dette ; on peut en voir le détail | comptes publiés et trois ans de résultat, détail affiché |
+| Courbes | le cours sur 30 jours, 30 mois ou 30 ans | non vérifié | cours, valeur comptable et raisons sur la même courbe, parts dans le temps |
+| Acheter | au public, 5 % par opération ; offre plus chère aux autres actionnaires | dix actions par maison ; chacune achetée fait monter le cours | au public, 5 % par jour ; chaque achat fait monter le cours |
+| Lever de l'argent | émission, plafonnée par le résultat de l'année et la date de la précédente | non vérifié | émission, un cinquième par trimestre |
+| Se défendre | racheter ses actions, qui disparaissent | acheter ses propres actions | garder la moitié, ou racheter ses actions |
+| Contrôler | plus de 50 % | plus de la moitié : la maison devient une filiale qui tourne seule | plus de 50 % : une filiale qui tourne seule |
+| Absorber | plus de 75 % | non : essayé, puis abandonné | dès 75 %, en payant le reste |
+
+- **De Capitalism Plus** : les deux seuils, l'émission, le rachat, le dividende, et le camembert des actionnaires, ici en barres pour comparer les maisons.
+- **D'Offworld Trading Company** : la filiale. Hériter de tous les bâtiments d'un coup rendait la partie ingérable ; ici, un rival en a plus de 500.
+- **Ce que nous ajoutons** : la raison de chaque mouvement sur la courbe, et la part du joueur jour après jour.
+- Regardés aussi : Capitalism Lab, la suite de Capitalism, pour ses nouvelles à côté des cours et le gain de chaque placement ; et Wall Street Raider, le plus
+  complet (vente à découvert, options), trop technique ici.
 
 ## Ce que montrent les chiffres
 Mesuré le 2027-01-02 après l'étape 0012 (f19b6d7), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours. Les deux lignes sur
@@ -203,4 +223,9 @@ nettes, les montants exacts ne le sont pas.
   les [notes de version](https://www.gogdb.org/product/1259329786/releasenotes) pour l'éditeur et les ressources infinies,
   [les commerces](https://riseofindustry.fandom.com/wiki/Shops) et un [guide](https://gridworksguides.com/guides/rise-of-industry-build-guide.html)
   pour les contrats et les gisements.
+- Bourse : la [leçon sur la bourse](https://discmaster.textfiles.com/view/21186/Excalibur_51_cd.bin/cap/tutorial/t_stock.tut) livrée avec Capitalism ;
+  Offworld Trading Company par [son auteur](https://www.designer-notes.com/otc-designer-notes-17-stock-market/) et par
+  [son éditeur](https://www.stardock.com/games/article/474117/a-look-at-debt-share-prices-and-bond-ratings) ; Capitalism Lab, pour
+  [l'écran](https://www.capitalismlab.com/?p=403) et [les filiales](https://www.capitalismlab.com/?p=10414) ;
+  [Wall Street Raider](https://store.steampowered.com/app/3525620/Wall_Street_Raider/).
 - « Non vérifié » veut dire que ces pages n'en parlent pas assez, pas que la fonction n'existe pas.

@@ -43,6 +43,8 @@ const (
 	// Ce qu'une maison a en caisse au départ, en euros : de quoi remplir ses réserves avant les premières ventes. Le joueur est plus
 	// serré, et un concurrent compte par niveau de ses chaînes.
 	parChaine, parNiveau = 2000, 4000
+	// Le but de la partie, en euros, et le jour où il est trop tard. Qui ne fait rien en a 395 000 ce jour-là, et le meilleur joueur robot 885 000.
+	butEnCaisse, echeance = 1_000_000, 365
 )
 
 // quartiers nomme les chaînes d'une ville.
@@ -635,13 +637,14 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 nom: France
 description: %d villes, %d boutiques dans chacune. Vous commencez à %s. Partout, des terrains sont à vendre, et certains attendent votre idée.
 echelle: %d
+objectif: { but: caisse, montant: %d, echeance: %d }
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: %d }
   - { id: brumeval, nom: Régie Brumeval, tresorerie: %d }
   - { id: vantour, nom: Comptoir Vantour, tresorerie: %d }
 
-noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), kmParUnite, parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
+noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), kmParUnite, butEnCaisse, echeance, parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
 	f.Write(noeuds.Bytes())
 	f.WriteString("\nliens:\n")
 	f.Write(liens.Bytes())

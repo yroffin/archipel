@@ -66,7 +66,7 @@ it('suit chaque produit de la matière à la boutique, et montre deux fois un b�
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [], jour: 1, vitesse: 1, vitesses: [0, 1], finie: false,
-  maisons: [maison], villes: [ville('angers', 'Angers', { boutiques: 2 }), ville('lyon', 'Lyon')], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], routes: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] },
+  maisons: [maison], villes: [ville('angers', 'Angers', { boutiques: 2 }), ville('lyon', 'Lyon')], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], routes: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] }, objectif: null,
 }
 const gauche = (e: Partial<Etat>) => lire(renderToStaticMarkup(<Gauche etat={{ ...etat, ...e }} choisi={null} onChoisir={rien} onEntrer={rien} />))
 it('donne un accès au clavier à tout ce que la ville contient', () => {

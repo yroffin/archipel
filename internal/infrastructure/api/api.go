@@ -121,6 +121,9 @@ type DemandeNegoce struct {
 	ParJour int    `json:"parJour"` // au plus
 }
 
+// DemandeSuite ferme le bilan de l'objectif, et continue la partie.
+type DemandeSuite struct{}
+
 // DemandePartie commence une partie sur une map.
 type DemandePartie struct {
 	Carte string `json:"carte"`
@@ -139,6 +142,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/travaux", recevoir(func(d DemandeTravaux) error { return monde.Agrandir(d.Batiment) }))
 	mux.HandleFunc("POST /api/vitesse", recevoir(func(d DemandeVitesse) error { return monde.ChangerVitesse(d.Vitesse) }))
 	mux.HandleFunc("POST /api/recommencer", recevoir(func(d DemandePartie) error { return monde.Recommencer(d.Carte) }))
+	mux.HandleFunc("POST /api/suite", recevoir(func(DemandeSuite) error { return monde.Continuer() }))
 	mux.HandleFunc("POST /api/achat", recevoir(func(d DemandeAchat) error { return monde.Acheter(d.Noeud) }))
 	mux.HandleFunc("POST /api/construction", recevoir(func(d DemandeConstruction) error { return monde.Construire(d.Noeud, d.Genre, d.Produits) }))
 	mux.HandleFunc("POST /api/lien", recevoir(func(d DemandeLien) error { return monde.Relier(d.De, d.A, d.Ouvert) }))

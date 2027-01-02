@@ -5,6 +5,7 @@
 nom: France
 description: 40 villes, 9 boutiques dans chacune. Vous commencez à Tours, Angers et Le Mans. Partout, des terrains sont à vendre, et certains attendent votre idée.
 echelle: 8
+objectif: { but: caisse, montant: 1000000, echeance: 365 }
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 12000 }

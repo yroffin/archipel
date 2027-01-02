@@ -521,6 +521,60 @@ noeuds:
 	}
 }
 
+func TestUnObjectifSeLitDansLaMap(t *testing.T) {
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	const source = `
+nom: Essai
+%s
+maisons: [{ id: moi, nom: Moi, joueur: true, tresorerie: 100 }, { id: rival, nom: Rival, tresorerie: 100 }]
+noeuds: [{ id: port, genre: ville, nom: Port, habitants: 1000 }]`
+	for ligne, attendu := range map[string]*domaine.Objectif{
+		"": nil,
+		"objectif: { but: caisse, montant: 1000000, echeance: 365 }":                           {But: domaine.ButCaisse, Montant: domaine.Euros(1_000_000), Echeance: 365},
+		"objectif: { but: part_de_marche, produit: pain, part: 30, villes: 1, echeance: 730 }": {But: domaine.ButPart, Produit: "pain", Part: 30, Villes: 1, Echeance: 730},
+		"objectif: { but: commandes, nombre: 20, echeance: 365 }":                              {But: domaine.ButCommandes, Nombre: 20, Echeance: 365},
+		"objectif: { but: dernier_debout, echeance: 900 }":                                     {But: domaine.ButDernier, Echeance: 900},
+	} {
+		k, err := LireCarte([]byte(fmt.Sprintf(source, ligne)), "essai", c)
+		if err != nil || (k.Objectif == nil) != (attendu == nil) || (attendu != nil && *k.Objectif != *attendu) {
+			t.Errorf("%s : %+v, %v", ligne, k.Objectif, err)
+		}
+	}
+	for ligne, attendu := range map[string]string{
+		"objectif: { but: part_de_marche, produit: lune, part: 30, villes: 1, echeance: 730 }": `le produit "lune" n'existe pas`,
+		"objectif: { but: part_de_marche, produit: pain, part: 30, villes: 5, echeance: 730 }": "5 villes demandées, la map n'en a que 1",
+		"objectif: { but: caisse, montnat: 5, echeance: 365 }":                                 "montnat",
+	} {
+		if _, err := LireCarte([]byte(fmt.Sprintf(source, ligne)), "essai", c); err == nil || !strings.Contains(err.Error(), attendu) {
+			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
+		}
+	}
+}
+
+// Sur la France, attendre sans rien faire ne gagne pas, même avec tout ce que prête la banque.
+func TestAttendreNeGagnePasLaFrance(t *testing.T) {
+	t.Parallel()
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := domaine.NouveauMonde(c, carteDeFrance(t, c), 1)
+	if o := m.Carte.Objectif; o == nil || *o != (domaine.Objectif{But: domaine.ButCaisse, Montant: domaine.Euros(1_000_000), Echeance: 365}) {
+		t.Fatalf("l'objectif de la France : %+v", o)
+	}
+	for m.Issue.Jour == 0 {
+		if m.Jour == 360 {
+			if m, err = domaine.Emprunter(c, m, m.Credit(c, m.Maisons[0]).Libre, 4); err != nil {
+				t.Fatal(err)
+			}
+		}
+		m = domaine.Journee(c, m)
+	}
+	if m.Issue.Jour != 365 || m.Issue.Gagnee || domaine.Centimes(m.Issue.Fait) > domaine.Euros(500_000) {
+		t.Errorf("%+v", m.Issue)
+	}
+}
+
 // La carafe coûte 6,10 € et en rapporte 6,40. Pour chaque produit du jeu, les lignes de la fiche font la somme exacte.
 func TestLesFichesDesProduitsTombentJuste(t *testing.T) {
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)

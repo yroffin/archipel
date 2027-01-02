@@ -4,6 +4,7 @@ import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
 import { Banque } from './Banque'
+import { BilanObjectif } from './BilanObjectif'
 import { Cartes } from './Cartes'
 import { Colonne } from './Colonne'
 import { Commandes } from './Commandes'
@@ -104,6 +105,7 @@ export function Jeu() {
           {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onFermer={() => ouvrir(null)} />}
         </>}
       </>}
+      {etat?.objectif?.issue?.bilan && joueur?.comptes && !etat.finie && <BilanObjectif objectif={etat.objectif} issue={etat.objectif.issue} comptes={joueur.comptes} dette={etat.banque.dette} onContinuer={() => donner(ordres.suite())} onNouvelle={() => setCartes(true)} />}
       {etat?.finie && (
         <div className="panneau message fin" role="alertdialog" aria-label="Fin de la partie">
           <h2>Votre maison a fait faillite</h2>

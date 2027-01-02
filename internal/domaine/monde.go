@@ -82,6 +82,9 @@ type Monde struct {
 	// Commandes réunit les offres des villes et celles qui ont été prises, et SortCommandes est leur hasard à elles (décision 0020).
 	Commandes     []Commande
 	SortCommandes uint64
+	// Honorees compte les commandes que le joueur a livrées à temps, et Issue dit comment l'objectif de la map a fini (décision 0027).
+	Honorees int
+	Issue    Issue
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.

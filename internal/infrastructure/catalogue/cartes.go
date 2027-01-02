@@ -83,7 +83,16 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 		Nom         string   `yaml:"nom"`
 		Description string   `yaml:"description"`
 		Echelle     *float64 `yaml:"echelle"`
-		Maisons     []struct {
+		Objectif    *struct {
+			But      string  `yaml:"but"`
+			Echeance int     `yaml:"echeance"`
+			Montant  float64 `yaml:"montant"`
+			Produit  string  `yaml:"produit"`
+			Part     int     `yaml:"part"`
+			Villes   int     `yaml:"villes"`
+			Nombre   int     `yaml:"nombre"`
+		} `yaml:"objectif"`
+		Maisons []struct {
 			Id         string  `yaml:"id"`
 			Nom        string  `yaml:"nom"`
 			Joueur     bool    `yaml:"joueur"`
@@ -124,6 +133,9 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 	k := domaine.Carte{Id: id, Nom: f.Nom, Description: f.Description}
 	for _, a := range f.Maisons {
 		k.Maisons = append(k.Maisons, domaine.MaisonDeCarte{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: centimes(a.Tresorerie)})
+	}
+	if o := f.Objectif; o != nil {
+		k.Objectif = &domaine.Objectif{But: domaine.But(o.But), Echeance: o.Echeance, Montant: centimes(o.Montant), Produit: o.Produit, Part: o.Part, Villes: o.Villes, Nombre: o.Nombre}
 	}
 	var fautes []error
 	if f.Echelle != nil {

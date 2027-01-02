@@ -7,7 +7,7 @@ import { DEPART, type Navigation } from './navigation'
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [],
-  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], routes: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] },
+  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], routes: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] }, objectif: null,
 }
 const neant = { id: '', nom: '', famille: null, vendus: 0, ventes: 0, cout: 0, frais: 0, resultat: 0, villes: [] }
 const bilan: VueBilan = { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, transport: 0, resultat: 0 }, investi: 0, interets: 0, emprunte: 0, premierJour: 0, caisses: [], resultats: [] }
@@ -40,4 +40,14 @@ it('montre la caisse et les pertes en euros', () => {
 it('dit ce qui reste avant la faillite quand la caisse est négative', () => {
   expect(page({ tresorerie: -50000, ventes: 0, depenses: 0, reputation: 0.5 }, 150000)).toMatch(/Avant la faillite.*il reste 1\s500 €/)
   expect(page({ tresorerie: 50000, ventes: 0, depenses: 0, reputation: 0.5 })).not.toContain('faillite')
+})
+it('montre l’objectif et les jours restants, tant qu’il se joue', () => {
+  const ici = (objectif: Etat['objectif']) => renderToStaticMarkup(<Bandeau etat={{ ...etat, objectif }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />).replace(/[\u00a0\u202f]/g, ' ')
+  const million = { but: 'caisse', texte: 'avoir', fait: 25_000_000, voulu: 100_000_000, jours: 120, issue: null } as const
+  expect(ici(million)).toMatch(/Objectif : <\/span>encore 120 jours<\/dt><dd>250 000 € sur 1 000 000 €<.*width:25%/)
+  expect(ici({ ...million, jours: 0 })).toContain('échéance demain')
+  expect(ici(null)).not.toContain('Objectif')
+  expect(ici({ ...million, issue: { jour: 9, gagnee: true, bilan: true } })).not.toContain('Objectif')
+  expect(ici({ ...million, issue: { jour: 9, gagnee: true, bilan: true } })).toContain('disabled')
+  expect(ici({ ...million, issue: { jour: 9, gagnee: true, bilan: false } })).not.toContain('disabled')
 })

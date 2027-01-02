@@ -21,6 +21,7 @@ import (
 const mapTemoin = `
 nom: Témoin
 echelle: 50
+objectif: { but: part_de_marche, produit: pain, part: 5, villes: 1, echeance: 30 }
 maisons:
   - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
   - { id: rival, nom: Les Frères Corbin, tresorerie: 40000 }
@@ -123,6 +124,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Trajets []domaine.Trajet
 				// Ce qui se vend d'une maison à l'autre.
 				Negoces []domaine.Negoce
+				// Comment l'objectif a fini.
+				Issue domaine.Issue
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -289,6 +292,12 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if forme >= 17 && (fournisseurs == 0 || offerts == 0) || forme < 17 && len(avant.Negoces) > 0 {
 				t.Errorf("format %d : %d fournisseurs en gros, %d offres ; attendu : %+v", forme, fournisseurs, offerts, avant.Negoces)
 			}
+			// Une partie d'avant les objectifs reste libre. Le bilan que le joueur a fermé ne revient pas.
+			if o := e.Objectif; (o != nil) != (forme >= 19) {
+				t.Errorf("format %d : objectif %+v", forme, o)
+			} else if o != nil && (o.Issue == nil || o.Issue.Bilan || !o.Issue.Gagnee || o.Issue.Jour != avant.Issue.Jour || o.Fait != avant.Issue.Fait || o.Voulu != 1) {
+				t.Errorf("objectif repris : %+v, %+v ; attendu : %+v", o, o.Issue, avant.Issue)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -336,6 +345,8 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Construire(c, m, "quai", domaine.Atelier, []string{"brioche"})
 		case 6:
 			m, err = domaine.AjouterRayon(c, m, "ma-boutique", "brioche")
+		case 3:
+			m, err = domaine.Continuer(m)
 		case 4:
 			m, err = domaine.Emprunter(c, m, domaine.Euros(2_000), 1)
 		case 10:

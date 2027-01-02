@@ -45,6 +45,8 @@ type Etat struct {
 	Banque VueBanque `json:"banque"`
 	// Routes sont celles du joueur entre ses villes, les mêmes sur tous les plateaux, de la plus ancienne à la plus récente.
 	Routes []VueRoute `json:"routes"`
+	// Objectif est nul dans une partie libre.
+	Objectif *VueObjectif `json:"objectif"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -147,7 +149,8 @@ type VueCarte struct {
 	Id          string `json:"id"`
 	Nom         string `json:"nom"`
 	Description string `json:"description"`
-	Erreur      string `json:"erreur"` // vide si elle est jouable
+	Objectif    string `json:"objectif"` // vide pour une partie libre
+	Erreur      string `json:"erreur"`   // vide si elle est jouable
 }
 
 // VueBesoin est ce qu'une ville veut chaque jour.
@@ -456,6 +459,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Commandes = v.voirCommandes()
 	e.Banque = v.voirBanque()
 	e.Routes = v.voirRoutes()
+	e.Objectif = v.voirObjectif()
 	return e
 }
 
@@ -1010,6 +1014,9 @@ func (v *MondeVivant) VoirCartes() []VueCarte {
 	vues := []VueCarte{}
 	for _, l := range v.cartes.Lister() {
 		vue := VueCarte{Id: l.Carte.Id, Nom: l.Carte.Nom, Description: l.Carte.Description}
+		if l.Carte.Objectif != nil {
+			vue.Objectif = l.Carte.Objectif.Dire(v.catalogue)
+		}
 		if l.Erreur != nil {
 			vue.Erreur = l.Erreur.Error()
 		}

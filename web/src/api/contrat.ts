@@ -526,6 +526,23 @@ export interface VueRoute {
   readonly fermee: boolean
 }
 
+export type But = 'caisse' | 'part_de_marche' | 'commandes' | 'dernier_debout'
+
+export interface VueIssue {
+  readonly jour: number
+  readonly gagnee: boolean
+  readonly bilan: boolean
+}
+
+export interface VueObjectif {
+  readonly but: But
+  readonly texte: string
+  readonly fait: number
+  readonly voulu: number
+  readonly jours: number
+  readonly issue: VueIssue | null
+}
+
 export interface Etat {
   readonly partie: string
   readonly carte: string
@@ -552,12 +569,14 @@ export interface Etat {
   readonly commandes: readonly VueCommande[]
   readonly banque: VueBanque
   readonly routes: readonly VueRoute[]
+  readonly objectif: VueObjectif | null
 }
 
 export interface VueCarte {
   readonly id: string
   readonly nom: string
   readonly description: string
+  readonly objectif: string
   readonly erreur: string
 }
 

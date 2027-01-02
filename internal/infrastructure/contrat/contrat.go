@@ -24,6 +24,7 @@ var valeurs = map[reflect.Type]string{
 	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
 	reflect.TypeFor[domaine.Sorte]():      mots(domaine.Sortes),
 	reflect.TypeFor[domaine.Voie]():       mots(domaine.Voies),
+	reflect.TypeFor[domaine.But]():        mots(domaine.Buts),
 	reflect.TypeFor[domaine.Regard]():     mots(domaine.Regards),
 	reflect.TypeFor[domaine.Famille]():    mots(domaine.Familles),
 }

@@ -56,6 +56,30 @@ liens:
 Quatre maisons au plus. Un pain vaut 1,60 € : avec 4 000 €, une maison remplit les réserves d'une chaîne de pain. Une chaîne plus longue ou
 plus chère en demande davantage.
 
+## L'objectif
+
+Facultatif : sans lui, la partie est libre. Une map en a un seul, toujours avec une `echeance`, le jour où il est trop tard.
+
+```yaml
+objectif: { but: caisse, montant: 1000000, echeance: 365 }
+```
+
+| `but` | Ce qu'il faut | Ses champs |
+| --- | --- | --- |
+| `caisse` | avoir ce montant en caisse, dette à la banque déduite | `montant`, en euros |
+| `part_de_marche` | servir cette part des clients d'un produit, dans ce nombre de villes le même jour | `produit`, `part` de 1 à 99 %, `villes` |
+| `commandes` | livrer ce nombre de commandes à temps | `nombre` |
+| `dernier_debout` | voir tous les rivaux en faillite | aucun |
+
+Par exemple, 30 % du pain de cinq villes avant le jour 730 :
+
+```yaml
+objectif: { but: part_de_marche, produit: pain, part: 30, villes: 5, echeance: 730 }
+```
+
+Seules comptent les villes qui apparaissent avant l'échéance : en demander davantage est une erreur. Avant de choisir un montant, jouer sans rien faire
+jusqu'à l'échéance : l'objectif doit être bien au-dessus.
+
 ## Les nœuds
 
 | Champ | |

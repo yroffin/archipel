@@ -104,7 +104,7 @@ func (v *MondeVivant) reliefArrive(k domaine.Carte) *domaine.Relief {
 func (v *MondeVivant) Avancer(maintenant time.Time) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	if v.vitesse == 0 || len(v.pages) == 0 || v.a.IsZero() || v.monde.Finie() {
+	if v.vitesse == 0 || len(v.pages) == 0 || v.a.IsZero() || v.monde.Finie() || v.monde.BilanAttend() {
 		v.a = maintenant
 		return
 	}
@@ -116,6 +116,9 @@ func (v *MondeVivant) Avancer(maintenant time.Time) {
 	}
 	for range dus {
 		v.monde = domaine.Journee(v.catalogue, v.monde)
+		if v.monde.BilanAttend() { // le temps attend le joueur, le jour même où l'objectif finit
+			break
+		}
 	}
 	if dus > 0 {
 		v.a = v.a.Add(time.Duration(dus) * jour)
@@ -229,6 +232,9 @@ func (v *MondeVivant) ChangerRayon(batiment, produit string, ouvert bool) error 
 		return domaine.RetirerRayon(v.catalogue, m, batiment, produit)
 	})
 }
+
+// Continuer ferme le bilan de l'objectif. Le temps reprend à la vitesse d'avant.
+func (v *MondeVivant) Continuer() error { return v.ordonner(domaine.Continuer) }
 
 // Revendre vend un bâtiment du joueur.
 func (v *MondeVivant) Revendre(batiment string) error {

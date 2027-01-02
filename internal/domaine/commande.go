@@ -292,6 +292,7 @@ func (m *Monde) honorer(c Catalogue, a *Maison) {
 		switch {
 		case !a.Joueur:
 		case x.Reste() == 0:
+			m.Honorees++
 			m.noter("%s : commande livrée, %s, pour %v.", m.client(*x), x.compter(c, x.Quantite), ventes)
 		default:
 			m.noter("%s : commande manquée, il manquait %s sur %d. Payé pour le reste : %v. Pénalité : %v.", m.client(*x), x.compter(c, x.Reste()), x.Quantite, ventes, penalite)

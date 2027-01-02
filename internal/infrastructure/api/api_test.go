@@ -100,6 +100,7 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/vitesse", `{"vitesse":3}`, "", http.StatusConflict},
 		{"/api/travaux", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/recommencer", `{"carte":"lune"}`, "", http.StatusConflict},
+		{"/api/suite", `{}`, "", http.StatusConflict}, // une partie libre n'a pas de bilan
 		{"/api/achat", `{"noeud":"port-sauge"}`, "", http.StatusConflict},
 		{"/api/construction", `{"noeud":"boutique-lanterne","genre":"ferme","produits":["pain"]}`, "", http.StatusConflict},
 		{"/api/construction", `{"noeud":"terrain-quai","genre":"atelier","produits":["pain","fromage"]}`, "", http.StatusConflict},
