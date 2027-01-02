@@ -282,14 +282,17 @@ func recevoir(envois []Envoi, jour int, s *Stock, place int) (reste []Envoi, rec
 }
 
 // Livre est ce que les bâtiments du joueur ont livré la veille à un atelier, par un lien ou par la route.
-func (m Monde) Livre(atelier, produit string) (n int) {
+func (m Monde) Livre(atelier, produit string) int { return m.livrePar("", atelier, produit) }
+
+// livrePar ne compte que ce qui vient de ce bâtiment, ou de tous sans id.
+func (m Monde) livrePar(de, atelier, produit string) (n int) {
 	for _, f := range m.maison(m.Carte.joueur()).Flux {
-		if f.A == atelier && f.Produit == produit {
+		if f.A == atelier && f.Produit == produit && (de == "" || f.De == de) {
 			n += f.Quantite
 		}
 	}
 	for _, x := range m.Trajets {
-		if x.A == atelier && x.Produit == produit {
+		if x.A == atelier && x.Produit == produit && (de == "" || x.De == de) {
 			n += x.Recu
 		}
 	}
@@ -308,6 +311,55 @@ func (m Monde) Manque(c Catalogue, b Batiment, produit string) int {
 		besoin -= contrat.ParJour
 	}
 	return max(0, besoin)
+}
+
+// Manquera est ce qui manquera chaque jour à un atelier, à son rythme, quand les sites du joueur qui le livrent ne donneront plus que leur filon. Rien, tant
+// qu'aucun n'est épuisé ni près de l'être.
+func (m Monde) Manquera(c Catalogue, b Batiment, produit string) int {
+	besoin, baisse := b.besoinDuJour(c, produit)-m.RecuEnGros(b.Id, produit), false
+	if contrat := m.achat(b.Id, produit, Contrat); contrat != nil {
+		besoin -= contrat.ParJour
+	}
+	for _, x := range m.maison(m.Carte.joueur()).Batiments {
+		clients := m.clientsDe(x, produit)
+		if !slices.Contains(clients, b.Id) {
+			continue
+		}
+		if reste, fini := m.Reste(c, m.Carte.Noeud(x.Id)); fini && reste == 0 || m.SEpuise(c, x) {
+			baisse = true
+			besoin -= x.Filon(c) / len(clients)
+			continue
+		}
+		besoin -= m.livrePar(x.Id, b.Id, produit)
+	}
+	if !baisse {
+		return 0
+	}
+	return max(0, besoin)
+}
+
+// clientsDe donne les bâtiments du joueur que celui-ci livre en ce produit, par un lien ou par une route.
+func (m Monde) clientsDe(b Batiment, produit string) []string {
+	if b.Sortie.Produit != produit {
+		return nil
+	}
+	var clients []string
+	ajouter := func(id string) {
+		if a, client := m.chez(id); client != nil && a.Joueur && client.Recoit(produit) {
+			clients = append(clients, id)
+		}
+	}
+	for _, l := range m.LiensOuverts() {
+		if l.De == b.Id {
+			ajouter(l.A)
+		}
+	}
+	for _, x := range m.Trajets {
+		if x.De == b.Id && !x.Fermee {
+			ajouter(x.A)
+		}
+	}
+	return clients
 }
 
 // besoinDuJour est ce qu'un atelier consomme d'un ingrédient en un jour. Quand ses boutiques le freinent, ce n'est que pour ce qu'il fait.

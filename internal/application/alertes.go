@@ -15,7 +15,7 @@ const (
 	Rupture Souci = "rupture" // des clients repartent sans rien : le rayon est vide
 	Matiere Souci = "matiere" // un atelier s'arrête, faute d'un ingrédient
 	Taille  Souci = "taille"  // une boutique a plus de clients qu'elle ne peut en servir
-	Epuise  Souci = "epuise"  // un gisement sera bientôt vide
+	Epuise  Souci = "epuise"  // un gisement sera bientôt épuisé
 	Trop    Souci = "trop"    // un atelier fait plus que ses boutiques ne vendent
 )
 
@@ -43,6 +43,11 @@ type VueAlerte struct {
 	Suffit   bool `json:"suffit"` // ils en font assez : les réserves se remplissent
 	// Commande est ce qu'une commande a pris la veille, avant les boutiques dont le rayon est vide.
 	Commande int `json:"commande"`
+	// Filon est ce que donnera chaque jour un gisement, une fois épuisé. Atelier est le nom de celui d'Ailleurs, et Manquera ce qu'il lui faudra alors trouver
+	// chaque jour.
+	Filon    int    `json:"filon"`
+	Atelier  string `json:"atelier"`
+	Manquera int    `json:"manquera"`
 	// Touches donne les bâtiments qui en souffrent, sans celui qui est en cause.
 	Touches []string `json:"touches"`
 	// Ailleurs est l'atelier qui peut acheter ce produit ailleurs, vide si rien ne s'achète.
@@ -181,25 +186,30 @@ func (v *MondeVivant) vendu(p domaine.Produit) bool {
 	return len(p.Recette) == 0 && v.catalogue.Fournisseurs != (domaine.Fournisseurs{})
 }
 
-// epuiser prévient qu'un gisement sera bientôt vide, tant que l'un des ateliers qu'il livre n'achète rien ailleurs.
+// epuiser prévient qu'un gisement ne donnera bientôt plus que son filon, tant qu'il manquera de quoi travailler à l'un des ateliers qu'il livre, et que celui-ci n'achète
+// rien ailleurs.
 func (v *MondeVivant) epuiser(g reseau, b *domaine.Batiment) (VueAlerte, bool) {
 	p, _ := v.catalogue.Produit(b.Produit)
-	reste, fini := v.monde.Reste(v.monde.Noeud(b.Id))
-	jours, connu := domaine.JoursRestants(reste, b.Fait)
-	if !fini || !connu || reste == 0 || jours >= domaine.JoursDAlerte {
+	if !v.monde.SEpuise(v.catalogue, *b) {
 		return VueAlerte{}, false
 	}
-	a := VueAlerte{Souci: Epuise, Produit: p.Nom, Batiment: b.Id, Nom: b.Nom, Fait: b.Fait, Voulu: jours, Touches: []string{}}
+	reste, _ := v.monde.Reste(v.catalogue, v.monde.Noeud(b.Id))
+	jours, _ := domaine.JoursRestants(reste, b.Fait)
+	a := VueAlerte{Souci: Epuise, Produit: p.Nom, Batiment: b.Id, Nom: b.Nom, Fait: b.Fait, Voulu: jours, Filon: b.Filon(v.catalogue), Touches: []string{}}
 	clients := g.clients([]*domaine.Batiment{b}, p.Id)
 	for _, x := range clients {
 		a.Touches = append(a.Touches, x.Id)
 		achete := slices.ContainsFunc(v.monde.Achats, func(y domaine.Achat) bool { return y.Atelier == x.Id && y.Produit == p.Id && !y.Arretee }) ||
 			slices.ContainsFunc(v.monde.Negoces, func(y domaine.Negoce) bool { return y.A == x.Id && y.Produit == p.Id })
-		if a.Ailleurs == "" && !achete && v.vendu(p) {
-			a.Ailleurs = x.Id
+		manquera := v.monde.Manquera(v.catalogue, *x, p.Id)
+		if a.Manquera == 0 && !achete && manquera > 0 {
+			a.Atelier, a.Manquera = x.Nom, manquera
+			if v.vendu(p) {
+				a.Ailleurs = x.Id
+			}
 		}
 	}
-	return a, len(clients) == 0 || a.Ailleurs != "" || !v.vendu(p)
+	return a, len(clients) == 0 || a.Manquera > 0
 }
 
 // reseau relie les bâtiments d'un quartier.
@@ -331,7 +341,7 @@ func clients(b *domaine.Batiment) int {
 }
 
 // pires range les états, le plus grave d'abord.
-var pires = []domaine.Etat{domaine.Manque, domaine.Sature, domaine.Vide, domaine.Panne, domaine.Arret, domaine.Plein, domaine.Marche}
+var pires = []domaine.Etat{domaine.Manque, domaine.Sature, domaine.Panne, domaine.Arret, domaine.Epuise, domaine.Plein, domaine.Marche}
 
 // voirChaines donne, sur le plateau d'une ville, une chaîne par produit que le joueur y vend ou y fabrique pour le vendre. Chacun de ses
 // bâtiments y est au moins une fois.

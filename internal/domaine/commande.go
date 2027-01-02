@@ -200,7 +200,7 @@ func (m *Monde) clientsPossibles(c Catalogue, neuf bool) []Commande {
 	present, faits, fixes, libres := map[string]bool{}, map[lieu]bool{}, map[lieu]bool{}, map[string]int{}
 	for _, b := range m.maison(m.Carte.joueur()).Batiments {
 		present[villes[b.Id]] = true
-		if b.Genre != Boutique && b.Etat != Vide {
+		if b.Genre != Boutique {
 			faits[lieu{villes[b.Id], b.Produit}] = true
 		}
 	}

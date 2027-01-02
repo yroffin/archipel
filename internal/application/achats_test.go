@@ -111,6 +111,13 @@ func TestUnGisementQuiSEpuiseSeDitAvant(t *testing.T) {
 	if len(a) != 1 || a[0].Batiment != "carriere" || a[0].Ailleurs != "poterie" || a[0].Fait != 1000 || a[0].Voulu != 19 || !slices.Equal(a[0].Touches, []string{"poterie"}) {
 		t.Fatalf("%+v", a)
 	}
+	// Le filon laissera 250 des 500 qu'il faut à la poterie : c'est le reste qui se propose ailleurs.
+	if a[0].Filon != 250 || a[0].Atelier != "Atelier" || a[0].Manquera != 250 {
+		t.Errorf("%+v", a[0])
+	}
+	if m := detailsDe(t, v, "poterie").Matieres[0]; m.Id != "argile" || m.Manque != 250 {
+		t.Errorf("%+v", m)
+	}
 	if err := v.Fournir("poterie", "argile", domaine.Importation, 500); err != nil {
 		t.Fatal(err)
 	}

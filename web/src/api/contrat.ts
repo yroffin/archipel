@@ -49,6 +49,7 @@ export interface VueUsage {
 export interface VueGisement {
   readonly reste: number | null
   readonly jours: number | null
+  readonly filon: number
 }
 
 export interface VueTerrain {
@@ -153,7 +154,7 @@ export interface VueComptes {
   readonly bilan: VueBilan
 }
 
-export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret' | 'vide' | 'panne'
+export type EtatBatiment = 'marche' | 'manque' | 'plein' | 'sature' | 'arret' | 'epuise' | 'panne'
 
 export interface VueStock {
   readonly produit: string
@@ -463,6 +464,9 @@ export interface VueAlerte {
   readonly enGros: boolean
   readonly suffit: boolean
   readonly commande: number
+  readonly filon: number
+  readonly atelier: string
+  readonly manquera: number
   readonly touches: readonly string[]
   readonly ailleurs: string
 }

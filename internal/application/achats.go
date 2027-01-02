@@ -12,7 +12,7 @@ type VueMatiere struct {
 	Nom          string `json:"nom"`
 	Consommation int    `json:"consommation"` // de quoi travailler un jour à plein
 	Livre        int    `json:"livre"`        // ce que les bâtiments du joueur en ont livré la veille
-	Manque       int    `json:"manque"`       // ce qu'il faudrait encore acheter par jour, son contrat compté
+	Manque       int    `json:"manque"`       // ce qu'il faudrait encore acheter par jour, son contrat compté ; si un gisement s'épuise, ce qu'il faudra alors
 	Offre        int    `json:"offre"`        // ce que le producteur de la ville peut encore livrer par jour
 	Produite     bool   `json:"produite"`     // un producteur de la ville peut en avoir ; faux pour une matière rare sans gisement ici
 	Duree        int    `json:"duree"`        // les jours d'un contrat
@@ -72,7 +72,7 @@ func (v *MondeVivant) voirMatieres(b domaine.Batiment) []VueMatiere {
 			continue
 		}
 		m := VueMatiere{Id: e.Produit, Nom: v.nommer(e.Produit), Consommation: b.Consommation(v.catalogue, e.Produit), Offre: v.monde.Offre(v.catalogue, b.Id, e.Produit), Produite: v.monde.Produite(v.catalogue, b.Id, e.Produit),
-			Livre: v.monde.Livre(b.Id, e.Produit), Manque: v.monde.Manque(v.catalogue, b, e.Produit),
+			Livre: v.monde.Livre(b.Id, e.Produit), Manque: max(v.monde.Manque(v.catalogue, b, e.Produit), v.monde.Manquera(v.catalogue, b, e.Produit)),
 			Duree: f.Duree, Delai: f.Delai, PrixContrat: v.catalogue.PrixContrat(e.Produit), PrixImport: v.monde.PrixImport(v.catalogue, e.Produit), Achats: []VueAchat{}}
 		for _, a := range v.monde.Achats {
 			if a.Atelier != b.Id || a.Produit != e.Produit {

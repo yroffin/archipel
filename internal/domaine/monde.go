@@ -126,7 +126,7 @@ func (m Monde) Presents() map[string]bool {
 	return la
 }
 
-// Terrains donne les nœuds que n'importe quelle maison peut acheter aujourd'hui, chacun avec son prix. Un gisement vidé n'est plus à vendre. Là où l'on
+// Terrains donne les nœuds que n'importe quelle maison peut acheter aujourd'hui, chacun avec son prix. Là où l'on
 // choisit sa place, il ne reste que des gisements.
 func (m Monde) Terrains(c Catalogue) []Noeud {
 	var terrains []Noeud
@@ -136,7 +136,7 @@ func (m Monde) Terrains(c Catalogue) []Noeud {
 		if choisies && n.Genre != Extraction {
 			continue
 		}
-		if enVente && !la[n.Id] && !m.epuise(n) {
+		if enVente && !la[n.Id] {
 			n.AVendre = prixDuTerrain(c, n)
 			terrains = append(terrains, n)
 		}

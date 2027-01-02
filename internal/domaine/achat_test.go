@@ -7,7 +7,7 @@ import (
 )
 
 // vendeurs ajoute à la fouille ceux qui vendent des matières.
-var vendeurs = Catalogue{Produits: fouille.Produits, Batiments: fouille.Batiments, Caracteres: essai.Caracteres,
+var vendeurs = Catalogue{Produits: fouille.Produits, Batiments: fouille.Batiments, Caracteres: essai.Caracteres, Gisements: fouille.Gisements,
 	Fournisseurs: Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}}
 
 func vivreAvec(m Monde, jours int) Monde {
@@ -17,12 +17,18 @@ func vivreAvec(m Monde, jours int) Monde {
 	return m
 }
 
-// sansGaz donne une poterie dont le puits est vide, et la réserve de gaz aussi. Ses pots se vendent tous.
+// sansGaz donne une poterie dont le puits est fermé, et la réserve de gaz aussi. Ses pots se vendent tous.
 func sansGaz() Monde {
 	m := NouveauMonde(vendeurs, bassin(0), 1)
-	batiment(&m, "gaz").Etat = Vide
+	fermer(&m, "gaz")
 	entree(&m, "poterie", "gaz").Quantite, entree(&m, "poterie", "gaz").Valeur = 0, 0
 	return m
+}
+
+// fermer arrête un bâtiment pour tout l'essai.
+func fermer(m *Monde, id string) {
+	b := batiment(m, id)
+	b.Etat, b.Reprise = Arret, 100_000
 }
 
 func entree(m *Monde, id, produit string) *Stock {
@@ -98,7 +104,7 @@ func TestLePuitsDuJoueurPasseDAbord(t *testing.T) {
 		}
 	}
 	// Il n'en livre plus que 30 : le reste seulement part, et se paie.
-	batiment(&m, "gaz").Etat = Vide
+	fermer(&m, "gaz")
 	batiment(&m, "gaz").Sortie.Quantite = 30
 	entree(&m, "poterie", "gaz").Quantite = 0
 	prix := m.PrixImport(vendeurs, "gaz")
@@ -139,11 +145,48 @@ func TestLeProducteurNOffrePasPlusQuIlNeProduit(t *testing.T) {
 	}
 }
 
+// Critère : ce qui manquera quand un gisement sera épuisé se dit avant, et tient compte de tout ce qui continue d'arriver.
+func TestCeQuiManqueraQuandUnGisementSEpuise(t *testing.T) {
+	m := vivreAvec(NouveauMonde(vendeurs, bassin(40_000), 1), 15)
+	lire := func(m Monde) int { return m.Manquera(vendeurs, *batiment(&m, "poterie"), "argile") }
+	besoin := batiment(&m, "poterie").besoinDuJour(vendeurs, "argile")
+	if b := batiment(&m, "argile"); !m.SEpuise(vendeurs, *b) || besoin <= 500 {
+		t.Fatalf("l'essai ne prouve rien : besoin %d, %+v", besoin, b)
+	}
+	if n := lire(m); n != besoin-250 {
+		t.Errorf("il manquera %d, attendu %d", n, besoin-250)
+	}
+	if n := m.Manquera(vendeurs, *batiment(&m, "poterie"), "gaz"); n != 0 {
+		t.Errorf("le puits est sans fin : %d", n)
+	}
+	contrat := m.Copie()
+	contrat.Achats = []Achat{{Atelier: "poterie", Produit: "argile", Voie: Contrat, ParJour: 100}}
+	if n := lire(contrat); n != besoin-350 {
+		t.Errorf("avec un contrat de 100, il manquera %d, attendu %d", n, besoin-350)
+	}
+	// Deux ateliers se partagent le filon.
+	deux := m.Copie()
+	autre := *batiment(&deux, "poterie")
+	autre.Id = "poterie-2"
+	deux.Maisons[0].Batiments = append(deux.Maisons[0].Batiments, autre)
+	deux.Liens = append(deux.Liens, Lien{De: "argile", A: "poterie-2"})
+	if n := lire(deux); n != besoin-125 {
+		t.Errorf("à deux, il manquera %d, attendu %d", n, besoin-125)
+	}
+	// Loin de la fin, rien ne manquera.
+	m.Gisements = nil
+	riche := vendeurs
+	riche.Gisements.Richesse = 400
+	if n := m.Manquera(riche, *batiment(&m, "poterie"), "argile"); n != 0 {
+		t.Errorf("le gisement est loin d'être épuisé : %d", n)
+	}
+}
+
 func TestSansArgentRienNePartDeLEtranger(t *testing.T) {
 	m := sansGaz()
 	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Importation, 50))
 	for _, id := range []string{"argile", "ble"} { // ce qu'ils coûtent mènerait à la faillite
-		batiment(&m, id).Etat = Vide
+		fermer(&m, id)
 	}
 	for range 3 { // ses ventes la renflouent chaque jour
 		m.Maisons[0].Tresorerie = Euros(10)
@@ -231,7 +274,7 @@ func TestUnePanneNArretePasLesAchats(t *testing.T) {
 func TestLesPrixDImportationNeDependentQueDeLaGraine(t *testing.T) {
 	a := NouveauMonde(vendeurs, bassin(0), 7)
 	b := a.Copie()
-	batiment(&b, "gaz").Etat = Vide
+	fermer(&b, "gaz")
 	b = reussir(t)(Fournir(vendeurs, b, "poterie", "gaz", Importation, 50))
 	base, prix := 2*vendeurs.Cout("gaz"), map[Centimes]bool{}
 	var veille Centimes

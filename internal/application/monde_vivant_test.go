@@ -579,6 +579,7 @@ func enFouille(t *testing.T) *MondeVivant {
 	c := essai
 	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "argile", Nom: "Argile", Travail: 100, Site: "Carrière"}, domaine.Produit{Id: "gaz", Nom: "Gaz", Travail: 100, Site: "Puits"},
 		domaine.Produit{Id: "pot", Nom: "Pot", Travail: 100, Recette: []domaine.Ingredient{{Produit: "argile", Quantite: 1}, {Produit: "gaz", Quantite: 1}}, PrixReference: 800, Besoin: 250, Regard: domaine.RegardPrix, Famille: domaine.Alimentation})
+	c.Gisements = domaine.ReglesDesGisements{Richesse: 100, Filon: 25}
 	k := enVille()
 	for _, n := range []domaine.Noeud{
 		{Id: "carriere", Genre: domaine.Extraction, Maison: "joueur", Produit: "argile"},
@@ -619,7 +620,7 @@ func TestLaFicheDitCeQuIlResteAuGisement(t *testing.T) {
 		}
 		return terrains[i]
 	}
-	if x := terrain(); x.Nom != "Puits" || *x.Gisement.Reste != 9500 || *x.Gisement.Jours != 9 {
+	if x := terrain(); x.Nom != "Puits" || *x.Gisement.Reste != 9500 || *x.Gisement.Jours != 9 || x.Gisement.Filon != 250 {
 		t.Errorf("%+v, %+v", x, x.Gisement)
 	}
 	for _, x := range v.voir("v").Terrains {
@@ -635,7 +636,7 @@ func TestLaFicheDitCeQuIlResteAuGisement(t *testing.T) {
 	if err := v.Construire("quai", domaine.Extraction, []string{"gaz"}); !errors.Is(err, domaine.ErrSol) {
 		t.Errorf("%v", err)
 	}
-	if g := fiche("carriere").Gisement; g == nil || g.Reste != nil || g.Jours != nil || fiche("joueur-ferme").Gisement != nil {
+	if g := fiche("carriere").Gisement; g == nil || g.Reste != nil || g.Jours != nil || g.Filon != 0 || fiche("joueur-ferme").Gisement != nil {
 		t.Errorf("sans fin : %+v", g)
 	}
 	v.monde = domaine.Journee(v.catalogue, v.monde)
@@ -650,7 +651,7 @@ func TestLaFicheDitCeQuIlResteAuGisement(t *testing.T) {
 		t.Errorf("rien n'est encore sorti : %+v, %+v", d, d.Gisement)
 	}
 	v.monde = domaine.Journee(v.catalogue, v.monde)
-	if d := fiche("puits"); *d.Gisement.Reste != 8500 || *d.Gisement.Jours != 8 {
+	if d := fiche("puits"); *d.Gisement.Reste != 8500 || *d.Gisement.Jours != 8 || d.Gisement.Filon != 250 {
 		t.Errorf("%+v", d.Gisement)
 	}
 	if err := v.Revendre("puits"); err != nil {
@@ -658,6 +659,13 @@ func TestLaFicheDitCeQuIlResteAuGisement(t *testing.T) {
 	}
 	if x := terrain(); *x.Gisement.Reste != 8500 {
 		t.Errorf("revendu, il reste %d", *x.Gisement.Reste)
+	}
+	// Épuisé, il se vend toujours, et dit ce que son filon donnera.
+	for i := range v.monde.Gisements {
+		v.monde.Gisements[i].Extrait = 9500
+	}
+	if x := terrain(); *x.Gisement.Reste != 0 || *x.Gisement.Jours != 0 || x.Gisement.Filon != 250 {
+		t.Errorf("épuisé : %+v", x.Gisement)
 	}
 	for _, b := range v.voir("v").Maisons[1].Batiments {
 		if b.Details != nil {

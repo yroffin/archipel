@@ -75,8 +75,6 @@ func VendreEnGros(c Catalogue, avant Monde, id string, prix Centimes) (Monde, er
 			return nil
 		case prix == 0 || (b.Gros.EnVente() && b.Gros.Prix == prix):
 			return nil
-		case b.Etat == Vide:
-			return ErrVide
 		}
 		b.Gros.Prix, b.Gros.Fin = prix, 0
 		m.noter("%s : votre excédent se vend en gros, à %v (%s).", m.situer(id), prix, minuscule(p.Nom))
@@ -300,13 +298,13 @@ func (m *Monde) retirerDuGros(c Catalogue, b *Batiment) {
 	b.Gros.Fin = m.Jour + c.Gros.Avis
 }
 
-// finirLesOffres ferme celles dont le préavis est passé, et celles d'un gisement vide.
+// finirLesOffres ferme celles dont le préavis est passé.
 func (m *Monde) finirLesOffres(c Catalogue) {
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
-			if b.Gros.Prix == 0 || !((b.Gros.Fin > 0 && m.Jour > b.Gros.Fin) || (b.Etat == Vide && b.Sortie.Quantite == 0)) {
+			if b.Gros.Prix == 0 || b.Gros.Fin == 0 || m.Jour <= b.Gros.Fin {
 				continue
 			}
 			p, _ := c.Produit(b.Sortie.Produit)

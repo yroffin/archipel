@@ -96,7 +96,7 @@ export function Forme({ grave }: { grave: boolean }) {
   return <span className={`forme ${grave ? 'grave' : 'gene'}`} role="img" aria-label={grave ? 'Grave' : 'Gênant'} />
 }
 
-const ennuis = { manque: true, sature: true, vide: true, panne: true, arret: false, plein: false, marche: null } as const
+const ennuis = { manque: true, sature: true, panne: true, arret: false, epuise: false, plein: false, marche: null } as const
 
 /** Une ligne par produit vendu, de la matière à la boutique. Un maillon ouvre son bâtiment, ou la liste s'ils sont plusieurs. */
 export function Chaines({ chaines, maison, choisi, onChoisir }: { chaines: readonly VueChaine[]; maison: VueMaison; choisi: string | null; onChoisir: (id: string) => void }) {

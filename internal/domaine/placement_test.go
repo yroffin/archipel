@@ -230,8 +230,8 @@ func TestLaPlaceDUnBatimentVenduRedevientLibre(t *testing.T) {
 		t.Errorf("on construit sur un gisement : %v", err)
 	}
 	m.entamer("puits").Extrait = 50_000
-	if _, err := m.Juger(c, "nord", Ferme, Place{X: -27, Z: 1}); err != nil {
-		t.Errorf("vide, il ne sert plus à rien : %v", err)
+	if _, err := m.Juger(c, "nord", Ferme, Place{X: -27, Z: 1}); !errors.Is(err, ErrTropPres) || !slices.Equal(enVente(c, m), []string{"puits"}) {
+		t.Errorf("épuisé, il se rachète encore, et garde son sol : %v, à vendre : %v", err, enVente(c, m))
 	}
 }
 

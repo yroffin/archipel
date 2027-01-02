@@ -57,3 +57,8 @@ var Caracteres []byte
 //
 //go:embed placement.yaml
 var Placement []byte
+
+// Gisements dit ce que contient le sol, et ce qu'il donne encore une fois épuisé.
+//
+//go:embed gisements.yaml
+var Gisements []byte

@@ -47,15 +47,15 @@ func TestLEtatDitCeQueLeJoueurProduitDansToutesSesVilles(t *testing.T) {
 		t.Fatal(err)
 	}
 	lire([]string{"ble", "argile", "pot"}, []string{})
-	// Un gisement vide ne produit plus rien.
+	// Un site compte toujours, même sur un gisement épuisé.
 	if err := v.Acheter("puits"); err != nil {
 		t.Fatal(err)
 	}
 	lire([]string{"ble", "argile", "gaz", "pot"}, []string{})
 	for i := range v.monde.Maisons[0].Batiments {
 		if b := &v.monde.Maisons[0].Batiments[i]; b.Id == "puits" {
-			b.Etat = domaine.Vide
+			b.Etat = domaine.Epuise
 		}
 	}
-	lire([]string{"ble", "argile", "pot"}, []string{})
+	lire([]string{"ble", "argile", "gaz", "pot"}, []string{})
 }

@@ -52,14 +52,17 @@ Ce qui tranche en cas de doute :
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | fait |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | fait |
 | **5. Régler après avoir joué** | | | | |
-| 0023 | Gagner en bourse parce qu'on choisit bien, pas parce qu'on est entré le premier | petite | 0015 | à faire |
-| 0024 | Honorer une commande sans vider ses boutiques | petite | 0018 | à faire |
+| 0023 | Gagner en bourse parce qu'on choisit bien, pas parce qu'on est entré le premier | petite | 0015 | fait |
+| 0024 | Honorer une commande sans vider ses boutiques | petite | 0018 | fait |
 | **6. Des villes vivantes** | | | | |
 | 0026 | Reconnaître un bâtiment d'un coup d'œil, et voir ses produits sur son toit | moyenne | 0016 | fait |
 | 0027 | Poser ses bâtiments où l'on veut, dans une ville à sa taille | grande | 0007, 0026 | fait |
-| 0028 | Compter sur ses gisements : plus riches, et jamais tout à fait vides | petite | 0004, 0027 | à faire |
+| 0028 | Compter sur ses gisements : plus riches, et jamais tout à fait vides | petite | 0004, 0027 | fait |
 | 0029 | Signer un contrat local qui se reconduit tout seul | petite | 0020 | à faire |
+| 0030 | Revendre les produits d'un rival en un geste | petite | 0010, 0017 | à faire |
+| 0031 | Vendre sa production aux rivaux, jusque dans les villes voisines | moyenne | 0007, 0009, 0010, 0028 | à faire |
 | 0025 | Faire grandir une ville en lui apportant ce qui lui manque | moyenne | 0023, 0024, 0027 | à faire |
+| 0032 | Racheter la boutique d'un rival | moyenne | 0015, 0025, 0027, 0030 | à faire |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
@@ -69,6 +72,8 @@ sens à la carte. La dernière vague donne un but, ouvre la bourse pour investir
 rivaux dorment sur des millions, ils rachèteraient le joueur sans effort. La cinquième corrige ce que montre une année de jeu, avant toute nouveauté.
 La sixième rend les villes lisibles, laisse y choisir sa place, puis donne une raison d'y apporter ce que personne n'y vend.
 Les étapes 0028 et 0029 viennent de parties jouées : les gisements se vidaient trop vite, et un contrat se renouvelait à la main.
+Les étapes 0030 et 0031 font commercer avec les rivaux pour de bon : le gros existe depuis l'étape 0010, mais il est caché, et aucun rival n'achète vraiment au joueur.
+L'étape 0032 vient en dernier : tant que les villes ont de la place, une boutique neuve rapporte plus qu'une boutique rachetée.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -99,8 +104,8 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | fait |
 | Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | fait |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
-| Achats et gros : prix, délais, limites | `config/fournisseurs.yaml` | fait |
-| Gisements : richesse, filon | `config/gisements.yaml` | à créer en 0028 |
+| Achats, gros et rachat d'une boutique (0032) : prix, délais, limites | `config/fournisseurs.yaml` | fait |
+| Gisements : richesse, filon | `config/gisements.yaml` | fait |
 | Banque : durées, plafond, taux | `config/banque.yaml` | fait |
 | Caractères des rivaux : rythme, marge, réserve, dette, publicité, achats en bourse | `config/caracteres.yaml` | fait |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
@@ -128,12 +133,12 @@ avec des erreurs claires.
 
 ## La comparaison avec les deux jeux
 
-À jour de la version 0.26 (2c2dfa1), une fois livrées les quatre vagues. Un numéro renvoie à une étape du plan.
+À jour de la version 0.29 (fffe38e), une fois livrées les cinq premières vagues et le placement libre. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
 | Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 50 produits dont 22 vendus, jusqu'à quatre transformations d'affilée | acquis (0012), avec moins de produits |
-| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sept matières et des gisements qui se vident ; pétrole, fer, lithium et cuivre dans quelques villes seulement | acquis (0004, 0011, 0012) ; un gisement épuisé donnera encore un peu, comme dans Rise of Industry (0028) |
+| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sept matières et des gisements finis, qui donnent ensuite quatre fois moins ; pétrole, fer, lithium et cuivre dans quelques villes seulement | acquis (0004, 0011, 0012, 0028) |
 | Acheter hors de chez soi | des ports importent, parfois sans garantie de durée | non vérifié | contrat avec un producteur de la ville, ou importation | acquis (0020), pour les matières premières |
 | Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
@@ -144,7 +149,7 @@ avec des erreurs claires.
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), mais une seule map a un objectif, la France |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
-| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) |
+| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis pour acheter (0010), mais peu visible : 0030 ; les rivaux n'achètent presque rien au joueur : 0031 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une notoriété par ville, qui amplifie la réputation de la maison ; un budget par ville | acquis (0013), sans choix du média ni marque par produit |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour les rivaux aussi (0007) |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | émission, rachat, dividende, prise de contrôle et absorption ; le joueur peut perdre sa maison | acquis (0022, 0015) ; détail ci-dessous |
@@ -159,8 +164,8 @@ Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
 - **La rivalité est acquise aussi.** Les rivaux prennent au joueur des clients par la publicité (0013), des terrains (0007), et sa maison s'il en vend plus de la moitié (0015).
-- **La bourse va plus loin que dans les deux jeux** pour ce que l'on y lit : raison de chaque mouvement, détail du cours, part de chacun jour après jour. Son
-  équilibre n'y est pas encore (0023).
+- **La bourse va plus loin que dans les deux jeux** pour ce que l'on y lit : raison de chaque mouvement, détail du cours, part de chacun jour après jour. Placer
+  sa caisse sans rien gérer n'y suffit plus pour gagner (0023).
 - **Ce qui manque n'est plus une mécanique, mais des raisons de rejouer** : une seule map a un but, et les rivaux n'ont pas de réglage de difficulté. Les deux autres
   jeux ont une série de scénarios. Les villes qui grandissent sont prévues (0025) ; la recherche et un écran pour créer une map
   restent sans étape.
@@ -209,15 +214,15 @@ avant le jour 365, dette et émissions déduites.
 | réunit emprunt, carafe, routes, commandes et ces trois boutiques | 178 000 € | 699 000 € |
 | ne gère rien, place sa caisse chez Brumeval dès le jour 91, et vend à partir du jour 340 | 23 000 € | **1 035 000 €** |
 
-- **La bourse gagne la partie à elle seule.** C'est le plus gros défaut aujourd'hui. Selon la graine, l'action de Brumeval passe de 11 ou 12 € au jour 95 à 90 ou 120 €
-  au jour 365, parce qu'elle entre en bourse sur ses plus mauvais mois. Ajouter l'emprunt et les émissions mène à plus de 2 millions. C'est l'étape 0023.
+- **La bourse gagne la partie à elle seule.** C'était le plus gros défaut, corrigé depuis par l'étape 0023. Selon la graine, l'action de Brumeval passe de 11 ou 12 € au jour 95 à 90 ou 120 €
+  au jour 365, parce qu'elle entre en bourse sur ses plus mauvais mois. Ajouter l'emprunt et les émissions menait à plus de 2 millions.
 - **Jouer rapporte plus du double d'attendre**, et l'écart s'est creusé : tout réunir donne de 688 000 à 725 000 € sur quatre graines, contre 294 000 à 312 000 € sans rien
   faire. Le million demande plus que ce joueur robot : l'objectif est bien placé, une fois la bourse réglée.
 - **Le départ est redevenu dur.** Les rivaux font de la publicité dès le début, et la caisse descend à 5 200 €. Ouvrir la vaisselle le premier jour ruine sur trois graines
   sur quatre, et la carafe importée sur les quatre. Avec un emprunt de 5 000 €, les deux passent toujours avec leurs propres gisements.
 - **Agrandir ne rapporte presque plus** : de −1 à +3 % face à l'attente sur quatre graines, contre 14 à 17 % avant que les rivaux s'étendent (0007).
-- **Les commandes restent la meilleure affaire** : de 30 à 60 % de plus qu'attendre, 160 acceptées et aucune manquée sur quatre graines. Mais elles vident les boutiques sans
-  raison : c'est l'étape 0024.
+- **Les commandes restent la meilleure affaire** : de 30 à 60 % de plus qu'attendre, 160 acceptées et aucune manquée sur quatre graines. Elles vidaient les boutiques sans
+  raison, ce que l'étape 0024 a corrigé.
 - **Revendre en gros rapporte moins qu'avant**, mais toujours plus que produire soi-même un manteau : 156 000 € de plus pour trois boutiques, et 93 000 avec
   `gros.prix` à 160 au lieu de 130, dans `config/fournisseurs.yaml`.
 - **Les rivaux jouent enfin** : ils achètent environ 70 des 750 terrains la première année, et finissent avec 1,2 à 1,4 million chacun. Ils redeviennent très riches ensuite : Brumeval

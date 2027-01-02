@@ -61,7 +61,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			a.depenser(b, b.Frais(c))
-			if b.Etat == Arret || b.Etat == Vide {
+			if b.Etat == Arret {
 				b.Fait = 0
 				continue
 			}
@@ -227,7 +227,7 @@ func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64, mati
 func (m *Monde) alerter(c Catalogue, a *Maison) {
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
-		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || b.Etat == Vide || b.Etat == Panne || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
+		if b.Etat == Marche || b.Etat == Plein || b.Etat == Arret || b.Etat == Epuise || b.Etat == Panne || (b.Alerte > 0 && m.Jour-b.Alerte < joursEntreAlertes) {
 			continue
 		}
 		b.Alerte = m.Jour

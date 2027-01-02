@@ -189,7 +189,7 @@ func (m *Monde) possibles(c Catalogue, r Regle) []Alea {
 		presentes, villes := map[string]bool{}, m.Plateaux()
 		for _, a := range m.Maisons {
 			for _, b := range a.Batiments {
-				if b.Genre == r.Genre && b.Etat != Vide && !a.Faillite {
+				if b.Genre == r.Genre && !a.Faillite {
 					presentes[villes[b.Id]] = true
 				}
 			}

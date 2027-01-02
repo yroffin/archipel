@@ -44,12 +44,12 @@ export const estGrave = (souci: Souci) => souci === 'retard' || souci === 'ruptu
 
 /** Un problème en cours : ce qui ne va pas, puis sa cause, chiffrée. */
 export function dire(alerte: VueAlerte): { titre: string; cause: string } {
-  const { souci, produit, nom, fait, voulu, fournisseurs, parRoute, enGros, suffit, commande } = alerte
+  const { souci, produit, nom, fait, voulu, fournisseurs, parRoute, enGros, suffit, commande, filon, atelier, manquera } = alerte
   const qui = fournisseurs > 1 ? `${nom} et ${pluriel(fournisseurs - 1, 'autre')}` : nom
   switch (souci) {
     case 'retard': return { titre: `Commande ${de(produit)} en retard`, cause: fournisseurs === 0 ? `Aucun atelier n’en fait ici, il en faudrait ${nombre(voulu)} par jour` : `${qui} : ${nombre(fait)} par jour, il en faudrait ${nombre(voulu)}` }
     case 'taille': return { titre: `${nom} trop petite`, cause: `${nombre(fait)} ventes par jour au plus, pour ${pluriel(voulu, 'client')}` }
-    case 'epuise': return { titre: `Bientôt plus ${de(produit)}`, cause: `${nom} : vide dans ${duree(voulu)}, à ${nombre(fait)} par jour` }
+    case 'epuise': return { titre: `Bientôt moins ${de(produit)}`, cause: `${nom} : encore ${duree(voulu)} à ${nombre(fait)} par jour, puis ${nombre(filon)}${manquera > 0 ? `. Il en manquera ${nombre(manquera)} par jour pour ${atelier}` : ''}` }
     case 'trop': return { titre: `Trop ${de(produit)}`, cause: `${nom} : ${nombre(fait)} en réserve, ${pluriel(voulu, 'vendu')} par jour` }
   }
   const titre = souci === 'rupture' ? `Plus ${de(produit)}` : `Manque ${de(produit)}`
@@ -92,7 +92,7 @@ export function rythme({ genre, batiments, etat, fait, vides, parRoute, enGros }
     case 'sature': return batiments.length > 1 ? 'trop petites' : 'trop petite'
     case 'plein': return genre === 'boutique' ? `${nombre(fait)} / j` : 'plein'
     case 'arret': return 'fermé'
-    case 'vide': return 'vide'
+    case 'epuise': return 'épuisé'
     case 'panne': return 'en panne'
     case 'marche': return `${nombre(fait)} / j`
   }
@@ -113,7 +113,7 @@ export const familles: Record<Famille, string> = { alimentation: 'Alimentation',
 /** Ce que les clients d'un produit regardent. */
 export const regards: Record<Regard, string> = { prix: 'Ses clients regardent surtout le prix.', qualite: 'Ses clients regardent surtout la qualité.' }
 
-const etats: Record<Bati, Record<Exclude<EtatBatiment, 'vide' | 'panne'>, string>> = {
+const etats: Record<Bati, Record<Exclude<EtatBatiment, 'epuise' | 'panne'>, string>> = {
   ferme: { marche: 'La récolte suit son cours.', manque: 'La récolte manque.', plein: 'Les greniers sont pleins : l’atelier n’absorbe pas toute la récolte.', sature: 'La ferme est débordée.', arret: 'La ferme est fermée : elle change de produit.' },
   extraction: { marche: 'L’extraction suit son cours, quel que soit le temps.', manque: 'Il n’y a rien à extraire.', plein: 'Les réserves sont pleines : l’atelier n’absorbe pas tout ce qui sort.', sature: 'Le site est débordé.', arret: 'Le site est fermé.' },
   atelier: { marche: 'Les fours tournent à plein.', manque: 'Il manque des matières.', plein: 'Les réserves sont pleines : la boutique ne vend pas assez.', sature: 'L’atelier est débordé.', arret: 'L’atelier est fermé : il change de produit.' },
@@ -121,7 +121,7 @@ const etats: Record<Bati, Record<Exclude<EtatBatiment, 'vide' | 'panne'>, string
 }
 /** L'état d'un bâtiment. Un atelier arrêté dit quelles matières lui manquent. */
 export function explication(genre: Genre, etat: EtatBatiment, manques: readonly string[] = []): string {
-  if (etat === 'vide') return 'Le gisement est vide : le site est fermé et ne coûte plus rien.'
+  if (etat === 'epuise') return 'Le gisement est épuisé : il n’en sort plus qu’un filon, chaque jour et sans fin. Ses frais ne changent pas.'
   if (etat === 'panne') return `Un événement arrête ${genre === 'extraction' ? 'le site' : 'le travail'}. Ses frais continuent${genre === 'extraction' ? ', mais son gisement ne baisse pas' : ''}.`
   return manques.length ? `Il manque des matières : ${manques.join(', ').toLocaleLowerCase('fr')}.` : etats[genre as Bati][etat]
 }

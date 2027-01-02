@@ -29,10 +29,10 @@ func rouler(m Monde, jours int) Monde {
 	return m
 }
 
-// sansArgile donne deux villes à tant de kilomètres. La carrière de l'ouest est vide, celle de l'est est pleine et n'a plus d'atelier à servir.
+// sansArgile donne deux villes à tant de kilomètres. La carrière de l'ouest est fermée, celle de l'est est pleine et n'a plus d'atelier à servir.
 func sansArgile(t *testing.T, km float64) Monde {
 	m := NouveauMonde(routier, loin(km), 1)
-	batiment(&m, "ouest-argile").Etat = Vide
+	fermer(&m, "ouest-argile")
 	batiment(&m, "ouest-argile").Sortie = Stock{Produit: "argile"}
 	entree(&m, "ouest-poterie", "argile").Quantite, entree(&m, "ouest-poterie", "argile").Valeur = 0, 0
 	batiment(&m, "est-argile").Sortie.ajouter(100, 1, 20_000)
@@ -93,7 +93,7 @@ func TestLaPlaceALArriveeReduitLEnvoi(t *testing.T) {
 	// L'atelier est freiné et ne fait rien : il ne reste que la place libre.
 	p.Etat, p.Fait = Plein, 0
 	s.Quantite = p.PlaceEntree(routier, "argile") - 7
-	batiment(&m, "est-argile").Etat = Vide
+	fermer(&m, "est-argile")
 	m = reussir(t)(Expedier(routier, m, "est-argile", "ouest-poterie", 50))
 	m = rouler(m, 1)
 	if r := m.Trajets[0]; r.Parti != 7 || r.Cout != 70 {
@@ -117,7 +117,7 @@ func TestLaPlaceALArriveeReduitLEnvoi(t *testing.T) {
 func TestSaVillePasseAvantLaRoute(t *testing.T) {
 	temoin := rouler(NouveauMonde(routier, loin(100), 1), 30)
 	m := NouveauMonde(routier, loin(100), 1)
-	batiment(&m, "ouest-gaz").Etat = Vide
+	fermer(&m, "ouest-gaz")
 	m = rouler(reussir(t)(Expedier(routier, m, "est-gaz", "ouest-poterie", 10_000)), 30)
 	if a, b := flux(m, "est-gaz", "est-poterie"), flux(temoin, "est-gaz", "est-poterie"); a != b || a == 0 {
 		t.Errorf("la poterie de la ville reçoit %d au lieu de %d", a, b)

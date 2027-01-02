@@ -30,7 +30,7 @@ func TestDesCaracteresImpossiblesSontRefuses(t *testing.T) {
 		{bon, "caracteres: []\n", "aucun caractère"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, []byte(source), config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, []byte(source), config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%.40s : %v", x[1], err)
 		}
 	}

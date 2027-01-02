@@ -19,7 +19,7 @@ import (
 )
 
 func TestLeFichierDuJeu(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestLeFichierDuJeu(t *testing.T) {
 
 func TestFichiersRefuses(t *testing.T) {
 	for _, source := range []string{"", "produits: []", "produits:\n  - { id: ble, nom: Blé, travial: 2 }"} {
-		if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err == nil {
+		if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); err == nil {
 			t.Errorf("accepté : %q", source)
 		}
 	}
@@ -43,12 +43,12 @@ func TestUnProduitVenduAUneFamille(t *testing.T) {
 		"sans famille":     strings.Replace(bon, "    famille: loisirs\n", "", 1),
 		"famille inconnue": strings.Replace(bon, "famille: loisirs", "famille: jeux", 1),
 	} {
-		_, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+		_, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 		if source == bon || err == nil || !strings.Contains(err.Error(), "livre : ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou equipement") {
 			t.Errorf("%s : %v", cas, err)
 		}
 	}
-	if _, err := Lire([]byte(strings.Replace(bon, "travail: 0.25", "travail: 0.25, famille: maison", 1)), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err == nil || !strings.Contains(err.Error(), "betterave : famille ne sert que") {
+	if _, err := Lire([]byte(strings.Replace(bon, "travail: 0.25", "travail: 0.25, famille: maison", 1)), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); err == nil || !strings.Contains(err.Error(), "betterave : famille ne sert que") {
 		t.Errorf("une matière avec une famille : %v", err)
 	}
 }
@@ -56,7 +56,7 @@ func TestUnProduitVenduAUneFamille(t *testing.T) {
 func TestBatimentsRefuses(t *testing.T) {
 	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, frais_par_niveau: 60, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: extraction, capacite: 1000, frais: 60, frais_par_niveau: 60, travaux: 4200, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, frais_par_niveau: 60, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
 	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, frais_par_niveau: 60, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
-	if _, err := Lire(config.Produits, []byte(bon+boutique), config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err != nil {
+	if _, err := Lire(config.Produits, []byte(bon+boutique), config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); err != nil {
 		t.Fatal(err)
 	}
 	for attendu, source := range map[string]string{
@@ -69,7 +69,7 @@ func TestBatimentsRefuses(t *testing.T) {
 		"\"moulin\" n'existe pas":         bon + boutique + strings.Replace(boutique, "boutique", "moulin", 1),
 		"batiments.yaml : yaml":           bon + "  - { gnere: boutique }",
 	} {
-		if _, err := Lire(config.Produits, []byte(source), config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err == nil || !strings.Contains(err.Error(), attendu) {
+		if _, err := Lire(config.Produits, []byte(source), config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); err == nil || !strings.Contains(err.Error(), attendu) {
 			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
 		}
 	}
@@ -84,7 +84,7 @@ func TestEvenementsRefuses(t *testing.T) {
 		"evenements.yaml : yaml":                   strings.Replace(bon, "duree:", "durre:", 1),
 		"panne : il faut familles et demande, ou":  strings.Replace(bon, "production: 0", "demande: 50", 1),
 	} {
-		if _, err := Lire(config.Produits, config.Batiments, []byte(source), config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err == nil || !strings.Contains(err.Error(), attendu) {
+		if _, err := Lire(config.Produits, config.Batiments, []byte(source), config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); err == nil || !strings.Contains(err.Error(), attendu) {
 			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
 		}
 	}
@@ -92,7 +92,7 @@ func TestEvenementsRefuses(t *testing.T) {
 
 func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
 	bon := string(config.Fournisseurs)
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil || c.Fournisseurs != (domaine.Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}) || c.Gros != (domaine.ReglesDuGros{Avis: 7, Prix: 130, Plafond: 150}) {
 		t.Fatalf("%+v, %+v, %v", c.Fournisseurs, c.Gros, err)
 	}
@@ -108,7 +108,7 @@ func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
 		{"gros: ", "grossiste: ", "fournisseurs.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, []byte(source), config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, []byte(source), config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%s : %v", x[1], err)
 		}
 	}
@@ -116,7 +116,7 @@ func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
 
 func TestDesCommandesImpossiblesSontRefusees(t *testing.T) {
 	bon := string(config.Commandes)
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil || c.Commandes != (domaine.ReglesDesCommandes{Intervalle: 6, Offres: 3, Attente: 7, Duree: 12, Ouverture: 10, Avance: 2, Nouveaute: 33, Prime: 20, Penalite: 20,
 		TailleMin: 30, TailleMax: 60, JourRival: 4, ChanceRival: 10}) {
 		t.Fatalf("%+v, %v", c.Commandes, err)
@@ -129,7 +129,7 @@ func TestDesCommandesImpossiblesSontRefusees(t *testing.T) {
 		{"prime: 20", "primes: 20", "commandes.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, []byte(source), config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, []byte(source), config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%s : %v", x[1], err)
 		}
 	}
@@ -137,7 +137,7 @@ func TestDesCommandesImpossiblesSontRefusees(t *testing.T) {
 
 func TestUneBanqueImpossibleEstRefusee(t *testing.T) {
 	bon := string(config.Banque)
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil || !slices.Equal(c.Banque.Durees, []int{1, 2, 4}) || c.Banque.Minimum != domaine.Euros(1_000) || c.Banque.Revente != 100 || c.Banque.Resultat != 100 ||
 		c.Banque.TauxMin != 600 || c.Banque.TauxMax != 1800 || c.Banque.TauxDecouvert != 3600 {
 		t.Fatalf("%+v, %v", c.Banque, err)
@@ -153,7 +153,7 @@ func TestUneBanqueImpossibleEstRefusee(t *testing.T) {
 		{"durees:", "duree:", "banque.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, []byte(source), config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, []byte(source), config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%s : %v", x[1], err)
 		}
 	}
@@ -161,7 +161,7 @@ func TestUneBanqueImpossibleEstRefusee(t *testing.T) {
 
 func TestUneBourseImpossibleEstRefusee(t *testing.T) {
 	bon := string(config.Bourse)
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil || c.Bourse != (domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 90, Demarrage: 90, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Emission: 20, Absorption: 75, Prime: 30,
 		Alertes: [2]int{20, 35}, Hasard: 100, Frais: 100, Poussee: 150}) {
 		t.Fatalf("%+v, %v", c.Bourse, err)
@@ -181,7 +181,7 @@ func TestUneBourseImpossibleEstRefusee(t *testing.T) {
 		{"annees:", "annee:", "bourse.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, []byte(source), config.Publicite, config.Caracteres, config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, []byte(source), config.Publicite, config.Caracteres, config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%s : %v", x[1], err)
 		}
 	}
@@ -201,7 +201,7 @@ func TestUnePubliciteImpossibleEstRefusee(t *testing.T) {
 		{"oubli:", "oublis:", "publicite.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, []byte(source), config.Caracteres, config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, []byte(source), config.Caracteres, config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%s : %v", x[1], err)
 		}
 	}
@@ -229,7 +229,7 @@ func ouvrirCarafe(t *testing.T, c domaine.Catalogue, m domaine.Monde) domaine.Mo
 // Dès le premier jour, chaque map permet un petit emprunt.
 func TestUnTransportImpossibleEstRefuse(t *testing.T) {
 	bon := string(config.Transport)
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil || c.Transport != (domaine.Transport{Prix: 10, Vitesse: 200}) {
 		t.Fatalf("%+v, %v", c.Transport, err)
 	}
@@ -240,14 +240,14 @@ func TestUnTransportImpossibleEstRefuse(t *testing.T) {
 		{"vitesse:", "vitesses:", "transport.yaml"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, []byte(source), config.Bourse, config.Publicite, config.Caracteres, config.Placement); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, []byte(source), config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%s : %v", x[1], err)
 		}
 	}
 }
 
 func TestLEchelleEtLesRecoltesSeLisentDansLaMap(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	source, err := fs.ReadFile(cartes.Fichiers, "france.yaml")
 	if err != nil {
 		t.Fatal(err)
@@ -273,7 +273,7 @@ func TestLEchelleEtLesRecoltesSeLisentDansLaMap(t *testing.T) {
 }
 
 func TestUnPetitEmpruntEstPossibleDesLePremierJour(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -286,7 +286,7 @@ func TestUnPetitEmpruntEstPossibleDesLePremierJour(t *testing.T) {
 
 // La carafe et ses gisements, ouverts à Tours le premier jour : la faillite sans la banque, une belle affaire avec elle.
 func TestUnEmpruntPermetDOuvrirLaCarafeLePremierJour(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -311,7 +311,7 @@ func TestUnEmpruntPermetDOuvrirLaCarafeLePremierJour(t *testing.T) {
 // Chaque offre d'une année sur la France, acceptée le dernier jour, se livre à temps avec des ateliers de niveau 1. Quand le joueur ne fait pas encore
 // le produit, il ouvre ce jour-là les ateliers qui manquent, et fait venir les matières de l'étranger. La caisse ne compte pas ici.
 func TestChaqueOffreSeLivreATempsSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -387,7 +387,7 @@ func carteDeFrance(t *testing.T, c domaine.Catalogue) domaine.Carte {
 
 // Un an sans rien faire, événements et commandes compris : personne ne fait faillite.
 func TestPersonneNeFaitFailliteEnUnAnSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -424,7 +424,7 @@ func TestPersonneNeFaitFailliteEnUnAnSurLaFrance(t *testing.T) {
 // Dès la première semaine, chacun des vingt-deux produits est vendu par au moins un rival, et une chaîne complète le fabrique. Une voiture ne se vend pas
 // tous les jours.
 func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -462,7 +462,7 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 // Acheter toute la chaîne du vin le premier jour ruine le joueur en une semaine : il doit en être prévenu avant de finir. Chaque ville
 // a aussi des places libres, sous sa limite et sur son sol.
 func TestLaChaineDuVinPrevientSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -497,7 +497,7 @@ func TestLaChaineDuVinPrevientSurLaFrance(t *testing.T) {
 }
 
 func TestLesMapsDuJeuSontJouables(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -524,7 +524,7 @@ func TestLesMapsDuJeuSontJouables(t *testing.T) {
 }
 
 func TestUnGisementSeLitDansLaMap(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	const source = `
 nom: Essai
 maisons: [{ id: moi, nom: Moi, joueur: true, tresorerie: 100 }]
@@ -552,7 +552,7 @@ noeuds:
 
 // Une map ferme la bourse si son auteur le demande. Sans rien dire, elle l'a.
 func TestUneMapPeutFermerLaBourse(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	const source = `
 nom: Essai
 %s
@@ -573,7 +573,7 @@ noeuds: [{ id: port, genre: ville, nom: Port, habitants: 1000 }]`
 }
 
 func TestUnObjectifSeLitDansLaMap(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	const source = `
 nom: Essai
 %s
@@ -605,7 +605,7 @@ noeuds: [{ id: port, genre: ville, nom: Port, habitants: 1000 }]`
 // Sur la France, attendre sans rien faire ne gagne pas, même avec tout ce que prête la banque.
 func TestAttendreNeGagnePasLaFrance(t *testing.T) {
 	t.Parallel()
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -628,7 +628,7 @@ func TestAttendreNeGagnePasLaFrance(t *testing.T) {
 
 // La carafe coûte 6,10 € et en rapporte 6,40. Pour chaque produit du jeu, les lignes de la fiche font la somme exacte.
 func TestLesFichesDesProduitsTombentJuste(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -662,7 +662,7 @@ func (sansPartie) Sauver(context.Context, domaine.Monde) error                  
 
 // Les matières du sol coûtent plus cher à exploiter que les cultures.
 func TestUneExtractionCoutePlusQuUneFerme(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if f, e := c.Fiche(domaine.Ferme), c.Fiche(domaine.Extraction); e.Frais <= f.Frais || e.Terrain <= f.Terrain || e.Travaux <= f.Travaux {
 		t.Errorf("ferme %+v, extraction %+v", f, e)
 	}
@@ -670,7 +670,7 @@ func TestUneExtractionCoutePlusQuUneFerme(t *testing.T) {
 
 // Sur la France, qui fabrique du verre ou de la vaisselle a de quoi le faire chez lui : un gisement relié pour chaque matière du sol.
 func TestLesVerreriesOntLeursGisementsSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -707,7 +707,7 @@ func TestLesVerreriesOntLeursGisementsSurLaFrance(t *testing.T) {
 }
 
 func TestUneMapDuDossierRemplaceCelleDuJeu(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	abimee := fstest.MapFS{"trois-villes.yaml": {Data: []byte("nom: Cassée\nnoeuds:\n  - { id: a, genre: moulin }\n  - { id: b, gnere: ville }")}}
 	for _, l := range (Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers, abimee}}).Lister() {
 		if l.Carte.Id == "trois-villes" && (l.Erreur == nil || !strings.Contains(l.Erreur.Error(), "line 4")) {
@@ -717,7 +717,7 @@ func TestUneMapDuDossierRemplaceCelleDuJeu(t *testing.T) {
 }
 
 func TestLExempleDuGuideEstJouable(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	guide, err := os.ReadFile("../../../docs/creer-une-map.md")
 	if err != nil {
 		t.Fatal(err)
@@ -732,7 +732,7 @@ func TestLExempleDuGuideEstJouable(t *testing.T) {
 // Un jour de la plus grande map, avec les produits du jeu, puis avec 22 produits vendus. La limite est dans la décision 0007 :
 // « make mesurer ».
 func BenchmarkJourneeFrance(b *testing.B) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -796,7 +796,7 @@ func BenchmarkJourneeFrance(b *testing.B) {
 }
 
 func TestUnReliefSansSesImagesEstRefuse(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	france, err := fs.ReadFile(cartes.Fichiers, "france.yaml")
 	if err != nil {
 		t.Fatal(err)

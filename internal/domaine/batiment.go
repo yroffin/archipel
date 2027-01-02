@@ -24,12 +24,12 @@ const (
 	Plein  Etat = "plein"  // le stock bloque la production
 	Sature Etat = "sature" // plus de clients que la boutique peut en servir
 	Arret  Etat = "arret"  // il change de produit
-	Vide   Etat = "vide"   // son gisement est épuisé : il est fermé pour de bon
+	Epuise Etat = "epuise" // son gisement est épuisé : il n'en sort plus que le filon
 	Panne  Etat = "panne"  // un événement l'arrête
 )
 
 // Etats les donne tous.
-var Etats = []Etat{Marche, Manque, Plein, Sature, Arret, Vide, Panne}
+var Etats = []Etat{Marche, Manque, Plein, Sature, Arret, Epuise, Panne}
 
 // RayonsMax est le nombre de produits qu'une boutique peut vendre.
 const RayonsMax = 4
@@ -152,11 +152,8 @@ func (b Batiment) Capacite(c Catalogue) int {
 }
 
 // Frais est ce qu'il coûte chaque jour, même arrêté. Chaque niveau ajoute moins que le premier : un grand bâtiment coûte moins cher par
-// unité. Seul un gisement vide ne coûte plus rien.
+// unité.
 func (b Batiment) Frais(c Catalogue) Centimes {
-	if b.Etat == Vide {
-		return 0
-	}
 	f := c.Fiche(b.Genre)
 	return f.Frais * Centimes(100+f.FraisParNiveau*(b.Niveau-1)) / 100
 }
@@ -197,7 +194,7 @@ func (b Batiment) Remplissage(c Catalogue) Centimes {
 	for _, r := range b.Rayons {
 		compter(r.Stock, b.PlaceRayon(c, r.Produit))
 	}
-	if b.Sortie.Produit != "" && b.Etat != Vide {
+	if b.Sortie.Produit != "" {
 		compter(b.Sortie, b.PlaceSortie(c))
 	}
 	return total

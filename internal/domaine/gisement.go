@@ -1,9 +1,24 @@
 package domaine
 
+import "errors"
+
 // JoursDAlerte est le temps laissé au joueur pour remplacer un gisement qui s'épuise.
 const JoursDAlerte = 90
 
-// Gisement est ce qu'une extraction a sorti du sol. Il tient au terrain : revendre le site ne le remplit pas.
+// ReglesDesGisements dit ce que donne le sol : Richesse en pourcentage de ce que dit la map, Filon en pourcentage de la capacité du site.
+type ReglesDesGisements struct{ Richesse, Filon int }
+
+func (g ReglesDesGisements) verifier() error {
+	if g == (ReglesDesGisements{}) {
+		return nil
+	}
+	if g.Richesse < 1 || g.Filon < 0 || g.Filon > 100 {
+		return errors.New("gisements : il faut une richesse d'au moins 1 %, et un filon de 0 à 100 %")
+	}
+	return nil
+}
+
+// Gisement est ce qu'une extraction a sorti du sol, sans ce que le filon donne ensuite. Il tient au terrain : revendre le site ne le remplit pas.
 type Gisement struct {
 	Noeud   string
 	Extrait int
@@ -11,22 +26,21 @@ type Gisement struct {
 }
 
 // Reste est ce qu'un terrain contient encore. fini est faux s'il est sans fin, ou si l'on n'y extrait rien.
-func (m Monde) Reste(n Noeud) (reste int, fini bool) {
+func (m Monde) Reste(c Catalogue, n Noeud) (reste int, fini bool) {
 	if n.Gisement == 0 {
 		return 0, false
 	}
+	reste = n.Gisement * c.Gisements.Richesse / 100
 	for _, g := range m.Gisements {
 		if g.Noeud == n.Id {
-			return n.Gisement - g.Extrait, true
+			reste -= g.Extrait
 		}
 	}
-	return n.Gisement, true
+	return max(0, reste), true // une richesse baissée en cours de partie ne doit rien
 }
 
-func (m Monde) epuise(n Noeud) bool {
-	reste, fini := m.Reste(n)
-	return fini && reste == 0
-}
+// Filon est ce qu'un site sort encore chaque jour d'un gisement épuisé, à son niveau.
+func (b Batiment) Filon(c Catalogue) int { return b.Capacite(c) * c.Gisements.Filon / 100 }
 
 // JoursRestants est ce que dure un reste à un rythme, en jours entiers. connu est faux si rien ne sort.
 func JoursRestants(reste, parJour int) (jours int, connu bool) {
@@ -36,36 +50,43 @@ func JoursRestants(reste, parJour int) (jours int, connu bool) {
 	return reste / parJour, true
 }
 
-// extraire sort du sol ce que permettent la place et le gisement. Le temps qu'il fait n'y change rien.
+// SEpuise dit si un site sort plus que son filon, et n'en a plus pour longtemps.
+func (m Monde) SEpuise(c Catalogue, b Batiment) bool {
+	reste, fini := m.Reste(c, m.Carte.Noeud(b.Id))
+	jours, connu := JoursRestants(reste, b.Fait)
+	return fini && connu && reste > 0 && jours < JoursDAlerte && b.Fait > b.Filon(c)
+}
+
+// extraire sort du sol ce que permettent la place et le gisement, ou le filon quand il est épuisé. Le temps qu'il fait n'y change rien.
 func (m *Monde) extraire(c Catalogue, a *Maison, b *Batiment, rendement int) {
-	voulu := b.Capacite(c) * rendement / 100
+	voulu, filon := b.Capacite(c)*rendement/100, b.Filon(c)*rendement/100
+	reste, fini := m.Reste(c, *m.Carte.noeud(b.Id))
+	if fini {
+		voulu = min(voulu, max(reste, filon))
+	}
 	b.Etat = Marche
 	if place := b.PlaceSortie(c) - b.Sortie.Quantite; place < voulu {
 		voulu, b.Etat = place, Plein
 	}
-	n := m.Carte.noeud(b.Id)
-	reste, fini := m.Reste(*n)
-	if fini {
-		voulu = min(voulu, reste)
-	}
 	a.produire(c, b, voulu, b.savoirFaire(), 0)
-	if !fini || b.Fait == 0 {
+	if !fini {
 		return
 	}
-	g := m.entamer(b.Id)
-	g.Extrait += b.Fait
-	reste -= b.Fait
-	if reste == 0 {
-		b.Etat = Vide
-		if a.Joueur {
-			m.noter("%s : le gisement est vide, le site ferme.", m.situer(b.Id))
+	if sorti := min(b.Fait, reste); sorti > 0 {
+		m.entamer(b.Id).Extrait += sorti
+		if reste -= sorti; reste == 0 && a.Joueur {
+			m.noter("%s : le gisement est épuisé, il n'en sortira plus que %d par jour.", m.situer(b.Id), b.Filon(c))
 		}
-		return
 	}
-	if jours, _ := JoursRestants(reste, b.Fait); a.Joueur && !g.Annonce && jours < JoursDAlerte {
-		g.Annonce = true
-		p, _ := c.Produit(b.Produit)
-		m.noter("%s : le gisement s'épuise (%s), il reste moins de %d jours au rythme actuel.", m.situer(b.Id), minuscule(p.Nom), JoursDAlerte)
+	if reste == 0 && b.Etat == Marche {
+		b.Etat = Epuise
+	}
+	if a.Joueur && m.SEpuise(c, *b) {
+		if g := m.entamer(b.Id); !g.Annonce {
+			g.Annonce = true
+			p, _ := c.Produit(b.Produit)
+			m.noter("%s : le gisement s'épuise (%s), il reste moins de %d jours au rythme actuel. Il en sortira ensuite %d par jour, au lieu de %d.", m.situer(b.Id), minuscule(p.Nom), JoursDAlerte, b.Filon(c), b.Fait)
+		}
 	}
 }
 
@@ -78,4 +99,18 @@ func (m *Monde) entamer(id string) *Gisement {
 	}
 	m.Gisements = append(m.Gisements, Gisement{Noeud: id})
 	return &m.Gisements[len(m.Gisements)-1]
+}
+
+// Rouvrir rend au travail les sites qu'un gisement vide avait fermés, avant qu'il ne garde un filon. Le journal pourra de nouveau prévenir de chacun.
+func (m *Monde) Rouvrir() {
+	for i := range m.Maisons {
+		for j := range m.Maisons[i].Batiments {
+			if b := &m.Maisons[i].Batiments[j]; b.Etat == "vide" {
+				b.Etat = Marche
+			}
+		}
+	}
+	for i := range m.Gisements {
+		m.Gisements[i].Annonce = false
+	}
 }

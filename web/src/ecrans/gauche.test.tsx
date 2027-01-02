@@ -6,7 +6,7 @@ import { ARegler, Chaines, Gauche } from './Gauche'
 import { chercher, Pays } from './Pays'
 
 const rien = () => {}
-const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '', commande: 0, parRoute: false, enGros: false }
+const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '', commande: 0, filon: 0, atelier: '', manquera: 0, parRoute: false, enGros: false }
 const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
 const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, prises: 0, limite: 0, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null, ...plus })
 const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', produits: [], niveau: 1, details: null, rayons: [] })
@@ -44,15 +44,15 @@ it('propose de se fournir ailleurs quand une matière manque ou va manquer', () 
   const page = (x: VueAlerte) => lire(renderToStaticMarkup(<ARegler alertes={[x]} carte={false} onVoir={rien} onAilleurs={rien} onDefendre={rien} />))
   const gaz: VueAlerte = { ...rupture, souci: 'matiere', produit: 'Gaz', nom: 'Poterie', batiment: 'poterie', fournisseurs: 0, fait: 250, ailleurs: 'poterie' }
   expect(page(gaz)).toMatch(/Manque de gaz.*Poterie : 250 par jour achetés ailleurs, pour 758 demandés.*>Se fournir ailleurs<\/button>/)
-  expect(page({ ...gaz, souci: 'epuise', nom: 'Puits', fait: 500, voulu: 19 })).toMatch(/Bientôt plus de gaz.*Puits : vide dans 19 jours, à 500 par jour.*Se fournir ailleurs/)
+  expect(page({ ...gaz, souci: 'epuise', nom: 'Puits', fait: 500, voulu: 19, filon: 125, atelier: 'Poterie', manquera: 375 })).toMatch(/Bientôt moins de gaz.*Puits : encore 19 jours à 500 par jour, puis 125\. Il en manquera 375 par jour pour Poterie.*Se fournir ailleurs/)
   expect(page(rupture)).not.toContain('Se fournir ailleurs')
 })
 
 const maillon = (plus: Partial<VueMaillon>): VueMaillon => ({ nom: 'Blé', genre: 'ferme', batiments: ['ferme'], etat: 'marche', fait: 1177, vides: 0, parRoute: false, enGros: false, ...plus })
 it('dit l’état de chaque maillon', () => {
-  const dits = [maillon({}), maillon({ etat: 'plein' }), maillon({ etat: 'manque' }), maillon({ batiments: [], etat: 'marche' }), maillon({ batiments: [], parRoute: true }), maillon({ batiments: [], enGros: true }), maillon({ etat: 'arret' }), maillon({ etat: 'panne' }),
+  const dits = [maillon({}), maillon({ etat: 'plein' }), maillon({ etat: 'manque' }), maillon({ batiments: [], etat: 'marche' }), maillon({ batiments: [], parRoute: true }), maillon({ batiments: [], enGros: true }), maillon({ etat: 'arret' }), maillon({ etat: 'panne' }), maillon({ etat: 'epuise' }),
     maillon({ genre: 'boutique', batiments: ['a', 'b'], etat: 'manque', vides: 2 }), maillon({ genre: 'boutique', vides: 1, etat: 'manque' }), maillon({ genre: 'boutique', etat: 'sature' })]
-  expect(dits.map(rythme).map(lire)).toEqual(['1 177 / j', 'plein', 'à court', 'à ouvrir', 'par la route', 'en gros', 'fermé', 'en panne', '2 vides', '1 vide', 'trop petite'])
+  expect(dits.map(rythme).map(lire)).toEqual(['1 177 / j', 'plein', 'à court', 'à ouvrir', 'par la route', 'en gros', 'fermé', 'en panne', 'épuisé', '2 vides', '1 vide', 'trop petite'])
 })
 it('suit chaque produit de la matière à la boutique, et montre deux fois un bâtiment partagé', () => {
   const ble = maillon({ etat: 'plein' })

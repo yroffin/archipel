@@ -15,7 +15,7 @@ import (
 
 func catalogueDuJeu(t *testing.T) domaine.Catalogue {
 	t.Helper()
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +112,7 @@ func TestLeJeuA50ProduitsDont22Vendus(t *testing.T) {
 
 func TestSeuleUneMatiereDuSolEstRare(t *testing.T) {
 	source := strings.Replace(string(config.Produits), "travail: 0.25", "travail: 0.25, rare: true", 1)
-	if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement); err == nil || !strings.Contains(err.Error(), "betterave : rare ne sert que") {
+	if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements); err == nil || !strings.Contains(err.Error(), "betterave : rare ne sert que") {
 		t.Errorf("une culture rare : %v", err)
 	}
 }

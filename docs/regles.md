@@ -6,7 +6,7 @@
    atelier à livrer d'abord. Les routes de chaque maison livrent alors ce qui arrive et prennent ce qui reste. Ce que ses ateliers achètent ailleurs arrive ensuite.
    Une fois chaque maison servie par les siens, ce qui se vend en gros passe d'une maison à l'autre, et se paie aussitôt.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo, et davantage sur une bonne terre. Les extractions sortent toute la leur, par tous les temps, tant que
-   leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
+   leur gisement n'est pas épuisé, et un filon ensuite. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien. Puis la publicité du jour se paie, et chaque
    notoriété monte ou baisse : elle compte dès le lendemain.
 4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Les concurrents décident, puis une maison à plus de 2 000 euros de découvert
@@ -69,8 +69,7 @@ La page « Produits » montre tout le catalogue sur trois gradins : ce qui vient
 vend. Le temps continue. Choisir un produit éclaire tout ce qu'il faut pour le faire, avec les quantités, et ouvre sa fiche : coût de revient,
 recette, et pour un produit vendu prix habituel, marge à ce prix et demande. Sa chaîne dit, étape par étape, ce que le joueur produit et le
 bâtiment à ouvrir pour le reste. Choisir une famille garde ses produits et tout ce qu'il faut pour les faire. Un gradin de plus de huit
-produits les range sur deux rangs, en quinconce, et sur trois au-delà de dix-huit. Un produit compte dès qu'une de ses villes le produit ; un site dont le gisement est vide ne
-compte plus.
+produits les range sur deux rangs, en quinconce, et sur trois au-delà de dix-huit. Un produit compte dès qu'une de ses villes le produit.
 
 ## Les événements
 | Événement | Où | Effet | Durée | Annoncé |
@@ -146,15 +145,18 @@ prévient, sans interdire.
 ## Les gisements
 Le sable, l'argile, le gaz, le pétrole, le lithium et les minerais de fer et de cuivre ne se cultivent pas : ils sortent d'un gisement, par une extraction. Elle
 s'appelle carrière pour le sable et l'argile, puits pour le gaz, forage pour le pétrole, mine pour le fer, le lithium et le cuivre. La map dit où sont les gisements et ce que chacun contient ; sans quantité, il est sans fin.
+- **La richesse** : un gisement contient quatre fois ce que dit la map.
 - **Ce qui est sorti l'est pour de bon** : un site revendu puis racheté contient ce qui restait. La fiche du site, ou du terrain, le dit.
 - **La durée** est ce qui reste, divisé par ce qui est sorti la veille. Un terrain la donne à pleine capacité. Sous 90 jours, le journal
-  prévient, une seule fois par gisement.
-- **Vide**, le site ferme et ne coûte plus rien. Ce qui était déjà sorti part encore. Il ne s'agrandit plus, et son terrain ne revient pas en
-  vente. L'atelier qui en dépend nomme ce qui lui manque.
+  prévient, une seule fois par gisement, et dit de combien la production baissera. Il se tait si le site sort déjà moins que son filon.
+- **Épuisé**, le site reste ouvert et donne encore un filon, chaque jour et sans fin : un quart de ce que son niveau sait extraire. Ses frais ne
+  changent pas. L'agrandir augmente son filon. Il se vend, et son terrain revient en vente avec son filon. La fiche du site, ou du terrain, le chiffre
+  d'avance.
+- **Ces deux nombres** sont dans `config/gisements.yaml`, et valent aussitôt pour une partie en cours.
 - Une extraction ne change pas de produit, et ne s'ouvre que sur un gisement.
 
 Sur la France, du gaz est à vendre dans chaque ville, avec de l'argile ou du sable, et les trois dans les villes de départ. Ces gisements
-contiennent de 60 000 à 140 000 unités : au niveau 1, de huit mois à un an et demi de travail. Ceux des concurrents sont sans fin. Leurs
+contiennent de 240 000 à 560 000 unités : au niveau 1, de deux ans et demi à plus de six ans de travail. Ceux des concurrents sont sans fin. Leurs
 emplacements sont inventés.
 
 **Quatre matières sont rares** : seules quelques villes de France en ont. Chacune de ces villes a un gisement à vendre par matière.
@@ -179,7 +181,7 @@ Un atelier du joueur peut acheter les matières premières de sa recette, mais p
 | Première livraison | le lendemain | 10 jours après la commande |
 | Quantité par jour | la moitié de ce qu'un atelier de niveau 1 consomme, pour tous les ateliers de la ville | libre |
 | Engagement | 60 jours, tout est payé | aucun : ce qui est en route arrive |
-| Matière rare | seulement dans une ville qui en a un gisement, à n'importe qui et même vidé | partout |
+| Matière rare | seulement dans une ville qui en a un gisement, à n'importe qui et même épuisé | partout |
 
 - **Ce qui vient du joueur passe d'abord.** Une importation ne fait partir que ce qui manque pour travailler un jour à plein, et se paie au départ. Si
   la caisse n'y suffit pas, rien ne part, et le journal le dit.
@@ -326,10 +328,11 @@ problème en cours, le bâtiment en cause et deux chiffres. Un clic mène à ce 
   commande leur a pris ;
 - **Manque de…** : un atelier n'a pas eu assez d'un ingrédient ;
 - **Trop petite** : une boutique a plus de clients qu'elle ne peut en servir ;
-- **Bientôt plus de…** : un gisement sera vide dans moins de 90 jours, et un atelier qu'il livre n'en achète encore à personne ;
+- **Bientôt moins de…** : un gisement sera épuisé dans moins de 90 jours, et un atelier qu'il livre n'en achète encore à personne. La cause dit ce que le
+  filon laissera chaque jour, et ce qui manquera à cet atelier ;
 - **Trop de…** : la réserve d'un atelier est pleine, ses boutiques et ses clients en gros prennent moins qu'il ne fait.
 
-Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouvre l'atelier sur de quoi l'acheter.
+Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouvre l'atelier sur de quoi l'acheter, et propose ce qui manque ou manquera.
 
 **La fiche d'un atelier remonte sa chaîne** : si un atelier dont il dépend, même de loin, ne peut plus travailler, elle nomme la matière qui manque à la source et mène à
 l'atelier arrêté, avant même que ses propres réserves ne soient vides. Elle suit les liens, et les routes vers une autre ville.

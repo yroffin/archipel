@@ -63,7 +63,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +257,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 						lu = *x.Gisement.Reste
 					}
 				}
-				if attendu := avant.Carte.Noeud(g.Noeud).Gisement - g.Extrait; lu != attendu {
+				if attendu := avant.Carte.Noeud(g.Noeud).Gisement*c.Gisements.Richesse/100 - g.Extrait; lu != attendu {
 					t.Errorf("%s : il reste %d, attendu %d", g.Noeud, lu, attendu)
 				}
 			}

@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité, les caractères, le placement et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité, les caractères, le placement, les gisements et les maps.
 package catalogue
 
 import (
@@ -155,6 +155,11 @@ type fichierCaracteres struct {
 	} `yaml:"caracteres"`
 }
 
+type fichierGisements struct {
+	Richesse int `yaml:"richesse"`
+	Filon    int `yaml:"filon"`
+}
+
 type fichierPlacement struct {
 	Places    int `yaml:"places"`
 	Habitants int `yaml:"habitants"`
@@ -175,7 +180,7 @@ type fichierPlacement struct {
 }
 
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite, caracteres, placement []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite, caracteres, placement, gisements []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
@@ -187,8 +192,9 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	var r fichierPublicite
 	var h fichierCaracteres
 	var l fichierPlacement
+	var g fichierGisements
 	var c domaine.Catalogue
-	errP, errB, errE, errF, errC, errK, errT, errA, errR, errH, errL := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r), decoder(caracteres, &h), decoder(placement, &l)
+	errP, errB, errE, errF, errC, errK, errT, errA, errR, errH, errL, errG := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r), decoder(caracteres, &h), decoder(placement, &l), decoder(gisements, &g)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -222,7 +228,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	if errL != nil {
 		errL = fmt.Errorf("placement.yaml : %w", errL)
 	}
-	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR, errH, errL); err != nil {
+	if errG != nil {
+		errG = fmt.Errorf("gisements.yaml : %w", errG)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR, errH, errL, errG); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -254,6 +263,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	}
 	if len(c.Placement.Zones) == 0 {
 		return c, errors.New("placement.yaml : aucune zone")
+	}
+	c.Gisements = domaine.ReglesDesGisements{Richesse: g.Richesse, Filon: g.Filon}
+	if c.Gisements == (domaine.ReglesDesGisements{}) {
+		return c, errors.New("gisements.yaml : aucune richesse")
 	}
 	for _, x := range h.Caracteres {
 		c.Caracteres = append(c.Caracteres, domaine.Caractere{Temperament: domaine.Temperament(x.Caractere), Rythme: x.Rythme, Marge: x.Marge, Reserve: x.Reserve, Retour: x.Retour, Laisse: x.Laisse, Dette: x.Dette, Publicite: x.Publicite,

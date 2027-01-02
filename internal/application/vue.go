@@ -103,6 +103,8 @@ type VueGisement struct {
 	Reste *int `json:"reste"` // nul s'il est sans fin
 	// Jours est ce qu'il dure au rythme de la veille, ou à pleine capacité pour un terrain. Nul s'il est sans fin, ou si rien n'est sorti.
 	Jours *int `json:"jours"`
+	// Filon est ce que le site en sort chaque jour, une fois épuisé. 0 s'il est sans fin.
+	Filon int `json:"filon"`
 }
 
 // VueUsage est un bâtiment que l'on peut construire.
@@ -605,7 +607,7 @@ func (v *MondeVivant) voirDetails(m domaine.Maison, b domaine.Batiment, attente 
 		d.Perdus = max(0, d.Clients-b.Fait)
 	}
 	if b.Genre == domaine.Extraction {
-		d.Gisement = v.voirGisement(noeud, b.Fait)
+		d.Gisement = v.voirGisement(noeud, b, b.Fait)
 	}
 	if prix, possible := b.PrixAgrandir(v.catalogue); possible {
 		devis := deviser(m, prix, b.RemplissageDesTravaux(v.catalogue), attente)
@@ -665,11 +667,11 @@ func famille(p domaine.Produit) *domaine.Famille {
 	return &p.Famille
 }
 
-// voirGisement mesure un gisement à ce rythme.
-func (v *MondeVivant) voirGisement(n domaine.Noeud, parJour int) *VueGisement {
+// voirGisement mesure un gisement à ce rythme, sous ce site.
+func (v *MondeVivant) voirGisement(n domaine.Noeud, b domaine.Batiment, parJour int) *VueGisement {
 	g := &VueGisement{}
-	if reste, fini := v.monde.Reste(n); fini {
-		g.Reste = &reste
+	if reste, fini := v.monde.Reste(v.catalogue, n); fini {
+		g.Reste, g.Filon = &reste, b.Filon(v.catalogue)
 		if jours, connu := domaine.JoursRestants(reste, parJour); connu {
 			g.Jours = &jours
 		}
@@ -1034,7 +1036,7 @@ func (v *MondeVivant) voirTerrains(pl plateau) []VueTerrain {
 				Capacite: futur.Capacite(v.catalogue) * (100 + terre) / 100, Bonus: terre, Frais: futur.Frais(v.catalogue),
 				Devis: v.deviserTerrain(choix)})
 			if n.Genre == domaine.Extraction {
-				vue.Gisement = v.voirGisement(n, futur.Capacite(v.catalogue))
+				vue.Gisement = v.voirGisement(n, futur, futur.Capacite(v.catalogue))
 			}
 		}
 		terrains = append(terrains, vue)

@@ -54,8 +54,25 @@ func TestUnPlacementImpossibleEstRefuse(t *testing.T) {
 		{bon, "places: 20\n", "aucune zone"},
 	} {
 		source := strings.Replace(bon, x[0], x[1], 1)
-		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, []byte(source)); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, []byte(source), config.Gisements); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
 			t.Errorf("%.40s : %v", x[1], err)
+		}
+	}
+}
+
+func TestDesGisementsImpossiblesSontRefuses(t *testing.T) {
+	if c := catalogueDuJeu(t); c.Gisements != (domaine.ReglesDesGisements{Richesse: 400, Filon: 25}) {
+		t.Errorf("%+v", c.Gisements)
+	}
+	for source, attendu := range map[string]string{
+		"richesse: 0\nfilon: 25":    "une richesse d'au moins 1 %",
+		"richesse: 400\nfilon: -1":  "un filon de 0 à 100 %",
+		"richesse: 400\nfilon: 101": "un filon de 0 à 100 %",
+		"richesse: 400\nfilons: 25": "gisements.yaml",
+		"filon: 0":                  "aucune richesse",
+	} {
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, []byte(source)); err == nil || !strings.Contains(err.Error(), attendu) {
+			t.Errorf("%q : %v", source, err)
 		}
 	}
 }

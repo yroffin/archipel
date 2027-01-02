@@ -92,13 +92,11 @@ export function Fiche({ maison, batiment, alertes, evenements, matiere, jour, ro
         { nom: 'Bâtiment', contenu: <>
           {details.bonus > 0 && <p>Bonne terre : elle récolte {nombre(details.bonus)} % de plus qu’ailleurs.</p>}
           <dl><dt>Frais par jour</dt><dd>{euros(details.frais)}</dd><dt>Dépensé hier</dt><dd>{euros(details.depenses)}</dd></dl>
-          {details.etat !== 'vide' && <Travaux boutique={boutique} details={details} onAgrandir={onAgrandir} />}
+          <Travaux boutique={boutique} details={details} onAgrandir={onAgrandir} />
           {details.enGros && details.enGros.clients.length > 0 ? <Preavis vente={details.enGros} /> : <>
             {!boutique && details.produits.length > 0 && <AutreProduit details={details} onProduit={onProduit} />}
             <section>
-              <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
-                ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
-                : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}{solder(details)}</Confirmer>
+              <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{`Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? details.gisement.reste === 0 ? ', avec son filon' : ', avec ce qui reste du gisement' : ''}.`}{solder(details)}</Confirmer>
             </section>
           </>}
         </> },

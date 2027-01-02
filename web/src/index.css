@@ -224,7 +224,7 @@ input[type='number'] { width: 110px; min-height: 36px; padding: 0 10px; font: in
 .maillon.plein { border-bottom-color: var(--c-plein); }
 .maillon.sature { border-bottom-color: var(--c-sature); }
 .maillon.arret { border-bottom-color: var(--c-arret); }
-.maillon.vide { border-bottom-color: var(--c-vide); }
+.maillon.epuise { border-bottom-color: var(--c-epuise); }
 .maillon.panne { border-bottom-color: var(--c-panne); }
 .maillon.venu { background: none; border: 1px solid var(--c-accent); opacity: 1; }
 .maillon.absent { background: none; border: 1px dashed var(--c-discret); opacity: 1; color: var(--c-discret); }
@@ -270,7 +270,7 @@ details[open] > summary { margin-bottom: 6px; }
 .etat { margin: -12px -16px 0; padding: 10px 16px 10px 12px; border-left: 5px solid var(--c-arret); background: var(--c-releve); }
 .etat.manque, .etat.sature { border-color: var(--c-manque); background: var(--c-fond-alerte); }
 .etat.plein { border-color: var(--c-plein); background: var(--c-fond-gene); }
-.etat.vide { border-color: var(--c-vide); }
+.etat.epuise { border-color: var(--c-epuise); }
 .etat.panne { border-color: var(--c-panne); background: var(--c-fond-alerte); }
 .etat.evenement { border-color: var(--c-evenement); background: var(--c-fond-evenement); }
 .etat + .evenement { border-top: 1px solid var(--c-panneau); }

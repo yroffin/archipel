@@ -14,7 +14,7 @@ var fouille = Catalogue{Produits: append(slices.Clone(varie.Produits),
 	Produit{Id: "argile", Nom: "Argile", Travail: Euros(1), Site: "Carrière"},
 	Produit{Id: "gaz", Nom: "Gaz", Travail: Euros(1), Site: "Puits"},
 	Produit{Id: "vaisselle", Nom: "Vaisselle", Travail: Euros(1), Recette: []Ingredient{{"argile", 2}, {"gaz", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
-), Batiments: essai.Batiments, Caracteres: essai.Caracteres}
+), Batiments: essai.Batiments, Caracteres: essai.Caracteres, Gisements: ReglesDesGisements{Richesse: 100, Filon: 25}}
 
 // bassin donne au joueur une poterie, sa carrière de tant d'argile et un puits sans fin, à côté d'une ferme. Un puits est à vendre.
 func bassin(argile int) Carte {
@@ -42,7 +42,7 @@ func creuser(m Monde, jours int) Monde {
 }
 
 func reste(m Monde, id string) int {
-	r, _ := m.Reste(m.Carte.Noeud(id))
+	r, _ := m.Reste(fouille, m.Carte.Noeud(id))
 	return r
 }
 
@@ -70,14 +70,14 @@ func TestLeGisementBaisseDeCeQuiSort(t *testing.T) {
 		}
 		m = n
 		sorti += batiment(&m, "argile").Fait
-		if r := reste(m, "argile"); r < 0 || r != 4500-sorti {
+		if r := reste(m, "argile"); r != max(0, 4500-sorti) {
 			t.Fatalf("jour %d : il reste %d après %d", m.Jour, r, sorti)
 		}
 	}
-	if sorti != 4500 {
-		t.Errorf("il est sorti %d", sorti)
+	if sorti <= 4500 || m.Gisements[0].Extrait != 4500 {
+		t.Errorf("il est sorti %d, dont %d du gisement", sorti, m.Gisements[0].Extrait)
 	}
-	if _, fini := m.Reste(k.Noeud("gaz")); fini || batiment(&m, "gaz").Etat == Vide {
+	if _, fini := m.Reste(fouille, k.Noeud("gaz")); fini || batiment(&m, "gaz").Etat == Epuise {
 		t.Error("un gisement sans quantité a une fin")
 	}
 }
@@ -85,9 +85,9 @@ func TestLeGisementBaisseDeCeQuiSort(t *testing.T) {
 func TestLeJournalPrevientUneFoisAvantLaFin(t *testing.T) {
 	m := NouveauMonde(fouille, bassin(140_000), 1)
 	alerte := 0
-	for batiment(&m, "argile").Etat != Vide {
+	for reste(m, "argile") > 0 {
 		if m = creuser(m, 1); m.Jour > 400 {
-			t.Fatal("le gisement ne se vide pas")
+			t.Fatal("le gisement ne s'épuise pas")
 		}
 		// Le journal n'a que 60 lignes : on regarde celles du jour.
 		for _, e := range m.Journal {
@@ -99,44 +99,166 @@ func TestLeJournalPrevientUneFoisAvantLaFin(t *testing.T) {
 				if jours, _ := JoursRestants(reste(m, "argile"), batiment(&m, "argile").Fait); jours != 89 {
 					t.Errorf("prévenu à %d jours de la fin", jours)
 				}
-				if e.Texte != "Carrière : le gisement s'épuise (argile), il reste moins de 90 jours au rythme actuel." {
+				if e.Texte != "Carrière : le gisement s'épuise (argile), il reste moins de 90 jours au rythme actuel. Il en sortira ensuite 250 par jour, au lieu de 1000." {
 					t.Errorf("« %s »", e.Texte)
 				}
 			}
 		}
 	}
-	if alerte == 0 || citer(m, "Carrière : le gisement est vide") != 1 {
+	if alerte == 0 || citer(m, "Carrière : le gisement est épuisé, il n'en sortira plus que 250 par jour.") != 1 {
 		t.Errorf("alerte le jour %d, journal : %+v", alerte, m.Journal)
 	}
 }
 
-func TestUnGisementVideNeCoutePlusRien(t *testing.T) {
-	m := NouveauMonde(fouille, bassin(3000), 1)
-	for batiment(&m, "argile").Etat != Vide {
-		m = creuser(m, 1)
+// vider emporte chaque jour ce qui est sorti : rien ne freine le site. Il donne ce qui en sort chaque jour.
+func vider(c Catalogue, m Monde, id string, jours int) (Monde, []int) {
+	var sorti []int
+	for range jours {
+		batiment(&m, id).Sortie.Quantite = 0
+		m = Journee(c, m)
+		sorti = append(sorti, batiment(&m, id).Fait)
 	}
-	if b := batiment(&m, "argile"); b.Depenses < Euros(300) {
-		t.Errorf("le dernier jour de travail est gratuit : %+v", b)
+	return m, sorti
+}
+
+func TestUnGisementRicheDonneQuatreFoisCeQueDitLaMap(t *testing.T) {
+	riche := fouille
+	riche.Gisements.Richesse = 400
+	m, sorti := vider(riche, NouveauMonde(riche, bassin(60_000), 1), "argile", 300)
+	total := 0
+	for jour, n := range sorti {
+		attendu := 1000
+		if jour >= 240 {
+			attendu = 250
+		}
+		if n != attendu {
+			t.Fatalf("jour %d : il sort %d, attendu %d", jour+1, n, attendu)
+		}
+		if jour < 240 {
+			total += n
+		}
 	}
-	m = creuser(m, 1)
-	if b := batiment(&m, "argile"); b.Depenses != 0 || b.Frais(fouille) != 0 || b.Fait != 0 || b.Remplissage(fouille) != 0 {
-		t.Errorf("%+v", b)
+	if n := m.Carte.Noeud("argile").Gisement; total != 240_000 || m.Gisements[0].Extrait != total || n != 60_000 {
+		t.Errorf("il est sorti %d avant la baisse, %+v ; la map dit %d", total, m.Gisements, n)
 	}
-	// Ce qui était déjà sorti part encore à l'atelier, qui dit ensuite ce qui lui manque.
-	m = creuser(m, 20)
-	if b := batiment(&m, "argile"); b.Sortie.Quantite != 0 || b.Depenses != 0 {
-		t.Errorf("%+v", b)
+}
+
+func TestUnSiteEpuiseResteOuvertEtDonneSonFilon(t *testing.T) {
+	m, sorti := vider(fouille, NouveauMonde(fouille, bassin(3100), 1), "argile", 60)
+	// Le dernier jour plein donne au moins le filon.
+	if !slices.Equal(sorti[:5], []int{1000, 1000, 1000, 250, 250}) || slices.Max(sorti[5:]) != 250 || slices.Min(sorti[5:]) != 250 {
+		t.Errorf("%v", sorti)
 	}
-	if b := batiment(&m, "poterie"); b.Etat != Manque || !slices.Equal(b.Manques(fouille), []string{"Argile"}) || citer(m, "il manque des matières (argile)") != 1 {
-		t.Errorf("%v, %+v, journal : %+v", b.Manques(fouille), b, m.Journal)
+	b := batiment(&m, "argile")
+	if b.Etat != Epuise || b.Frais(fouille) != fouille.Fiche(Extraction).Frais || b.Depenses != b.Frais(fouille)+Euros(250) || m.Frein(fouille, *b) != FreinPlace {
+		t.Errorf("%+v, %v", b, m.Frein(fouille, *b))
 	}
-	if _, err := Agrandir(fouille, m, "argile"); !errors.Is(err, ErrVide) {
-		t.Errorf("agrandi pour rien : %v", err)
+	// Plein, il s'arrête comme un autre : le filon ne déborde pas.
+	b.Sortie.Quantite = b.PlaceSortie(fouille) - 100
+	m.Coupes = append(m.Coupes, Lien{De: "argile", A: "poterie"})
+	if m = creuser(m, 1); batiment(&m, "argile").Fait != 100 || batiment(&m, "argile").Etat != Plein {
+		t.Errorf("%+v", batiment(&m, "argile"))
 	}
-	// Vendu, il ne revient pas en vente.
+}
+
+func TestAgrandirUnSiteEpuiseAugmenteSonFilon(t *testing.T) {
+	m, _ := vider(fouille, NouveauMonde(fouille, bassin(3000), 1), "argile", 10)
+	for niveau := 2; niveau <= 3; niveau++ {
+		var sorti []int
+		if m, sorti = vider(fouille, reussir(t)(Agrandir(fouille, m, "argile")), "argile", 5); slices.Min(sorti) != 250*niveau || slices.Max(sorti) != 250*niveau {
+			t.Errorf("niveau %d : %v", niveau, sorti)
+		}
+	}
+}
+
+func TestUnSiteEpuiseSeVendEtSeRachete(t *testing.T) {
+	m, _ := vider(fouille, NouveauMonde(fouille, bassin(3000), 1), "argile", 10)
 	m = reussir(t)(Revendre(fouille, m, "argile"))
-	if _, err := Acheter(fouille, m, "argile"); !errors.Is(err, ErrTerrain) {
-		t.Errorf("un gisement vide est à vendre : %v", err)
+	m = reussir(t)(Acheter(fouille, m, "argile"))
+	if m, sorti := vider(fouille, m, "argile", 3); !slices.Equal(sorti, []int{250, 250, 250}) || reste(m, "argile") != 0 {
+		t.Errorf("%v, il reste %d", sorti, reste(m, "argile"))
+	}
+}
+
+func TestUnePanneArreteAussiLeFilon(t *testing.T) {
+	c := fouille
+	m, _ := vider(c, NouveauMonde(c, bassin(3000), 1), "argile", 10)
+	m.Aleas = []Alea{{Sorte: EnPanne, Genre: Extraction, Debut: m.Jour + 1, Fin: m.Jour + 2}}
+	if _, sorti := vider(c, m, "argile", 3); !slices.Equal(sorti, []int{0, 0, 250}) {
+		t.Errorf("%v", sorti)
+	}
+}
+
+// La richesse se lit chaque jour : la baisser ne rend pas un reste négatif, la monter rend tout ce qu'elle promet.
+func TestLaRichesseVautAussitot(t *testing.T) {
+	m, _ := vider(fouille, NouveauMonde(fouille, bassin(4000), 1), "argile", 10)
+	for richesse, attendu := range map[int]int{50: 0, 100: 0, 200: 4000, 400: 12_000} {
+		c := fouille
+		c.Gisements.Richesse = richesse
+		if r, fini := m.Reste(c, m.Carte.Noeud("argile")); !fini || r != attendu {
+			t.Errorf("à %d %%, il reste %d, attendu %d", richesse, r, attendu)
+		}
+	}
+}
+
+func TestUnGisementSansFinNeChangePas(t *testing.T) {
+	riche := fouille
+	riche.Gisements = ReglesDesGisements{Richesse: 400, Filon: 60}
+	a, b := NouveauMonde(fouille, bassin(0), 5), NouveauMonde(riche, bassin(0), 5)
+	for range 200 {
+		a, b = Journee(fouille, a), Journee(riche, b)
+	}
+	if !reflect.DeepEqual(a, b) || a.Gisements != nil || citer(a, "gisement") != 0 || batiment(&a, "argile").Etat == Epuise {
+		t.Errorf("%+v", a.Gisements)
+	}
+}
+
+// Un site que son atelier freine plus que son filon ne baissera pas : rien à annoncer.
+func TestRienNeSAnnonceQuandLeFilonSuffit(t *testing.T) {
+	m := NouveauMonde(fouille, bassin(60_000), 1)
+	batiment(&m, "argile").Niveau = 5
+	m = creuser(m, 12)
+	if b := batiment(&m, "argile"); b.Fait == 0 || b.Fait > b.Filon(fouille) || m.SEpuise(fouille, *b) {
+		t.Fatalf("l'essai ne prouve rien : %+v", b)
+	}
+	batiment(&m, "argile").Fait = batiment(&m, "argile").Filon(fouille) + 1
+	if !m.SEpuise(fouille, *batiment(&m, "argile")) {
+		t.Error("il donne plus que son filon, et n'en a plus pour longtemps")
+	}
+}
+
+func TestUneCommandeCompteLeFilon(t *testing.T) {
+	m := creuser(NouveauMonde(fouille, bassin(3000), 1), 20)
+	if b := batiment(&m, "argile"); b.Etat != Epuise || b.Fait != 250 || batiment(&m, "poterie").Fait != 125 {
+		t.Fatalf("l'essai ne prouve rien : %+v", b)
+	}
+	if clients := m.clientsPossiblesDe(fouille, false); !slices.Contains(clients, "ville vaisselle") {
+		t.Errorf("la ville ne la demande plus : %v", clients)
+	}
+	commande := Commande{Parue: m.Jour, Ville: "ville", Produit: "vaisselle", Quantite: 1000, Prix: Euros(8), Montant: Euros(9600), Echeance: m.Jour + 20, Maison: "joueur", Vite: true}
+	if p := m.Prevoir(fouille, commande, "joueur"); !p.Suffit || p.ParJour != 125 {
+		t.Errorf("%+v", p)
+	}
+	trop := commande
+	trop.Quantite = 10_000
+	if m.Prevoir(fouille, trop, "joueur").Suffit {
+		t.Error("elle compte plus que le filon")
+	}
+	m.Commandes = append(m.Commandes, commande)
+	if m = creuser(m, 20); m.Honorees != 1 {
+		t.Errorf("%+v", m.Commandes)
+	}
+}
+
+func TestRouvrirRendUnSiteFerme(t *testing.T) {
+	m := NouveauMonde(fouille, bassin(3000), 1)
+	batiment(&m, "argile").Etat = "vide"
+	m.Gisements = []Gisement{{Noeud: "argile", Extrait: 3000, Annonce: true}}
+	m.Rouvrir()
+	riche := fouille
+	riche.Gisements.Richesse = 400
+	if m, sorti := vider(riche, m, "argile", 12); !slices.Equal(sorti[:9], slices.Repeat([]int{1000}, 9)) || sorti[9] != 250 || citer(m, "il reste moins de 90 jours") != 1 {
+		t.Errorf("%v, journal : %+v", sorti, m.Journal)
 	}
 }
 
@@ -228,8 +350,8 @@ func TestUneMapSansGisementNeChangePas(t *testing.T) {
 	}
 }
 
-// Un concurrent n'agrandit pas un site vide, et son sous-sol ne se raconte pas.
-func TestUnConcurrentLaisseUnSiteVide(t *testing.T) {
+// Un concurrent garde le filon d'un site épuisé, et son sous-sol ne se raconte pas.
+func TestUnConcurrentGardeUnSiteEpuise(t *testing.T) {
 	k := bassin(3000)
 	k.Maisons = append(slices.Clone(k.Maisons), MaisonDeCarte{"rival", "Régie", false, Euros(900_000), ""})
 	for i := range k.Noeuds {
@@ -243,7 +365,7 @@ func TestUnConcurrentLaisseUnSiteVide(t *testing.T) {
 		batiment(&m, "gaz").Reprise = 0
 		m.agrandirLesFreins(fouille, m.maison("rival"), sage)
 	}
-	if b := batiment(&m, "argile"); b.Etat != Vide || b.Niveau != 1 {
+	if b := batiment(&m, "argile"); b.Fait == 0 || b.Fait > b.Filon(fouille) || b.Depenses == 0 {
 		t.Errorf("%+v", b)
 	}
 	if batiment(&m, "gaz").Niveau != 5 || citer(m, "gisement") != 0 {

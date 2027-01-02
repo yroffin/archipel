@@ -27,7 +27,6 @@ var (
 	ErrPriorite  = errors.New("ce bâtiment ne partage pas sa production avec cet atelier")
 	ErrSol       = errors.New("ce terrain n'a pas de gisement")
 	ErrGisement  = errors.New("une extraction ne change pas de produit : son gisement est fixé")
-	ErrVide      = errors.New("son gisement est vide")
 )
 
 // PrixMaximal est le plus haut prix permis, en nombre de fois le prix de référence.
@@ -55,9 +54,6 @@ func FixerPrix(c Catalogue, avant Monde, id, produit string, prix Centimes) (Mon
 // Agrandir monte d'un niveau un bâtiment du joueur.
 func Agrandir(c Catalogue, avant Monde, id string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
-		if b.Etat == Vide {
-			return ErrVide
-		}
 		prix, possible := b.PrixAgrandir(c)
 		if !possible {
 			return ErrNiveauMax

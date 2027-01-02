@@ -107,7 +107,7 @@ plusieurs millions d'euros.
 | `maison` | à qui est le bâtiment ; pas pour une ville ni un terrain à vendre |
 | `produit` | ce qu'il produit ou vend : un id de `config/produits.yaml` |
 | `produits` | pour une boutique qui a plusieurs rayons, à la place de `produit` : `[pain, fromage]`, quatre au plus |
-| `gisement` | pour une extraction, ce que contient son sol, en unités ; sans lui, il est sans fin |
+| `gisement` | pour une extraction, ce que contient son sol, en unités, avant la richesse ; sans lui, il est sans fin |
 | `ville` | la ville où est le bâtiment, pour une map à deux niveaux |
 | `habitants` | pour une ville |
 | `recoltes` | pour une ville d'une map à deux niveaux, ce que ses fermes récoltent mieux, de 1 à 100 % : `{ raisin: 30, ble: 20 }` |
@@ -124,8 +124,9 @@ Une matière qui a un `site` dans `config/produits.yaml`, comme le sable, l'argi
   - { id: puits, genre: extraction, produit: gaz, a_vendre: 3200 }   # sans fin
 ```
 
-Au niveau 1, un site en sort 250 unités par jour : 90 000 durent un an. Un concurrent ne sait pas remplacer un gisement vidé, et n'en achète pas qui
-finisse : lui en donner un grand, ou sans fin.
+Le jeu multiplie cette quantité par la `richesse` de `config/gisements.yaml`, 400 % aujourd'hui. Au niveau 1, un site en sort 250 unités par jour : 90 000 durent
+quatre ans. Épuisé, il en donne encore un quart, sans fin. Un concurrent ne sait pas remplacer ce qui lui manque alors, et n'achète pas de gisement qui finisse : lui
+en donner un grand, ou sans fin.
 
 Le pétrole, le fer, le lithium et le cuivre sont marqués `rare` dans le même fichier. Un producteur n'en vend sous contrat que dans une ville où la map met une
 `extraction` de cette matière. Partout ailleurs, il faut une route ou l'étranger. Un concurrent n'ouvre pas de route pour se fournir : lui donner toute sa chaîne dans

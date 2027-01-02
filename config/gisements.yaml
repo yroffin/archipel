@@ -1,0 +1,5 @@
+# Ce que donnent les gisements finis. Les deux nombres se lisent chaque jour : ils valent aussitôt pour une partie en cours.
+# richesse   ce que contient un gisement, en pourcentage de ce que dit la map
+# filon      ce qu'un gisement épuisé donne encore chaque jour, sans fin, en pourcentage de ce que son site sait extraire ; ses frais ne changent pas
+richesse: 400
+filon: 25

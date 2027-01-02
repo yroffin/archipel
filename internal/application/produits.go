@@ -55,12 +55,12 @@ func (v *MondeVivant) VoirProduits() []VueFicheProduit {
 	return fiches
 }
 
-// voirFabriques donne ce que le joueur produit et vend, dans l'ordre du catalogue. Un site dont le gisement est vide ne produit plus.
+// voirFabriques donne ce que le joueur produit et vend, dans l'ordre du catalogue.
 func (v *MondeVivant) voirFabriques() (fabriques, enRayon []string) {
 	batiments := v.joueur().Batiments
 	fabriques, enRayon = []string{}, []string{}
 	for _, p := range v.catalogue.Produits {
-		if slices.ContainsFunc(batiments, func(b domaine.Batiment) bool { return b.Produit == p.Id && b.Etat != domaine.Vide }) {
+		if slices.ContainsFunc(batiments, func(b domaine.Batiment) bool { return b.Produit == p.Id }) {
 			fabriques = append(fabriques, p.Id)
 		}
 		if slices.ContainsFunc(batiments, func(b domaine.Batiment) bool {

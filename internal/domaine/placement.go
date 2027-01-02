@@ -200,11 +200,7 @@ func (m Monde) occupants(c Catalogue) map[string][]voisin {
 		nom := n.Titre(c)
 		if b := ouverts[n.Id]; b != nil {
 			nom = b.Nom
-		} else if n.Genre == Extraction {
-			if m.epuise(n) {
-				return
-			}
-		} else if n.libere() || n.Apparait <= m.Jour {
+		} else if n.Genre != Extraction && (n.libere() || n.Apparait <= m.Jour) {
 			return // un terrain de la map, ou un bâtiment vendu : le sol est libre
 		}
 		tous[n.Ville] = append(tous[n.Ville], voisin{*n.Place, nom})

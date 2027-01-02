@@ -11,7 +11,7 @@ function fautes(fichier: string, source: string): string[] {
   if (!fichier.endsWith('theme.css') && /#[0-9a-f]{3,8}\b(?!\w*[(;]?\s*=)|\b0x[0-9a-f]{6}\b|\brgba?\(|\bhsla?\(/i.test(code)) trouvees.push(`${fichier} contient une couleur : theme.css`)
   if (/^rendu[\\/]/.test(fichier) && /from 'react/.test(code)) trouvees.push(`${fichier} utilise React : la vue 3D ne connaît pas les panneaux`)
   // « marche » ou « plein » nomment un état, posé sur plusieurs éléments : un style pour la classe seule les déforme tous.
-  if (fichier.endsWith('.css') && /(^|[\s,}>])\.(marche|manque|plein|sature|arret|vide|panne)(?=[\s,{:.>])/m.test(code)) trouvees.push(`${fichier} donne un style à un état seul : écrire .maillon.marche, par exemple`)
+  if (fichier.endsWith('.css') && /(^|[\s,}>])\.(marche|manque|plein|sature|arret|epuise|panne)(?=[\s,{:.>])/m.test(code)) trouvees.push(`${fichier} donne un style à un état seul : écrire .maillon.marche, par exemple`)
   return trouvees
 }
 

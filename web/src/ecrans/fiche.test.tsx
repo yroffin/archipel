@@ -120,31 +120,33 @@ it('montre les liens, et dit quand un bâtiment rouvre', () => {
 })
 const carriere: VueBatiment = {
   ...boutique, nom: 'Carrière du Coteau', genre: 'extraction', produit: 'Argile', rayons: [],
-  details: { ...boutique.details!, etat: 'marche', fait: 250, capacite: 250, produits: [], liens: [], stocks: [{ produit: 'Argile', quantite: 500, place: 750, qualite: 0.5 }], gisement: { reste: 84000, jours: 336 } },
+  details: { ...boutique.details!, etat: 'marche', fait: 250, capacite: 250, produits: [], liens: [], stocks: [{ produit: 'Argile', quantite: 500, place: 750, qualite: 0.5 }], gisement: { reste: 84000, jours: 336, filon: 62 } },
 }
 it('dit ce qu’il reste dans un gisement, et pour combien de temps', () => {
   const html = page(maison, carriere)
-  expect(html).toMatch(/Extrait hier<\/dt>.*Reste dans le gisement<\/dt><dd>84\s000<\/dd><dt>Durée au rythme actuel<\/dt><dd>336 jours</)
+  expect(html).toMatch(/Extrait hier<\/dt>.*Reste dans le gisement<\/dt><dd>84\s000<\/dd><dt>Durée au rythme actuel<\/dt><dd>336 jours<\/dd><dt>Ensuite, sans fin<\/dt><dd>62 par jour</)
   expect(html).not.toContain('Changer de produit')
   const avec = (gisement: VueBatiment['details'] & object) => page(maison, { ...carriere, details: gisement })
-  expect(avec({ ...carriere.details!, gisement: { reste: 40, jours: 0 } })).toContain('moins d’un jour')
-  const sansFin = avec({ ...carriere.details!, gisement: { reste: null, jours: null } })
+  expect(avec({ ...carriere.details!, gisement: { reste: 40, jours: 0, filon: 62 } })).toContain('moins d’un jour')
+  const sansFin = avec({ ...carriere.details!, gisement: { reste: null, jours: null, filon: 0 } })
   expect(sansFin).toContain('<dd>sans fin</dd>')
-  expect(sansFin).not.toContain('Durée')
+  expect(sansFin).not.toMatch(/Durée|par jour<\/dd>/)
   expect(page(maison, boutique)).not.toContain('gisement')
 })
-it('ferme un site vide, sans proposer de l’agrandir', () => {
-  const html = page(maison, { ...carriere, details: { ...carriere.details!, etat: 'vide', fait: 0, frais: 0, gisement: { reste: 0, jours: null } } })
-  expect(html).toMatch(/etat vide">Le gisement est vide.*Reste dans le gisement<\/dt><dd>0</)
-  expect(html).not.toContain('Agrandir')
+it('garde ouvert un site épuisé : il dit son filon, s’agrandit et se vend', () => {
+  const html = page(maison, { ...carriere, details: { ...carriere.details!, etat: 'epuise', fait: 62, gisement: { reste: 0, jours: 0, filon: 62 } } })
+  expect(html).toMatch(/etat epuise">Le gisement est épuisé.*Ses frais ne changent pas.*Reste dans le gisement<\/dt><dd>épuisé<\/dd><dt>Filon, sans fin<\/dt><dd>62 par jour</)
+  expect(html).not.toContain('Durée')
+  expect(html).toMatch(/Agrandir pour.*Vendre pour/)
 })
 it('nomme les matières qui manquent à un atelier', () => {
   const html = page(maison, { ...boutique, genre: 'atelier', rayons: [], details: { ...boutique.details!, manques: ['Argile', 'Gaz'] } })
   expect(html).toContain('Il manque des matières : argile, gaz.')
 })
 it('dit ce que contient un gisement à vendre', () => {
-  const site: VueTerrain = { ...phare, genre: 'extraction', gisement: { reste: 60000, jours: 240 }, usages: [{ ...usage, genre: 'extraction', produit: 'gaz', nom: 'Gaz' }] }
-  expect(ficheTerrain(site)).toMatch(/Extraction · Gaz.*Reste dans le gisement<\/dt><dd>60\s000<\/dd><dt>Durée à pleine capacité<\/dt><dd>240 jours</)
+  const site: VueTerrain = { ...phare, genre: 'extraction', gisement: { reste: 60000, jours: 240, filon: 62 }, usages: [{ ...usage, genre: 'extraction', produit: 'gaz', nom: 'Gaz' }] }
+  expect(ficheTerrain(site)).toMatch(/Extraction · Gaz.*Reste dans le gisement<\/dt><dd>60\s000<\/dd><dt>Durée à pleine capacité<\/dt><dd>240 jours<\/dd><dt>Ensuite, sans fin<\/dt><dd>62 par jour</)
+  expect(ficheTerrain({ ...site, gisement: { reste: 0, jours: 0, filon: 62 } })).toMatch(/épuisé<\/dd><dt>Filon, sans fin<\/dt><dd>62 par jour<.*Construire pour/)
   expect(ficheTerrain(phare)).not.toContain('gisement')
 })
 it('ne montre dans une ville que les produits de la famille choisie', () => {
@@ -171,7 +173,7 @@ it('laisse choisir l’atelier livré d’abord, quand il y en a plusieurs', () 
   expect(voir([])).not.toContain('Livrer d’abord')
 })
 it('dit d’abord la cause, et mène au bâtiment en cause', () => {
-  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '', commande: 0, parRoute: false, enGros: false }
+  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '', commande: 0, filon: 0, atelier: '', manquera: 0, parRoute: false, enGros: false }
   const html = page(maison, boutique, [alerte, { ...alerte, batiment: 'z', nom: 'Ailleurs', touches: ['y'] }])
   expect(html).toMatch(/Plus de pain en rayon.*Fournil du Marché : 500 par jour, pour 758 demandés\..*Voir Fournil du Marché.*116 clients sont repartis sans rien hier.*Encaissé hier/)
   expect(html).not.toContain('Ailleurs')
@@ -300,9 +302,9 @@ it('annonce ce que coûtera un contrat à solder, et mène du puits à l’ateli
   // Le détail d'une confirmation n'est montré qu'après un clic : son texte se vérifie à part.
   expect(net(solder({ du: 648000, enRoute: 800 }))).toBe(' Ses contrats se paient jusqu’au bout, tout de suite : 6 480 €. Ce qui est en route, 800 unités, est perdu.')
   expect(solder({ du: 0, enRoute: 0 })).toBe('')
-  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p', commande: 0, parRoute: false, enGros: false }
+  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p', commande: 0, filon: 125, atelier: 'Poterie', manquera: 375, parRoute: false, enGros: false }
   const puits = net(page(maison, { ...boutique, genre: 'extraction', rayons: [] }, [alerte]))
-  expect(puits).toMatch(/class="etat plein".*Bientôt plus de gaz.*Puits : vide dans 19 jours, à 500 par jour.*Se fournir ailleurs/)
+  expect(puits).toMatch(/class="etat plein".*Bientôt moins de gaz.*Puits : encore 19 jours à 500 par jour, puis 125\. Il en manquera 375 par jour pour Poterie\..*Se fournir ailleurs/)
 })
 it('dit ce que la terre ajoute à une ferme et à sa ville, seulement quand elle est bonne', () => {
   expect(page(maison, { ...boutique, genre: 'ferme', rayons: [], details: { ...boutique.details!, bonus: 30 } })).toContain('récolte 30 % de plus')

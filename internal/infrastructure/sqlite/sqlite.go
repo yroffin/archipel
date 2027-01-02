@@ -18,7 +18,7 @@ import (
 )
 
 // format est la forme du monde enregistré. L'augmenter, et convertir l'ancien, quand elle change.
-const format = 25
+const format = 26
 
 // Un fichier par changement de schéma, joué une fois, dans l'ordre. Un fichier publié ne change plus.
 //
@@ -119,6 +119,7 @@ func (d *Depot) Charger(ctx context.Context) (m domaine.Monde, trouve bool, err 
 	// Le format 22 ne laissait pas entrer le joueur en bourse : lu sans cotation, il a toute sa maison. CompterLesActions dit combien les autres en avaient.
 	// Le format 23 livrait toute commande au plus vite : lu sans ce choix, ce qui reste à livrer suit son rythme.
 	// Le format 24 n'avait pas de bâtiment posé : lu vide, chacun garde le nœud de la map où il est. Les terrains sans gisement ne se vendent plus, leur sol est libre.
+	// Le format 25 fermait un site dont le gisement était vide : Rouvrir le rend au travail.
 	if forme < 1 || forme > format {
 		return m, false, fmt.Errorf("la partie est au format %d, ce jeu lit le format %d", forme, format)
 	}
@@ -145,6 +146,9 @@ func (d *Depot) Charger(ctx context.Context) (m domaine.Monde, trouve bool, err 
 	}
 	if forme < 23 {
 		m.CompterLesActions()
+	}
+	if forme < 26 {
+		m.Rouvrir()
 	}
 	return m, true, err
 }

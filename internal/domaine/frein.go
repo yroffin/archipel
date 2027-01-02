@@ -19,7 +19,7 @@ var Freins = []Frein{FreinPlace, FreinClients, FreinMatieres, FreinArret, FreinI
 // Frein lit dans la dernière journée d'un bâtiment ce qui le bride.
 func (m Monde) Frein(c Catalogue, b Batiment) Frein {
 	switch {
-	case b.Etat == Arret || b.Etat == Vide || b.Etat == Panne:
+	case b.Etat == Arret || b.Etat == Panne:
 		return FreinArret
 	case max(1, b.Reprise) >= m.Jour: // la partie commence, ou il vient d'être construit ou agrandi : la veille ne dit rien de sa taille
 		return FreinInconnu

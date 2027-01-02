@@ -10,7 +10,7 @@ import (
 var verrier = Catalogue{Produits: append(slices.Clone(fouille.Produits),
 	Produit{Id: "verre", Nom: "Verre", Travail: Euros(1), Recette: []Ingredient{{"sable", 2}, {"gaz", 1}}},
 	Produit{Id: "carafe", Nom: "Carafe", Travail: Euros(1), Recette: []Ingredient{{"verre", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardQualite, Famille: Foyer},
-), Batiments: fouille.Batiments, Fournisseurs: vendeurs.Fournisseurs}
+), Batiments: fouille.Batiments, Fournisseurs: vendeurs.Fournisseurs, Gisements: fouille.Gisements}
 
 // verrerie a un puits qui sert la poterie et la verrerie, et une boutique qui vend la vaisselle et la carafe.
 var verrerie = Carte{Id: "verrerie", Nom: "Verrerie",

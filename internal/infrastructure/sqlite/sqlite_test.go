@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
@@ -26,7 +27,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +74,7 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 
 // Une partie rechargée pendant que tout roule continue comme si elle ne s'était jamais arrêtée, à l'unité près.
 func TestCeQuiEstSurLaRouteRevientAvecLaPartie(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,7 +206,7 @@ func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
 
 // Une partie commencée avant les événements reçoit leur hasard, sans que sa météo change.
 func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,5 +225,58 @@ func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
 	}
 	if neuve := domaine.NouveauMonde(c, m.Carte, m.Graine); m.Sort != neuve.Sort || m.Sort == 0 || len(m.Aleas) != 0 {
 		t.Errorf("sort %d au lieu de %d, événements %+v", m.Sort, neuve.Sort, m.Aleas)
+	}
+}
+
+// Critère : une partie où un site avait fermé le rouvre avec ce que la richesse lui rend, et un terrain vidé revient en vente.
+func TestUnSiteFermeRouvre(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres, config.Placement, config.Gisements)
+	if err != nil {
+		t.Fatal(err)
+	}
+	texte, err := os.ReadFile("testdata/monde-format-25.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m domaine.Monde
+	if err := json.Unmarshal(texte, &m); err != nil {
+		t.Fatal(err)
+	}
+	carriere := func(m domaine.Monde) *domaine.Batiment {
+		i := slices.IndexFunc(m.Maisons[0].Batiments, func(b domaine.Batiment) bool { return b.Id == "ma-carriere" })
+		return &m.Maisons[0].Batiments[i]
+	}
+	carriere(m).Etat, carriere(m).Fait, carriere(m).Sortie.Quantite = "vide", 0, 0
+	for i := range m.Gisements {
+		g := &m.Gisements[i]
+		g.Extrait, g.Annonce = m.Carte.Noeud(g.Noeud).Gisement, true
+	}
+	if texte, err = json.Marshal(m); err != nil {
+		t.Fatal(err)
+	}
+	d := ouvrir(t, filepath.Join(t.TempDir(), "partie.db"))
+	defer d.Fermer()
+	if _, err := d.base.Exec("INSERT INTO partie (id, format, monde) VALUES (1, 25, ?)", string(texte)); err != nil {
+		t.Fatal(err)
+	}
+	lu, _, err := d.Charger(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"ma-carriere", "puits"} {
+		n := lu.Carte.Noeud(id)
+		if reste, fini := lu.Reste(c, n); !fini || n.Gisement == 0 || reste != 3*n.Gisement {
+			t.Errorf("%s : il reste %d, la map dit %d", id, reste, n.Gisement)
+		}
+	}
+	if !slices.ContainsFunc(lu.Terrains(c), func(n domaine.Noeud) bool { return n.Id == "puits" }) {
+		t.Errorf("le puits vidé n'est pas à vendre : %+v", lu.Terrains(c))
+	}
+	lu.Aleas = nil
+	if b := carriere(lu); b.Etat != domaine.Marche || b.Frais(c) == 0 {
+		t.Errorf("%+v", b)
+	}
+	if lu = domaine.Journee(c, lu); carriere(lu).Fait == 0 || carriere(lu).Fait != carriere(lu).Capacite(c) {
+		t.Errorf("il ne travaille pas : %+v", carriere(lu))
 	}
 }
