@@ -9,8 +9,8 @@ objectif: { but: caisse, montant: 1000000, echeance: 365 }
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 12000 }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: 812000 }
-  - { id: vantour, nom: Comptoir Vantour, tresorerie: 832000 }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: 812000, caractere: batisseur }
+  - { id: vantour, nom: Comptoir Vantour, tresorerie: 832000, caractere: casseur_de_prix }
 
 noeuds:
   # Paris, 2103778 habitants en réalité

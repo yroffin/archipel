@@ -15,7 +15,7 @@ import (
 
 func catalogueDuJeu(t *testing.T) domaine.Catalogue {
 	t.Helper()
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestLeJeuA50ProduitsDont22Vendus(t *testing.T) {
 
 func TestSeuleUneMatiereDuSolEstRare(t *testing.T) {
 	source := strings.Replace(string(config.Produits), "travail: 0.25", "travail: 0.25, rare: true", 1)
-	if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite); err == nil || !strings.Contains(err.Error(), "betterave : rare ne sert que") {
+	if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres); err == nil || !strings.Contains(err.Error(), "betterave : rare ne sert que") {
 		t.Errorf("une culture rare : %v", err)
 	}
 }
@@ -228,7 +228,11 @@ func TestLeJoueurSeFournitEnLithiumChezUnRival(t *testing.T) {
 		t.Fatalf("des rivaux exploitent le lithium à %v", villes)
 	}
 	for _, ville := range villes {
-		atelier := ville + "-libre-1"
+		i := slices.IndexFunc(m.Terrains(c), func(n domaine.Noeud) bool { return n.Ville == ville && n.Genre == domaine.Libre })
+		if i < 0 {
+			t.Fatalf("%s : les rivaux ont pris tous les terrains libres", ville)
+		}
+		atelier := m.Terrains(c)[i].Id
 		essai := ordonner(t, m, func(m domaine.Monde) (domaine.Monde, error) {
 			return domaine.Construire(c, m, atelier, domaine.Atelier, []string{"batterie"})
 		})

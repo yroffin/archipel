@@ -36,7 +36,7 @@ type Maison struct {
 	Emprunte Centimes
 	// Place est ce qu'elle a mis en actions depuis la veille au soir, frais compris, moins ce que les siennes lui ont rendu, dividendes compris.
 	Place Centimes
-	// Historique est vide chez un concurrent. Le plus récent est à la fin.
+	// Historique n'a chez un concurrent que les JoursDuCredit derniers jours, sans le détail. Le plus récent est à la fin.
 	Historique []JourDeCompte
 	// Flux est ce qui a circulé la veille entre ses bâtiments.
 	Flux []Flux
@@ -64,9 +64,9 @@ type Monde struct {
 	Maisons []Maison
 	Villes  []Ville
 	Journal []Evenement // le plus récent à la fin
-	// Ce que le joueur a changé au graphe de la map (décision 0013).
-	Liens    []Lien   // ceux qui se sont ouverts en plus
-	Coupes   []Lien   // ceux qu'il a coupés, de la map ou de Liens
+	// Ce qui a changé au graphe de la map (décision 0013).
+	Liens    []Lien   // ceux qui se sont ouverts en plus, entre les bâtiments d'une même maison
+	Coupes   []Lien   // ceux que le joueur a coupés, de la map ou de Liens
 	Revendus []string // ses bâtiments du début qu'il a vendus : leur terrain est à vendre
 	// Priorites donne, pour un bâtiment du joueur, l'atelier qu'il livre avant les autres (décision 0016). Un au plus par bâtiment.
 	Priorites []Lien
@@ -77,7 +77,7 @@ type Monde struct {
 	Aleas []Alea
 	// Achats est ce que les ateliers du joueur achètent ailleurs (décision 0019).
 	Achats []Achat
-	// Trajets sont les routes du joueur entre ses villes (décision 0023).
+	// Trajets sont les routes des maisons entre leurs villes (décision 0023).
 	Trajets []Trajet
 	// Negoces est ce que les maisons s'achètent entre elles, en gros (décision 0024).
 	Negoces []Negoce
@@ -119,7 +119,7 @@ func (m Monde) Presents() map[string]bool {
 	return la
 }
 
-// Terrains donne les nœuds que le joueur peut acheter aujourd'hui, chacun avec son prix. Un gisement vidé n'est plus à vendre.
+// Terrains donne les nœuds que n'importe quelle maison peut acheter aujourd'hui, chacun avec son prix. Un gisement vidé n'est plus à vendre.
 func (m Monde) Terrains(c Catalogue) []Noeud {
 	var terrains []Noeud
 	la := m.Presents()

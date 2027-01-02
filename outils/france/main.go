@@ -169,7 +169,7 @@ func ecrire(nombre int, ecart float64, boutiques int, depart []string, sortie st
 		return err
 	}
 	nom := strings.TrimSuffix(sortie, ".yaml")
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
 	if err != nil {
 		return err
 	}
@@ -641,8 +641,8 @@ objectif: { but: caisse, montant: %d, echeance: %d }
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: %d }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: %d }
-  - { id: vantour, nom: Comptoir Vantour, tresorerie: %d }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: %d, caractere: batisseur }
+  - { id: vantour, nom: Comptoir Vantour, tresorerie: %d, caractere: casseur_de_prix }
 
 noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), kmParUnite, butEnCaisse, echeance, parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
 	f.Write(noeuds.Bytes())

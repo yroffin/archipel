@@ -25,7 +25,7 @@ func agite(c Catalogue, intervalle int, sortes ...Sorte) Catalogue {
 
 // deuxBassins met deux fois la même chaîne, chacune dans sa ville.
 func deuxBassins() Carte {
-	k := Carte{Id: "deux", Nom: "Deux", Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000)}}}
+	k := Carte{Id: "deux", Nom: "Deux", Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000), ""}}}
 	for _, v := range []string{"est", "ouest"} {
 		k.Noeuds = append(k.Noeuds, Noeud{Id: v, Genre: CentreVille, Nom: strings.ToUpper(v), Habitants: 4000},
 			Noeud{Id: v + "-argile", Ville: v, Genre: Extraction, Maison: "joueur", Produit: "argile", Gisement: 90_000},

@@ -143,18 +143,26 @@ func construire(c Catalogue, avant Monde, id string, usage func(Noeud) (Noeud, e
 	if a.Tresorerie < n.AVendre {
 		return avant, ErrArgent
 	}
-	a.payer(n.AVendre)
-	m.poser(c, n, a.Id)
-	m.batiment(id).Reprise = m.Jour
+	m.batir(c, a, n)
 	m.ouvrirRoutes()
 	m.relier(id)
 	m.noter("Vous ouvrez : %s.", m.situer(id))
 	return m, nil
 }
 
+// batir paie un terrain et y pose son bâtiment, pour le joueur comme pour un concurrent. Il reste à le relier.
+func (m *Monde) batir(c Catalogue, a *Maison, n Noeud) {
+	a.payer(n.AVendre)
+	m.poser(c, n, a.Id)
+	a.Batiments[len(a.Batiments)-1].Reprise = m.Jour
+}
+
 // PrixDeRevente est la moitié de ce qu'un bâtiment a coûté : son terrain, et les travaux faits depuis.
 func (m Monde) PrixDeRevente(c Catalogue, b Batiment) Centimes {
-	n := m.Carte.Noeud(b.Id)
+	return b.revente(c, m.Carte.Noeud(b.Id))
+}
+
+func (b Batiment) revente(c Catalogue, n Noeud) Centimes {
 	cout := prixDuTerrain(c, n)
 	for niveau := max(1, n.Niveau); niveau < b.Niveau; niveau++ {
 		travaux, _ := Batiment{Genre: b.Genre, Niveau: niveau}.PrixAgrandir(c)

@@ -24,7 +24,7 @@ echelle: 50
 objectif: { but: part_de_marche, produit: pain, part: 5, villes: 1, echeance: 30 }
 maisons:
   - { id: moi, nom: Ma maison, joueur: true, tresorerie: 20000 }
-  - { id: rival, nom: Les Frères Corbin, tresorerie: 40000 }
+  - { id: rival, nom: Les Frères Corbin, tresorerie: 40000, caractere: batisseur }
 noeuds:
   - { id: port, genre: ville, nom: Le Port, habitants: 15000, position: [-10, 0] }
   - { id: ma-ferme, ville: port, genre: ferme, maison: moi, produit: ble }
@@ -63,7 +63,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -254,6 +254,17 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if attendues := avant.Trajets; len(e.Routes) != len(attendues) || (forme >= 16 && (len(attendues) != 1 || attendues[0].Attendu() == 0 || e.Routes[0].EnRoute != attendues[0].Attendu() ||
 				e.Routes[0].ParJour != attendues[0].ParJour || e.Routes[0].Km != attendues[0].Km)) {
 				t.Errorf("routes reprises : %+v ; attendu : %+v", e.Routes, attendues)
+			}
+			// Les routes d'avant le format 22 étaient toutes au joueur, et ses concurrents n'avaient pas de caractère.
+			relue, _, err := d.Charger(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n := len(relue.TrajetsDe(relue.Maisons[0].Id)); n != len(e.Routes) {
+				t.Errorf("format %d : %d routes au joueur", forme, n)
+			}
+			if x := relue.Carte.Maisons; (forme >= 22) != (len(x) > 1 && x[1].Caractere == domaine.Batisseur) {
+				t.Errorf("format %d : maisons %+v", forme, x)
 			}
 			// Le coût d'un atelier se détaille quel que soit son format. Avant le 18, ce qui était en réserve compte en une étape.
 			detailles, ateliers := 0, 0

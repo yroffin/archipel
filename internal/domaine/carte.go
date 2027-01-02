@@ -61,6 +61,8 @@ type MaisonDeCarte struct {
 	Nom        string
 	Joueur     bool
 	Tresorerie Centimes
+	// Caractere est celui d'un concurrent. Vide, il est prudent.
+	Caractere Temperament
 }
 
 // Noeud est un point du graphe : un bâtiment ou un centre-ville.
@@ -169,6 +171,11 @@ func (k Carte) Verifier(c Catalogue) error {
 		}
 		if a.Joueur {
 			joueurs++
+		}
+		if a.Joueur && a.Caractere != "" {
+			faute("maison %s : le joueur n'a pas de caractère", a.Id)
+		} else if a.Caractere != "" && !slices.Contains(Temperaments, a.Caractere) {
+			faute("maison %s : le caractère %q n'existe pas (prudent, batisseur ou casseur_de_prix)", a.Id, a.Caractere)
 		}
 	}
 	if joueurs != 1 {

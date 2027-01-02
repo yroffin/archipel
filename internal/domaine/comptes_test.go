@@ -92,8 +92,10 @@ func TestLHistoriqueGardeUnAn(t *testing.T) {
 	if h[334].Villes != nil || h[335].Villes == nil {
 		t.Error("le détail par ville doit durer 30 jours")
 	}
-	if len(m.Maisons[1].Historique) != 0 {
-		t.Error("le rival a un historique")
+	// Celui d'un concurrent s'arrête à ce que lit la banque, et ne détaille rien.
+	h = m.Maisons[1].Historique
+	if len(h) != JoursDuCredit || h[len(h)-1].Jour != m.Jour || slices.ContainsFunc(h, func(j JourDeCompte) bool { return j.Villes != nil }) {
+		t.Errorf("le concurrent garde %d jours", len(h))
 	}
 }
 

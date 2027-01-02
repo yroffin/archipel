@@ -1,0 +1,33 @@
+# La conduite des concurrents. La map donne à chaque maison son caractère ; sans lui, elle est prudente.
+# rythme      jours entre deux décisions : à chacune, au plus une ouverture, et les agrandissements dont elle a besoin
+# marge       le prix le plus bas en rayon, en pourcentage de ce que le produit a coûté
+# reserve     la caisse qu'elle garde, en jours de ses dépenses
+# retour      jours au plus pour qu'un achat rembourse ce qu'il coûte
+# laisse      part des terrains d'une ville qu'elle laisse en vente, en pourcentage, et toujours un au moins
+# dette       ce qu'elle accepte de devoir, en pourcentage de ce que la banque lui prêterait
+# publicite   part de ce que lui achète une ville qu'elle y met en publicité, en pourcentage
+caracteres:
+  - caractere: prudent
+    rythme: 42
+    marge: 120
+    reserve: 8
+    retour: 180
+    laisse: 70
+    dette: 0
+    publicite: 2
+  - caractere: batisseur
+    rythme: 28
+    marge: 113
+    reserve: 3
+    retour: 360
+    laisse: 50
+    dette: 50
+    publicite: 4
+  - caractere: casseur_de_prix
+    rythme: 35
+    marge: 110
+    reserve: 5
+    retour: 270
+    laisse: 60
+    dette: 25
+    publicite: 5

@@ -14,12 +14,12 @@ var fouille = Catalogue{Produits: append(slices.Clone(varie.Produits),
 	Produit{Id: "argile", Nom: "Argile", Travail: Euros(1), Site: "Carrière"},
 	Produit{Id: "gaz", Nom: "Gaz", Travail: Euros(1), Site: "Puits"},
 	Produit{Id: "vaisselle", Nom: "Vaisselle", Travail: Euros(1), Recette: []Ingredient{{"argile", 2}, {"gaz", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
-), Batiments: essai.Batiments}
+), Batiments: essai.Batiments, Caracteres: essai.Caracteres}
 
 // bassin donne au joueur une poterie, sa carrière de tant d'argile et un puits sans fin, à côté d'une ferme. Un puits est à vendre.
 func bassin(argile int) Carte {
 	return Carte{Id: "bassin", Nom: "Bassin",
-		Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000)}},
+		Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000), ""}},
 		Noeuds: []Noeud{
 			{Id: "ville", Genre: CentreVille, Nom: "Ville", Habitants: 4000},
 			{Id: "argile", Genre: Extraction, Maison: "joueur", Produit: "argile", Gisement: argile},
@@ -231,17 +231,22 @@ func TestUneMapSansGisementNeChangePas(t *testing.T) {
 // Un concurrent n'agrandit pas un site vide, et son sous-sol ne se raconte pas.
 func TestUnConcurrentLaisseUnSiteVide(t *testing.T) {
 	k := bassin(3000)
-	k.Maisons = append(slices.Clone(k.Maisons), MaisonDeCarte{"rival", "Régie", false, Euros(900_000)})
+	k.Maisons = append(slices.Clone(k.Maisons), MaisonDeCarte{"rival", "Régie", false, Euros(900_000), ""})
 	for i := range k.Noeuds {
 		if k.Noeuds[i].Maison != "" {
 			k.Noeuds[i].Maison = "rival"
 		}
 	}
 	m := creuser(NouveauMonde(fouille, k, 1), 200)
+	batiment(&m, "gaz").Etat = Sature
+	for range 5 {
+		batiment(&m, "gaz").Reprise = 0
+		m.agrandirLesFreins(fouille, m.maison("rival"), sage)
+	}
 	if b := batiment(&m, "argile"); b.Etat != Vide || b.Niveau != 1 {
 		t.Errorf("%+v", b)
 	}
-	if batiment(&m, "gaz").Niveau == 1 || citer(m, "gisement") != 0 {
+	if batiment(&m, "gaz").Niveau != 5 || citer(m, "gisement") != 0 {
 		t.Errorf("il n'investit plus, ou se raconte : %+v", m.Journal)
 	}
 	if m = creuser(NouveauMonde(fouille, k, 1), 10); citer(m, "90 jours") != 0 {

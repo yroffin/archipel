@@ -27,7 +27,7 @@ type Banque struct {
 	TauxMin, TauxMax, TauxDecouvert int
 }
 
-// Emprunt est une dette du joueur. Rien n'y change après la signature, sauf ce qui a été payé.
+// Emprunt est une dette d'une maison. Rien n'y change après la signature, sauf ce qui a été payé.
 type Emprunt struct {
 	Numero     int
 	Signe      int // le jour de la signature
@@ -84,8 +84,12 @@ func (a Maison) Dette() (total Centimes) {
 // Credit mesure ce qu'une maison peut emprunter. Une perte récente ne lui retire rien : ses bâtiments garantissent le reste.
 func (m Monde) Credit(c Catalogue, a Maison) Credit {
 	x := Credit{Dette: a.Dette()}
+	rangs := make(map[string]int, len(m.Carte.Noeuds)) // une grande maison a des centaines de bâtiments
+	for i, n := range m.Carte.Noeuds {
+		rangs[n.Id] = i
+	}
 	for _, b := range a.Batiments {
-		x.Revente += m.PrixDeRevente(c, b)
+		x.Revente += b.revente(c, m.Carte.Noeuds[rangs[b.Id]])
 	}
 	for _, j := range a.Historique[max(0, len(a.Historique)-JoursDuCredit):] {
 		x.Resultat += j.Resultat()
@@ -103,8 +107,13 @@ func (b Banque) taux(x Credit, montant Centimes) int {
 
 // Proposer chiffre un emprunt du joueur sans le signer, ou dit pourquoi la banque le refuse.
 func (m Monde) Proposer(c Catalogue, montant Centimes, ans int) (Emprunt, error) {
-	a, b := m.maison(m.Carte.joueur()), c.Banque
-	x := m.Credit(c, *a)
+	a := *m.maison(m.Carte.joueur())
+	return m.proposerA(c, a, m.Credit(c, a), montant, ans)
+}
+
+// proposerA fait de même pour n'importe quelle maison, d'après son crédit : les concurrents ont les mêmes conditions que le joueur.
+func (m Monde) proposerA(c Catalogue, a Maison, x Credit, montant Centimes, ans int) (Emprunt, error) {
+	b := c.Banque
 	switch {
 	case !slices.Contains(b.Durees, ans):
 		return Emprunt{}, ErrDuree
@@ -159,11 +168,16 @@ func Emprunter(c Catalogue, avant Monde, montant Centimes, ans int) (Monde, erro
 	}
 	m := avant.Copie()
 	a := m.maison(m.Carte.joueur())
-	a.Emprunts = append(a.Emprunts, e)
-	a.Tresorerie += montant
-	a.Emprunte += montant
+	a.signer(e)
 	m.noter("Banque : vous empruntez %v à %s par an, à rembourser %v par mois pendant %d mois.", montant, Pourcentage(e.Taux), e.Mensualite, e.Mois)
 	return m, nil
+}
+
+// signer fait monter la caisse aussitôt.
+func (a *Maison) signer(e Emprunt) {
+	a.Emprunts = append(a.Emprunts, e)
+	a.Tresorerie += e.Montant
+	a.Emprunte += e.Montant
 }
 
 // Rembourser solde un emprunt du joueur avant sa fin. Les intérêts des mois à venir ne sont pas dus.
@@ -217,10 +231,10 @@ func (m *Monde) prelever(c Catalogue, a *Maison) {
 		a.payerInterets(x.Interets)
 		e.Payees++
 		e.Reste = x.Reste
-		if avant >= 0 && a.Tresorerie < 0 {
+		if a.Joueur && avant >= 0 && a.Tresorerie < 0 {
 			m.noter("Banque : une mensualité de %v met votre caisse à découvert.", x.Montant())
 		}
-		if e.Reste == 0 {
+		if a.Joueur && e.Reste == 0 {
 			m.noter("Banque : votre emprunt de %v est remboursé.", e.Montant)
 		}
 	}

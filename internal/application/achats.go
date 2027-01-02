@@ -138,7 +138,7 @@ func (v *MondeVivant) prixDeVente(atelier string, p domaine.Produit) domaine.Cen
 			}
 		}
 	}
-	for _, x := range v.monde.Trajets {
+	for _, x := range v.trajets() {
 		if x.De == atelier && !x.Fermee {
 			livrer(x.A)
 		}

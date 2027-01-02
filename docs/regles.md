@@ -3,13 +3,13 @@
 ## Une journée
 1. Les nœuds de la map prévus ce jour apparaissent, et les événements du jour commencent ou finissent. Puis les stocks suivent les liens,
    dans la limite de la place : trois jours de travail. Ce que les villes ont commandé part avant tout le reste. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
-   atelier à livrer d'abord. Les routes du joueur livrent alors ce qui arrive et prennent ce qui reste. Ce que ses ateliers achètent ailleurs arrive ensuite.
+   atelier à livrer d'abord. Les routes de chaque maison livrent alors ce qui arrive et prennent ce qui reste. Ce que ses ateliers achètent ailleurs arrive ensuite.
    Une fois chaque maison servie par les siens, ce qui se vend en gros passe d'une maison à l'autre, et se paie aussitôt.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo, et davantage sur une bonne terre. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien. Puis la publicité du jour se paie, et chaque
    notoriété monte ou baisse : elle compte dès le lendemain.
-4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Le rival décide, puis une maison à plus de 2 000 euros de découvert
+4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Les concurrents décident, puis une maison à plus de 2 000 euros de découvert
    fait faillite. Les concurrents publient leur résultat quand c'est le jour, puis les cours de la bourse bougent. L'objectif de la map, s'il y en a un, est jugé en dernier.
 
 Un jour dure 2 secondes à la vitesse ×1.
@@ -233,7 +233,7 @@ de ce produit, ou qui le vend. Il choisit une quantité par jour, au plus.
 
 L'onglet « Liens » d'un bâtiment montre ses routes et en ouvre une, après avoir donné le coût du transport et la marge à l'arrivée. Sur la carte, des grains
 circulent entre les villes reliées, et un clic sur une route montre ce que coûte chaque unité livrée. Tout cela se règle dans `config/transport.yaml`.
-Les concurrents n'ouvrent pas de route.
+Les concurrents ouvrent aussi des routes, au même prix. Elles ne se voient pas.
 
 ## Les bonnes terres
 Une map peut donner à une ville un bonus de récolte, produit par produit. Sur la France, les fermes de Bordeaux récoltent 40 % de raisin en plus, celles de
@@ -375,7 +375,7 @@ La page « Banque » prête au joueur, sur un, deux ou quatre ans. L'argent arri
 - **Une mensualité est prise même si la caisse n'y suffit pas** : elle peut mettre à découvert, et le journal le dit.
 - **Rembourser en avance** coûte ce qui reste dû et les intérêts des jours passés depuis la dernière échéance, jamais ceux des mois à venir. Il faut
   que la caisse y suffise.
-- **Le découvert coûte aussi aux concurrents**, qui n'empruntent pas.
+- **Les concurrents suivent les mêmes règles** : même plafond, mêmes taux, même découvert. Leurs emprunts ne se voient que dans la dette qu'ils publient en bourse.
 
 Tout cela se règle dans `config/banque.yaml`.
 
@@ -414,7 +414,8 @@ Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suff
 sans stock. La map fixe l'usage de certains terrains. Les autres sont libres : le joueur choisit le genre, puis un produit pour une ferme ou
 un atelier, et de un à quatre pour une boutique. Le prix du terrain ne dépend pas de ce choix. La France et Trois villes ont des terrains
 libres.
-Les concurrents n'achètent pas de terrain : leurs nœuds arrivent à une date fixe.
+Les concurrents achètent aussi, au même prix, et un terrain vendu n'est plus disponible. Ses liens ne servent alors que son acheteur. Un concurrent laisse toujours au
+moins un terrain par ville, et n'achète pas dans une ville où une commande attend une réponse.
 
 Un bâtiment neuf remplit d'abord ses réserves, et cela coûte souvent plus que le terrain. Avant d'acheter ou d'agrandir, la fiche dit ce que
 ce remplissage coûtera au plus : la place libre, au coût de revient, tous rayons compris. Elle y ajoute ce qui manque encore aux bâtiments construits, agrandis
@@ -437,21 +438,45 @@ bandeau dit combien il reste avant la faillite.
   3 200 pour une extraction, 2 800 pour un atelier, 2 400 pour une boutique.
 
 ## Les concurrents
-Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas
-des autres maisons dans les villes où mène sa boutique, sans descendre sous 115 % de ce que lui a coûté ce qu'il a en rayon. Le journal ne raconte que les
-changements de prix face au joueur. S'il ne suit pas la demande, il monte le prix de 4 %. Chaque mois, si une boutique est freinée
-et sa caisse suffisante, il agrandit son bâtiment le plus petit. Tous les 90 jours, il publie son résultat et en verse la moitié à ses actionnaires. Il peut aussi prendre une commande que le joueur laisse attendre.
+Chaque maison a un caractère, écrit dans la map. Il règle sa conduite, sans lui donner d'avantage :
 
-Chaque semaine encore, il fixe sa publicité, ville par ville : 3 % de ce qu'elle lui a acheté la veille. Il n'en fait plus nulle part quand sa réputation passe sous
+| | Prudent | Bâtisseur | Casseur de prix |
+| --- | --- | --- | --- |
+| Il décide tous les | 42 jours | 28 jours | 35 jours |
+| Son prix le plus bas, face au coût de ce qu'il a en rayon | 120 % | 113 % | 110 % |
+| La caisse qu'il garde, en jours de dépenses | 8 | 3 | 5 |
+| Un achat se rembourse en | 180 jours | 360 jours | 270 jours |
+| Terrains qu'il laisse en vente dans une ville | 70 % | 50 % | 60 % |
+| Ce qu'il accepte de devoir, face au plafond de la banque | rien | 50 % | 25 % |
+| Publicité, sur ce que lui achète une ville | 2 % | 4 % | 5 % |
+
+**Ses prix.** Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas
+des autres maisons dans les villes où mène sa boutique, sans descendre sous le prix que veut son caractère. Le journal ne raconte que les
+changements de prix face au joueur. S'il ne suit pas la demande, il monte le prix de 4 %.
+
+**Ce qu'il ouvre.** Le jour où il décide, il agrandit d'abord les bâtiments trop petits, du moins cher au plus cher, tant que sa caisse le permet. Puis il ouvre ce qui lui
+rapporterait le plus, s'il y gagne :
+- **Un rayon de plus, ou une chaîne** sur des terrains à vendre, de la matière à la boutique, en se servant de ce qu'il a déjà en trop. Il n'ouvre jamais une boutique sans de
+  quoi la garnir.
+- **Une route**, depuis son atelier d'une autre ville, quand elle coûte moins que cette chaîne.
+
+Il ne regarde que ses comptes et ce que tout le monde voit : les parts de marché, les prix en rayon et les terrains. Il va donc d'abord là où les clients sont mal servis. Il emprunte
+ce qui lui manque, si son caractère le veut, et n'achète pas de gisement qui finit. Le journal annonce une ouverture ou des travaux dans une ville où le joueur a un bâtiment.
+Ailleurs, le nouveau bâtiment se voit sur la carte.
+
+Tous les 90 jours, il publie son résultat et en verse la moitié à ses actionnaires. Il peut aussi prendre une commande que le joueur laisse attendre.
+
+**Sa publicité.** Chaque semaine encore, il la fixe ville par ville : une part de ce qu'elle lui a acheté la veille, selon son caractère. Ce qui dort dans sa caisse, au-delà de
+ce qu'il garde, s'y ajoute, étalé sur 30 jours. Il n'en fait plus nulle part quand sa réputation passe sous
 50 %, et n'y met jamais plus que ce que sa caisse peut payer pendant 30 jours.
 
-Chaque semaine aussi, il vend et achète en gros :
+**Le gros.** Chaque semaine aussi, il vend et achète en gros :
 - **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 30 % de plus que ce que cela lui a
   coûté, et jamais moins que ce coût. Dès qu'un des siens en manque, il le garde, avec le même préavis que le joueur.
 - **Il achète ce dont il manque** : un rayon vide, ou un ingrédient qui a arrêté un atelier. Il prend l'offre la moins chère, sans dépasser 150 % du coût du
   catalogue, ni perdre sa marge en rayon. Il lâche un fournisseur devenu trop cher, ou qui ne livre plus rien.
 
-Le journal dit ce qui touche le joueur.
+Le journal dit ce qui touche le joueur. Les caractères se règlent dans `config/caracteres.yaml`.
 
-Sur la France, les deux concurrents vendent les mêmes produits dans une même ville, sauf les produits électriques, qu'un seul y fait. Le pain est partout, les autres changent d'une ville à
+Sur la France, la Régie Brumeval est un bâtisseur, et le Comptoir Vantour un casseur de prix. Au départ, ils vendent les mêmes produits dans une même ville, sauf les produits électriques, qu'un seul y fait. Le pain est partout, les autres changent d'une ville à
 l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois à cinq terrains libres.

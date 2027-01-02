@@ -110,7 +110,7 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 		tout = append(tout, pesee{a, a.Voulu - a.Fait})
 	}
 	for _, q := range v.quartiers(pl) {
-		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.monde.Trajets, v.monde.Negoces, v.livres(q.id)}
+		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.trajets(), v.monde.Negoces, v.livres(q.id)}
 		ajouter := func(a VueAlerte, perte int) {
 			a.Ville, a.NomVille = q.id, q.nom
 			tout = append(tout, pesee{a, perte})
@@ -160,7 +160,7 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 						vendus += r.Fait
 					}
 				}
-				for _, x := range v.monde.Trajets {
+				for _, x := range v.trajets() {
 					if x.De == b.Id {
 						vendus += x.Parti
 					}
@@ -384,7 +384,7 @@ func (v *MondeVivant) voirChaines(pl plateau) []VueChaine {
 // parLaRoute donne les produits qu'une route ouverte amène dans un quartier sans que rien ne les y fasse, et ceux qu'elle en emporte.
 func (v *MondeVivant) parLaRoute(q quartier) (arrivent, partent map[string]bool) {
 	arrivent, partent = map[string]bool{}, map[string]bool{}
-	for _, x := range v.monde.Trajets {
+	for _, x := range v.trajets() {
 		if x.Fermee {
 			continue
 		}

@@ -14,7 +14,7 @@ var verrier = Catalogue{Produits: append(slices.Clone(fouille.Produits),
 
 // verrerie a un puits qui sert la poterie et la verrerie, et une boutique qui vend la vaisselle et la carafe.
 var verrerie = Carte{Id: "verrerie", Nom: "Verrerie",
-	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000)}},
+	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000), ""}},
 	Noeuds: []Noeud{
 		{Id: "ville", Genre: CentreVille, Nom: "Ville", Habitants: 4000},
 		{Id: "gaz", Genre: Extraction, Maison: "joueur", Produit: "gaz"},

@@ -19,7 +19,7 @@ var grossiste = func() Catalogue {
 // boutique, sans matières. Une autre ville a une boutique du joueur.
 func entrepots() Carte {
 	return Carte{Id: "entrepots", Nom: "Entrepôts",
-		Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000)}, {"regie", "Régie Brumeval", false, Euros(900_000)}, {"vantour", "Maison Vantour", false, Euros(900_000)}},
+		Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(900_000), ""}, {"regie", "Régie Brumeval", false, Euros(900_000), ""}, {"vantour", "Maison Vantour", false, Euros(900_000), ""}},
 		Noeuds: []Noeud{
 			{Id: "nord", Genre: CentreVille, Nom: "Nord", Habitants: 2000},
 			{Id: "sud", Genre: CentreVille, Nom: "Sud", Habitants: 2000},
@@ -122,8 +122,8 @@ func TestLArgentPasseDUneCaisseALAutre(t *testing.T) {
 		for _, x := range m.Negoces {
 			paye += x.Paye
 		}
-		if m.Jour%joursEntrePrix == 0 || m.Jour%joursEntreInvestissements == 0 {
-			continue // un concurrent a changé un prix ou agrandi après les ventes
+		if m.Jour%joursEntrePrix == 0 {
+			continue // un concurrent a changé un prix après les ventes
 		}
 		if caisses(m) != attendu {
 			t.Fatalf("jour %d : %v en caisse, attendu %v", m.Jour, caisses(m), attendu)
@@ -313,7 +313,7 @@ func TestLeCoutDUneBoutiqueEstCeQuElleAPaye(t *testing.T) {
 	batiment(&m, "v-poterie").Sortie = Stock{Produit: "vaisselle"}
 	m.Jour = 2*joursEntrePrix - 1 // il revoit ses prix demain
 	m = negocier(m, 1)
-	if prix := batiment(&m, "v-boutique").Rayons[0].Prix; prix < 700*margeMinimale/100 {
+	if prix := batiment(&m, "v-boutique").Rayons[0].Prix; prix < 700*Centimes(sage.Marge)/100 {
 		t.Errorf("il revend à %v ce qu'il a payé 7,00 €", prix)
 	}
 }
@@ -423,13 +423,14 @@ func TestUnConcurrentNAchetePasTropCher(t *testing.T) {
 	m := auxEntrepots(t)
 	batiment(&m, "r-gaz").Gros, batiment(&m, "r-poterie").Gros = EnGros{}, EnGros{}
 	v := batiment(&m, "v-boutique")
+	accepte := func(prix Centimes) bool { return m.accepte(grossiste, m.maison("vantour"), v, "vaisselle", prix) }
 	plafond := grossiste.Cout("vaisselle") * 150 / 100
 	v.Rayons[0].Prix = 10_000
-	if !accepte(grossiste, v, "vaisselle", plafond) || accepte(grossiste, v, "vaisselle", plafond+1) {
+	if !accepte(plafond) || accepte(plafond+1) {
 		t.Errorf("le plafond est de %v", plafond)
 	}
 	v.Rayons[0].Prix = 460
-	if !accepte(grossiste, v, "vaisselle", 400) || accepte(grossiste, v, "vaisselle", 401) {
+	if !accepte(400) || accepte(401) {
 		t.Error("il ne garde pas 15 % de marge")
 	}
 	// Un prix qui monte trop arrête ses achats le jour même.

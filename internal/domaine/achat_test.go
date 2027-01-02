@@ -7,7 +7,7 @@ import (
 )
 
 // vendeurs ajoute à la fouille ceux qui vendent des matières.
-var vendeurs = Catalogue{Produits: fouille.Produits, Batiments: fouille.Batiments,
+var vendeurs = Catalogue{Produits: fouille.Produits, Batiments: fouille.Batiments, Caracteres: essai.Caracteres,
 	Fournisseurs: Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}}
 
 func vivreAvec(m Monde, jours int) Monde {

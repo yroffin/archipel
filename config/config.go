@@ -47,3 +47,8 @@ var Bourse []byte
 //
 //go:embed publicite.yaml
 var Publicite []byte
+
+// Caracteres dit comment se conduit chaque sorte de concurrent.
+//
+//go:embed caracteres.yaml
+var Caracteres []byte

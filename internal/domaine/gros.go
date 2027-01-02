@@ -242,7 +242,7 @@ func (m *Monde) servirEnGros(c Catalogue, id string) {
 		a, b := m.chez(x.A)
 		s, place := b.reserve(c, x.Produit)
 		voulu := min(x.ParJour, max(0, place-s.Quantite))
-		if !a.Joueur && !accepte(c, b, x.Produit, prix) {
+		if !a.Joueur && !m.accepte(c, a, b, x.Produit, prix) {
 			voulu = 0
 		}
 		if payable := int(max(0, a.Tresorerie-promis[a.Id]) / prix); payable < voulu {
@@ -425,7 +425,7 @@ func (m *Monde) choisirEnGros(c Catalogue) {
 	m.Negoces = slices.DeleteFunc(m.Negoces, func(x Negoce) bool {
 		a, b := m.chez(x.A)
 		vendeur, source := m.chez(x.De)
-		if a.Joueur || (x.Recu > 0 && accepte(c, b, x.Produit, source.Gros.Prix)) {
+		if a.Joueur || (x.Recu > 0 && m.accepte(c, a, b, x.Produit, source.Gros.Prix)) {
 			return false
 		}
 		if vendeur.Joueur {
@@ -453,7 +453,7 @@ func (m *Monde) choisirEnGros(c Catalogue) {
 					return
 				}
 				possibles := slices.DeleteFunc(slices.Clone(offres[lieu{ou[b.Id], produit}]), func(o OffreEnGros) bool {
-					return o.Maison == a || !accepte(c, b, produit, o.Batiment.Gros.Prix)
+					return o.Maison == a || !m.accepte(c, a, b, produit, o.Batiment.Gros.Prix)
 				})
 				if len(possibles) == 0 {
 					return
@@ -485,11 +485,12 @@ func (b Batiment) aCourt(c Catalogue, produit string) bool {
 }
 
 // accepte dit si un concurrent paierait ce prix : pas plus que son plafond, et assez peu pour garder sa marge en rayon.
-func accepte(c Catalogue, b *Batiment, produit string, prix Centimes) bool {
+func (m *Monde) accepte(c Catalogue, a *Maison, b *Batiment, produit string, prix Centimes) bool {
 	if prix*100 > c.Cout(produit)*Centimes(c.Gros.Plafond) {
 		return false
 	}
-	return !slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit && prix*margeMinimale > r.Prix*100 })
+	marge := Centimes(m.caractere(c, a.Id).Marge)
+	return !slices.ContainsFunc(b.Rayons, func(r Rayon) bool { return r.Produit == produit && prix*marge > r.Prix*100 })
 }
 
 func (r ReglesDuGros) verifier() error {

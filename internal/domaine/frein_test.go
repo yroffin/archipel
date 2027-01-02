@@ -4,7 +4,7 @@ import "testing"
 
 // foule est une map où la boutique du joueur est seule, avec plus de clients qu'elle ne peut en servir. Son atelier et sa ferme suivent.
 func foule(habitants int) Monde {
-	k := Carte{Id: "foule", Nom: "Foule", Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(100_000)}},
+	k := Carte{Id: "foule", Nom: "Foule", Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(100_000), ""}},
 		Noeuds: []Noeud{
 			{Id: "ville", Genre: CentreVille, Nom: "Ville", Habitants: habitants},
 			{Id: "ferme", Genre: Ferme, Maison: "joueur", Produit: "ble", Niveau: 4},

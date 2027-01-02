@@ -13,11 +13,11 @@ var varie = Catalogue{Produits: append(essai.Produits[:len(essai.Produits):len(e
 	Produit{Id: "fromage", Nom: "Fromage", Travail: Euros(1), Recette: []Ingredient{{"lait", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
 	Produit{Id: "brioche", Nom: "Brioche", Travail: Euros(1), Recette: []Ingredient{{"ble", 1}, {"lait", 1}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardPrix, Famille: Alimentation},
 	Produit{Id: "vin", Nom: "Vin", Travail: Euros(1), Recette: []Ingredient{{"raisin", 2}}, PrixReference: Euros(8), Besoin: 250, Regard: RegardQualite, Famille: Alimentation},
-), Batiments: essai.Batiments}
+), Batiments: essai.Batiments, Caracteres: essai.Caracteres}
 
 // halles a une boutique de trois rayons. La ferme de lait livre deux ateliers.
 var halles = Carte{Id: "halles", Nom: "Halles",
-	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(50_000)}},
+	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(50_000), ""}},
 	Noeuds: []Noeud{
 		{Id: "ville", Genre: CentreVille, Nom: "Ville", Habitants: 4000},
 		{Id: "ble", Genre: Ferme, Maison: "joueur", Produit: "ble"},

@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes, la banque, le transport, la bourse, la publicité, les caractères et les maps.
 package catalogue
 
 import (
@@ -135,8 +135,21 @@ type fichierPublicite struct {
 	Effet     int     `yaml:"effet"`
 }
 
+type fichierCaracteres struct {
+	Caracteres []struct {
+		Caractere string `yaml:"caractere"`
+		Rythme    int    `yaml:"rythme"`
+		Marge     int    `yaml:"marge"`
+		Reserve   int    `yaml:"reserve"`
+		Retour    int    `yaml:"retour"`
+		Laisse    int    `yaml:"laisse"`
+		Dette     int    `yaml:"dette"`
+		Publicite int    `yaml:"publicite"`
+	} `yaml:"caracteres"`
+}
+
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, transport, bourse, publicite, caracteres []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
@@ -146,8 +159,9 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	var t fichierTransport
 	var a fichierBourse
 	var r fichierPublicite
+	var h fichierCaracteres
 	var c domaine.Catalogue
-	errP, errB, errE, errF, errC, errK, errT, errA, errR := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r)
+	errP, errB, errE, errF, errC, errK, errT, errA, errR, errH := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x), decoder(banque, &k), decoder(transport, &t), decoder(bourse, &a), decoder(publicite, &r), decoder(caracteres, &h)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -175,7 +189,10 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	if errR != nil {
 		errR = fmt.Errorf("publicite.yaml : %w", errR)
 	}
-	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR); err != nil {
+	if errH != nil {
+		errH = fmt.Errorf("caracteres.yaml : %w", errH)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC, errK, errT, errA, errR, errH); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -200,6 +217,12 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 		ParJour: a.ParJour, Frais: centiemes(a.Frais), Poussee: centiemes(a.Poussee), Dividende: a.Dividende, Plafond: a.Plafond}
 	c.Publicite = domaine.Publicite{Gain: centiemes(r.Gain), Oubli: centiemes(r.Oubli), DemiEffet: centimes(r.DemiEffet), Maximum: centimes(r.Maximum), Effet: r.Effet}
 	c.Transport = domaine.Transport{Prix: centimes(t.Prix), Vitesse: t.Vitesse}
+	for _, x := range h.Caracteres {
+		c.Caracteres = append(c.Caracteres, domaine.Caractere{Temperament: domaine.Temperament(x.Caractere), Rythme: x.Rythme, Marge: x.Marge, Reserve: x.Reserve, Retour: x.Retour, Laisse: x.Laisse, Dette: x.Dette, Publicite: x.Publicite})
+	}
+	if len(c.Caracteres) == 0 {
+		return c, errors.New("caracteres.yaml : aucun caractère")
+	}
 	for _, x := range e.Evenements {
 		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}
 		if (x.Demande == nil) == (x.Production == nil) || (x.Demande == nil) != (x.Genre != "") {

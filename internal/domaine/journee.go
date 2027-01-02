@@ -47,8 +47,8 @@ func Journee(c Catalogue, avant Monde) Monde {
 		}
 		m.honorer(c, a)
 		a.livrer(c, liens, m.Priorites)
+		m.transporter(c, a)
 		if a.Joueur {
-			m.transporter(c, a)
 			m.approvisionner(c, a)
 		}
 	}
@@ -107,6 +107,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		}
 	}
 	m.deciderLeGros(c)
+	m.sEtendre(c)
 	m.coter(c)
 	m.juger(c)
 	return m

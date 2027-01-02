@@ -6,10 +6,9 @@ import (
 )
 
 const (
-	joursEntrePrix            = 7
-	joursEntreInvestissements = 30
-	// margeMinimale est le plancher de prix de la régie, en pourcentage de son coût de revient.
-	margeMinimale = 115
+	joursEntrePrix = 7
+	// pressionSurLesPrix est le prix d'un concurrent face au moins cher des autres, en pourcentage.
+	pressionSurLesPrix = 97
 )
 
 // decider fait agir un concurrent. Il ne connaît que ses propres comptes et les prix affichés en boutique.
@@ -17,9 +16,6 @@ func (m *Monde) decider(c Catalogue, h marche, a *Maison) {
 	if m.Jour%joursEntrePrix == 0 {
 		m.revoirPublicite(c, h, a) // selon les ventes du jour, donc avant de changer les prix
 		m.revoirPrix(c, h, a)
-	}
-	if m.Jour%joursEntreInvestissements == 0 {
-		m.investir(c, a)
 	}
 }
 
@@ -29,10 +25,11 @@ type changement struct {
 	avant, apres      Centimes
 }
 
-// revoirPrix : la régie casse les prix. Dans chaque ville, elle passe sous le moins cher des autres, produit par produit, sauf
-// quand elle manque de marchandise. Le journal ne raconte que ce qui se passe face au joueur.
+// revoirPrix : un concurrent casse les prix, jusqu'à la marge de son caractère. Dans chaque ville, il passe sous le moins cher des autres, produit par produit, sauf
+// quand il manque de marchandise. Le journal ne raconte que ce qui se passe face au joueur.
 func (m *Monde) revoirPrix(c Catalogue, h marche, a *Maison) {
 	var vus []changement
+	marge := Centimes(m.caractere(c, a.Id).Marge)
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
 		for j := range b.Rayons {
@@ -43,9 +40,9 @@ func (m *Monde) revoirPrix(c Catalogue, h marche, a *Maison) {
 			if r.EnRupture() || b.Etat == Sature {
 				voulu = r.Prix * 104 / 100
 			} else if existe {
-				voulu = autre * 97 / 100
+				voulu = autre * pressionSurLesPrix / 100
 			}
-			voulu = max(r.CoutDeRevient(c)*margeMinimale/100, min(voulu, p.PrixReference*3/2))
+			voulu = max(r.CoutDeRevient(c)*marge/100, min(voulu, p.PrixReference*3/2))
 			if voulu == r.Prix {
 				continue
 			}
@@ -63,27 +60,4 @@ func (m *Monde) revoirPrix(c Catalogue, h marche, a *Maison) {
 		fort := slices.MinFunc(vus, func(x, y changement) int { return cmp.Compare(x.apres*y.avant, y.apres*x.avant) })
 		m.noter("%s change %d prix face à vous. Par exemple, %s : de %v à %v (%s).", a.Nom, len(vus), fort.produit, fort.avant, fort.apres, m.situer(fort.boutique))
 	}
-}
-
-// investir agrandit le maillon le plus faible qui sert encore, quand il freine la boutique et que la caisse le permet.
-func (m *Monde) investir(c Catalogue, a *Maison) {
-	freine := false
-	var faible *Batiment
-	for i := range a.Batiments {
-		b := &a.Batiments[i]
-		freine = freine || (b.Genre == Boutique && b.Etat != Marche)
-		if b.Etat != Vide && (faible == nil || b.Niveau < faible.Niveau) {
-			faible = b
-		}
-	}
-	if faible == nil {
-		return
-	}
-	prix, possible := faible.PrixAgrandir(c)
-	if !freine || !possible || a.Tresorerie < prix*3/2 {
-		return
-	}
-	a.payer(prix)
-	faible.Niveau++
-	m.noter("%s investit : %s au niveau %d.", a.Nom, m.situer(faible.Id), faible.Niveau)
 }

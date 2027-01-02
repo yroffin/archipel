@@ -62,7 +62,7 @@ func (v *MondeVivant) remonter(m domaine.Maison) amont {
 	for _, l := range v.monde.LiensOuverts() {
 		livrer(l.De, l.A)
 	}
-	for _, x := range v.monde.Trajets {
+	for _, x := range v.trajets() {
 		if !x.Fermee {
 			livrer(x.De, x.A)
 		}

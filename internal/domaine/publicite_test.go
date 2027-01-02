@@ -217,6 +217,9 @@ func TestVendreSaBoutiqueArreteSaPublicite(t *testing.T) {
 // Les concurrents suivent tous la même conduite : une part de leurs ventes, seulement avec une bonne réputation, et jamais plus que leur caisse.
 func TestUnConcurrentFaitDeLaPubliciteSelonSesVentes(t *testing.T) {
 	c := affiche()
+	econome := sage
+	econome.Reserve = 100_000 // rien ne dort dans sa caisse
+	c.Caracteres = sages(econome)
 	semaine := func(reputation float64, caisse Centimes) Monde {
 		m := NouveauMonde(c, carte, 1)
 		m.Jour = joursEntrePrix - 1
@@ -232,7 +235,7 @@ func TestUnConcurrentFaitDeLaPubliciteSelonSesVentes(t *testing.T) {
 			}
 		}
 		n := v.Notoriete("brumeval")
-		if n.Budget <= 0 || n.Budget > c.Publicite.BudgetMaximal(v) || n.Budget > ventes*Euros(8)*partPublicite/100 {
+		if n.Budget <= 0 || n.Budget > c.Publicite.BudgetMaximal(v) || n.Budget > ventes*Euros(8)*Centimes(sage.Publicite)/100 {
 			t.Errorf("%s : %v pour %d ventes", id, n.Budget, ventes)
 		}
 	}
@@ -252,6 +255,29 @@ func TestUnConcurrentFaitDeLaPubliciteSelonSesVentes(t *testing.T) {
 	}
 	if total > max(0, pauvre.Maisons[1].Tresorerie)/joursDePublicite {
 		t.Errorf("%v par jour avec %v en caisse", total, pauvre.Maisons[1].Tresorerie)
+	}
+}
+
+// Ce qui dort dans sa caisse, au-delà de sa réserve, part aussi en publicité, sans dépasser ce qu'une ville peut en voir.
+func TestUnConcurrentMetEnPubliciteCeQuiDort(t *testing.T) {
+	semaine := func(reserve int) (total Centimes) {
+		c, x := affiche(), sage
+		x.Reserve = reserve
+		c.Caracteres = sages(x)
+		m := NouveauMonde(c, carte, 1)
+		m.Jour = joursEntrePrix - 1
+		m.Maisons[1].Reputation, m.Maisons[1].Tresorerie = 0.9, Euros(500_000)
+		for _, v := range Journee(c, m).Villes {
+			budget := v.Notoriete("brumeval").Budget
+			if budget > c.Publicite.BudgetMaximal(v) {
+				t.Errorf("%s : %v, plus que le maximum", v.Id, budget)
+			}
+			total += budget
+		}
+		return total
+	}
+	if garde, dort := semaine(100_000), semaine(2); dort <= garde {
+		t.Errorf("%v quand il garde tout, %v quand sa caisse dort", garde, dort)
 	}
 }
 

@@ -2,14 +2,14 @@ package domaine
 
 import "slices"
 
-// Liaison est un lien possible entre deux bâtiments du joueur : ils sont dans la même ville, et l'un a besoin de l'autre.
+// Liaison est un lien possible entre deux bâtiments d'une maison : ils sont dans la même ville, et l'un a besoin de l'autre.
 type Liaison struct {
 	Lien
 	Produit string
 	Ouverte bool
 }
 
-// LiensOuverts donne les liens où l'on circule : ceux de la map et ceux qui se sont ouverts depuis, sans ceux que le joueur a coupés.
+// LiensOuverts donne les liens où l'on circule, si les deux bouts sont à la même maison (décision 0031) : ceux de la map et ceux qui se sont ouverts depuis, sans ceux que le joueur a coupés.
 func (m Monde) LiensOuverts() []Lien {
 	if len(m.Liens) == 0 && len(m.Coupes) == 0 {
 		return m.Carte.Liens
@@ -23,6 +23,10 @@ func (m Monde) LiensOuverts() []Lien {
 
 // Liaisons donne tous les liens possibles entre les bâtiments du joueur dans une ville. Sur une map à un niveau, ville est vide.
 func (m Monde) Liaisons(ville string) []Liaison {
+	return m.liaisonsDe(m.maison(m.Carte.joueur()), ville)
+}
+
+func (m Monde) liaisonsDe(a *Maison, ville string) []Liaison {
 	ici := map[string]bool{}
 	for _, n := range m.Carte.Noeuds {
 		if n.Ville == ville {
@@ -34,7 +38,7 @@ func (m Monde) Liaisons(ville string) []Liaison {
 		ouverts[l] = true
 	}
 	var liaisons []Liaison
-	batiments := m.maison(m.Carte.joueur()).Batiments
+	batiments := a.Batiments
 	for _, de := range batiments {
 		if !ici[de.Id] || de.Sortie.Produit == "" {
 			continue
@@ -48,10 +52,11 @@ func (m Monde) Liaisons(ville string) []Liaison {
 	return liaisons
 }
 
-// relier ouvre tous les liens possibles d'un bâtiment du joueur, sauf ceux qu'il a coupés.
-func (m *Monde) relier(id string) {
-	for _, l := range m.Liaisons(m.Carte.Noeud(id).Ville) {
-		if (l.De == id || l.A == id) && !l.Ouverte && !slices.Contains(m.Coupes, l.Lien) {
+// relier ouvre tous les liens possibles de bâtiments d'une même ville avec ceux de leur maison, sauf ceux que le joueur a coupés.
+func (m *Monde) relier(ids ...string) {
+	a, _ := m.chez(ids[0])
+	for _, l := range m.liaisonsDe(a, m.Carte.Noeud(ids[0]).Ville) {
+		if (slices.Contains(ids, l.De) || slices.Contains(ids, l.A)) && !l.Ouverte && !slices.Contains(m.Coupes, l.Lien) {
 			m.Liens = append(m.Liens, l.Lien)
 		}
 	}

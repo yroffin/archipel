@@ -49,7 +49,7 @@ Ce qui tranche en cas de doute :
 | 0022 | Investir chez ses rivaux : cours, graphiques, dividendes | moyenne | 0014 | fait |
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | fait |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | fait |
-| 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | à faire |
+| 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | fait |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | à faire |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
@@ -90,7 +90,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
 | Achats et gros : prix, délais, limites | `config/fournisseurs.yaml` | fait |
 | Banque : durées, plafond, taux | `config/banque.yaml` | fait |
-| Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
+| Caractères des rivaux : rythme, marge, réserve, dette, publicité | `config/caracteres.yaml` | fait |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
 | Bourse : cours, ordres, dividende | `config/bourse.yaml` | fait |
 | Publicité : gain, oubli, effet, plus grand budget | `config/publicite.yaml` | fait |
@@ -107,7 +107,7 @@ avec des erreurs claires.
 
 ## À surveiller partout
 - Un jour de jeu doit rester sous 10 ms. Il en prend 4 à 5 depuis l'étape 0009, même avec 22 produits vendus au catalogue ou des routes entre toutes les villes
-  du départ.
+  du départ. Le jour où un rival décide, un sur dix-sept, en prend environ 20 depuis l'étape 0007.
 - Presque toutes les étapes changent `Monde` : nouveau `format`, conversion, puis `make temoin`.
 - Les montants des demandes sont des propositions de départ, à régler en jouant.
 
@@ -125,13 +125,13 @@ avec des erreurs claires.
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
-| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix, agrandissent, vendent leur excédent en gros | en retard, 0007 |
+| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | achètent des terrains, ouvrent des chaînes et des routes, empruntent ; trois caractères | acquis (0007), sans réglage de difficulté |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), un seul objectif à la fois |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
-| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) ; les rivaux achètent peu avant 0007 |
+| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une notoriété par ville, qui amplifie la réputation de la maison ; un budget par ville | acquis (0013), sans choix du média ni marque par produit |
-| Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
+| Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour les rivaux aussi (0007) |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | acheter et vendre les actions des rivaux, avec leurs dividendes ; ni émission, ni contrôle | en retard, 0015 ; détail ci-dessous |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | une offre tous les 6 jours, 12 jours pour livrer, 20 % de prime ou de pénalité | acquis (0018) |
@@ -143,8 +143,8 @@ avec des erreurs claires.
 Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
-- **Ce qui reste est la rivalité.** Les rivaux vendent, s'enrichissent, et prennent des clients au joueur par la publicité
-  (0013), mais ils ne lui prennent ni sa maison (0015), ni ses terrains (0007).
+- **Ce qui reste est la rivalité.** Les rivaux prennent des clients au joueur par la publicité (0013), et des terrains (0007), mais pas encore sa
+  maison (0015).
 - **Recherche, villes qui grandissent et éditeur de map** sont les seuls autres sujets où les deux jeux ont de l'avance. Ils restent sans étape.
 
 ### La bourse, avec un troisième jeu
@@ -205,9 +205,10 @@ l'électrique viennent de la décision 0026.
 - **Le départ est de nouveau jouable** depuis que Le Mans a perdu son bonus de lait : la vaisselle et la carafe importée repassent sans emprunt.
 - **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse : remplir les réserves vide la caisse. Depuis l'étape 0006, n'agrandir que ce que sa fiche
   dit trop petit rapporte de 14 à 17 % de plus en un an qu'attendre, sur quatre graines (décision 0030).
-- **Les rivaux sont devenus très riches** : 4,0 et 4,7 millions d'euros au bout d'un an, deux fois plus qu'avant l'électrique, et 10 à 12 millions au
-  bout de trois ans. Ils n'en font rien, et 750 terrains sont toujours à vendre. En bourse (0015), ils pourraient racheter le joueur sans
-  effort, et il ne pourrait pas les racheter : leur argent doit d'abord servir à quelque chose (0007).
+- **Les rivaux dépensent leur argent la première année** (0007) : de 0,9 à 1,4 million chacun au bout d'un an, au lieu de 3 à 4,6, et le joueur qui ne fait rien finit avec
+  environ 300 000 € au lieu de 370 000 (décision 0031). Les autres lignes du tableau datent d'avant, et sont à remesurer.
+- **Ils redeviennent très riches ensuite** : Brumeval a de 16 à 20 millions au bout de trois ans. En bourse (0015), ils pourraient racheter le joueur sans effort : à
+  régler avant.
 
 Limite : une seule graine, sauf pour l'attente et les commandes, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont
 nettes, les montants exacts ne le sont pas.

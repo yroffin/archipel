@@ -11,7 +11,7 @@ import (
 // chantier a deux villes. Le joueur a deux fermes, un four, une fromagerie et une boutique de pain dans la première, avec deux terrains
 // libres ; il a aussi une ferme de blé dans la seconde, avec un terrain de fromagerie.
 var chantier = Carte{Id: "chantier", Nom: "Chantier",
-	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(100_000)}},
+	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(100_000), ""}},
 	Noeuds: []Noeud{
 		{Id: "ville", Genre: CentreVille, Nom: "Ville", Habitants: 4000},
 		{Id: "bourg", Genre: CentreVille, Nom: "Bourg", Habitants: 1000},

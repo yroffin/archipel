@@ -13,10 +13,10 @@ var gourmand = Catalogue{Produits: append(varie.Produits[:len(varie.Produits):le
 	Produit{Id: "sucre", Nom: "Sucre", Travail: 100},
 	Produit{Id: "confiture", Nom: "Confiture", Travail: 100, Recette: []Ingredient{{"fruit", 2}, {"sucre", 1}, {"pot", 1}}, PrixReference: Euros(8), Besoin: 50, Regard: RegardPrix, Famille: Alimentation},
 	Produit{Id: "biscuit", Nom: "Biscuit", Travail: 100, Recette: []Ingredient{{"ble", 1}, {"lait", 1}, {"sucre", 1}}, PrixReference: Euros(8), Besoin: 50, Regard: RegardPrix, Famille: Alimentation},
-), Batiments: essai.Batiments}
+), Batiments: essai.Batiments, Caracteres: essai.Caracteres}
 
 var gouter = Carte{Id: "gouter", Nom: "Goûter",
-	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(50_000)}},
+	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(50_000), ""}},
 	Noeuds: []Noeud{
 		{Id: "ville", Genre: CentreVille, Nom: "Ville", Habitants: 4000},
 		{Id: "sucre", Genre: Ferme, Maison: "joueur", Produit: "sucre"},

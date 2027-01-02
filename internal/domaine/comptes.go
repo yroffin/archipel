@@ -85,17 +85,20 @@ func (m Monde) ResteARemplir(c Catalogue, a Maison) Centimes {
 	return total
 }
 
-// compter clôt la journée. Seul le joueur garde un historique : personne ne lit celui des autres.
+// compter clôt la journée. D'un concurrent, il ne garde que ce que lit la banque : personne d'autre ne regarde ses comptes.
 func (m *Monde) compter(c Catalogue, a *Maison) {
+	jour, gardes := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Interets: a.Interets, Emprunte: a.Emprunte, Place: a.Place}, JoursDuCredit
 	if a.Joueur {
-		jour := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Interets: a.Interets, Emprunte: a.Emprunte, Place: a.Place, Villes: m.compterParVille(c, a)}
+		gardes, jour.Villes = joursDHistorique, m.compterParVille(c, a)
 		for _, v := range jour.Villes {
 			jour.Achats += v.Achats
 		}
-		a.Historique = append(a.Historique, jour)
-		if trop := len(a.Historique) - joursDHistorique; trop > 0 {
-			a.Historique = a.Historique[trop:]
-		}
+	}
+	a.Historique = append(a.Historique, jour)
+	if trop := len(a.Historique) - gardes; trop > 0 {
+		a.Historique = a.Historique[trop:]
+	}
+	if a.Joueur {
 		if vieux := len(a.Historique) - JoursDuBilan - 1; vieux >= 0 {
 			a.Historique[vieux].Villes = nil
 		}
@@ -105,7 +108,8 @@ func (m *Monde) compter(c Catalogue, a *Maison) {
 
 func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
 	ou, l := m.Carte.villes(), a.livraisons(c)
-	l.expedier(m.Trajets)
+	trajets := m.TrajetsDe(a.Id)
+	l.expedier(trajets)
 	var comptes []CompteDeVille
 	compte := func(ville string) *CompteDeVille {
 		i := slices.IndexFunc(comptes, func(v CompteDeVille) bool { return v.Ville == ville })
@@ -124,7 +128,7 @@ func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
 		v.compterParProduit(c, l, b)
 	}
 	// Ce qui part change de ville au prix qu'il a coûté : la ville qui vend porte le coût de ce qu'elle vend, et celui de la route.
-	for _, x := range m.Trajets {
+	for _, x := range trajets {
 		if x.Parti == 0 {
 			continue
 		}

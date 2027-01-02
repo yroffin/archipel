@@ -18,11 +18,25 @@ var essai = Catalogue{Produits: []Produit{
 	{Genre: Extraction, Capacite: 1000, Frais: Euros(300), FraisParNiveau: 60, Travaux: Euros(20_000), NiveauMax: 5, Terrain: Euros(8_000)},
 	{Genre: Atelier, Capacite: 500, Frais: Euros(200), FraisParNiveau: 60, Travaux: Euros(18_000), NiveauMax: 5, Terrain: Euros(6_000)},
 	{Genre: Boutique, Capacite: 600, Frais: Euros(150), FraisParNiveau: 60, Travaux: Euros(15_000), NiveauMax: 5, Terrain: Euros(5_000)},
-}}
+}, Caracteres: sages(sage)}
+
+// sage est le caractère des concurrents de ces tests : il n'a pas encore l'occasion de s'étendre. Ce qu'ils font quand ils s'étendent est dans expansion_test.go.
+var sage = Caractere{Temperament: Prudent, Rythme: jamais, Marge: 115, Reserve: 2, Retour: 360, Laisse: 50, Publicite: 3}
+
+const jamais = 1_000_000
+
+// sages donne la même conduite à tous les caractères.
+func sages(x Caractere) (tous []Caractere) {
+	for _, t := range Temperaments {
+		x.Temperament = t
+		tous = append(tous, x)
+	}
+	return tous
+}
 
 // carte a deux villes, une chaîne par maison, une seconde boutique à acheter le jour 3 et une ville le jour 10.
 var carte = Carte{Id: "essai", Nom: "Essai",
-	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(20_000)}, {"brumeval", "Régie Brumeval", false, Euros(20_000)}},
+	Maisons: []MaisonDeCarte{{"joueur", "Votre maison", true, Euros(20_000), ""}, {"brumeval", "Régie Brumeval", false, Euros(20_000), ""}},
 	Noeuds: []Noeud{
 		{Id: "pres", Genre: CentreVille, Nom: "Près", Habitants: 3000},
 		{Id: "loin", Genre: CentreVille, Nom: "Loin", Habitants: 1000},
@@ -240,11 +254,19 @@ func TestUnGrandBatimentCouteMoinsCherParUnite(t *testing.T) {
 			t.Errorf("%s : %v puis %v de frais, pour %d puis %d", g, petit.Frais(essai), grand.Frais(essai), petit.Capacite(essai), grand.Capacite(essai))
 		}
 	}
-	m := NouveauMonde(essai, carte, 1)
+	m := vivre(NouveauMonde(essai, carte, 1), 2)
 	rival := m.maison("brumeval")
 	rival.Tresorerie = Euros(1_000_000)
-	batiment(&m, "brumeval-boutique").Etat = Manque // ce qui le décide
-	for m.investir(essai, rival); batiment(&m, "brumeval-ferme").Niveau < 5; m.investir(essai, rival) {
+	for batiment(&m, "brumeval-ferme").Niveau < 5 {
+		for i := range rival.Batiments {
+			rival.Batiments[i].Etat = Plein
+		}
+		ferme := batiment(&m, "brumeval-ferme")
+		ferme.Etat, ferme.Reprise = Sature, 0 // ce qui le décide
+		avant := ferme.Niveau
+		if m.agrandirLesFreins(essai, rival, sage); ferme.Niveau != avant+1 {
+			t.Fatal("le concurrent n'agrandit pas ce qui le bride")
+		}
 	}
 	batiment(&m, "joueur-ferme").Niveau = 5
 	m = vivre(m, 1)

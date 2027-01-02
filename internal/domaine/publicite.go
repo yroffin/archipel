@@ -10,8 +10,6 @@ const (
 	notorieteDepart = 0.2
 	// ReputationMoyenne sépare les bonnes réputations des mauvaises : être connu attire au-dessus, et fait fuir en dessous (décision 0029).
 	ReputationMoyenne = 0.5
-	// partPublicite est ce qu'un concurrent met en publicité, en pourcentage de ce que lui achète une ville.
-	partPublicite = 3
 	// joursDePublicite est le nombre de jours de publicité qu'un concurrent garde en caisse.
 	joursDePublicite = 30
 )
@@ -187,25 +185,33 @@ func (h marche) vend(ville int, a *Maison) bool {
 	})
 }
 
-// revoirPublicite : un concurrent se fait connaître là où il vend, selon ce que la ville lui achète. Il s'arrête partout quand sa réputation passe
-// sous la moyenne, ou quand sa caisse ne paierait pas un mois. Il ne regarde que ses propres comptes.
+// revoirPublicite : un concurrent se fait connaître là où il vend, selon ce que la ville lui achète et son caractère. Ce qui dort dans sa caisse, au-delà de sa
+// réserve, s'y ajoute en un mois. Il s'arrête partout quand sa réputation passe sous la moyenne, ou quand sa caisse ne paierait pas un mois. Il ne regarde que ses
+// propres comptes.
 func (m *Monde) revoirPublicite(c Catalogue, h marche, a *Maison) {
-	reste := max(0, a.Tresorerie) / joursDePublicite
+	x := m.caractere(c, a.Id)
+	reste, dort := max(0, a.Tresorerie)/joursDePublicite, Centimes(0)
+	if x.Rythme > 0 {
+		dort = max(0, m.disponible(c, a, x)) / joursDePublicite
+	}
+	ventes, vend, total := make([]Centimes, len(m.Villes)), make([]bool, len(m.Villes)), Centimes(0)
 	for i := range m.Villes {
-		ventes, vend := Centimes(0), false
 		for _, offres := range h.offres[i] {
 			for _, o := range offres {
 				if o.maison == a {
-					ventes, vend = ventes+Centimes(o.route.Ventes)*o.rayon.Prix, true
+					ventes[i], vend[i] = ventes[i]+Centimes(o.route.Ventes)*o.rayon.Prix, true
 				}
 			}
 		}
-		if !vend {
+		total += ventes[i]
+	}
+	for i := range m.Villes {
+		if !vend[i] {
 			continue
 		}
 		v, budget := &m.Villes[i], Centimes(0)
 		if a.Reputation > ReputationMoyenne {
-			budget = min(ventes*partPublicite/100, c.Publicite.BudgetMaximal(*v), reste)
+			budget = min(ventes[i]*Centimes(x.Publicite)/100+dort*ventes[i]/max(1, total), c.Publicite.BudgetMaximal(*v), reste)
 		}
 		reste -= budget
 		v.connaitre(a.Id).Budget = budget

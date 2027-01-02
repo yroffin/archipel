@@ -15,8 +15,9 @@ type Transport struct {
 	Vitesse int      // en km par jour
 }
 
-// Trajet est une route payante entre deux bâtiments du joueur, dans deux villes. Les liens, gratuits, restent dans une ville.
+// Trajet est une route payante entre deux bâtiments d'une maison, dans deux villes. Les liens, gratuits, restent dans une ville.
 type Trajet struct {
+	Maison  string
 	De, A   string
 	Produit string
 	Km      int // mesurés à l'ouverture : la map ne change pas
@@ -43,7 +44,10 @@ var (
 
 // Distance est celle de deux villes, en kilomètres, entre leurs places sur la map.
 func (k Carte) Distance(de, a string) int {
-	x, y := k.Noeud(de).Place, k.Noeud(a).Place
+	return k.separer(k.Noeud(de).Place, k.Noeud(a).Place)
+}
+
+func (k Carte) separer(x, y *Place) int {
 	if x == nil || y == nil {
 		return 0
 	}
@@ -60,6 +64,24 @@ func (t Transport) Jours(km int) int { return max(1, (km+t.Vitesse-1)/t.Vitesse)
 // Cout est celui d'une livraison, au centime le plus proche.
 func (t Transport) Cout(p Produit, km, quantite int) Centimes {
 	return (Centimes(quantite*max(1, p.Taille)*km)*t.Prix + 50) / 100
+}
+
+// TrajetsDe donne les routes d'une maison. Celles d'un concurrent ne se montrent pas.
+func (m Monde) TrajetsDe(maison string) []Trajet {
+	var siens []Trajet
+	for _, x := range m.Trajets {
+		if x.Maison == maison {
+			siens = append(siens, x)
+		}
+	}
+	return siens
+}
+
+// RendreLesRoutes donne au joueur les routes d'une partie d'avant les concurrents qui s'étendent : elles étaient toutes à lui.
+func (m *Monde) RendreLesRoutes() {
+	for i := range m.Trajets {
+		m.Trajets[i].Maison = m.Carte.joueur()
+	}
 }
 
 func (m *Monde) trajet(de, a, produit string) *Trajet {
@@ -85,7 +107,7 @@ func (m Monde) Destinations(c Catalogue, de string) []Batiment {
 
 // Expedier ouvre une route, en change la quantité, ou la ferme avec une quantité nulle.
 func Expedier(c Catalogue, avant Monde, de, a string, parJour int) (Monde, error) {
-	return agir(avant, de, func(m *Monde, _ *Maison, b *Batiment) error {
+	return agir(avant, de, func(m *Monde, maison *Maison, b *Batiment) error {
 		p, _ := c.Produit(b.Sortie.Produit)
 		deja := m.trajet(de, a, p.Id)
 		switch {
@@ -110,40 +132,61 @@ func Expedier(c Catalogue, avant Monde, de, a string, parJour int) (Monde, error
 			}
 			return nil
 		}
-		if deja == nil {
-			m.Trajets = append(m.Trajets, Trajet{De: de, A: a, Produit: p.Id, Km: m.Carte.Distance(m.Carte.Noeud(de).Ville, m.Carte.Noeud(a).Ville)})
-			deja = &m.Trajets[len(m.Trajets)-1]
-		}
-		deja.ParJour, deja.Fermee = parJour, false
-		m.noter("Route ouverte : de %s à %s, jusqu'à %d par jour (%s), %d km.", m.situer(de), m.situer(a), parJour, minuscule(p.Nom), deja.Km)
+		x := m.tracer(maison, de, a, p.Id, parJour)
+		m.noter("Route ouverte : de %s à %s, jusqu'à %d par jour (%s), %d km.", m.situer(de), m.situer(a), parJour, minuscule(p.Nom), x.Km)
 		return nil
 	})
 }
 
+// tracer ouvre une route, ou rouvre celle qui se vidait, pour n'importe quelle maison.
+func (m *Monde) tracer(maison *Maison, de, a, produit string, parJour int) *Trajet {
+	x := m.trajet(de, a, produit)
+	if x == nil {
+		m.Trajets = append(m.Trajets, Trajet{Maison: maison.Id, De: de, A: a, Produit: produit, Km: m.Carte.Distance(m.Carte.Noeud(de).Ville, m.Carte.Noeud(a).Ville)})
+		x = &m.Trajets[len(m.Trajets)-1]
+	}
+	x.ParJour, x.Fermee = parJour, false
+	return x
+}
+
 // transporter range ce qui arrive par la route, puis fait partir ce que les liens de la ville ont laissé. La route la plus ancienne se sert d'abord.
 func (m *Monde) transporter(c Catalogue, a *Maison) {
+	var siens []*Trajet
 	for i := range m.Trajets {
-		x := &m.Trajets[i]
-		s, place := m.batiment(x.A).reserve(c, x.Produit)
+		if x := &m.Trajets[i]; x.Maison == a.Id {
+			siens = append(siens, x)
+		}
+	}
+	if len(siens) == 0 {
+		return
+	}
+	batiments, livres := make(map[string]*Batiment, len(a.Batiments)), make(map[cle]int, len(a.Flux))
+	for i := range a.Batiments {
+		batiments[a.Batiments[i].Id] = &a.Batiments[i]
+	}
+	for _, f := range a.Flux {
+		livres[cle{f.A, f.Produit}] += f.Quantite
+	}
+	for _, x := range siens {
+		s, place := batiments[x.A].reserve(c, x.Produit)
 		x.EnRoute, x.Recu = recevoir(x.EnRoute, m.Jour, s, place)
 		x.Parti, x.Valeur, x.Cout = 0, 0, 0
 	}
-	for i := range m.Trajets {
-		x := &m.Trajets[i]
+	for _, x := range siens {
 		if x.Fermee {
 			continue
 		}
-		de, vers := m.batiment(x.De), m.batiment(x.A)
+		de, vers := batiments[x.De], batiments[x.A]
 		p, _ := c.Produit(x.Produit)
 		jours := c.Transport.Jours(x.Km)
-		n := min(x.ParJour, de.Sortie.Quantite, m.placeALArrivee(c, vers, x.Produit, jours))
+		n := min(x.ParJour, de.Sortie.Quantite, m.placeALArrivee(c, vers, siens, x.Produit, jours, livres[cle{x.A, x.Produit}]))
 		if vers.Etat == Arret || n <= 0 {
 			x.Bloquee = false
 			continue
 		}
 		cout := c.Transport.Cout(p, x.Km, n)
 		if a.Tresorerie < cout {
-			if !x.Bloquee {
+			if a.Joueur && !x.Bloquee {
 				m.noter("%s : la caisse ne suffit pas au transport, rien ne part vers %s (%s).", m.situer(x.De), m.situer(x.A), minuscule(p.Nom))
 			}
 			x.Bloquee = true
@@ -162,8 +205,8 @@ func (m *Monde) transporter(c Catalogue, a *Maison) {
 }
 
 // placeALArrivee est ce qui peut encore partir vers une réserve sans la faire déborder : sa place libre, et ce qui en sortira pendant le voyage,
-// moins ce qui y entrera d'ici là.
-func (m *Monde) placeALArrivee(c Catalogue, b *Batiment, produit string, jours int) int {
+// moins ce qui y entrera d'ici là. livre est ce que les liens y ont amené aujourd'hui.
+func (m *Monde) placeALArrivee(c Catalogue, b *Batiment, trajets []*Trajet, produit string, jours, livre int) int {
 	s, place := b.reserve(c, produit)
 	parJour := 0
 	if b.Genre == Atelier {
@@ -175,11 +218,7 @@ func (m *Monde) placeALArrivee(c Catalogue, b *Batiment, produit string, jours i
 			}
 		}
 	}
-	for _, f := range m.maison(m.Carte.joueur()).Flux {
-		if f.A == b.Id && f.Produit == produit {
-			parJour -= f.Quantite
-		}
-	}
+	parJour -= livre
 	if contrat := m.achat(b.Id, produit, Contrat); contrat != nil {
 		parJour -= contrat.ParJour
 	}
@@ -191,7 +230,7 @@ func (m *Monde) placeALArrivee(c Catalogue, b *Batiment, produit string, jours i
 			}
 		}
 	}
-	for _, x := range m.Trajets {
+	for _, x := range trajets {
 		if x.A == b.Id && x.Produit == produit {
 			avant(x.EnRoute)
 		}

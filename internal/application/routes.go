@@ -110,9 +110,12 @@ func (v *MondeVivant) ChiffrerRoute(de, a string, parJour int) (VueOffreRoute, e
 	return o, nil
 }
 
+// trajets donne les routes du joueur. Celles des concurrents restent leur secret.
+func (v *MondeVivant) trajets() []domaine.Trajet { return v.monde.TrajetsDe(v.joueur().Id) }
+
 func (v *MondeVivant) voirRoutes() []VueRoute {
 	vues, carte, joueur, t := []VueRoute{}, v.monde.Carte, v.joueur(), v.catalogue.Transport
-	for _, x := range v.monde.Trajets {
+	for _, x := range v.trajets() {
 		p, _ := v.catalogue.Produit(x.Produit)
 		de, a := carte.Noeud(x.De), carte.Noeud(x.A)
 		r := VueRoute{De: x.De, A: x.A, VilleDe: de.Ville, VilleA: a.Ville, NomDe: de.Nom, NomA: batiment(joueur, x.A).Nom, NomVilleDe: carte.Noeud(de.Ville).Nom, NomVilleA: carte.Noeud(a.Ville).Nom,
@@ -136,7 +139,7 @@ func (v *MondeVivant) voirRoutes() []VueRoute {
 // relierLesVilles donne une arête par sens entre deux villes : toutes les routes y passent, et ses grains sont ce qui est en chemin.
 func (v *MondeVivant) relierLesVilles() []VueLien {
 	liens := []VueLien{}
-	for _, x := range v.monde.Trajets {
+	for _, x := range v.trajets() {
 		de, a := v.monde.Carte.Noeud(x.De).Ville, v.monde.Carte.Noeud(x.A).Ville
 		i := slices.IndexFunc(liens, func(l VueLien) bool { return l.De == de && l.A == a })
 		if i < 0 {
