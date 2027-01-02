@@ -34,9 +34,10 @@ Ce qui tranche en cas de doute :
 | 0005 | Croiser les chaînes : 32 produits dont 14 vendus, des matières partagées | grande | 0004, 0016 | fait |
 | 0017 | Voir d'un coup d'œil ce qui cloche, pourquoi, et où l'on gagne | grande | 0005, 0016 | fait |
 | **2. Une partie qui vit** | | | | |
-| 0018 | Honorer des commandes : un produit, une date, une prime | moyenne | 0003, 0017 | à faire |
+| 0018 | Honorer des commandes : un produit, une date, une prime | moyenne | 0003, 0017 | fait |
 | 0019 | Profiter des événements : foire, mode, canicule, panne | petite | 0005, 0017 | fait |
 | 0020 | Combler un manque de matière : contrat local ou importation | moyenne | 0004, 0017 | fait |
+| 0021 | Savoir quel produit gagne de l'argent, et lequel en perd | petite | 0001, 0020 | à faire |
 | 0014 | Emprunter pour grandir dès le début | petite | 0001 | à faire |
 | 0009 | Livrer une autre ville, avec un coût et un délai | grande | 0002 | à faire |
 | **3. Échanger et industrialiser** | | | | |
@@ -54,8 +55,9 @@ Ce qui tranche en cas de doute :
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
 Le parti pris : la variété d'abord, puis ce qui rend une partie intéressante tout de suite. Commandes et événements donnent quelque chose à
-décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt permet de tenter sa chance dès le début ; le transport donne un sens à la carte. L'équilibre de l'argent,
-l'expansion des rivaux et les objectifs viennent en dernier. En échange, la partie reste facile jusque-là : on gagne encore sans rien faire.
+décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt permet de voir plus grand dès le début ; le transport donne un
+sens à la carte. L'équilibre de l'argent, l'expansion des rivaux et les objectifs viennent en dernier. En échange, la partie reste facile
+jusque-là : on gagne encore sans rien faire.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -84,7 +86,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Produits, recettes, prix habituels, besoins | `config/produits.yaml` | fait |
 | Maps : maisons, nœuds, liens, gisements, puis objectifs | `cartes/*.yaml` | fait, à compléter en 0008 |
 | Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | fait |
-| Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | à créer en 0018 |
+| Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | fait |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
 | Achats : prix, délais, limites | `config/fournisseurs.yaml` | fait |
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
@@ -107,72 +109,83 @@ avec des erreurs claires.
 
 ## La comparaison avec les deux jeux
 
-À jour de `develop` (1a999f0, version 0.11), après les étapes 0000 à 0005, 0016 et 0017. Un numéro renvoie à une étape du plan.
+À jour de `develop` (9376240, version 0.13), après les étapes 0000 à 0005, 0016, 0017, 0019 et 0020. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
 | Chaînes | fermes, mines, usines, magasins | plus de 150 produits, chaînes longues | 32 produits dont 14 vendus, deux transformations au plus | en partie ; suite en 0011, 0012 |
-| Matières du sol | des réserves qui s'épuisent | ressources infinies en option | sable, argile et gaz, des gisements qui se vident | acquis (0004) ; pétrole, fer et lithium en 0011 |
+| Matières du sol | des réserves qui s'épuisent | des gisements finis, qui donnent ensuite quatre fois moins ; infinis en option | sable, argile et gaz, des gisements qui se vident | acquis (0004) ; pétrole, fer et lithium en 0011 |
+| Acheter hors de chez soi | des ports importent, parfois sans garantie de durée | non vérifié | contrat avec un producteur de la ville, ou importation | acquis (0020), pour les matières premières |
 | Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
-| Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville sur 30 jours, pour la maison sur un an ; par bâtiment, la veille | en partie (0001) ; rien par produit |
+| Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | en partie (0001, 0020) ; le résultat par produit en 0021 |
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix et agrandissent, n'achètent rien | en retard, 0007 |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | aucun, on s'arrête à la faillite | en retard, 0008 |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit, dans une seule ville | en retard, 0009 |
-| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | non | en retard, 0020 et 0010 |
+| Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | rien entre maisons | en retard, 0010 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | non, mais 2 000 € de découvert | en retard, 0014 |
 | Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0015 |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
-| Contrats | un accord de prix, sans délai ni pénalité | oui, avec délai et pénalité | non | en retard, 0018 |
-| Événements | émeutes, maladies, découvertes | événements économiques | la météo des récoltes | en retard, 0019 |
+| Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | non | en retard, 0018 : c'est la prochaine étape |
+| Événements | émeutes, maladies, découvertes | événements économiques | foire, mode, canicule, panne | acquis (0019) |
 | Villes | réglages par ville | grandissent si elles sont bien servies | population fixe | plus tard |
 | Éditeur de map | oui | éditeur de scénarios : villes, ressources, commerces | fichier YAML | acquis, sans écran d'édition |
 | Pollution | absente du manuel | oui | non | écarté |
 
 Ce que l'on en retient :
-- **La première vague a comblé l'essentiel du retard pour produire.** Il y a de quoi choisir : quoi vendre, où construire, d'où vient la
-  matière, et à qui la donner quand elle manque.
-- **Il manque des raisons d'agir d'un jour à l'autre.** Les deux autres jeux ont des événements, et Rise of Industry des contrats à délai.
-  C'est la deuxième vague.
+- **Produire et se fournir se comparent aux deux autres jeux, avec moins de produits.** On choisit quoi vendre, où construire, d'où vient la matière,
+  et combien la payer quand elle manque.
+- **Le monde bouge, mais ne demande encore rien au joueur.** Les événements s'attendent ou s'ignorent. Les commandes (0018) seront la première
+  chose à accepter ou à refuser, et à tenir.
 - **Le plus gros retard reste ce qui résiste au joueur** : des rivaux qui s'étendent et un but à atteindre. C'est la dernière vague, par choix.
-- **Un manque sans étape : le résultat par produit.** Les deux autres jeux le donnent.
+- **Le résultat par produit manque encore.** Les deux autres jeux le donnent. Ici, on connaît la marge, pas ce qu'un produit a rapporté : c'est
+  l'étape 0021.
 
 ## Ce que montrent les chiffres
-Mesuré le 2027-01-02 après l'étape 0017 (1a999f0), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.
+Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.
 
 | Le joueur… | Au jour 120 | Au bout d'un an |
 | --- | --- | --- |
-| ne fait rien | 123 000 € | 12 000 → 403 000 € |
-| ouvre la vaisselle le premier jour | 143 000 € | 484 000 € |
-| ouvre la carafe au jour 60 | 129 000 € | 510 000 € |
-| achète la chaîne du vin au jour 30 | 101 000 € | 370 000 € |
+| ne fait rien | 123 000 € | 12 000 → 401 000 € |
+| ouvre la vaisselle le premier jour, avec ses gisements | 143 000 € | 482 000 € |
+| ouvre la vaisselle le premier jour, en important tout | 126 000 € | 428 000 € |
+| ouvre la carafe le premier jour, avec ses gisements | faillite au jour 6 | |
+| ouvre la carafe le premier jour, en important tout | 145 000 € | 511 000 € |
+| ouvre la carafe au jour 60, avec ses gisements | 130 000 € | 515 000 € |
+| ouvre la carafe au jour 60, en important tout | 124 000 € | 491 000 € |
 | achète la chaîne du vin le premier jour | faillite au jour 7 | |
 | achète la chaîne de la brioche le premier jour | faillite au jour 8 | |
-| ouvre la carafe le premier jour | faillite au jour 6 | |
+| achète la chaîne du vin au jour 30 | 101 000 € | 367 000 € |
 | passe tout au niveau 2 au jour 60 | faillite au jour 61 | |
 
-- **Attendre rapporte toujours beaucoup** : la caisse est multipliée par 34 en un an, sans un seul ordre. Mais un bon choix au bon moment
-  fait mieux, de 20 à 27 %.
+- **Importer ouvre une vraie voie** : sans acheter de gisement, une chaîne trop chère au départ devient possible dès le premier jour. La
+  carafe importée gagne 110 000 € de plus que l'attente, mais la caisse passe brièvement à 741 € de découvert. À date égale, avoir ses
+  gisements rapporte davantage : 24 000 € de plus en dix mois.
+- **Attendre rapporte toujours beaucoup** : la caisse est multipliée par 33 en un an, sans un seul ordre. Les événements n'y changent rien : de
+  395 000 à 415 000 € selon la graine, sur quatre graines.
 - **Grandir trop tôt ruine encore**, parce que remplir des réserves neuves coûte souvent plus que la caisse. Depuis l'étape 0003, la fiche
-  prévient avant l'achat, et l'emprunt (0014) donnera un autre choix. Même sans rien acheter, la caisse passe de 12 000 à 7 000 € dans les quinze premiers jours.
+  prévient avant l'achat.
 - **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse. C'est l'étape 0006.
-- **Les rivaux dorment sur leur argent** : 1,5 et 2,2 millions d'euros au bout d'un an, et 731 terrains toujours à vendre. C'est l'étape 0007.
+- **Les rivaux dorment sur leur argent** : 1,9 et 2,6 millions d'euros au bout d'un an, et 731 terrains toujours à vendre. C'est l'étape 0007.
 
-Limite : une seule graine, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont nettes, les montants exacts ne
+Limite : une seule graine, sauf pour l'attente, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances
+sont nettes, les montants exacts ne
 le sont pas.
 
 ## Sources
 - Capitalism Plus : [Wikipédia](https://en.wikipedia.org/wiki/Capitalism_(video_game)), [GOG](https://www.gog.com/en/game/capitalism_plus),
   [GameSpot](https://www.gamespot.com/pc/strategy/capitalismplus/review.html), et le
   [manuel de Capitalism](https://discmaster.textfiles.com/file/22564/GAMBLERCD27B.BIN/Manual/cap.pdf), le jeu de 1995 qu'il prolonge :
-  transport, réserves, guide des fabrications, accord de prix et rapports viennent de lui.
+  transport, réserves, guide des fabrications, accord de prix, ports et rapports
+  viennent de lui.
 - Rise of Industry : [Steam](https://store.steampowered.com/app/671440/Rise_of_Industry/),
   [Wikipédia](https://en.wikipedia.org/wiki/Rise_of_Industry), [PC Gamer](https://www.pcgamer.com/uk/rise-of-industry-review),
   [Wccftech](https://wccftech.com/review/rise-of-industry-business-before-pleasure/),
   [Select Button](https://selectbutton.com/reviews/rise-of-industry-review) pour le budget, les modes et les rivaux,
   les [notes de version](https://www.gogdb.org/product/1259329786/releasenotes) pour l'éditeur et les ressources infinies,
-  [les commerces](https://riseofindustry.fandom.com/wiki/Shops) et un [guide](https://gridworksguides.com/guides/rise-of-industry-build-guide.html).
+  [les commerces](https://riseofindustry.fandom.com/wiki/Shops) et un [guide](https://gridworksguides.com/guides/rise-of-industry-build-guide.html)
+  pour les contrats et les gisements.
 - « Non vérifié » veut dire que ces pages n'en parlent pas assez, pas que la fonction n'existe pas.

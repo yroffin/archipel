@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/yroffin/archipel/cartes"
@@ -23,7 +24,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,9 +35,11 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 		t.Fatalf("base neuve : %v, %v", trouve, err)
 	}
 	m := domaine.NouveauMonde(c, lues[len(lues)-1].Carte, 1<<63+5) // plus grand qu'un nombre de JavaScript
+	m.Maisons[0].Tresorerie = domaine.Euros(100_000)               // de quoi payer l'étranger et fabriquer pour les commandes
 	m = fournir(t, c, m)
+	c.Commandes.Intervalle = 2
 	for range 40 {
-		m = domaine.Journee(c, m)
+		m = accepter(t, c, domaine.Journee(c, m))
 		if err := d.Sauver(t.Context(), m); err != nil {
 			t.Fatal(err)
 		}
@@ -54,6 +57,10 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 	if len(lu.Achats) != 2 || lu.Achats[1].Attendu() == 0 {
 		t.Fatalf("rien en route : %+v", lu.Achats)
 	}
+	// Une commande en cours garde son avancement, et finit le même jour.
+	if !slices.ContainsFunc(lu.Commandes, enCours) {
+		t.Fatalf("aucune commande entamée : %+v", lu.Commandes)
+	}
 	for range 25 {
 		m, lu = domaine.Journee(c, m), domaine.Journee(c, lu)
 	}
@@ -61,6 +68,22 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 		t.Errorf("après 25 jours : %+v, attendu %+v", lu.Achats, m.Achats)
 	}
 }
+
+// accepter prend toutes les offres d'un produit que le joueur fait déjà.
+func accepter(t *testing.T, c domaine.Catalogue, m domaine.Monde) domaine.Monde {
+	t.Helper()
+	for _, x := range m.Commandes {
+		if x.Libre() && len(m.Livreurs(x, m.Maisons[0].Id)) > 0 {
+			var err error
+			if m, err = domaine.Accepter(c, m, x.Parue); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	return m
+}
+
+func enCours(x domaine.Commande) bool { return !x.Libre() && x.Livre > 0 && x.Reste() > 0 }
 
 // fournir signe un contrat et commande une importation pour le premier atelier du joueur qui le peut, dont les fournisseurs s'arrêtent.
 func fournir(t *testing.T, c domaine.Catalogue, m domaine.Monde) domaine.Monde {
@@ -136,7 +159,7 @@ func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
 
 // Une partie commencée avant les événements reçoit leur hasard, sans que sa météo change.
 func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -25,7 +25,7 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .vue:active { cursor: grabbing; }
 
 /* Le cadre : une colonne pour les pages, une barre pour l'argent et le temps. Tout le reste tient entre elles. */
-:root { --colonne: 64px; --barre: 52px; }
+:root { --colonne: 80px; --barre: 52px; }
 .colonne, .bandeau { position: fixed; z-index: 1; background: var(--c-cadre); color: var(--c-sur-cadre); }
 .colonne button, .bandeau button { color: inherit; background: none; border-color: transparent; }
 .colonne :focus-visible, .bandeau :focus-visible { outline-color: var(--c-choisi); outline-offset: -2px; }
@@ -36,6 +36,8 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .colonne button:hover { background: var(--c-cadre-leve); }
 .colonne button[aria-pressed='true'] { background: var(--c-cadre-leve); border-left-color: var(--c-choisi); }
 .colonne .partie { margin-top: auto; }
+.colonne .commandes { position: relative; }
+.colonne .compte { position: absolute; top: 3px; right: 6px; min-width: 18px; padding: 0 4px; font-size: 12px; line-height: 18px; background: var(--c-choisi); color: var(--c-cadre); }
 
 .bandeau { inset: 0 0 auto var(--colonne); height: var(--barre); display: flex; align-items: center; gap: 20px; padding: 0 12px; }
 .chemin { margin-right: auto; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -144,6 +146,12 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .commande dd small { font-weight: 500; }
 .quantite { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
 input[type='number'] { width: 110px; min-height: 36px; padding: 0 10px; font: inherit; font-variant-numeric: tabular-nums; text-align: right; color: var(--c-texte); background: var(--c-halo); border: 1px solid var(--c-bord); border-radius: 8px; }
+.carnet { list-style: none; display: grid; gap: 10px; }
+.carnet li { display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--c-releve); }
+.carnet h4 { margin: 0; font-size: 16px; }
+.carnet .jauge { margin-top: 0; }
+.carnet dd small { display: block; font-weight: 500; font-size: 12px; color: var(--c-discret); }
+.carnet button:not(.principal) { background: var(--c-halo); }
 .etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .etapes li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .etapes li::before { content: ''; flex: none; width: 11px; height: 11px; border: 2px solid var(--c-discret); border-radius: 50%; }

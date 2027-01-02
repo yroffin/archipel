@@ -22,3 +22,8 @@ var Evenements []byte
 //
 //go:embed fournisseurs.yaml
 var Fournisseurs []byte
+
+// Commandes dit ce que les villes commandent, à quel rythme et à quel prix.
+//
+//go:embed commandes.yaml
+var Commandes []byte

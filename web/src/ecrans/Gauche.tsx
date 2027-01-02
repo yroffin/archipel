@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import type { Etat, VueAlerte, VueChaine, VueMaison, VueTerrain, VueVille } from '../api/contrat'
-import { a, dire, du, euros, genres, nombre, rythme } from '../textes'
+import { a, dire, du, estGrave, euros, genres, nombre, rythme } from '../textes'
 import { Evenements } from './Evenements'
 import { Icone } from './Icones'
 import { Pays } from './Pays'
@@ -57,7 +57,7 @@ export function ARegler({ alertes, carte, onVoir, onAilleurs }: { alertes: reado
         return (
           <li key={`${x.souci} ${x.ville} ${x.batiment} ${x.produit}`}>
             <button type="button" onClick={() => onVoir(x)}>
-              <Forme grave={x.souci === 'rupture' || x.souci === 'matiere'} />
+              <Forme grave={estGrave(x.souci)} />
               <strong>{titre}{carte && ` ${a(x.nomVille)}`}</strong>
               <span className="discret">{cause}</span>
             </button>
@@ -76,7 +76,7 @@ export function ARegler({ alertes, carte, onVoir, onAilleurs }: { alertes: reado
   )
 }
 
-/** Un rond quand on perd des clients ou du travail, un carré pour le reste : la couleur ne dit pas tout. */
+/** Un rond quand on perd des clients, du travail ou une commande, un carré pour le reste : la couleur ne dit pas tout. */
 export function Forme({ grave }: { grave: boolean }) {
   return <span className={`forme ${grave ? 'grave' : 'gene'}`} role="img" aria-label={grave ? 'Grave' : 'Gênant'} />
 }

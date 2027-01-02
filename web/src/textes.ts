@@ -1,4 +1,4 @@
-import type { EtatBatiment, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueMaillon } from './api/contrat'
+import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueMaillon } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -19,10 +19,15 @@ export const a = (ville: string) => ville.startsWith('Le ') ? `au ${ville.slice(
 /** « d’Angers », « du Mans », « des Sables » */
 export const du = (ville: string) => ville.startsWith('Le ') ? `du ${ville.slice(3)}` : ville.startsWith('Les ') ? `des ${ville.slice(4)}` : /^[aeiouyàâéèêîôû]/i.test(ville) ? `d’${ville}` : `de ${ville}`
 
+/** Ce qui fait perdre des clients, du travail ou une commande. Le reste ne fait que gêner. */
+export const estGrave = (souci: Souci) => souci === 'retard' || souci === 'rupture' || souci === 'matiere'
+
 /** Un problème en cours : ce qui ne va pas, puis sa cause, chiffrée. */
 export function dire(alerte: VueAlerte): { titre: string; cause: string } {
-  const { souci, produit, nom, fait, voulu, fournisseurs, suffit } = alerte
+  const { souci, produit, nom, fait, voulu, fournisseurs, suffit, commande } = alerte
+  const qui = fournisseurs > 1 ? `${nom} et ${pluriel(fournisseurs - 1, 'autre')}` : nom
   switch (souci) {
+    case 'retard': return { titre: `Commande ${de(produit)} en retard`, cause: fournisseurs === 0 ? `Aucun atelier n’en fait ici, il en faudrait ${nombre(voulu)} par jour` : `${qui} : ${nombre(fait)} par jour, il en faudrait ${nombre(voulu)}` }
     case 'taille': return { titre: `${nom} trop petite`, cause: `${nombre(fait)} ventes par jour au plus, pour ${pluriel(voulu, 'client')}` }
     case 'epuise': return { titre: `Bientôt plus ${de(produit)}`, cause: `${nom} : vide dans ${duree(voulu)}, à ${nombre(fait)} par jour` }
     case 'trop': return { titre: `Trop ${de(produit)}`, cause: `${nom} : ${nombre(fait)} en réserve, ${pluriel(voulu, 'vendu')} par jour` }
@@ -30,8 +35,7 @@ export function dire(alerte: VueAlerte): { titre: string; cause: string } {
   const titre = souci === 'rupture' ? `Plus ${de(produit)}` : `Manque ${de(produit)}`
   if (fournisseurs === 0 && fait > 0 && souci === 'matiere') return { titre, cause: `${nom} : ${nombre(fait)} par jour achetés ailleurs, pour ${pluriel(voulu, 'demandé')}` }
   if (fournisseurs === 0) return { titre, cause: `${nom} : aucun bâtiment relié n’en livre` }
-  const qui = fournisseurs > 1 ? `${nom} et ${pluriel(fournisseurs - 1, 'autre')}` : nom
-  return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${suffit ? '. Les réserves se remplissent' : ''}` }
+  return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${commande > 0 ? `. Une commande en a pris ${nombre(commande)}` : ''}${suffit ? '. Les réserves se remplissent' : ''}` }
 }
 
 /** Un événement : son nom, ce qu'il change, et jusqu'à quand. */

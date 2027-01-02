@@ -161,7 +161,7 @@ it('laisse choisir l’atelier livré d’abord, quand il y en a plusieurs', () 
   expect(voir([])).not.toContain('Livrer d’abord')
 })
 it('dit d’abord la cause, et mène au bâtiment en cause', () => {
-  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '' }
+  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '', commande: 0 }
   const html = page(maison, boutique, [alerte, { ...alerte, batiment: 'z', nom: 'Ailleurs', touches: ['y'] }])
   expect(html).toMatch(/Plus de pain en rayon.*Fournil du Marché : 500 par jour, pour 758 demandés\..*Voir Fournil du Marché.*116 clients sont repartis sans rien hier.*Encaissé hier/)
   expect(html).not.toContain('Ailleurs')
@@ -287,7 +287,7 @@ it('annonce ce que coûtera un contrat à solder, et mène du puits à l’ateli
   // Le détail d'une confirmation n'est montré qu'après un clic : son texte se vérifie à part.
   expect(net(solder({ du: 648000, enRoute: 800 }))).toBe(' Ses contrats se paient jusqu’au bout, tout de suite : 6 480 €. Ce qui est en route, 800 unités, est perdu.')
   expect(solder({ du: 0, enRoute: 0 })).toBe('')
-  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p' }
+  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p', commande: 0 }
   const puits = net(page(maison, { ...boutique, genre: 'extraction', rayons: [] }, [alerte]))
   expect(puits).toMatch(/class="etat plein".*Bientôt plus de gaz.*Puits : vide dans 19 jours, à 500 par jour.*Se fournir ailleurs/)
 })

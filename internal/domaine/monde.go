@@ -70,11 +70,14 @@ type Monde struct {
 	Aleas []Alea
 	// Achats est ce que les ateliers du joueur achètent ailleurs (décision 0019).
 	Achats []Achat
+	// Commandes réunit les offres des villes et celles qui ont été prises, et SortCommandes est leur hasard à elles (décision 0020).
+	Commandes     []Commande
+	SortCommandes uint64
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.
 func NouveauMonde(c Catalogue, k Carte, graine uint64) Monde {
-	m := Monde{Jour: 1, Graine: graine, Hasard: graine, Sort: sortDepart(graine), Carte: k}
+	m := Monde{Jour: 1, Graine: graine, Hasard: graine, Sort: sortDepart(graine), SortCommandes: sortDesCommandes(graine), Carte: k}
 	for _, a := range k.Maisons {
 		m.Maisons = append(m.Maisons, Maison{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: a.Tresorerie, Reputation: reputationDepart})
 	}
@@ -337,6 +340,7 @@ func (m Monde) Copie() Monde {
 	m.Priorites = slices.Clone(m.Priorites)
 	m.Gisements = slices.Clone(m.Gisements)
 	m.Aleas = slices.Clone(m.Aleas)
+	m.Commandes = slices.Clone(m.Commandes)
 	m.Achats = slices.Clone(m.Achats)
 	for i := range m.Achats {
 		m.Achats[i].EnRoute = slices.Clone(m.Achats[i].EnRoute)

@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs, les commandes et les maps.
 package catalogue
 
 import (
@@ -68,14 +68,34 @@ type fichierFournisseurs struct {
 	} `yaml:"importation"`
 }
 
+type fichierCommandes struct {
+	Intervalle int `yaml:"intervalle"`
+	Offres     int `yaml:"offres"`
+	Attente    int `yaml:"attente"`
+	Duree      int `yaml:"duree"`
+	Ouverture  int `yaml:"ouverture"`
+	Nouveaute  int `yaml:"nouveaute"`
+	Prime      int `yaml:"prime"`
+	Penalite   int `yaml:"penalite"`
+	Taille     struct {
+		Min int `yaml:"min"`
+		Max int `yaml:"max"`
+	} `yaml:"taille"`
+	Rival struct {
+		Jour   int `yaml:"jour"`
+		Chance int `yaml:"chance"`
+	} `yaml:"rival"`
+}
+
 // Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements, fournisseurs []byte) (domaine.Catalogue, error) {
+func Lire(produits, batiments, evenements, fournisseurs, commandes []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
 	var f fichierFournisseurs
+	var x fichierCommandes
 	var c domaine.Catalogue
-	errP, errB, errE, errF := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f)
+	errP, errB, errE, errF, errC := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f), decoder(commandes, &x)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -88,7 +108,10 @@ func Lire(produits, batiments, evenements, fournisseurs []byte) (domaine.Catalog
 	if errF != nil {
 		errF = fmt.Errorf("fournisseurs.yaml : %w", errF)
 	}
-	if err := errors.Join(errP, errB, errE, errF); err != nil {
+	if errC != nil {
+		errC = fmt.Errorf("commandes.yaml : %w", errC)
+	}
+	if err := errors.Join(errP, errB, errE, errF, errC); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -104,6 +127,8 @@ func Lire(produits, batiments, evenements, fournisseurs []byte) (domaine.Catalog
 	c.Intervalle = e.Intervalle
 	c.Fournisseurs = domaine.Fournisseurs{PrixContrat: f.Contrat.Prix, Part: f.Contrat.Part, Duree: f.Contrat.Duree, Avis: f.Contrat.Avis,
 		PrixImport: f.Importation.Prix, Ecart: f.Importation.Ecart, Delai: f.Importation.Delai}
+	c.Commandes = domaine.ReglesDesCommandes{Intervalle: x.Intervalle, Offres: x.Offres, Attente: x.Attente, Duree: x.Duree, Ouverture: x.Ouverture, Nouveaute: x.Nouveaute,
+		Prime: x.Prime, Penalite: x.Penalite, TailleMin: x.Taille.Min, TailleMax: x.Taille.Max, JourRival: x.Rival.Jour, ChanceRival: x.Rival.Chance}
 	for _, x := range e.Evenements {
 		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}
 		if (x.Demande == nil) == (x.Production == nil) || (x.Demande == nil) != (x.Genre != "") {

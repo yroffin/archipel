@@ -1,0 +1,15 @@
+# Ce que les villes commandent au joueur. Une partie en cours garde les montants et les dates des offres déjà parues.
+intervalle: 6     # jours entre deux offres, en moyenne
+offres: 3         # en attente à la fois, au plus
+attente: 7        # jours pour accepter une offre
+duree: 12         # jours pour la livrer, même acceptée le dernier jour
+ouverture: 10     # jours de plus quand le joueur ne fait pas encore ce produit dans la ville
+nouveaute: 33     # la part de ces offres-là, en pourcentage
+prime: 20         # au-dessus du prix habituel, en pourcentage
+penalite: 20      # en pourcentage du montant de la commande
+taille:           # en pourcentage de ce que fait un atelier de niveau 1 pendant la durée, sans les jours d'ouverture
+  min: 30
+  max: 60
+rival:            # un concurrent qui fait déjà ce produit dans la ville
+  jour: 4         # le premier où il peut prendre une offre ; elle paraît le jour 1
+  chance: 10      # chaque jour, en pourcentage

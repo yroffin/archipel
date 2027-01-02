@@ -287,7 +287,7 @@ export interface VueCout {
   readonly marge: number | null
 }
 
-export type Souci = 'rupture' | 'matiere' | 'taille' | 'epuise' | 'trop'
+export type Souci = 'retard' | 'rupture' | 'matiere' | 'taille' | 'epuise' | 'trop'
 
 export interface VueAlerte {
   readonly souci: Souci
@@ -300,6 +300,7 @@ export interface VueAlerte {
   readonly voulu: number
   readonly fournisseurs: number
   readonly suffit: boolean
+  readonly commande: number
   readonly touches: readonly string[]
   readonly ailleurs: string
 }
@@ -332,6 +333,28 @@ export interface VueAlea {
   readonly jours: number
 }
 
+export interface VueCommande {
+  readonly numero: number
+  readonly ville: string
+  readonly nomVille: string
+  readonly produit: string
+  readonly quantite: number
+  readonly montant: number
+  readonly prime: number
+  readonly penalite: number
+  readonly echeance: number
+  readonly acceptee: boolean
+  readonly expire: number
+  readonly livre: number
+  readonly ateliers: number
+  readonly parJour: number
+  readonly pleins: number
+  readonly jours: number
+  readonly voulu: number
+  readonly suffit: boolean
+  readonly ou: string
+}
+
 export interface Etat {
   readonly partie: string
   readonly carte: string
@@ -355,6 +378,7 @@ export interface Etat {
   readonly alertes: readonly VueAlerte[]
   readonly chaines: readonly VueChaine[]
   readonly evenements: readonly VueAlea[]
+  readonly commandes: readonly VueCommande[]
 }
 
 export interface VueCarte {
@@ -403,6 +427,10 @@ export interface VueOffreAchat {
 
 export interface DemandeAchat {
   readonly noeud: string
+}
+
+export interface DemandeCommande {
+  readonly numero: number
 }
 
 export interface DemandeConstruction {

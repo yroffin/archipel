@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,6 +116,7 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"contrat","parJour":999999}`, "", http.StatusConflict},
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"contrat","parJour":10}`, "", http.StatusNoContent},
 		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"importation","parJour":10}`, "", http.StatusNoContent},
+		{"/api/commande", `{"numero":1}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"joueur-ferme"}`, "", http.StatusNoContent},
 		{"/api/recommencer", `{"carte":"deux-rives"}`, "https://ailleurs.example", http.StatusForbidden},

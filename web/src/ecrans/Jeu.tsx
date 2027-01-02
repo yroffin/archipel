@@ -5,6 +5,7 @@ import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
 import { Cartes } from './Cartes'
 import { Colonne } from './Colonne'
+import { Commandes } from './Commandes'
 import { Comptes } from './Comptes'
 import { Fiche } from './Fiche'
 import { FicheTerrain } from './FicheTerrain'
@@ -66,13 +67,14 @@ export function Jeu() {
 
   return (
     <>
-      <Colonne navigation={navigation} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
+      <Colonne navigation={navigation} offres={etat?.commandes.filter((c) => !c.acceptee).length} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
       <canvas ref={toile} className="vue" hidden={produits} aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
         <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
         {produits
           ? <Produits etat={etat} choisi={produit} famille={famille} couvert={volet !== null} onChoisir={ouvrirProduit} onFamille={setFamille} />
           : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} />}
+        {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onVoir={entrer} onFermer={fermerVolet} />}
         {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} onFermer={fermerVolet} onEntrer={entrer} />}
         {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}

@@ -85,6 +85,11 @@ type DemandeFourniture struct {
 	ParJour  int          `json:"parJour"` // 0 arrête une importation
 }
 
+// DemandeCommande accepte la commande d'une ville.
+type DemandeCommande struct {
+	Numero int `json:"numero"`
+}
+
 // DemandePartie commence une partie sur une map.
 type DemandePartie struct {
 	Carte string `json:"carte"`
@@ -111,6 +116,7 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/rayon", recevoir(func(d DemandeRayon) error { return monde.ChangerRayon(d.Batiment, d.Produit, d.Ouvert) }))
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
 	mux.HandleFunc("POST /api/fourniture", recevoir(func(d DemandeFourniture) error { return monde.Fournir(d.Batiment, d.Produit, d.Voie, d.ParJour) }))
+	mux.HandleFunc("POST /api/commande", recevoir(func(d DemandeCommande) error { return monde.Accepter(d.Numero) }))
 	// « ?batiment=&produit=&voie=&parJour= » : ce que donnerait un achat, avant de le demander.
 	mux.HandleFunc("GET /api/fourniture", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()

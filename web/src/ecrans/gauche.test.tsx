@@ -6,7 +6,7 @@ import { ARegler, Chaines, Gauche } from './Gauche'
 import { chercher, Pays } from './Pays'
 
 const rien = () => {}
-const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '' }
+const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '', commande: 0 }
 const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
 const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, ...plus })
 const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', niveau: 1, details: null, rayons: [] })
@@ -18,6 +18,9 @@ it('dit chaque problème avec sa cause et ses deux chiffres', () => {
   expect(textes({ fournisseurs: 3 })).toContain('Fournil du Marché et 2 autres : 500 par jour')
   expect(textes({ fait: 800, suffit: true })).toMatch(/800 par jour, pour 758 demandés\. Les réserves se remplissent$/)
   expect(textes({ fournisseurs: 0, nom: 'Boutique de la Gare' })).toBe('Plus de pain | Boutique de la Gare : aucun bâtiment relié n’en livre')
+  expect(textes({ fait: 500, voulu: 300, commande: 450 })).toBe('Plus de pain | Fournil du Marché : 500 par jour, pour 300 demandés. Une commande en a pris 450')
+  expect(textes({ souci: 'retard', fait: 90, voulu: 100 })).toBe('Commande de pain en retard | Fournil du Marché : 90 par jour, il en faudrait 100')
+  expect(textes({ souci: 'retard', fournisseurs: 0, fait: 0, voulu: 100 })).toBe('Commande de pain en retard | Aucun atelier n’en fait ici, il en faudrait 100 par jour')
   expect(textes({ souci: 'matiere', produit: 'Argile', nom: 'Carrière' })).toMatch(/^Manque d’argile \| Carrière : 500/)
   expect(textes({ souci: 'taille', produit: '', nom: 'Boutique de la Gare', fait: 600 })).toBe('Boutique de la Gare trop petite | 600 ventes par jour au plus, pour 758 clients')
   expect(textes({ souci: 'trop', produit: 'Fromage', nom: 'Fromagerie', fait: 1500, voulu: 186 })).toBe('Trop de fromage | Fromagerie : 1 500 en réserve, 186 vendus par jour')
@@ -59,7 +62,7 @@ it('suit chaque produit de la matière à la boutique, et montre deux fois un b�
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [], jour: 1, vitesse: 1, vitesses: [0, 1], finie: false,
-  maisons: [maison], villes: [ville('angers', 'Angers', { boutiques: 2 }), ville('lyon', 'Lyon')], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [],
+  maisons: [maison], villes: [ville('angers', 'Angers', { boutiques: 2 }), ville('lyon', 'Lyon')], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], commandes: [],
 }
 const gauche = (e: Partial<Etat>) => lire(renderToStaticMarkup(<Gauche etat={{ ...etat, ...e }} choisi={null} onChoisir={rien} onEntrer={rien} />))
 it('donne un accès au clavier à tout ce que la ville contient', () => {

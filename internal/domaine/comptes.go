@@ -98,15 +98,30 @@ func (m *Monde) compter(a *Maison) {
 func (m *Monde) compterParVille(a *Maison) []CompteDeVille {
 	ou := m.Carte.villes()
 	var comptes []CompteDeVille
-	for _, b := range a.Batiments {
-		i := slices.IndexFunc(comptes, func(c CompteDeVille) bool { return c.Ville == ou[b.Id] })
+	compte := func(ville string) *CompteDeVille {
+		i := slices.IndexFunc(comptes, func(c CompteDeVille) bool { return c.Ville == ville })
 		if i < 0 {
 			i = len(comptes)
-			comptes = append(comptes, CompteDeVille{Ville: ou[b.Id]})
+			comptes = append(comptes, CompteDeVille{Ville: ville})
 		}
-		comptes[i].Ventes += b.Ventes
-		comptes[i].Depenses += b.Depenses
-		comptes[i].Achats += b.Achats
+		return &comptes[i]
+	}
+	for _, b := range a.Batiments {
+		v := compte(ou[b.Id])
+		v.Ventes += b.Ventes
+		v.Depenses += b.Depenses
+		v.Achats += b.Achats
+	}
+	// Une commande se compte dans la ville où elle est livrée, mais dans aucun bâtiment.
+	niveaux := m.Carte.DeuxNiveaux()
+	for _, x := range m.Commandes {
+		if x.Maison != a.Id || x.Reglee == 0 {
+			continue
+		}
+		v := compte(m.Carte.plateau(x.Ville, niveaux))
+		ventes, penalite := x.Reglement()
+		v.Ventes += ventes
+		v.Depenses += penalite
 	}
 	return comptes
 }

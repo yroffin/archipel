@@ -2,7 +2,7 @@
 
 ## Une journée
 1. Les nœuds de la map prévus ce jour apparaissent, et les événements du jour commencent ou finissent. Puis les stocks suivent les liens,
-   dans la limite de la place : trois jours de travail. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
+   dans la limite de la place : trois jours de travail. Ce que les villes ont commandé part avant tout le reste. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
    atelier à livrer d'abord. Ce que les ateliers du joueur achètent ailleurs arrive ensuite.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
@@ -74,6 +74,32 @@ tout revient comme avant. Sur une map à un niveau, une canicule ou une panne to
 
 Le journal les annonce, un fanion marque la ville, et le panneau de gauche dit ce qui change et jusqu'à quand. Un clic mène à la ville, dont le
 marché montre la demande habituelle et celle du jour. Tout cela se règle dans `config/evenements.yaml`.
+
+## Les commandes
+Une ville où le joueur a un bâtiment lui propose de temps en temps une commande : un produit, une quantité, une date et un montant.
+
+| | |
+| --- | --- |
+| Fréquence | une offre tous les 6 jours environ, trois au plus en attente |
+| Pour répondre | 7 jours |
+| Pour livrer | 12 jours, même acceptée le dernier jour ; 10 de plus si le joueur ne fait pas encore ce produit dans la ville |
+| Taille | de 30 à 60 % de ce qu'un atelier de niveau 1 fait en 12 jours |
+| Livrée à temps | le prix habituel, et 20 % de plus |
+| Date manquée | ce qui est livré est payé au prix habituel, et une pénalité de 20 % du montant annoncé est prise |
+
+- **Une offre sur trois environ porte sur un produit que le joueur ne fait pas encore dans cette ville.** Il a toujours de quoi l'ouvrir : assez de
+  terrains à vendre pour les ateliers qui manquent, et des matières qui s'y trouvent ou s'achètent ailleurs.
+- **Une fois acceptée**, elle prend tout ce qui sort des ateliers de la ville qui font ce produit, jusqu'à la dernière unité. Les boutiques ont le
+  reste. Elle ne se rend pas. Ne pas répondre à une offre ne coûte rien.
+- **Elle se livre avant le jour dit** : la dernière livraison est celle de la veille. Elle est payée en une fois, à la dernière unité ou à la date.
+- **Une ville n'a qu'une commande à la fois d'un même produit.** Sur une map à un niveau, tous les ateliers du joueur livrent toutes les villes, et cela
+  vaut pour toute la map.
+- **À partir du quatrième jour**, un concurrent qui fait ce produit dans la ville, et qui a le temps de le livrer, a 10 % de chances par jour de prendre
+  l'offre. Il la livre comme le ferait le joueur, avant ses boutiques.
+
+La page « Commandes » montre les offres et l'avancement, de toutes les villes. Avant d'accepter, on y lit la prime, la pénalité, ce que les ateliers de la
+ville ont fait la veille et ce qu'il faudrait livrer chaque jour. Le journal raconte chaque offre, qui la prend, et comment elle finit. Tout cela se
+règle dans `config/commandes.yaml`.
 
 ## Les bâtiments, au niveau 1
 | Bâtiment | Capacité par jour | Frais par jour | Agrandir |
@@ -151,11 +177,14 @@ Le relief et l'image satellite de la map de France sont un décor, comme les rue
 bâtiments d'une ville : rien de cela ne change le commerce.
 
 ## Ce que montre l'écran
-La colonne mène à la carte, aux produits, aux comptes, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
-un seul volet à la fois : une fiche, les comptes, le journal ou la partie. Échap le ferme, et rend la fiche que l'on regardait.
+La colonne mène à la carte, aux produits, aux commandes, avec le nombre d'offres qui attendent, aux comptes, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
+un seul volet à la fois : une fiche, les commandes, les comptes, le journal ou la partie. Échap le ferme, et rend la fiche que l'on regardait.
 
 **À régler** nomme chaque problème en cours, le bâtiment en cause et deux chiffres. Un clic mène à ce bâtiment. Du plus grave au moins grave :
-- **Plus de…** : des clients sont repartis, le rayon est vide. La cause est ce que ses fournisseurs font en un jour, face à la demande ;
+- **Commande en retard** : au rythme de la veille, et avec ce qui attend en réserve, une commande ne sera pas finie à temps. Un clic mène à l'atelier, ou
+  au terrain où l'ouvrir s'il n'y en a pas ;
+- **Plus de…** : des clients sont repartis, le rayon est vide. La cause est ce que ses fournisseurs font en un jour, face à la demande, et ce qu'une
+  commande leur a pris ;
 - **Manque de…** : un atelier n'a pas eu assez d'un ingrédient ;
 - **Trop petite** : une boutique a plus de clients qu'elle ne peut en servir ;
 - **Bientôt plus de…** : un gisement sera vide dans moins de 90 jours, et un atelier qu'il livre n'achète encore rien ailleurs ;
@@ -164,7 +193,7 @@ un seul volet à la fois : une fiche, les comptes, le journal ou la partie. Éch
 Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouvre l'atelier sur de quoi l'acheter.
 
 À gravité égale, ce qui manque le plus passe d'abord. Plusieurs boutiques privées du même produit dans une ville font une seule ligne. Une
-ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les deux premiers genres.
+ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les trois premiers genres.
 
 **Vos chaînes**, dans une ville, suit chaque produit que le joueur y vend, de la matière à la boutique, avec l'état de chaque étape. Un bâtiment qui
 sert deux produits est dans les deux chaînes. **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
@@ -176,11 +205,11 @@ montre les boutiques. Ce que personne ne vend est signalé.
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
 
 ## Les comptes
-Le résultat d'une journée est ce que les boutiques encaissent, moins les frais, la production et les achats de matières. Un terrain, des travaux ou un contrat soldé sont un
+Le résultat d'une journée est ce que les boutiques et les commandes encaissent, moins les frais, la production, les achats de matières et les pénalités. Un terrain, des travaux ou un contrat soldé sont un
 investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. La page « Comptes » montre les ventes, les dépenses et le
 résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
-c'est la boutique qui vend. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
+c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
 
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
@@ -213,7 +242,7 @@ bandeau dit combien il reste avant la faillite.
 Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas
 des autres maisons dans les villes où mène sa boutique, sans descendre sous 115 % de son coût de revient. Le journal ne raconte que les
 changements de prix face au joueur. S'il ne suit pas la demande, il monte le prix de 4 %. Chaque mois, si une boutique est freinée
-et sa caisse suffisante, il agrandit son bâtiment le plus petit.
+et sa caisse suffisante, il agrandit son bâtiment le plus petit. Il peut aussi prendre une commande que le joueur laisse attendre.
 
 Sur la France, les deux concurrents vendent les mêmes produits dans une même ville. Le pain est partout, les autres changent d'une ville à
 l'autre, et les terrains offrent d'abord ce que personne n'y vend. Chaque ville a aussi trois à cinq terrains libres.

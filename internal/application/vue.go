@@ -38,6 +38,8 @@ type Etat struct {
 	Chaines []VueChaine `json:"chaines"`
 	// Evenements sont ceux qui touchent ce plateau, annoncés ou en cours, le plus proche d'abord. La carte les a tous.
 	Evenements []VueAlea `json:"evenements"`
+	// Commandes sont celles du joueur, puis les offres, dans toutes les villes.
+	Commandes []VueCommande `json:"commandes"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -396,6 +398,7 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Alertes, e.Chaines = v.voirAlertes(p), v.voirChaines(p)
 	e.Evenements = v.voirAleas(p)
 	e.Couts = v.voirCouts()
+	e.Commandes = v.voirCommandes()
 	return e
 }
 

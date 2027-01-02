@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon, Voie } from '../api/contrat'
-import { dire, euros, explication, genres, nombre, pourcent, solder } from '../textes'
+import { dire, estGrave, euros, explication, genres, nombre, pourcent, solder } from '../textes'
 import { Ailleurs } from './Ailleurs'
 import { Confirmer } from './Confirmer'
 import { Reglage } from './Curseur'
@@ -97,7 +97,7 @@ function Causes({ id, genre, details: { etat, manques, reprise, perdus }, alerte
         const { titre, cause } = dire(a)
         return (
           <p key={`${a.souci} ${a.batiment} ${a.produit}`}>
-            <strong><Forme grave={a.souci === 'rupture' || a.souci === 'matiere'} />{titre}{a.souci === 'rupture' && ' en rayon'}</strong>
+            <strong><Forme grave={estGrave(a.souci)} />{titre}{a.souci === 'rupture' && ' en rayon'}</strong>
             <span>{cause}.</span>
             {a.batiment !== id && <button type="button" className="lien" onClick={() => onChoisir(a.batiment)}>Voir {a.nom}</button>}
             {a.batiment === id && a.ailleurs && a.ailleurs !== id && <button type="button" className="lien" onClick={() => onChoisir(a.ailleurs, a.produit)}>Se fournir ailleurs</button>}

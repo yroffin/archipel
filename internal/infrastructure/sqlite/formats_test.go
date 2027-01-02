@@ -59,7 +59,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,6 +109,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Aleas []domaine.Alea
 				// Ce qui s'achète ailleurs.
 				Achats []domaine.Achat
+				// Les offres et les commandes acceptées.
+				Commandes []domaine.Commande
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -209,6 +211,20 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if attendu := len(avant.Achats); repris != attendu || (forme >= 12 && (attendu != 2 || enRoute == 0)) {
 				t.Errorf("%d achats repris sur %d, %d en route", repris, attendu, enRoute)
 			}
+			reprises, entamees := 0, 0
+			for _, x := range avant.Commandes {
+				if slices.ContainsFunc(e.Commandes, func(y application.VueCommande) bool {
+					return y.Numero == x.Parue && y.Livre == x.Livre && y.Acceptee == !x.Libre() && y.Montant == x.Montant
+				}) {
+					reprises++
+				}
+				if enCours(x) {
+					entamees++
+				}
+			}
+			if reprises != len(avant.Commandes) || (forme >= 13 && entamees == 0) {
+				t.Errorf("%d commandes reprises, dont %d entamées ; attendu : %+v", reprises, entamees, avant.Commandes)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -238,6 +254,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 		t.Fatal(err)
 	}
 	c.Intervalle = 5 // il y en a toujours un d'annoncé ou en cours
+	c.Commandes.Intervalle, c.Commandes.ChanceRival = 2, 0
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
 	for jour := range 40 {
@@ -264,6 +281,10 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.ChangerProduit(c, m, "quai", "fromage")
 		case 36:
 			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Contrat, 50)
+		case 37:
+			for _, x := range m.Commandes {
+				m, err = domaine.Accepter(c, m, x.Parue)
+			}
 		}
 		if err != nil {
 			t.Fatal(err)

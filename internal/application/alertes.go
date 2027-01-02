@@ -11,6 +11,7 @@ import (
 type Souci string
 
 const (
+	Retard  Souci = "retard"  // une commande ne sera pas livrée à temps
 	Rupture Souci = "rupture" // des clients repartent sans rien : le rayon est vide
 	Matiere Souci = "matiere" // un atelier s'arrête, faute d'un ingrédient
 	Taille  Souci = "taille"  // une boutique a plus de clients qu'elle ne peut en servir
@@ -19,7 +20,7 @@ const (
 )
 
 // Soucis les donne tous, le plus grave d'abord.
-var Soucis = []Souci{Rupture, Matiere, Taille, Epuise, Trop}
+var Soucis = []Souci{Retard, Rupture, Matiere, Taille, Epuise, Trop}
 
 // VueAlerte est un problème en cours, avec sa cause et deux chiffres. Elle se lit dans l'état du jour : rien n'en est gardé (décision 0017).
 type VueAlerte struct {
@@ -30,12 +31,15 @@ type VueAlerte struct {
 	Batiment string `json:"batiment"` // l'id de celui qui est en cause
 	Nom      string `json:"nom"`      // son nom
 	// Fait et Voulu sont ce qui est produit ou acheté en un jour, et ce qui est demandé. Quand il y en a trop : ce qui attend en réserve et ce qui se
-	// vend en un jour. Pour un gisement : ce qui en sort en un jour, et les jours qui lui restent.
+	// vend en un jour. Pour un gisement : ce qui en sort en un jour, et les jours qui lui restent. Pour une commande : ce que ses ateliers ont fait la
+	// veille, et ce qu'il faudrait livrer chaque jour.
 	Fait  int `json:"fait"`
 	Voulu int `json:"voulu"`
 	// Fournisseurs est le nombre de bâtiments reliés qui font ce produit : les chiffres les comptent tous. À 0, aucun n'en livre.
 	Fournisseurs int  `json:"fournisseurs"`
 	Suffit       bool `json:"suffit"` // ils en font assez : les réserves se remplissent
+	// Commande est ce qu'une commande a pris la veille, avant les boutiques dont le rayon est vide.
+	Commande int `json:"commande"`
 	// Touches donne les bâtiments qui en souffrent, sans celui qui est en cause.
 	Touches []string `json:"touches"`
 	// Ailleurs est l'atelier qui peut acheter ce produit ailleurs, vide si rien ne s'achète.
@@ -88,7 +92,7 @@ func (v *MondeVivant) quartiers(pl plateau) []quartier {
 	return tous
 }
 
-// voirAlertes donne ce qui cloche, le plus grave d'abord. La carte ne garde que ce qui fait perdre des clients ou arrête un atelier.
+// voirAlertes donne ce qui cloche, le plus grave d'abord. La carte ne garde que ce qui fait perdre des clients, arrête un atelier ou retarde une commande.
 func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 	type pesee struct {
 		VueAlerte
@@ -96,8 +100,11 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 	}
 	var tout []pesee
 	liens := v.monde.LiensOuverts()
+	for _, a := range v.enRetard(pl) {
+		tout = append(tout, pesee{a, a.Voulu - a.Fait})
+	}
 	for _, q := range v.quartiers(pl) {
-		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats}
+		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats, v.livres(q.id)}
 		ajouter := func(a VueAlerte, perte int) {
 			a.Ville, a.NomVille = q.id, q.nom
 			tout = append(tout, pesee{a, perte})
@@ -192,6 +199,7 @@ type reseau struct {
 	batiments []*domaine.Batiment
 	liens     []domaine.Lien
 	achats    []domaine.Achat
+	livres    map[string]int // ce que les commandes ont pris la veille de chaque produit
 }
 
 // recu est ce qu'un atelier a reçu la veille de ce qu'il achète.
@@ -238,9 +246,7 @@ func (g reseau) expliquer(souci Souci, p domaine.Produit, touches []*domaine.Bat
 	fournisseurs, demandeurs := g.fournisseurs(touches, p.Id), touches
 	if a.Fournisseurs = len(fournisseurs); a.Fournisseurs > 0 {
 		demandeurs = g.clients(fournisseurs, p.Id)
-		lent := slices.MinFunc(fournisseurs, func(x, y *domaine.Batiment) int {
-			return cmp.Compare(x.Fait*y.Capacite(g.catalogue), y.Fait*x.Capacite(g.catalogue))
-		})
+		lent := plusLent(g.catalogue, fournisseurs)
 		a.Batiment, a.Nom = lent.Id, lent.Nom
 	}
 	for _, b := range fournisseurs {
@@ -250,7 +256,10 @@ func (g reseau) expliquer(souci Souci, p domaine.Produit, touches []*domaine.Bat
 		a.Voulu += g.besoin(b, p.Id)
 		a.Fait += g.recu(b.Id, p.Id)
 	}
-	a.Suffit = a.Fait > 0 && a.Fait >= a.Voulu
+	if souci == Rupture && a.Fournisseurs > 0 {
+		a.Commande = g.livres[p.Id]
+	}
+	a.Suffit = a.Fait > 0 && a.Fait-a.Commande >= a.Voulu
 	for _, b := range touches {
 		if b.Id != a.Batiment {
 			a.Touches = append(a.Touches, b.Id)

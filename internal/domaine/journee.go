@@ -27,6 +27,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 	m.Jour++
 	m.apparaitre(c)
 	m.changerLeSort(c)
+	m.changerLesCommandes(c)
 	liens, villes := m.LiensOuverts(), m.villesTouchees()
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
@@ -42,6 +43,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		if a.Faillite {
 			continue
 		}
+		m.honorer(c, a)
 		a.livrer(c, liens, m.Priorites)
 		if a.Joueur {
 			m.approvisionner(c, a)

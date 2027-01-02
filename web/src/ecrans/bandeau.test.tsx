@@ -7,7 +7,7 @@ import { DEPART, type Navigation } from './navigation'
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [],
-  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [],
+  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], commandes: [],
 }
 const bilan: VueBilan = { jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
@@ -21,9 +21,9 @@ const colonne = (n: Partial<Navigation>) => renderToStaticMarkup(<Colonne naviga
 const pages = (html: string) => [...html.matchAll(/aria-pressed="(\w+)">.*?<\/svg>([^<]+)</g)].map(([, ouverte, nom]) => ouverte === 'true' ? nom!.toUpperCase() : nom)
 it('porte le nom du jeu, et mène à chaque page', () => {
   expect(colonne({})).toContain('Pignon sur rue</span></h1>')
-  expect(pages(colonne({}))).toEqual(['CARTE', 'Produits', 'Comptes', 'Journal', 'Partie'])
-  expect(pages(colonne({ produits: true }))).toEqual(['Carte', 'PRODUITS', 'Comptes', 'Journal', 'Partie'])
-  expect(pages(colonne({ produits: true, volet: 'comptes' }))).toEqual(['Carte', 'Produits', 'COMPTES', 'Journal', 'Partie'])
+  expect(pages(colonne({}))).toEqual(['CARTE', 'Produits', 'Commandes', 'Comptes', 'Journal', 'Partie'])
+  expect(pages(colonne({ produits: true }))).toEqual(['Carte', 'PRODUITS', 'Commandes', 'Comptes', 'Journal', 'Partie'])
+  expect(pages(colonne({ produits: true, volet: 'comptes' }))).toEqual(['Carte', 'Produits', 'Commandes', 'COMPTES', 'Journal', 'Partie'])
 })
 it('dit où l’on est, et ramène à la carte', () => {
   const ici = (e: Partial<Etat>) => renderToStaticMarkup(<Bandeau etat={{ ...etat, ...e }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />)

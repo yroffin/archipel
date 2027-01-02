@@ -92,7 +92,8 @@ func (p Produit) PasDePrix() Centimes {
 	}
 }
 
-// Catalogue est ce qui se règle sans toucher aux règles : tous les produits, les chiffres des bâtiments, les événements et les fournisseurs.
+// Catalogue est ce qui se règle sans toucher aux règles : tous les produits, les chiffres des bâtiments, les événements, les
+// fournisseurs et les commandes.
 type Catalogue struct {
 	Produits  []Produit
 	Batiments []Fiche // une par genre
@@ -101,6 +102,8 @@ type Catalogue struct {
 	Intervalle int
 	// Fournisseurs dit ce que coûte une matière achetée ailleurs. Vide, personne n'en vend.
 	Fournisseurs Fournisseurs
+	// Commandes dit ce que les villes demandent au joueur.
+	Commandes ReglesDesCommandes
 }
 
 // Fiche donne les chiffres d'un genre de bâtiment au niveau 1. Capacite, Frais et Travaux sont multipliés par le niveau.
@@ -163,7 +166,7 @@ func (c Catalogue) Cout(id string) Centimes {
 
 // Verifier refuse un catalogue avec lequel on ne peut pas jouer.
 func (c Catalogue) Verifier() error {
-	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier())
+	return errors.Join(c.verifierProduits(), c.verifierBatiments(), c.verifierRegles(), c.Fournisseurs.verifier(), c.Commandes.verifier(c.Fournisseurs))
 }
 
 // Un ingrédient se déclare avant ce qui l'utilise, ce qui interdit les recettes en boucle.
