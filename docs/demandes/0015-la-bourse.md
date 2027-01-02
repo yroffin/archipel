@@ -26,6 +26,7 @@ bourse est une façon de gagner à part entière, et aussi un danger.
 La vente à découvert, les obligations, et un rival qui en absorbe un autre.
 
 ## À trancher avant de coder
-- Les rivaux n'ont pas encore de caractère (0007). D'ici là, ils achètent tous des actions selon la même règle prudente.
+- Le caractère d'un rival (0007) règle quand il achète des actions, et combien. Ses chiffres vont dans `config/caracteres.yaml`.
+- Un rival bien plus riche que le joueur ne doit pas l'absorber dès l'ouverture de la bourse : mesurer leurs caisses après l'étape 0007.
 - Le cours s'appuie sur des comptes que le jeu garde secrets. Une maison cotée publierait un résultat par trimestre : c'est une décision.
 - Perdre sa maison par rachat est sévère. Une map pourrait fermer la bourse, comme elle choisit déjà ses maisons.

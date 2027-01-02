@@ -9,9 +9,11 @@ on joue. Capitalism Plus répond par des scénarios avec un objectif et une limi
 - Le bandeau montre l'avancement et les jours restants.
 - À la réussite ou à l'échéance, un bilan s'affiche, et le joueur peut continuer sans objectif.
 - Sans objectif dans la map, rien ne change : c'est une partie libre.
+- La France reçoit le premier objectif : un million d'euros en caisse avant le jour 365. Un joueur qui ne fait rien en a 395 000 ce jour-là, et le
+  meilleur joueur robot essayé 885 000. Une partie déjà commencée garde sa map, donc elle reste libre.
 
 Quatre sortes pour commencer : `caisse`, `part_de_marche` (un produit, un nombre de villes), `commandes` (un nombre de
-commandes honorées, 0018) et `dernier_debout` (tous les rivaux hors jeu, ruinés ou absorbés).
+commandes honorées, 0018) et `dernier_debout` (tous les rivaux hors jeu, ruinés, ou absorbés quand la bourse existera, 0015).
 
 ## Critères d'acceptation
 - [ ] Quand l'objectif est atteint avant l'échéance, alors la partie est gagnée ce jour-là, une seule fois.

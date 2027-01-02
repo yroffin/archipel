@@ -2,7 +2,7 @@
 
 ## Pourquoi
 Agrandir multiplie les frais par le niveau et agrandit les réserves à remplir, alors que les clients n'augmentent pas. Sur la France, un
-joueur qui passe tout au niveau 2 à partir du jour 60 fait faillite au jour 64.
+joueur qui passe tout au niveau 2 à partir du jour 60 fait faillite au jour 61.
 
 ## Ce qui change
 - Un grand bâtiment coûte moins cher par unité : chaque niveau ajoute 60 % des frais du niveau 1, au lieu de 100 %.

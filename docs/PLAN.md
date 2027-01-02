@@ -44,20 +44,19 @@ Ce qui tranche en cas de doute :
 | 0010 | Acheter et vendre en gros à un rival | moyenne | 0002 | fait |
 | 0011 | Lancer la grande industrie : pétrole, fer, lithium, 41 produits | moyenne | 0005, 0009, 0010 | fait |
 | 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | fait |
-| **4. Conquérir** | | | | |
-| 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
-| 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0014 | à faire |
-| **5. L'argent compte** | | | | |
-| 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
-| 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014, 0015 | à faire |
+| **4. Affronter et gagner** | | | | |
 | 0008 | Gagner une partie : un objectif et une échéance | petite | 0018 | à faire |
+| 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
+| 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
+| 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | à faire |
+| 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0014 | à faire |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
 Le parti pris : la variété d'abord, puis ce qui rend une partie intéressante tout de suite. Commandes et événements donnent quelque chose à
 décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt permet de voir plus grand dès le début ; le transport donne un
-sens à la carte. L'équilibre de l'argent, l'expansion des rivaux et les objectifs viennent en dernier. En échange, la partie reste facile
-jusque-là : on gagne encore sans rien faire.
+sens à la carte. La dernière vague donne un but, puis des adversaires. La bourse la termine : tant que les rivaux dorment sur des millions, ils y
+rachèteraient le joueur sans effort.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -112,7 +111,7 @@ avec des erreurs claires.
 
 ## La comparaison avec les deux jeux
 
-À jour de `develop` (62425ef, version 0.18), une fois livrées les deux premières vagues et l'étape 0010. Un numéro renvoie à une étape du plan.
+À jour de `develop` (f19b6d7, version 0.20), une fois livrées les trois premières vagues. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
@@ -140,50 +139,53 @@ avec des erreurs claires.
 | Pollution | absente du manuel | oui | non | écarté |
 
 Ce que l'on en retient :
-- **Gérer sa maison se compare aux deux autres jeux, avec moins de produits.** Produire, se fournir, transporter, emprunter, vendre en gros et
-  lire ses comptes sont acquis. Les commandes et les événements donnent quelque chose à décider chaque semaine.
-- **Il manque surtout des adversaires.** On peut leur acheter (0010), mais pas encore leur prendre des clients par la publicité (0013), les
-  racheter (0015), ni les voir s'étendre (0007). D'ici là, ils achètent très peu.
-- **Et une fin.** Les deux autres jeux ont des objectifs. L'étape 0008 est petite, et plus rien ne la retient : elle peut remonter à tout moment.
+- **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
+  et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
+- **Ce qui reste est la rivalité.** Les rivaux vendent et s'enrichissent, mais ne prennent jamais rien au joueur : ni ses clients par la publicité
+  (0013), ni sa maison (0015), ni ses terrains (0007). Et aucune partie ne se gagne (0008).
+- **Recherche, villes qui grandissent et éditeur de map** sont les seuls autres sujets où les deux jeux ont de l'avance. Ils restent sans étape.
 
 ## Ce que montrent les chiffres
-Mesuré le 2027-01-02 après l'étape 0010 (62425ef), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.
+Mesuré le 2027-01-02 après l'étape 0012 (f19b6d7), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours. Les deux lignes sur
+l'électrique viennent de la décision 0026.
 
 | Le joueur… | Au jour 120 | Au bout d'un an |
 | --- | --- | --- |
-| ne fait rien | 123 000 € | 12 000 → 401 000 € |
-| n'achète rien, mais accepte toutes les commandes qu'il sait faire | 177 000 € | 534 000 € |
-| ouvre la vaisselle le premier jour, avec ses gisements | faillite au jour 9 | |
-| ouvre la vaisselle le premier jour, en important tout | 126 000 € | 428 000 € |
-| ouvre la carafe le premier jour, avec ses gisements | faillite au jour 5 | |
-| ouvre la carafe le premier jour, en important tout | faillite au jour 12 | |
-| ouvre la carafe au jour 60, avec ses gisements | 129 000 € | 515 000 € |
-| ouvre la carafe au jour 60, en important tout | 124 000 € | 491 000 € |
-| emprunte 5 000 € et ouvre la vaisselle le premier jour, avec ses gisements | 147 000 € | 481 000 € |
-| emprunte 5 000 € et ouvre la carafe le premier jour, en important tout | 150 000 € | 512 000 € |
-| emprunte 5 000 € et ouvre la carafe le premier jour, avec ses gisements | 159 000 € | 540 000 € |
-| fait de même, et la livre au Mans et à Angers dès le jour 30 | 176 000 € | 559 000 € |
-| fait de même, et accepte aussi les commandes dès le jour 30 | 204 000 € | 705 000 € |
-| ouvre à Tours, au jour 60, une boutique garnie en gros : manteau, fromage, vin | 135 000 € | 486 000 € |
-| fait de même à Angers au jour 90 et au Mans au jour 120 | 140 000 € | 646 000 € |
-| réunit emprunt, carafe, routes, commandes et ces trois boutiques | 219 000 € | 906 000 € |
-| achète la chaîne du vin le premier jour | faillite au jour 6 | |
+| ne fait rien | 121 000 € | 12 000 → 395 000 € |
+| n'achète rien, mais accepte toutes les commandes qu'il sait faire | 175 000 € | 521 000 € |
+| ouvre la vaisselle le premier jour, avec ses gisements | 141 000 € | 475 000 € |
+| ouvre la vaisselle le premier jour, en important tout | 124 000 € | 422 000 € |
+| ouvre la carafe le premier jour, avec ses gisements | faillite au jour 6 | |
+| ouvre la carafe le premier jour, en important tout | 143 000 € | 501 000 € |
+| ouvre la carafe au jour 60, avec ses gisements | 128 000 € | 501 000 € |
+| ouvre la carafe au jour 60, en important tout | 122 000 € | 480 000 € |
+| emprunte 5 000 € et ouvre la vaisselle le premier jour, avec ses gisements | 145 000 € | 475 000 € |
+| emprunte 5 000 € et ouvre la carafe le premier jour, avec ses gisements | 157 000 € | 527 000 € |
+| fait de même, et la livre au Mans et à Angers dès le jour 30 | 173 000 € | 558 000 € |
+| fait de même, et accepte aussi les commandes dès le jour 30 | 191 000 € | 675 000 € |
+| fait des radios dès le jour 60, et les livre à Angers et au Mans | | 623 000 € |
+| fait des voitures dès le jour 90, et les livre à Angers et au Mans | | 631 000 € |
+| ouvre sa propre chaîne de manteaux au jour 60 | 109 000 € | 414 000 € |
+| ouvre à Tours, au jour 60, une boutique garnie en gros : manteau, fromage, vin | 133 000 € | 480 000 € |
+| fait de même à Angers au jour 90 et au Mans au jour 120 | 139 000 € | 639 000 € |
+| réunit emprunt, carafe, routes, commandes et ces trois boutiques | 216 000 € | 885 000 € |
+| achète la chaîne du vin le premier jour | faillite au jour 7 | |
 | achète la chaîne de la brioche le premier jour | faillite au jour 8 | |
-| achète la chaîne du vin au jour 30 | 101 000 € | 367 000 € |
+| achète la chaîne du vin au jour 30 | 102 000 € | 367 000 € |
 | passe tout au niveau 2 au jour 60 | faillite au jour 61 | |
 
-- **Jouer rapporte enfin bien plus qu'attendre** : en réunissant tout, on finit avec plus du double de celui qui ne fait rien. Attendre reste confortable : de 395 000 à 415 000 € selon la graine, sur quatre graines.
-- **Revendre les produits des rivaux rapporte trop** : une boutique à 2 400 €, garnie en gros, ajoute 86 000 € en dix mois. Ouvrir sa propre chaîne
-  de manteaux en ajoute 18 000. Le gros coûte 30 % de plus que le coût de revient, alors qu'un manteau se vend plus du double. À 60 % de plus, la
-  même boutique ajoute encore 53 000 € ; à 80 %, 31 000 €. Cela se règle par `gros.prix`, dans `config/fournisseurs.yaml`.
-- **Les commandes rapportent beaucoup, et sans danger.** Les accepter toutes ajoute de 17 à 33 % selon la graine, et aucune n'a été livrée en
-  retard sur 154. La pénalité n'a donc jamais compté : à régler dans `config/commandes.yaml` si cela se confirme en jouant.
-- **L'emprunt est devenu la clé du premier jour** (0014) : sans lui, toutes les chaînes essayées ce jour-là mènent à la faillite, sauf la
-  vaisselle importée.
-- **Une bonne terre peut coûter cher au départ** : Le Mans récolte 20 % de lait en plus, que personne n'y achète encore, mais qu'il faut payer.
-  La caisse du début descend à 5 500 €, au lieu de 6 900 €. Cela suffit à ruiner deux ouvertures qui passaient avant l'étape 0009.
+- **Jouer rapporte bien plus qu'attendre** : en réunissant tout, on finit avec plus du double de celui qui ne fait rien. Attendre reste confortable :
+  de 395 000 à 414 000 € selon la graine, sur quatre graines.
+- **La grande industrie vaut l'effort** : les voitures et les radios rapportent plus que toute autre chaîne seule.
+- **Revendre les produits des rivaux rapporte toujours trop** : trois boutiques garnies en gros valent une usine de voitures, sans rien produire.
+  Cela se règle par `gros.prix`, dans `config/fournisseurs.yaml` : 160 au lieu de 130 enlevait près de 40 % de ce gain après l'étape 0010.
+- **Les commandes rapportent beaucoup, et sans danger.** Les accepter toutes ajoute de 19 à 32 % selon la graine, et aucune n'a été livrée en
+  retard sur 156.
+- **Le départ est de nouveau jouable** depuis que Le Mans a perdu son bonus de lait : la vaisselle et la carafe importée repassent sans emprunt.
 - **Tout agrandir d'un coup ruine aussi**, même avec 54 000 € en caisse. C'est l'étape 0006.
-- **Les rivaux dorment sur leur argent** : 2,0 et 2,6 millions d'euros au bout d'un an, et 731 terrains toujours à vendre. C'est l'étape 0007.
+- **Les rivaux sont devenus très riches** : 4,0 et 4,7 millions d'euros au bout d'un an, deux fois plus qu'avant l'électrique, et 10 à 12 millions au
+  bout de trois ans. Ils n'en font rien, et 750 terrains sont toujours à vendre. En bourse (0015), ils pourraient racheter le joueur sans
+  effort, et il ne pourrait pas les racheter : leur argent doit d'abord servir à quelque chose (0007).
 
 Limite : une seule graine, sauf pour l'attente et les commandes, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont
 nettes, les montants exacts ne le sont pas.
