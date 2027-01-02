@@ -1,6 +1,7 @@
 package application
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strconv"
@@ -245,10 +246,12 @@ type VueComptes struct {
 
 // VueBilan montre où se gagne l'argent, et si la tendance est bonne. Il est vide le premier jour.
 type VueBilan struct {
-	Jours   int              `json:"jours"`   // ce que couvrent les comptes par ville
-	Villes  []VueCompteVille `json:"villes"`  // dans l'ordre de la map
-	Total   VueCompteVille   `json:"total"`   // toute la maison, sur les mêmes jours
-	Investi domaine.Centimes `json:"investi"` // terrains, travaux et contrats soldés sur ces jours, moins les reventes, hors du résultat
+	Jours  int              `json:"jours"`  // ce que couvrent les comptes par ville
+	Villes []VueCompteVille `json:"villes"` // dans l'ordre de la map
+	Total  VueCompteVille   `json:"total"`  // toute la maison, sur les mêmes jours
+	// ParProduit dit quels produits gagnent cet argent.
+	ParProduit VueBilanProduits `json:"parProduit"`
+	Investi    domaine.Centimes `json:"investi"` // terrains, travaux et contrats soldés sur ces jours, moins les reventes, hors du résultat
 	// Les courbes : une valeur par jour, à partir de PremierJour.
 	PremierJour int                `json:"premierJour"`
 	Caisses     []domaine.Centimes `json:"caisses"`
@@ -262,6 +265,37 @@ type VueCompteVille struct {
 	Ventes   domaine.Centimes `json:"ventes"`
 	Depenses domaine.Centimes `json:"depenses"`
 	Achats   domaine.Centimes `json:"achats"` // la part des dépenses payée à d'autres, pour des matières
+	Resultat domaine.Centimes `json:"resultat"`
+}
+
+// VueBilanProduits partage le même résultat entre les produits vendus.
+type VueBilanProduits struct {
+	Jours int `json:"jours"` // moins que par ville dans une partie commencée avant ces comptes
+	// Depuis est le jour où ils ont commencé, nul s'ils couvrent autant de jours que par ville.
+	Depuis      *int               `json:"depuis"`
+	Produits    []VueCompteProduit `json:"produits"`    // du meilleur résultat au pire
+	NonAttribue VueCompteProduit   `json:"nonAttribue"` // ce qui ne revient à aucun produit vendu sur ces jours
+	Total       VueCompteProduit   `json:"total"`
+}
+
+// VueCompteProduit est ce qu'un produit a rapporté au joueur.
+type VueCompteProduit struct {
+	Id       string           `json:"id"` // vide pour une ligne qui n'est pas un produit
+	Nom      string           `json:"nom"`
+	Famille  *domaine.Famille `json:"famille"`
+	Vendus   int              `json:"vendus"`
+	Ventes   domaine.Centimes `json:"ventes"`
+	Cout     domaine.Centimes `json:"cout"` // ce qu'a vraiment coûté ce qui est vendu
+	Frais    domaine.Centimes `json:"frais"`
+	Resultat domaine.Centimes `json:"resultat"`
+	// Villes est vide pour une ligne qui n'est pas un produit, et sur une map à un niveau.
+	Villes []VueProduitEnVille `json:"villes"`
+}
+
+// VueProduitEnVille est ce qu'un produit a rapporté dans une ville.
+type VueProduitEnVille struct {
+	Nom      string           `json:"nom"`
+	Vendus   int              `json:"vendus"`
 	Resultat domaine.Centimes `json:"resultat"`
 }
 
@@ -588,6 +622,7 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 	for _, j := range m.Historique {
 		b.Caisses, b.Resultats = append(b.Caisses, j.Caisse), append(b.Resultats, j.Resultat())
 	}
+	b.ParProduit = v.voirBilanProduits(recents)
 	comptes := map[string]*VueCompteVille{}
 	for _, j := range recents {
 		b.Investi += j.Investi
@@ -610,6 +645,70 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 		}
 	}
 	return b
+}
+
+// voirBilanProduits réunit les comptes par produit de ces jours. Ceux d'avant la décision 0021 n'en ont pas : il ne les invente pas.
+func (v *MondeVivant) voirBilanProduits(jours []domaine.JourDeCompte) VueBilanProduits {
+	b := VueBilanProduits{Produits: []VueCompteProduit{}, NonAttribue: VueCompteProduit{Nom: "Non attribué", Villes: []VueProduitEnVille{}},
+		Total: VueCompteProduit{Nom: "Toute la maison", Villes: []VueProduitEnVille{}}}
+	type lieu struct{ produit, ville string }
+	comptes, parVille := map[string]*VueCompteProduit{}, map[lieu]*VueProduitEnVille{}
+	for _, j := range jours {
+		if !j.ParProduit() {
+			continue
+		}
+		if b.Jours++; b.Jours == 1 && j.Jour != jours[0].Jour {
+			b.Depuis = &j.Jour
+		}
+		for _, ville := range j.Villes {
+			for _, c := range ville.Produits {
+				b.Total.ajouter(c)
+				if c.Produit == "" {
+					b.NonAttribue.ajouter(c)
+					continue
+				}
+				ici := lieu{c.Produit, ville.Ville}
+				if comptes[c.Produit] == nil {
+					comptes[c.Produit] = &VueCompteProduit{Villes: []VueProduitEnVille{}}
+				}
+				if parVille[ici] == nil {
+					parVille[ici] = &VueProduitEnVille{}
+				}
+				comptes[c.Produit].ajouter(c)
+				parVille[ici].Vendus += c.Vendus
+				parVille[ici].Resultat += c.Resultat()
+			}
+		}
+	}
+	for _, p := range v.catalogue.Produits {
+		c := comptes[p.Id]
+		if c == nil {
+			continue
+		}
+		if c.Vendus == 0 { // rien de vendu sur ces jours : il n'a pas de ligne, et ce qu'il a coûté ne revient à aucun produit vendu
+			b.NonAttribue.Frais += c.Frais
+			b.NonAttribue.Resultat += c.Resultat
+			continue
+		}
+		c.Id, c.Nom, c.Famille = p.Id, p.Nom, famille(p)
+		for _, ville := range v.monde.Villes {
+			if x := parVille[lieu{p.Id, ville.Id}]; x != nil {
+				x.Nom = ville.Nom
+				c.Villes = append(c.Villes, *x)
+			}
+		}
+		b.Produits = append(b.Produits, *c)
+	}
+	slices.SortStableFunc(b.Produits, func(x, y VueCompteProduit) int { return cmp.Compare(y.Resultat, x.Resultat) })
+	return b
+}
+
+func (c *VueCompteProduit) ajouter(x domaine.CompteDeProduit) {
+	c.Vendus += x.Vendus
+	c.Ventes += x.Ventes
+	c.Cout += x.Cout
+	c.Frais += x.Frais
+	c.Resultat += x.Resultat()
 }
 
 func (c *VueCompteVille) ajouter(ventes, depenses, achats domaine.Centimes) {

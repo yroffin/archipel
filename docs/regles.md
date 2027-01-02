@@ -47,7 +47,7 @@ extraction ou un atelier fait en un jour, et ce que tient un stock.
 Tout cela se règle dans `config/produits.yaml`.
 
 Ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou équipement. Sans elle, le fichier est refusé. Rien n'est encore
-de la famille équipement. Le marché d'une ville et la page des produits se filtrent par famille. Le choix vaut pour les deux, et reste d'une
+de la famille équipement. Le marché d'une ville, la page des produits et les comptes par produit se filtrent par famille. Le choix vaut pour les trois, et reste d'une
 ville à l'autre. Un bouton n'apparaît que si sa famille a quelque chose à montrer.
 
 La page « Produits » montre tout le catalogue sur trois gradins : ce qui vient du sol et des champs, ce qui se transforme encore, ce qui se
@@ -210,6 +210,18 @@ investissement : ils sortent de la caisse, mais sont comptés à part. Une reven
 résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
 c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
+
+**Par produit**, la même page partage ce résultat, sur les mêmes 30 jours, entre les produits vendus, du meilleur au pire :
+- **Le coût** est ce qu'a vraiment coûté ce qui est vendu, achats ailleurs compris.
+- **Les frais** d'un bâtiment vont aux produits vendus qu'il a servis ce jour-là, selon les quantités. Ceux d'un puits suivent le verre jusqu'à la
+  carafe. La pénalité d'une commande manquée va dans les frais de son produit.
+- **Une commande** compte le jour où elle est payée, avec le coût de tout ce qui a été livré.
+- **Non attribué** réunit le reste : les frais des bâtiments qui n'ont rien livré ou de ce qui ne s'est pas vendu, ce qui est entré en réserve ou en
+  est sorti, ce qui est en route, et ce qui est perdu. Avec lui, le total est celui des villes.
+
+Un produit en perte est en rouge, avec un signe. Un produit reste dans la liste 30 jours après sa dernière vente. Le filtre par famille vaut aussi ici,
+et cache alors Non attribué et le total. Un clic sur un produit ouvre sa fiche, qui donne son résultat ville par ville. Dans une partie commencée avant
+ces comptes, ils commencent au jour de la reprise, et la page le dit.
 
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,

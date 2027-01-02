@@ -11,6 +11,10 @@ export const euros = (centimes: number) => `${(Math.abs(centimes) < 10_000 ? pre
 /** Un résultat : un gain porte son signe, lui aussi. */
 export const gain = (centimes: number) => `${centimes > 0 ? '+ ' : ''}${euros(centimes)}`
 
+/** Les jours que couvrent des comptes, et pourquoi ils sont moins nombreux quand une partie a commencé avant eux. */
+export const periode = ({ jours, depuis }: { jours: number; depuis?: number | null }) =>
+  `${jours > 1 ? `Les ${nombre(jours)} derniers jours` : 'Le dernier jour'}${depuis ? ` : ces comptes commencent au jour ${nombre(depuis)}` : ''}`
+
 const pluriel = (n: number, mot: string) => `${nombre(n)} ${mot}${n > 1 ? 's' : ''}`
 /** « de pain », « d’argile » */
 const de = (nom: string) => /^[aeiouyàâéèêîôûœ]/i.test(nom) ? `d’${nom.toLocaleLowerCase('fr')}` : `de ${nom.toLocaleLowerCase('fr')}`

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { VueCout, VueFicheProduit } from '../api/contrat'
+import type { VueBilanProduits, VueCout, VueFicheProduit } from '../api/contrat'
 import { lireCatalogue } from '../rendu/catalogue.essai'
 import { ranger } from '../rendu/rangement'
 import { FicheProduit } from './FicheProduit'
@@ -14,8 +14,8 @@ const produits: VueFicheProduit[] = [
   { id: 'pain', nom: 'Pain', batiment: 'Atelier', travail: 20, cout: 100, vente: { prix: 160, marge: 60, besoin: 35, regard: 'prix', famille: 'alimentation' }, recette: [{ produit: 'ble', nom: 'Blé', quantite: 2, cout: 80 }] },
   { id: 'carafe', nom: 'Carafe', batiment: 'Atelier', travail: 300, cout: 610, vente: { prix: 1250, marge: 640, besoin: 2, regard: 'qualite', famille: 'maison' }, recette: [{ produit: 'verre', nom: 'Verre', quantite: 1, cout: 310 }] },
 ]
-const fiche = (id: string, fabriques: string[] = [], enRayon: string[] = [], couts: VueCout[] = []) => renderToStaticMarkup(
-  <FicheProduit produit={produits.find((p) => p.id === id)!} produits={produits} etat={{ fabriques, enRayon, couts }} onChoisir={() => {}} />).replace(/[  ]/g, ' ')
+const fiche = (id: string, fabriques: string[] = [], enRayon: string[] = [], couts: VueCout[] = [], bilan?: VueBilanProduits) => renderToStaticMarkup(
+  <FicheProduit produit={produits.find((p) => p.id === id)!} produits={produits} etat={{ fabriques, enRayon, couts }} bilan={bilan} onChoisir={() => {}} />).replace(/[  ]/g, ' ')
 /** Les étapes de la chaîne : « Blé : Vous en produisez ». */
 const etapes = (html: string) => [...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, li]) => li!.replace(/<span[^>]*>/, ' : ').replace(/<[^>]+>/g, ''))
 
@@ -69,4 +69,14 @@ it('montre ce qu’a vraiment coûté le stock du joueur, et la marge qui reste'
   const html = fiche('pain', [], [], [{ produit: 'pain', cout: 118, marge: 42 }])
   expect(html).toMatch(/Coût de revient<\/dt><dd>1,18 €.*Marge<\/dt><dd>0,42 €.*reviendrait à 1,00 €/)
   expect(fiche('ble', [], [], [{ produit: 'pain', cout: 118, marge: 42 }])).toContain('0,40 €')
+})
+
+it('montre ce qu’un produit a rapporté, ville par ville', () => {
+  const vide = { id: '', nom: '', famille: null, vendus: 0, ventes: 0, cout: 0, frais: 0, resultat: 0, villes: [] }
+  const bilan = { jours: 30, depuis: null, nonAttribue: vide, total: vide, produits: [{ ...vide, id: 'pain', nom: 'Pain', vendus: 900, resultat: 5000, villes: [{ nom: 'Angers', vendus: 700, resultat: 9000 }, { nom: 'Tours', vendus: 200, resultat: -4000 }] }] }
+  const html = fiche('pain', [], [], [], bilan)
+  expect(html).toMatch(/Les 30 derniers jours.*Angers<\/td><td>700<\/td><td class="">90,00 €.*Tours<\/td><td>200<\/td><td class="alerte"><span[^>]*>▼ <\/span>-40,00 €.*En tout<\/td><td>900<\/td><td class="">50,00 €/)
+  expect(fiche('carafe', [], [], [], bilan)).not.toContain('vous rapporte')
+  // Sur une map à un niveau, il n'y a que le total.
+  expect(fiche('pain', [], [], [], { ...bilan, produits: [{ ...bilan.produits[0]!, villes: [] }] })).toMatch(/En tout<\/td><td>900/)
 })

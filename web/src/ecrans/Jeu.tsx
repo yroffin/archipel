@@ -12,7 +12,7 @@ import { FicheTerrain } from './FicheTerrain'
 import { FicheVille } from './FicheVille'
 import { Gauche } from './Gauche'
 import { Journal } from './Journal'
-import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte } from './navigation'
+import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirProduit } from './navigation'
 import { Partie } from './Partie'
 import { Produits } from './Produits'
 
@@ -72,10 +72,10 @@ export function Jeu() {
       {etat && joueur && <>
         <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
         {produits
-          ? <Produits etat={etat} choisi={produit} famille={famille} couvert={volet !== null} onChoisir={ouvrirProduit} onFamille={setFamille} />
+          ? <Produits etat={etat} bilan={joueur.comptes?.bilan.parProduit} choisi={produit} famille={famille} couvert={volet !== null} onChoisir={ouvrirProduit} onFamille={setFamille} />
           : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} />}
         {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onVoir={entrer} onFermer={fermerVolet} />}
-        {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} onFermer={fermerVolet} onEntrer={entrer} />}
+        {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} famille={famille} onFamille={setFamille} onProduit={(id) => naviguer((n) => voirProduit(n, id))} onFermer={fermerVolet} onEntrer={entrer} />}
         {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
         {!volet && !produits && <>

@@ -278,7 +278,8 @@ func (b *Batiment) equiper(p Produit) {
 	}
 }
 
-// Estimer donne une valeur aux stocks d'une partie d'avant les achats : celle du catalogue.
+// Estimer donne une valeur aux stocks d'une partie d'avant les achats, et à ce qui a été livré à une commande avant la décision 0021 : celle
+// du catalogue.
 func (m Monde) Estimer(c Catalogue) Monde {
 	m = m.Copie()
 	estimer := func(s *Stock) {
@@ -297,6 +298,11 @@ func (m Monde) Estimer(c Catalogue) Monde {
 			for k := range b.Rayons {
 				estimer(&b.Rayons[k].Stock)
 			}
+		}
+	}
+	for i := range m.Commandes {
+		if x := &m.Commandes[i]; x.Valeur == 0 {
+			x.Valeur = Centimes(x.Livre) * c.Cout(x.Produit)
 		}
 	}
 	return m

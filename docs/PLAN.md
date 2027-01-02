@@ -37,7 +37,7 @@ Ce qui tranche en cas de doute :
 | 0018 | Honorer des commandes : un produit, une date, une prime | moyenne | 0003, 0017 | fait |
 | 0019 | Profiter des événements : foire, mode, canicule, panne | petite | 0005, 0017 | fait |
 | 0020 | Combler un manque de matière : contrat local ou importation | moyenne | 0004, 0017 | fait |
-| 0021 | Savoir quel produit gagne de l'argent, et lequel en perd | petite | 0001, 0020 | à faire |
+| 0021 | Savoir quel produit gagne de l'argent, et lequel en perd | petite | 0001, 0020 | fait |
 | 0014 | Emprunter pour grandir dès le début | petite | 0001 | à faire |
 | 0009 | Livrer une autre ville, avec un coût et un délai | grande | 0002 | à faire |
 | **3. Échanger et industrialiser** | | | | |
@@ -120,7 +120,7 @@ avec des erreurs claires.
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
-| Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | en partie (0001, 0020) ; le résultat par produit en 0021 |
+| Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | baissent leurs prix et agrandissent, n'achètent rien | en retard, 0007 |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | aucun, on s'arrête à la faillite | en retard, 0008 |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit, dans une seule ville | en retard, 0009 |
@@ -141,8 +141,7 @@ Ce que l'on en retient :
 - **Le monde bouge, mais ne demande encore rien au joueur.** Les événements s'attendent ou s'ignorent. Les commandes (0018) seront la première
   chose à accepter ou à refuser, et à tenir.
 - **Le plus gros retard reste ce qui résiste au joueur** : des rivaux qui s'étendent et un but à atteindre. C'est la dernière vague, par choix.
-- **Le résultat par produit manque encore.** Les deux autres jeux le donnent. Ici, on connaît la marge, pas ce qu'un produit a rapporté : c'est
-  l'étape 0021.
+- **On sait enfin ce que rapporte chaque produit** (0021), comme dans les deux autres jeux : ses ventes, son coût réel et sa part des frais.
 
 ## Ce que montrent les chiffres
 Mesuré le 2027-01-02 après l'étape 0020 (9376240), sur la map de France, graine 1, aux prix de départ. Les achats se font à Tours.

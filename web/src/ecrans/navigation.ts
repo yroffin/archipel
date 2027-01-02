@@ -27,6 +27,9 @@ export const choisir = (n: Navigation, id: string | null, matiere = ''): Navigat
 
 export const choisirProduit = (n: Navigation, id: string | null): Navigation => ({ ...n, produit: id ?? (n.volet ? n.produit : null), volet: null })
 
+/** Montre la fiche d'un produit depuis un autre écran. */
+export const voirProduit = (n: Navigation, id: string): Navigation => ({ ...n, produits: true, produit: id, volet: null })
+
 /** Le même bouton ouvre et ferme. */
 export const basculer = (n: Navigation, volet: Volet): Navigation => ({ ...n, volet: n.volet === volet ? null : volet })
 

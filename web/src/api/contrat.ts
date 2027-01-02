@@ -74,10 +74,37 @@ export interface VueCompteVille {
   readonly resultat: number
 }
 
+export interface VueProduitEnVille {
+  readonly nom: string
+  readonly vendus: number
+  readonly resultat: number
+}
+
+export interface VueCompteProduit {
+  readonly id: string
+  readonly nom: string
+  readonly famille: Famille | null
+  readonly vendus: number
+  readonly ventes: number
+  readonly cout: number
+  readonly frais: number
+  readonly resultat: number
+  readonly villes: readonly VueProduitEnVille[]
+}
+
+export interface VueBilanProduits {
+  readonly jours: number
+  readonly depuis: number | null
+  readonly produits: readonly VueCompteProduit[]
+  readonly nonAttribue: VueCompteProduit
+  readonly total: VueCompteProduit
+}
+
 export interface VueBilan {
   readonly jours: number
   readonly villes: readonly VueCompteVille[]
   readonly total: VueCompteVille
+  readonly parProduit: VueBilanProduits
   readonly investi: number
   readonly premierJour: number
   readonly caisses: readonly number[]

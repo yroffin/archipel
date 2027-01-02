@@ -295,6 +295,91 @@ func TestLeBilanDitOuSeGagneLArgent(t *testing.T) {
 	}
 }
 
+func TestLeBilanParProduitFaitLeTotalDesVilles(t *testing.T) {
+	v := enFouilleAvecVendeurs(t)
+	v.monde.Maisons[0].Tresorerie = 9_000_000
+	for _, err := range []error{v.Fournir("poterie", "gaz", domaine.Importation, 100), v.ChangerRayon("joueur-boutique", "pot", true)} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if b := v.voir("").Maisons[0].Comptes.Bilan.ParProduit; b.Jours != 0 || b.Depuis != nil || b.Produits == nil {
+		t.Errorf("le premier jour : %+v", b)
+	}
+	vivre(v, 45)
+	b := v.voir("").Maisons[0].Comptes.Bilan
+	p := b.ParProduit
+	somme, vendus := p.NonAttribue.Resultat, 0
+	for i, x := range p.Produits {
+		somme += x.Resultat
+		vendus += x.Vendus
+		if x.Resultat != x.Ventes-x.Cout-x.Frais || (i > 0 && x.Resultat > p.Produits[i-1].Resultat) || *x.Famille != domaine.Alimentation {
+			t.Errorf("rang %d : %+v", i, x)
+		}
+		if len(x.Villes) != 1 || x.Villes[0] != (VueProduitEnVille{Nom: "V", Vendus: x.Vendus, Resultat: x.Resultat}) {
+			t.Errorf("%s, ville par ville : %+v", x.Nom, x.Villes)
+		}
+	}
+	if len(p.Produits) != 2 || p.Jours != 30 || p.Depuis != nil || somme != b.Total.Resultat || p.Total.Resultat != b.Total.Resultat || p.Total.Ventes != b.Total.Ventes ||
+		p.Total.Cout+p.Total.Frais != b.Total.Depenses || p.Total.Vendus != vendus {
+		t.Errorf("les produits font %v ; %+v", somme, b)
+	}
+}
+
+func TestUnProduitRetireResteTantQueSesVentesOntMoinsDeTrenteJours(t *testing.T) {
+	v := enFouille(t)
+	v.monde.Maisons[0].Tresorerie = 90_000_000
+	if err := v.ChangerRayon("joueur-boutique", "pot", true); err != nil {
+		t.Fatal(err)
+	}
+	vivre(v, 10)
+	if err := v.ChangerRayon("joueur-boutique", "pain", false); err != nil {
+		t.Fatal(err)
+	}
+	liste := func() (noms []string) {
+		for _, p := range v.voir("").Maisons[0].Comptes.Bilan.ParProduit.Produits {
+			noms = append(noms, p.Nom)
+		}
+		return noms
+	}
+	vivre(v, 29) // la dernière vente a 29 jours
+	if !slices.Contains(liste(), "Pain") {
+		t.Errorf("le pain a disparu trop tôt : %v", liste())
+	}
+	vivre(v, 1)
+	if slices.Contains(liste(), "Pain") {
+		t.Errorf("le pain est encore là : %v", liste())
+	}
+	// Ce qu'a coûté son atelier, encore servi par la ferme, reste dans le total.
+	b := v.voir("").Maisons[0].Comptes.Bilan
+	if p := b.ParProduit; len(p.Produits) != 0 || p.NonAttribue.Resultat != b.Total.Resultat || p.Total.Resultat != b.Total.Resultat {
+		t.Errorf("%+v", p)
+	}
+}
+
+func TestUnePartieDAvantLesResultatsParProduitLeDit(t *testing.T) {
+	v := enFouille(t)
+	vivre(v, 12)
+	for i := range v.monde.Maisons[0].Historique {
+		for j := range v.monde.Maisons[0].Historique[i].Villes {
+			v.monde.Maisons[0].Historique[i].Villes[j].Produits = nil
+		}
+	}
+	reprise := v.monde.Jour + 1
+	if p := v.voir("").Maisons[0].Comptes.Bilan.ParProduit; p.Jours != 0 || len(p.Produits) != 0 || p.Total.Ventes != 0 {
+		t.Errorf("avant le premier jour : %+v", p)
+	}
+	vivre(v, 3)
+	b := v.voir("").Maisons[0].Comptes.Bilan
+	if p := b.ParProduit; p.Jours != 3 || p.Depuis == nil || *p.Depuis != reprise || b.Jours != 15 {
+		t.Errorf("%+v, sur %d jours par ville", p, b.Jours)
+	}
+	vivre(v, 27) // le mois est complet : il n'y a plus rien à en dire
+	if p := v.voir("").Maisons[0].Comptes.Bilan.ParProduit; p.Jours != 30 || p.Depuis != nil {
+		t.Errorf("un mois après : %+v", p)
+	}
+}
+
 // enVille est l'essai à deux niveaux, avec un terrain libre.
 func enVille() domaine.Carte {
 	k := essais[0].Carte

@@ -97,6 +97,8 @@ input[type='range'] { width: 100%; accent-color: var(--c-accent); }
 .offres td { text-align: right; padding: 5px 0; white-space: nowrap; border-top: 1px solid var(--c-bord); }
 .offres td small { display: block; font-size: 12px; color: var(--c-discret); }
 .offres th:first-child, .offres td:first-child { text-align: left; }
+.par-produit td:first-child { white-space: normal; }
+.par-produit td + td, .par-produit th + th { padding-left: 8px; }
 .puce { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; background: var(--c-rival); }
 .puce.joueur { background: var(--c-joueur); }
 .puce.rival-2 { background: var(--c-rival-2); }
@@ -238,6 +240,7 @@ details[open] > summary { margin-bottom: 6px; }
 .corps { overflow: auto; scrollbar-width: thin; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 12px 16px 14px; }
 .volet:has(.tableau) { width: 412px; }
 .volet:has(.courbes) { width: 430px; }
+.volet:has(.par-produit) { width: 460px; }
 .etat { margin: -12px -16px 0; padding: 10px 16px 10px 12px; border-left: 5px solid var(--c-arret); background: var(--c-releve); }
 .etat.manque, .etat.sature { border-color: var(--c-manque); background: var(--c-fond-alerte); }
 .etat.plein { border-color: var(--c-plein); background: var(--c-fond-gene); }
@@ -318,9 +321,10 @@ details[open] > summary { margin-bottom: 6px; }
   .tendance { display: none; }
   .vue, .vitrine { bottom: var(--pied); height: calc(100% - var(--barre) - var(--pied)); }
   :root { --haut-fiche: 46vh; }
-  .gauche, .volet, .volet:has(.tableau), .volet:has(.courbes) { inset: auto 0 var(--pied); width: auto; height: var(--haut-fiche); max-height: none; border-width: 1px 0 0; border-radius: 12px 12px 0 0; }
+  .gauche, .volet, .volet:has(.tableau), .volet:has(.courbes), .volet:has(.par-produit) { inset: auto 0 var(--pied); width: auto; height: var(--haut-fiche); max-height: none; border-width: 1px 0 0; border-radius: 12px 12px 0 0; }
   #racine:has(.gauche, .volet) .vue { height: calc(100% - var(--barre) - var(--pied) - var(--haut-fiche) + 12px); } /* la vue s'arrête au panneau, qui cacherait la ville ; 12px passent sous ses coins ronds */
   .offres td small { white-space: normal; }
+  .par-produit { font-size: 13px; }
   .tableau tr > th:nth-child(n) { white-space: normal; vertical-align: bottom; }
   .tableau > tbody > tr > td:nth-child(2) { width: 26%; }
   .deplier { top: calc(var(--barre) + 8px); left: 8px; }

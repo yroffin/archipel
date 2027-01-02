@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Etat, Famille, VueFicheProduit } from '../api/contrat'
+import type { Etat, Famille, VueBilanProduits, VueFicheProduit } from '../api/contrat'
 import { lireProduits } from '../api/direct'
 import { chaine, GRADINS, type Places, ranger } from '../rendu/rangement'
 import { cleLien, Vitrine } from '../rendu/vitrine'
@@ -8,7 +8,7 @@ import { Familles } from './Familles'
 import { FicheProduit } from './FicheProduit'
 
 /** `couvert` : un volet est ouvert à la place de la fiche. */
-interface Props { etat: Etat; choisi: string | null; famille: Famille | null; couvert: boolean; onChoisir: (id: string | null) => void; onFamille: (famille: Famille | null) => void }
+interface Props { etat: Etat; bilan: VueBilanProduits | undefined; choisi: string | null; famille: Famille | null; couvert: boolean; onChoisir: (id: string | null) => void; onFamille: (famille: Famille | null) => void }
 
 /** La page des produits : elle demande le catalogue au serveur, une fois, puis le montre. */
 export function Produits(props: Props) {
@@ -30,7 +30,7 @@ export function deLaFamille(produits: readonly VueFicheProduit[], famille: Famil
   return produits.filter((p) => gardes.has(p.id))
 }
 
-function Gradins({ etat, choisi, famille, couvert, onChoisir, onFamille, produits: tous }: Props & { produits: readonly VueFicheProduit[] }) {
+function Gradins({ etat, bilan, choisi, famille, couvert, onChoisir, onFamille, produits: tous }: Props & { produits: readonly VueFicheProduit[] }) {
   const produits = useMemo(() => deLaFamille(tous, famille), [tous, famille])
   const places = useMemo(() => ranger(produits), [produits])
   const scene = useRef<HTMLDivElement>(null), etiquettes = useRef<HTMLDivElement>(null), libre = useRef<HTMLDivElement>(null)
@@ -51,7 +51,7 @@ function Gradins({ etat, choisi, famille, couvert, onChoisir, onFamille, produit
       <div className="filtre"><Familles presentes={tous.flatMap((p) => p.vente?.famille ?? [])} choisie={famille} onChoisir={onFamille} /></div>
       <div ref={libre} className="libre" />
       {!couvert && (produit
-        ? <FicheProduit produit={produit} produits={produits} etat={etat} onChoisir={onChoisir} />
+        ? <FicheProduit produit={produit} produits={produits} etat={etat} bilan={bilan} onChoisir={onChoisir} />
         : <p className="panneau invite discret">Choisissez un produit pour voir sa chaîne.</p>)}
       <p className="panneau legende">
         <span>{nombre(produits.length)} produits, de la matière au rayon</span>

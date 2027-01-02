@@ -34,8 +34,9 @@ type Commande struct {
 	Echeance int    // le jour où il est trop tard : la dernière livraison est celle de la veille
 	Maison   string // vide tant que personne ne l'a prise
 	Livre    int
-	Hier     int // ce qui a été livré la veille
-	Reglee   int // le jour où elle a été payée, à temps ou non. Elle disparaît le lendemain
+	Valeur   Centimes // ce qu'a vraiment coûté ce qui est livré, compté quand elle est payée
+	Hier     int      // ce qui a été livré la veille
+	Reglee   int      // le jour où elle a été payée, à temps ou non. Elle disparaît le lendemain
 }
 
 // ErrCommande refuse une offre partie.
@@ -274,7 +275,8 @@ func (m *Monde) honorer(c Catalogue, a *Maison) {
 		if m.Jour < x.Echeance {
 			for _, b := range m.Livreurs(*x, a.Id) {
 				n := min(x.Reste(), b.Sortie.Quantite)
-				b.Sortie.retirer(n)
+				x.Valeur += b.Sortie.retirer(n)
+				b.Honore += n
 				x.Livre += n
 				x.Hier += n
 			}

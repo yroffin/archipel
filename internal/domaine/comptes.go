@@ -5,7 +5,7 @@ import "slices"
 const (
 	// joursDHistorique est le nombre de jours de comptes gardés.
 	joursDHistorique = 365
-	// JoursDuBilan est le nombre de jours où les comptes restent détaillés par ville.
+	// JoursDuBilan est le nombre de jours où les comptes restent détaillés par ville et par produit.
 	JoursDuBilan = 30
 )
 
@@ -30,6 +30,7 @@ type CompteDeVille struct {
 	Ventes   Centimes
 	Depenses Centimes
 	Achats   Centimes
+	Produits []CompteDeProduit // vide pour un jour d'avant la décision 0021
 }
 
 // depenser paie ce que coûte la journée d'un bâtiment.
@@ -78,9 +79,9 @@ func (m Monde) ResteARemplir(c Catalogue, a Maison) Centimes {
 }
 
 // compter clôt la journée. Seul le joueur garde un historique : personne ne lit celui des autres.
-func (m *Monde) compter(a *Maison) {
+func (m *Monde) compter(c Catalogue, a *Maison) {
 	if a.Joueur {
-		jour := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Villes: m.compterParVille(a)}
+		jour := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Villes: m.compterParVille(c, a)}
 		for _, v := range jour.Villes {
 			jour.Achats += v.Achats
 		}
@@ -95,22 +96,24 @@ func (m *Monde) compter(a *Maison) {
 	a.Investi = 0
 }
 
-func (m *Monde) compterParVille(a *Maison) []CompteDeVille {
-	ou := m.Carte.villes()
+func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {
+	ou, l := m.Carte.villes(), a.livraisons(c)
 	var comptes []CompteDeVille
 	compte := func(ville string) *CompteDeVille {
-		i := slices.IndexFunc(comptes, func(c CompteDeVille) bool { return c.Ville == ville })
+		i := slices.IndexFunc(comptes, func(v CompteDeVille) bool { return v.Ville == ville })
 		if i < 0 {
 			i = len(comptes)
 			comptes = append(comptes, CompteDeVille{Ville: ville})
 		}
 		return &comptes[i]
 	}
-	for _, b := range a.Batiments {
+	for i := range a.Batiments {
+		b := &a.Batiments[i]
 		v := compte(ou[b.Id])
 		v.Ventes += b.Ventes
 		v.Depenses += b.Depenses
 		v.Achats += b.Achats
+		v.compterParProduit(c, l, b)
 	}
 	// Une commande se compte dans la ville où elle est livrée, mais dans aucun bâtiment.
 	niveaux := m.Carte.DeuxNiveaux()
@@ -122,6 +125,8 @@ func (m *Monde) compterParVille(a *Maison) []CompteDeVille {
 		ventes, penalite := x.Reglement()
 		v.Ventes += ventes
 		v.Depenses += penalite
+		v.vendre(x.Produit, x.Livre, ventes, x.Valeur)
+		v.produit(x.Produit).Frais += penalite
 	}
 	return comptes
 }

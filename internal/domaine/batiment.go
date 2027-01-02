@@ -94,6 +94,8 @@ type Rayon struct {
 	Demande int // les clients de la veille
 	Fait    int // ceux qui ont été servis
 	Part    float64
+	// CoutVendu est ce qu'avait coûté ce qui leur a été vendu.
+	CoutVendu Centimes
 }
 
 // EnRupture dit si des clients sont repartis parce que le rayon était vide.
@@ -115,6 +117,7 @@ type Batiment struct {
 	Ventes   Centimes
 	Depenses Centimes
 	Achats   Centimes // la part des dépenses payée à d'autres, pour ses matières
+	Honore   int      // ce qui est parti la veille pour une commande
 	// Alerte est le jour du dernier incident raconté dans le journal.
 	Alerte int
 	// Reprise est le jour où il a été construit, agrandi ou transformé pour la dernière fois, 0 s'il est du début. Quand il change de

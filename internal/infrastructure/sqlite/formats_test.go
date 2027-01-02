@@ -233,6 +233,11 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if avant := forme < 6; avant != (historique == 0) {
 				t.Errorf("format %d : %d jours d'historique", forme, historique)
 			}
+			// Les résultats par produit d'avant le format 14 ne s'inventent pas.
+			bilan, compte := e.Maisons[0].Comptes.Bilan, forme >= 14
+			if compte != (bilan.ParProduit.Jours > 0) || compte != (bilan.ParProduit.Jours == bilan.Jours && len(bilan.ParProduit.Produits) > 0) && historique > 0 {
+				t.Errorf("format %d : %d jours par produit sur %d", forme, bilan.ParProduit.Jours, bilan.Jours)
+			}
 			// Et elle continue.
 			if err := v.ChangerVitesse(1); err != nil {
 				t.Fatal(err)
@@ -242,6 +247,10 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			v.Avancer(debut.Add(application.JourDure))
 			if e = <-etats; e.Jour != avant.Jour+1 || e.Maisons[0].Comptes.Ventes == 0 || len(e.Maisons[0].Comptes.Bilan.Caisses) != historique+1 {
 				t.Errorf("le lendemain : jour %d, %+v", e.Jour, e.Maisons[0].Comptes)
+			}
+			repriseDite := e.Maisons[0].Comptes.Bilan.ParProduit.Depuis
+			if p := e.Maisons[0].Comptes.Bilan.ParProduit; len(p.Produits) == 0 || (repriseDite != nil) != (!compte && historique > 0) || (repriseDite != nil && (*repriseDite != e.Jour || p.Jours != 1)) {
+				t.Errorf("le lendemain, par produit : %+v", p)
 			}
 		})
 	}

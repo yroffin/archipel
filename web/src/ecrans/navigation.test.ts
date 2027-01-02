@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte } from './navigation'
+import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirProduit } from './navigation'
 
 const fiche = choisir(aller(DEPART, 'angers'), 'boutique')
 
@@ -22,6 +22,11 @@ it('remplace un volet par la fiche que l’on choisit, et un clic dans le vide n
   expect(choisir(comptes, null)).toEqual(fiche)
   expect(choisir(fiche, null).choisi).toBeNull()
   expect(choisirProduit(basculer({ ...fiche, produits: true, produit: 'pain' }, 'comptes'), null)).toMatchObject({ volet: null, produit: 'pain' })
+})
+it('ouvre la fiche d’un produit depuis les comptes, et Échap rend la ville', () => {
+  const produit = voirProduit(basculer(fiche, 'comptes'), 'pain')
+  expect(produit).toMatchObject({ produits: true, produit: 'pain', volet: null })
+  expect(echapper(produit)).toMatchObject({ produits: false, choisi: 'boutique', ville: 'angers' })
 })
 it('mène d’un problème au bâtiment d’une autre ville, et du bouton Carte à la carte', () => {
   expect(aller(basculer(fiche, 'comptes'), 'tours', 'fournil')).toMatchObject({ ville: 'tours', choisi: 'fournil', volet: null })
