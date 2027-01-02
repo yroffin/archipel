@@ -321,6 +321,82 @@ details[open] > summary { margin-bottom: 6px; }
 .puce.personne { background: var(--c-bord); }
 .nouvelles { list-style: none; display: grid; gap: 7px; }
 
+/* La bourse : une page entière, faite de cartes */
+.page-bourse { position: fixed; inset: var(--barre) 0 0 var(--colonne); overflow: auto; scrollbar-width: thin; padding: 12px; background: var(--c-horizon); }
+.marche, .cotee { min-height: 100%; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(290px, 1fr) auto; }
+.carte { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 12px 16px; border: 1px solid var(--c-bord); border-radius: 12px; background: var(--c-halo); }
+.carte h2 { font-size: 16px; }
+.carte h3 { margin: 4px 0 0; font-size: 14px; }
+.carte dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; }
+.carte dd { text-align: right; font-weight: 600; white-space: nowrap; }
+.attente { width: min(560px, 100%); margin: 8vh auto 0; gap: 12px; }
+.avenir, .secousses { list-style: none; display: grid; gap: 4px; }
+.large { overflow-x: auto; }
+.large table { font-size: 14px; }
+.large .lien { white-space: nowrap; }
+.large th { white-space: normal; vertical-align: bottom; }
+.large small { display: inline; margin-left: 6px; }
+.secousses li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
+.secousses strong { font-variant-numeric: tabular-nums; }
+.grand { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.grand small { font-size: 14px; font-weight: 500; }
+.periodes { flex: none; display: flex; gap: 4px; }
+.periodes button { min-height: 30px; padding: 0 9px; font-size: 13px; }
+.tendances { align-content: stretch; grid-template-rows: auto minmax(0, 1fr); }
+.tendances > header { display: flex; justify-content: space-between; align-items: start; gap: 6px 12px; }
+.cotee > .details { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.evolution { display: grid; grid-template-columns: 62px minmax(0, 1fr); grid-template-rows: auto auto minmax(110px, 1fr) 20px; column-gap: 8px; border-radius: 8px; }
+.evolution.nommee { grid-template-columns: 44px minmax(0, 1fr) 150px; }
+.evolution .lecture { grid-column: 1 / -1; min-height: 36px; }
+.lecture { font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.reperes { grid-column: 2; position: relative; min-height: 9px; } /* la graduation du haut dépasse d'une demi-ligne */
+.reperes span { position: absolute; padding: 0 4px; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.evolution .graduations { grid-column: 1; grid-row: 3; position: relative; }
+.evolution .trace { grid-column: 2; grid-row: 3; height: auto; }
+.evolution .trace svg { position: absolute; inset: 0; }
+.evolution .dates { grid-column: 2; grid-row: 4; position: relative; }
+.graduations span, .dates span { position: absolute; font-size: 12px; line-height: 16px; color: var(--c-discret); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.graduations span { right: 0; transform: translateY(-50%); }
+.dates span { top: 4px; transform: translateX(-50%); }
+.bouts { grid-column: 3; grid-row: 3; position: relative; }
+.bouts > span { position: absolute; left: 6px; display: grid; font-size: 13px; line-height: 17px; transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.trace path { fill: none; stroke: var(--c-serie); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.trace path.escalier { stroke-width: 1.5; opacity: 0.6; }
+.trace path.aire { stroke: none; fill: var(--c-serie); opacity: 0.1; }
+.page-bourse .rival { --c-serie: var(--c-rival); }
+.page-bourse .rival-2 { --c-serie: var(--c-rival-2); }
+.page-bourse .rival-3 { --c-serie: var(--c-rival-3); }
+.page-bourse .joueur { --c-serie: var(--c-joueur); }
+.page-bourse .point { background: var(--c-serie); }
+.marque { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--c-serie); border-radius: 50%; background: var(--c-halo); pointer-events: none; }
+.fil { position: absolute; width: 1px; background: var(--c-bord); pointer-events: none; }
+.trait { display: inline-block; width: 18px; height: 0; margin-right: 7px; vertical-align: middle; border-top: 3px solid var(--c-serie); }
+.trait.escalier { border-top-width: 2px; opacity: 0.6; }
+.possede { display: grid; gap: 4px; }
+.proprietaires { position: relative; display: flex; gap: 2px; height: 28px; margin: 3px 0; }
+.proprietaires > span { min-width: 0; padding-left: 7px; border-radius: 4px; font-size: 13px; font-weight: 650; line-height: 28px; white-space: nowrap; background: var(--c-serie); color: var(--c-sur-accent); }
+.proprietaires > :is(.joueur, .personne) { padding: 0 7px 0 0; text-align: right; }
+.proprietaires > .personne { background: var(--c-personne); color: var(--c-texte); }
+.moitie { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 2px dashed var(--c-texte); }
+.puce.public { background: var(--c-personne); }
+.ordre form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.pente { margin: 0; display: grid; gap: 4px; }
+.pente .trace { height: 54px; margin: 4px 6px; cursor: default; }
+.pente > p { display: flex; justify-content: space-between; }
+.colonnes { display: flex; gap: 2px; height: 72px; }
+.colonnes > span { position: relative; flex: 1 1 0; }
+.colonnes i { position: absolute; left: 50%; width: min(24px, 100%); transform: translateX(-50%); border-radius: 4px 4px 0 0; background: var(--c-serie); opacity: 0.45; }
+.colonnes .montre i { opacity: 1; }
+.colonnes i.perte { border-radius: 0 0 4px 4px; }
+.barres { display: grid; gap: 6px; border-radius: 8px; }
+.barres .lecture { min-height: 36px; }
+.bouts-jours { display: flex; justify-content: space-between; }
+.carte .morceaux { grid-template-columns: auto minmax(40px, 1fr) auto; gap: 6px 10px; align-items: center; }
+.morceaux > div { display: contents; }
+.morceaux .barre i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--c-serie); }
+.morceaux .barre i.perte { opacity: 0.45; }
+.morceaux .total > * { align-self: stretch; padding-top: 6px; border-top: 1px solid var(--c-bord); font-weight: 650; }
+
 @media (max-width: 1100px) and (min-width: 761px) { .tendance { display: none; } .bandeau, .bandeau dl { gap: 14px; } }
 
 /* La barre est trop courte pour les chiffres de l'objectif : la jauge et les jours suffisent, la page « Partie » a le reste. */
@@ -342,6 +418,13 @@ details[open] > summary { margin-bottom: 6px; }
   .bandeau dt { font-size: 11px; }
   .bandeau dd { font-size: 14px; }
   .tendance { display: none; }
+  .page-bourse { bottom: var(--pied); padding: 8px; }
+  .marche, .cotee, .cotee > .details { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .tendances { grid-template-rows: auto; }
+  .tendances > header { flex-wrap: wrap; }
+  .evolution, .evolution.nommee { grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto auto 170px 24px auto; }
+  .bouts { grid-column: 1 / -1; grid-row: 5; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .bouts > span { position: static; transform: none; }
   .vue, .vitrine { bottom: var(--pied); height: calc(100% - var(--barre) - var(--pied)); }
   :root { --haut-fiche: 46vh; }
   .gauche, .volet, .volet:has(.tableau, .echeancier), .volet:has(.courbes), .volet:has(.par-produit) { inset: auto 0 var(--pied); width: auto; height: var(--haut-fiche); max-height: none; border-width: 1px 0 0; border-radius: 12px 12px 0 0; }

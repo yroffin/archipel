@@ -9,7 +9,7 @@
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
 4. La banque prend les échéances du jour, puis les intérêts d'une caisse négative. Le rival décide, puis une maison à plus de 2 000 euros de découvert
-   fait faillite. L'objectif de la map, s'il y en a un, est jugé en dernier.
+   fait faillite. Les concurrents publient leur résultat quand c'est le jour, puis les cours de la bourse bougent. L'objectif de la map, s'il y en a un, est jugé en dernier.
 
 Un jour dure 2 secondes à la vitesse ×1.
 
@@ -251,7 +251,7 @@ Une map peut donner un objectif et une échéance. Sans lui, la partie est libre
 
 | But | Ce qu'il faut |
 | --- | --- |
-| `caisse` | un montant en caisse, moins ce qui reste dû à la banque |
+| `caisse` | un montant en caisse, moins ce qui reste dû à la banque. Des actions n'y comptent pas : il faut les vendre |
 | `part_de_marche` | une part des clients d'un produit, dans plusieurs villes le même jour. Ceux qui repartent sans rien ne comptent pas |
 | `commandes` | un nombre de commandes livrées à temps, depuis le début de la partie |
 | `dernier_debout` | tous les concurrents en faillite |
@@ -274,8 +274,9 @@ Le relief et l'image satellite de la map de France sont un décor, comme les rue
 bâtiments d'une ville : rien de cela ne change le commerce. Seule la distance entre deux villes compte, pour les routes.
 
 ## Ce que montre l'écran
-La colonne mène à la carte, aux produits, aux commandes, avec le nombre d'offres qui attendent, aux comptes, à la banque, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
+La colonne mène à la carte, aux produits, aux commandes, avec le nombre d'offres qui attendent, aux comptes, à la banque, à la bourse, au journal et à la partie. La barre montre où l'on est, l'argent et le temps. À droite,
 un seul volet à la fois : une fiche, les commandes, les comptes, la banque, le journal ou la partie. Échap le ferme, et rend la fiche que l'on regardait.
+Les produits et la bourse sont des pages entières, qui remplacent la vue.
 
 **À régler** nomme chaque problème en cours, le bâtiment en cause et deux chiffres. Un clic mène à ce bâtiment. Du plus grave au moins grave :
 - **Commande en retard** : au rythme de la veille, et avec ce qui attend en réserve, une commande ne sera pas finie à temps. Un clic mène à l'atelier, ou
@@ -306,7 +307,7 @@ bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses cen
 
 ## Les comptes
 Le résultat d'une journée est ce que les boutiques, les commandes et les ventes en gros encaissent, moins les frais, la production, les achats, en gros ou ailleurs, le transport, les pénalités et les intérêts. Un terrain, des travaux ou un contrat soldé sont un
-investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Ce qui est emprunté ou rendu à la banque est aussi à part. Les intérêts ne sont à aucune ville : ils ont leur ligne. La page « Comptes » montre les ventes, les dépenses et le
+investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. Ce qui est emprunté ou rendu à la banque est aussi à part, comme ce qui est placé en actions, moins ce que les ventes et les dividendes ont rendu. Les intérêts ne sont à aucune ville : ils ont leur ligne. La page « Comptes » montre les ventes, les dépenses et le
 résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats et du transport, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent que ce qu'ils
 vendent en gros : pour le reste, c'est la boutique qui vend. Une commande se compte dans sa ville, mais dans aucun bâtiment. Ce qui part par la route passe, au
@@ -346,6 +347,36 @@ La page « Banque » prête au joueur, sur un, deux ou quatre ans. L'argent arri
 
 Tout cela se règle dans `config/banque.yaml`.
 
+## La bourse
+Les concurrents sont cotés, le joueur non : sa maison est toute à lui, et personne ne peut la racheter.
+
+| | |
+| --- | --- |
+| Entrée en bourse | au premier résultat publié, le jour 90 pour une maison présente dès le début |
+| Actions | 100 000 par maison : 40 % à son fondateur, qui ne vend pas, le reste au public |
+| Résultat publié | tous les 90 jours, avec la caisse et la dette |
+| Valeur d'une maison | caisse + bâtiments à la revente − dette + trois ans du dernier résultat publié |
+| Dividende | la moitié du résultat publié, s'il est positif |
+| Ordres | 5 % d'une maison par jour au plus, achats et ventes ensemble, et 1 % de frais |
+| Part du joueur | la moitié d'une maison au plus |
+
+- **Entre deux publications, les comptes d'un concurrent restent secrets.** Son cours n'en dépend pas, et rien à l'écran ne les laisse deviner.
+- **Le cours** rejoint chaque jour de 5 % la valeur d'une action, avec un hasard de 1 % au plus dans un sens ou dans l'autre. Une perte publiée ne compte
+  pas dans cette valeur : il reste ce que la maison possède.
+- **Acheter fait monter le cours** de 1,5 % pour chaque pour cent de la maison, action après action, et vendre le baisse d'autant. La page donne le prix
+  moyen, les frais et la part que l'on aura avant de passer l'ordre. Acheter puis revendre aussitôt coûte les frais deux fois.
+- **Le dividende** se partage selon les actions, le jour du résultat. Un premier résultat n'en verse pas. La part du fondateur reste dans la maison, et
+  une maison ne verse jamais plus que sa caisse.
+- **Une faillite** ne laisse rien : ses actions ne valent plus rien, et ne s'échangent plus.
+- **Un refus dit pourquoi** : la moitié de la maison, les 5 % du jour, la caisse, ou des actions que l'on n'a pas.
+
+La page « Bourse » a deux vues. **Le marché** compare les cours, ramenés à 100 au début de la période, montre qui possède quoi, ce que valent les actions du
+joueur, et ce qui a fait bouger les cours : les résultats, et les ordres d'au moins 1 % d'une maison. **Une maison** montre son cours, avec ces repères, ce qu'elle possède par action, ses
+résultats publiés, de quoi est faite sa valeur, et de quoi acheter ou vendre. La période choisie, de 30 jours à toute la partie, vaut pour toutes les
+courbes. Au-delà d'un an, il reste un cours par semaine, et celui de chaque publication.
+
+Dans une partie commencée avant la bourse, les concurrents y entrent 90 jours après la reprise. Tout cela se règle dans `config/bourse.yaml`.
+
 ## Les terrains
 Un terrain à vendre apparaît à la date écrite dans la map. Si sa caisse suffit, le joueur y construit un bâtiment, qui ouvre aussitôt,
 sans stock. La map fixe l'usage de certains terrains. Les autres sont libres : le joueur choisit le genre, puis un produit pour une ferme ou
@@ -377,7 +408,7 @@ bandeau dit combien il reste avant la faillite.
 Ils suivent tous la même conduite. Chaque semaine, et pour chaque produit en rayon, un concurrent se place 3 % sous le prix le plus bas
 des autres maisons dans les villes où mène sa boutique, sans descendre sous 115 % de ce que lui a coûté ce qu'il a en rayon. Le journal ne raconte que les
 changements de prix face au joueur. S'il ne suit pas la demande, il monte le prix de 4 %. Chaque mois, si une boutique est freinée
-et sa caisse suffisante, il agrandit son bâtiment le plus petit. Il peut aussi prendre une commande que le joueur laisse attendre.
+et sa caisse suffisante, il agrandit son bâtiment le plus petit. Tous les 90 jours, il publie son résultat et en verse la moitié à ses actionnaires. Il peut aussi prendre une commande que le joueur laisse attendre.
 
 Chaque semaine aussi, il vend et achète en gros :
 - **Il vend tout ce dont il a trop** : la réserve d'un bâtiment est pleine, et aucun des siens n'en manque. Il en demande 30 % de plus que ce que cela lui a

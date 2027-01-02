@@ -11,7 +11,7 @@ const million: VueObjectif = { but: 'caisse', texte: 'avoir 1 000 000 € en cai
 const neant = { id: '', nom: '', famille: null, vendus: 0, ventes: 0, cout: 0, frais: 0, resultat: 0, villes: [] }
 const comptes: VueComptes = {
   tresorerie: 41_400_000, ventes: 0, depenses: 0, reputation: 0.5, avantFaillite: null,
-  bilan: { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 30, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, transport: 0, resultat: -250_000 }, investi: 0, interets: 0, emprunte: 0, premierJour: 1, caisses: [], resultats: [] },
+  bilan: { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 30, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, transport: 0, resultat: -250_000 }, investi: 0, interets: 0, emprunte: 0, place: 0, premierJour: 1, caisses: [], resultats: [] },
 }
 const bilan = (gagnee: boolean) => {
   const issue = { jour: gagnee ? 312 : 365, gagnee, bilan: true }

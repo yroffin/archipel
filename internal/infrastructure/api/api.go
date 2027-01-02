@@ -121,6 +121,12 @@ type DemandeNegoce struct {
 	ParJour int    `json:"parJour"` // au plus
 }
 
+// DemandeActions achète des actions d'un concurrent, ou en vend si le nombre est négatif.
+type DemandeActions struct {
+	Maison  string `json:"maison"`
+	Actions int    `json:"actions"`
+}
+
 // DemandeSuite ferme le bilan de l'objectif, et continue la partie.
 type DemandeSuite struct{}
 
@@ -157,6 +163,35 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/route", recevoir(func(d DemandeRoute) error { return monde.Expedier(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/gros", recevoir(func(d DemandeGros) error { return monde.VendreEnGros(d.Batiment, d.Prix) }))
 	mux.HandleFunc("POST /api/negoce", recevoir(func(d DemandeNegoce) error { return monde.SeFournir(d.De, d.A, d.ParJour) }))
+	mux.HandleFunc("POST /api/actions", recevoir(func(d DemandeActions) error { return monde.Echanger(d.Maison, d.Actions) }))
+	// « ?maison=&actions= » : ce que donnerait un ordre en bourse, avant de le passer. Une vente a un nombre négatif.
+	mux.HandleFunc("GET /api/actions", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		actions, err := strconv.Atoi(q.Get("actions"))
+		if err != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		ordre, err := monde.ChiffrerActions(q.Get("maison"), actions)
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(ordre)
+	})
+	// « ?jours= » : toute la bourse, avec des courbes sur ces derniers jours, ou sur toute la partie avec 0. Trop lourd pour chaque journée du direct.
+	mux.HandleFunc("GET /api/bourse", func(w http.ResponseWriter, r *http.Request) {
+		jours, err := strconv.Atoi(r.URL.Query().Get("jours"))
+		if err != nil || jours < 0 {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(monde.VoirBourse(jours))
+	})
 	// « ?de=&a=&parJour= » : ce que donnerait une route, avant de l'ouvrir.
 	mux.HandleFunc("GET /api/route", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()

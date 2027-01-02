@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirProduit } from './navigation'
+import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirCotee, voirProduit } from './navigation'
 
 const fiche = choisir(aller(DEPART, 'angers'), 'boutique')
 
@@ -40,4 +40,14 @@ it('vient acheter une matière dans une fiche, et l’oublie en la quittant', ()
   expect([choisir(venu, 'ferme'), echapper(venu), aller(venu, 'tours')].map((n) => n.matiere)).toEqual(['', '', ''])
   expect(choisir(venu, 'poterie', 'Gaz').venues).toBe(venu.venues + 1) // la même, une seconde fois : la commande se rouvre
   expect(aller(DEPART, 'tours', 'poterie', 'Gaz')).toMatchObject({ ville: 'tours', choisi: 'poterie', matiere: 'Gaz' })
+})
+it('ouvre la bourse à la place de la vue, et Échap remonte de la maison au marché, puis à la ville', () => {
+  const marche = basculerBourse(basculerProduits(fiche))
+  expect(marche).toMatchObject({ bourse: true, produits: false, cotee: null })
+  const maison = voirCotee(marche, 'rivale')
+  expect(echapper(basculer(maison, 'comptes'))).toEqual(maison) // un volet se ferme d'abord
+  expect(echapper(maison)).toEqual(marche)
+  expect(echapper(marche)).toMatchObject({ bourse: false, choisi: 'boutique', ville: 'angers' })
+  expect(basculerBourse(basculerBourse(maison))).toMatchObject({ bourse: true, cotee: null }) // elle se rouvre sur le marché
+  for (const ailleurs of [versLaCarte(maison), basculerProduits(maison), voirProduit(maison, 'pain'), aller(maison, 'tours')]) expect(ailleurs.bourse).toBe(false)
 })

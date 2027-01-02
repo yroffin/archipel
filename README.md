@@ -57,7 +57,7 @@ Les règles de travail sont dans [AGENTS.md](AGENTS.md), et une nouvelle demande
 
 ```
 main.go              <- assemblage
-config/              <- produits.yaml : matières, recettes, prix, besoins ; batiments.yaml : capacités, frais, travaux ; evenements.yaml : foires, pannes ; fournisseurs.yaml : contrats, importations, vente en gros ; commandes.yaml : commandes des villes ; banque.yaml : emprunts, découvert ; transport.yaml : routes entre villes
+config/              <- produits.yaml : matières, recettes, prix, besoins ; batiments.yaml : capacités, frais, travaux ; evenements.yaml : foires, pannes ; fournisseurs.yaml : contrats, importations, vente en gros ; commandes.yaml : commandes des villes ; banque.yaml : emprunts, découvert ; transport.yaml : routes entre villes ; bourse.yaml : cours, ordres, dividendes
 cartes/*.yaml        <- une map par fichier : maisons, nœuds, liens
 outils/france/       <- écrit cartes/france.yaml depuis des données ouvertes
 internal/

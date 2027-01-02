@@ -15,12 +15,15 @@ export interface Navigation {
   /** La page des produits remplace la vue du commerce. */
   readonly produits: boolean
   readonly produit: string | null
+  /** La page de la bourse, qui remplace aussi la vue, et la maison que l'on y regarde. Nulle, c'est le marché. */
+  readonly bourse: boolean
+  readonly cotee: string | null
 }
 
-export const DEPART: Navigation = { ville: '', choisi: null, matiere: '', venues: 0, volet: null, produits: false, produit: null }
+export const DEPART: Navigation = { ville: '', choisi: null, matiere: '', venues: 0, volet: null, produits: false, produit: null, bourse: false, cotee: null }
 
 /** Entre dans une ville, ou revient à la carte. Un bâtiment à montrer s'ouvre en arrivant. */
-export const aller = (n: Navigation, ville: string, choisi: string | null = null, matiere = ''): Navigation => ({ ...n, ville, choisi, matiere, venues: n.venues + (matiere ? 1 : 0), volet: null, produits: false })
+export const aller = (n: Navigation, ville: string, choisi: string | null = null, matiere = ''): Navigation => ({ ...n, ville, choisi, matiere, venues: n.venues + (matiere ? 1 : 0), volet: null, produits: false, bourse: false })
 
 /** Ouvre une fiche à la place du volet. Un clic dans le vide ferme d'abord le volet. */
 export const choisir = (n: Navigation, id: string | null, matiere = ''): Navigation => ({ ...n, choisi: id ?? (n.volet ? n.choisi : null), matiere: id ? matiere : n.volet ? n.matiere : '', venues: n.venues + (id && matiere ? 1 : 0), volet: null })
@@ -28,19 +31,25 @@ export const choisir = (n: Navigation, id: string | null, matiere = ''): Navigat
 export const choisirProduit = (n: Navigation, id: string | null): Navigation => ({ ...n, produit: id ?? (n.volet ? n.produit : null), volet: null })
 
 /** Montre la fiche d'un produit depuis un autre écran. */
-export const voirProduit = (n: Navigation, id: string): Navigation => ({ ...n, produits: true, produit: id, volet: null })
+export const voirProduit = (n: Navigation, id: string): Navigation => ({ ...n, produits: true, produit: id, bourse: false, volet: null })
 
 /** Le même bouton ouvre et ferme. */
 export const basculer = (n: Navigation, volet: Volet): Navigation => ({ ...n, volet: n.volet === volet ? null : volet })
 
-export const basculerProduits = (n: Navigation): Navigation => ({ ...n, volet: null, produits: !n.produits })
+export const basculerProduits = (n: Navigation): Navigation => ({ ...n, volet: null, produits: !n.produits, bourse: false })
 
-/** Le bouton Carte : il quitte les produits, puis la ville. */
-export const versLaCarte = (n: Navigation): Navigation => n.produits || n.volet ? { ...n, volet: null, produits: false } : aller(n, '')
+/** La bourse s'ouvre toujours sur le marché. */
+export const basculerBourse = (n: Navigation): Navigation => ({ ...n, volet: null, produits: false, bourse: !n.bourse, cotee: null })
 
-/** Échap ferme ce qui s'est ouvert en dernier : le volet, la page des produits, la fiche, puis la ville. */
+export const voirCotee = (n: Navigation, id: string | null): Navigation => ({ ...n, cotee: id, volet: null })
+
+/** Le bouton Carte : il quitte les produits ou la bourse, puis la ville. */
+export const versLaCarte = (n: Navigation): Navigation => n.produits || n.bourse || n.volet ? { ...n, volet: null, produits: false, bourse: false } : aller(n, '')
+
+/** Échap ferme ce qui s'est ouvert en dernier : le volet, la maison regardée en bourse, la page entière, la fiche, puis la ville. */
 export function echapper(n: Navigation): Navigation {
   if (n.volet) return { ...n, volet: null }
+  if (n.bourse) return n.cotee ? { ...n, cotee: null } : { ...n, bourse: false }
   if (n.produits) return { ...n, produits: false }
   return n.choisi ? { ...n, choisi: null, matiere: '' } : aller(n, '')
 }

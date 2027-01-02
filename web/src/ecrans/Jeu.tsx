@@ -4,6 +4,7 @@ import { ordres, useDirect } from '../api/direct'
 import { Vue } from '../rendu/vue'
 import { Bandeau } from './Bandeau'
 import { Banque } from './Banque'
+import { Bourse } from './Bourse'
 import { BilanObjectif } from './BilanObjectif'
 import { Cartes } from './Cartes'
 import { Colonne } from './Colonne'
@@ -14,14 +15,15 @@ import { FicheTerrain } from './FicheTerrain'
 import { FicheVille } from './FicheVille'
 import { Gauche } from './Gauche'
 import { Journal } from './Journal'
-import { aller, basculer, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirProduit } from './navigation'
+import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirCotee, voirProduit } from './navigation'
 import { Partie } from './Partie'
 import { cleDeRoute, type Expedier, FicheRoute } from './Routes'
 import { Produits } from './Produits'
 
 export function Jeu() {
   const [navigation, naviguer] = useState(DEPART)
-  const { ville: entree, choisi, matiere, venues, volet, produits, produit } = navigation
+  const { ville: entree, choisi, matiere, venues, volet, produits, produit, bourse, cotee } = navigation
+  const entiere = produits || bourse // une page qui remplace la vue
   const { etat, relie } = useDirect(entree)
   const [cartes, setCartes] = useState(false) // le choix d'une nouvelle partie
   const [famille, setFamille] = useState<Famille | null>(null) // la même sur tous les écrans, et d'une ville à l'autre
@@ -43,22 +45,22 @@ export function Jeu() {
     return () => { nouvelle.liberer(); vue.current = null }
   }, [])
   useEffect(() => {
-    if (!produits) return
+    if (!entiere) return
     vue.current?.arreter()
     return () => vue.current?.reprendre()
-  }, [produits])
-  useEffect(() => { if (etat && !produits) vue.current?.montrer(etat, choisi) }, [etat, choisi, produits])
+  }, [entiere])
+  useEffect(() => { if (etat && !entiere) vue.current?.montrer(etat, choisi) }, [etat, choisi, entiere])
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       if (cartes) return setCartes(false)
-      if (volet || produits) bouton.current?.focus() // le clavier ne se perd pas avec la page
+      if (volet || entiere) bouton.current?.focus() // le clavier ne se perd pas avec la page
       naviguer(echapper)
     }
     addEventListener('keydown', touche)
     return () => removeEventListener('keydown', touche)
-  }, [cartes, volet, produits])
+  }, [cartes, volet, entiere])
 
   const donner = (ordre: Promise<void>) => { ordre.then(() => setRefus(''), (e: Error) => setRefus(e.message)) }
   const fermerVolet = () => { bouton.current?.focus(); naviguer((n) => ({ ...n, volet: null })) }
@@ -71,19 +73,21 @@ export function Jeu() {
 
   return (
     <>
-      <Colonne navigation={navigation} offres={etat?.commandes.filter((c) => !c.acceptee).length} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
-      <canvas ref={toile} className="vue" hidden={produits} aria-label="Le graphe du commerce en 3D" />
+      <Colonne navigation={navigation} offres={etat?.commandes.filter((c) => !c.acceptee).length} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onBourse={() => naviguer(basculerBourse)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
+      <canvas ref={toile} className="vue" hidden={entiere} aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
-        <Bandeau etat={etat} maison={joueur} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
+        <Bandeau etat={etat} maison={joueur} page={bourse ? { nom: 'Bourse', detail: etat.maisons.find((m) => m.id === cotee)?.nom, onRetour: () => naviguer((n) => voirCotee(n, null)) } : null} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
         {produits
           ? <Produits etat={etat} bilan={joueur.comptes?.bilan.parProduit} choisi={produit} famille={famille} couvert={volet !== null} onChoisir={ouvrirProduit} onFamille={setFamille} />
+          : bourse
+          ? <Bourse etat={etat} cotee={cotee} onVoir={(id) => naviguer((n) => voirCotee(n, id))} onEchanger={(maison, actions) => donner(ordres.actions({ maison, actions }))} />
           : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} />}
         {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onVoir={entrer} onFermer={fermerVolet} />}
         {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} famille={famille} onFamille={setFamille} onProduit={(id) => naviguer((n) => voirProduit(n, id))} onFermer={fermerVolet} onEntrer={entrer} />}
         {volet === 'banque' && <Banque banque={etat.banque} onEmprunter={(montant, ans) => donner(ordres.emprunt({ montant, ans }))} onRembourser={(numero) => donner(ordres.remboursement({ numero }))} onFermer={fermerVolet} />}
         {volet === 'journal' && <Journal journal={etat.journal} onFermer={fermerVolet} />}
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
-        {!volet && !produits && <>
+        {!volet && !entiere && <>
           {maison && batiment && (
             <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} jour={etat.jour} routes={etat.niveaux === 2 ? etat.routes : null} onRoute={expedier} offre={etat.villes.flatMap((v) => v.gros).find((o) => o.batiment === batiment.id)} acheteurs={joueur.batiments.filter((b) => b.details?.fournisseurs.some((f) => f.offre.batiment === batiment.id))} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
@@ -116,7 +120,7 @@ export function Jeu() {
       {cartes && <Cartes onFermer={() => setCartes(false)} onChoisir={(carte) => { setCartes(false); entrer(''); donner(ordres.recommencer({ carte })) }} />}
       {!relie && <p className="panneau message" role="status">Connexion au serveur du jeu…</p>}
       {relie && refus && <p className="panneau message alerte" role="alert">Refusé : {refus}.</p>}
-      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !cartes && !produits && !volet && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
+      {relie && !refus && etat?.jour === 1 && etat.vitesse === 0 && !cartes && !entiere && !volet && <p className="panneau message">Le temps est en pause. Choisissez ×1 en haut à droite pour ouvrir boutique.</p>}
     </>
   )
 }

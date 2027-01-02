@@ -2,17 +2,24 @@ import type { Etat, VueMaison, VueObjectif } from '../api/contrat'
 import { avancer, duree, euros, gain, nombre, pourcent } from '../textes'
 import { Icone } from './Icones'
 
-interface Props { etat: Etat; maison: VueMaison; onVitesse: (vitesse: number) => void; onCarte: () => void }
+interface Props {
+  etat: Etat
+  maison: VueMaison
+  /** La page qui remplace la vue, et ce que l'on y regarde. */
+  page?: { nom: string; detail?: string | undefined; onRetour: () => void } | null
+  onVitesse: (vitesse: number) => void
+  onCarte: () => void
+}
 
 /** Ce que montre la petite courbe de la caisse, en jours. */
 const COURBE = 60
 
 /** La barre du haut : où l'on est, l'argent, et le temps. */
-export function Bandeau({ etat, maison: { comptes }, onVitesse, onCarte }: Props) {
-  const ville = etat.ville && etat.villes.find((v) => v.id === etat.ville)?.nom
+export function Bandeau({ etat, maison: { comptes }, page = null, onVitesse, onCarte }: Props) {
+  const ville = etat.ville ? etat.villes.find((v) => v.id === etat.ville)?.nom : undefined
   return (
     <header className="bandeau">
-      <p className="chemin">{ville ? <><button type="button" onClick={onCarte}>{etat.carte}</button> › <strong>{ville}</strong></> : <strong>{etat.carte}</strong>}</p>
+      {page ? <Chemin de={page.nom} vers={page.detail} onRetour={page.onRetour} /> : <Chemin de={etat.carte} vers={ville} onRetour={onCarte} />}
       <dl>
         {comptes && <>
           <div><dt>Caisse</dt><dd className={comptes.tresorerie < 0 ? 'perte' : ''}>{euros(comptes.tresorerie)}</dd></div>
@@ -31,6 +38,11 @@ export function Bandeau({ etat, maison: { comptes }, onVitesse, onCarte }: Props
       </div>
     </header>
   )
+}
+
+/** Où l'on est. Le premier nom ramène d'où l'on vient. */
+function Chemin({ de, vers, onRetour }: { de: string; vers: string | undefined; onRetour: () => void }) {
+  return <p className="chemin">{vers ? <><button type="button" onClick={onRetour}>{de}</button> › <strong>{vers}</strong></> : <strong>{de}</strong>}</p>
 }
 
 /** Ce qu'il faut réussir, tant que cela se joue. La phrase entière est dans la page « Partie ». */

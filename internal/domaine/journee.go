@@ -106,6 +106,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		}
 	}
 	m.deciderLeGros(c)
+	m.coter(c)
 	m.juger(c)
 	return m
 }

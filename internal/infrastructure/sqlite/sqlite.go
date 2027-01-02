@@ -18,7 +18,7 @@ import (
 )
 
 // format est la forme du monde enregistré. L'augmenter, et convertir l'ancien, quand elle change.
-const format = 19
+const format = 20
 
 // Un fichier par changement de schéma, joué une fois, dans l'ordre. Un fichier publié ne change plus.
 //
@@ -113,6 +113,7 @@ func (d *Depot) Charger(ctx context.Context) (m domaine.Monde, trouve bool, err 
 	// Le format 17 ne gardait ni la part d'un client à venir, ni les étapes d'un coût : lue nulle, la demande repart de zéro ; sans étapes, ce qui est en
 	// réserve compte en une seule, jusqu'à ce que l'atelier le remplace.
 	// Le format 18 n'avait pas d'objectif : lu vide, sa map reste libre, et les commandes déjà livrées ne se comptent pas.
+	// Le format 19 n'avait pas de bourse : OuvrirLaBourse lui donne son propre hasard, et les concurrents y entrent à leur première publication.
 	if forme < 1 || forme > format {
 		return m, false, fmt.Errorf("la partie est au format %d, ce jeu lit le format %d", forme, format)
 	}
@@ -127,6 +128,9 @@ func (d *Depot) Charger(ctx context.Context) (m domaine.Monde, trouve bool, err 
 	}
 	if forme < 13 {
 		m.DonnerUnCarnet()
+	}
+	if forme < 20 {
+		m.OuvrirLaBourse()
 	}
 	return m, true, err
 }

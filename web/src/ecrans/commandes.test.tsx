@@ -33,7 +33,7 @@ it('montre l’avancement d’une commande acceptée, sans proposer de l’accep
   expect(page({ ...promise, jours: 0 })).toContain('trop tard')
 })
 it('a son bouton dans la colonne, avec le nombre d’offres qui attendent', () => {
-  const colonne = (offres: number) => renderToStaticMarkup(<Colonne navigation={basculer(DEPART, 'commandes')} offres={offres} onCarte={rien} onProduits={rien} onVolet={rien} />)
+  const colonne = (offres: number) => renderToStaticMarkup(<Colonne navigation={basculer(DEPART, 'commandes')} offres={offres} onCarte={rien} onProduits={rien} onBourse={rien} onVolet={rien} />)
   expect(colonne(2)).toMatch(/class="commandes" aria-pressed="true".*Commandes<span class="compte"[^>]*>2<span class="cache"> à prendre/)
   expect(colonne(0)).not.toContain('compte"')
 })

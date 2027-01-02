@@ -10,7 +10,7 @@ const etat: Etat = {
   jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [], routes: [], commandes: [], banque: { durees: [], minimum: 0, dette: 0, libre: 0, plafond: 0, revente: 0, resultat: 0, jours: 90, partRevente: 100, partResultat: 100, decouvert: '', emprunts: [] }, objectif: null,
 }
 const neant = { id: '', nom: '', famille: null, vendus: 0, ventes: 0, cout: 0, frais: 0, resultat: 0, villes: [] }
-const bilan: VueBilan = { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, transport: 0, resultat: 0 }, investi: 0, interets: 0, emprunte: 0, premierJour: 0, caisses: [], resultats: [] }
+const bilan: VueBilan = { parProduit: { jours: 0, depuis: null, produits: [], nonAttribue: neant, total: neant }, jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, transport: 0, resultat: 0 }, investi: 0, interets: 0, emprunte: 0, place: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
 const page = (chiffres: Omit<VueComptes, 'bilan' | 'avantFaillite'>, avantFaillite: number | null = null) => {
   const comptes = { ...chiffres, avantFaillite, bilan }
@@ -18,19 +18,25 @@ const page = (chiffres: Omit<VueComptes, 'bilan' | 'avantFaillite'>, avantFailli
   return renderToStaticMarkup(<Bandeau etat={etat} maison={maison} onVitesse={rien} onCarte={rien} />)
 }
 
-const colonne = (n: Partial<Navigation>) => renderToStaticMarkup(<Colonne navigation={{ ...DEPART, ...n }} onCarte={rien} onProduits={rien} onVolet={rien} />)
+const colonne = (n: Partial<Navigation>) => renderToStaticMarkup(<Colonne navigation={{ ...DEPART, ...n }} onCarte={rien} onProduits={rien} onBourse={rien} onVolet={rien} />)
 const pages = (html: string) => [...html.matchAll(/aria-pressed="(\w+)">.*?<\/svg>([^<]+)</g)].map(([, ouverte, nom]) => ouverte === 'true' ? nom!.toUpperCase() : nom)
 it('porte le nom du jeu, et mène à chaque page', () => {
   expect(colonne({})).toContain('Pignon sur rue</span></h1>')
-  expect(pages(colonne({}))).toEqual(['CARTE', 'Produits', 'Commandes', 'Comptes', 'Banque', 'Journal', 'Partie'])
-  expect(pages(colonne({ produits: true }))).toEqual(['Carte', 'PRODUITS', 'Commandes', 'Comptes', 'Banque', 'Journal', 'Partie'])
-  expect(pages(colonne({ produits: true, volet: 'comptes' }))).toEqual(['Carte', 'Produits', 'Commandes', 'COMPTES', 'Banque', 'Journal', 'Partie'])
+  expect(pages(colonne({}))).toEqual(['CARTE', 'Produits', 'Commandes', 'Comptes', 'Banque', 'Bourse', 'Journal', 'Partie'])
+  expect(pages(colonne({ produits: true }))).toEqual(['Carte', 'PRODUITS', 'Commandes', 'Comptes', 'Banque', 'Bourse', 'Journal', 'Partie'])
+  expect(pages(colonne({ produits: true, volet: 'comptes' }))).toEqual(['Carte', 'Produits', 'Commandes', 'COMPTES', 'Banque', 'Bourse', 'Journal', 'Partie'])
+  expect(pages(colonne({ bourse: true }))).toEqual(['Carte', 'Produits', 'Commandes', 'Comptes', 'Banque', 'BOURSE', 'Journal', 'Partie'])
 })
 it('dit où l’on est, et ramène à la carte', () => {
   const ici = (e: Partial<Etat>) => renderToStaticMarkup(<Bandeau etat={{ ...etat, ...e }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />)
   const angers = { id: 'angers', nom: 'Angers', habitants: 1, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 0, offres: [], evenement: null, recoltes: [], gros: [] }
   expect(ici({ ville: 'angers', villes: [angers] })).toMatch(/<button type="button">France<\/button> › <strong>Angers</)
   expect(ici({})).toMatch(/<strong>France<\/strong><\/p>/)
+})
+it('dit quelle maison on regarde en bourse, et ramène au marché', () => {
+  const ici = (detail?: string) => renderToStaticMarkup(<Bandeau etat={{ ...etat, ville: 'angers' }} page={{ nom: 'Bourse', detail, onRetour: rien }} maison={{ id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [] }} onVitesse={rien} onCarte={rien} />)
+  expect(ici()).toMatch(/class="chemin"><strong>Bourse<\/strong>/)
+  expect(ici('Maison Rivale')).toMatch(/<button type="button">Bourse<\/button> › <strong>Maison Rivale</)
 })
 it('montre la caisse et les pertes en euros', () => {
   const html = page({ tresorerie: 800, ventes: 0, depenses: 1200, reputation: 0.5 })

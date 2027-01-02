@@ -63,7 +63,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,6 +102,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			var avant struct {
 				Jour    int
 				Maisons []struct {
+					Faillite   bool
 					Tresorerie domaine.Centimes
 					Emprunts   []domaine.Emprunt
 					Batiments  []bati
@@ -126,6 +127,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Negoces []domaine.Negoce
 				// Comment l'objectif a fini.
 				Issue domaine.Issue
+				// Les concurrents en bourse, et ce que le joueur a d'eux.
+				Cotations []domaine.Cotation
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -298,6 +301,28 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			} else if o != nil && (o.Issue == nil || o.Issue.Bilan || !o.Issue.Gagnee || o.Issue.Jour != avant.Issue.Jour || o.Fait != avant.Issue.Fait || o.Voulu != 1) {
 				t.Errorf("objectif repris : %+v, %+v ; attendu : %+v", o, o.Issue, avant.Issue)
 			}
+			// Une partie d'avant la bourse : le joueur a toute sa maison, et les concurrents publieront une période plus tard.
+			b := v.VoirBourse(0)
+			if forme < 20 {
+				attendues := 0
+				for _, a := range avant.Maisons[1:] { // le joueur est le premier, et une maison en faillite ne sera jamais cotée
+					if !a.Faillite {
+						attendues++
+					}
+				}
+				if len(b.Maisons) != 0 || b.Portefeuille.Actions != 0 || len(b.Avenir) != attendues || (attendues > 0 && b.Avenir[0].Jour != avant.Jour+c.Bourse.Publication) {
+					t.Errorf("format %d : %+v", forme, b)
+				}
+			} else {
+				if len(b.Maisons) != 1 || len(avant.Cotations) != 1 {
+					t.Fatalf("la bourse a changé : %+v ; attendu : %+v", b.Maisons, avant.Cotations)
+				}
+				x, lue := avant.Cotations[0], b.Maisons[0]
+				if p := x.Porteur("moi"); p.Actions != 50 || p.Dividendes == 0 || lue.Joueur.Actions != p.Actions || lue.Valeur != x.Valeur || len(lue.Courbe) != len(x.Cours) ||
+					len(lue.Resultats) != len(x.Publications) || b.Portefeuille.Paye != p.Paye || b.Portefeuille.Dividendes != p.Dividendes {
+					t.Errorf("la bourse a changé : %+v ; attendu : %+v", lue, x)
+				}
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -337,6 +362,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	}
 	c.Intervalle = 5 // il y en a toujours un d'annoncé ou en cours
 	c.Commandes.Intervalle, c.Commandes.ChanceRival = 2, 0
+	c.Bourse.Publication = 16 // le concurrent est coté, puis verse un dividende
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
 	for jour := range 42 {
@@ -361,6 +387,8 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Prioriser(m, "ma-ferme", "bassin")
 		case 30:
 			m, err = domaine.Revendre(c, m, "mon-etable")
+		case 22:
+			m, err = domaine.Echanger(c, m, "rival", 50)
 		case 24:
 			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Importation, 300)
 		case 35:

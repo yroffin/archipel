@@ -13,20 +13,22 @@ import (
 )
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
-var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, application.VueOffreRoute{}, application.VueDestination{}, api.DemandeAchat{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeGros{}, api.DemandeLien{}, api.DemandeNegoce{},
+var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueBourse{}, application.VueOrdre{}, application.VueOffreAchat{}, application.VueOffreEmprunt{}, application.VueOffreRoute{}, application.VueDestination{}, api.DemandeAchat{}, api.DemandeActions{}, api.DemandeCommande{}, api.DemandeConstruction{}, api.DemandeEmprunt{}, api.DemandeFourniture{}, api.DemandeGros{}, api.DemandeLien{}, api.DemandeNegoce{},
 	api.DemandePartie{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandeRayon{}, api.DemandeRemboursement{}, api.DemandeRoute{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.
 var valeurs = map[reflect.Type]string{
-	reflect.TypeFor[domaine.Genre]():      mots(append(slices.Clone(domaine.Genres), domaine.CentreVille, domaine.Libre)),
-	reflect.TypeFor[application.Teinte](): mots(application.Teintes),
-	reflect.TypeFor[application.Souci]():  mots(application.Soucis),
-	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
-	reflect.TypeFor[domaine.Sorte]():      mots(domaine.Sortes),
-	reflect.TypeFor[domaine.Voie]():       mots(domaine.Voies),
-	reflect.TypeFor[domaine.But]():        mots(domaine.Buts),
-	reflect.TypeFor[domaine.Regard]():     mots(domaine.Regards),
-	reflect.TypeFor[domaine.Famille]():    mots(domaine.Familles),
+	reflect.TypeFor[domaine.Genre]():         mots(append(slices.Clone(domaine.Genres), domaine.CentreVille, domaine.Libre)),
+	reflect.TypeFor[application.Teinte]():    mots(application.Teintes),
+	reflect.TypeFor[application.Souci]():     mots(application.Soucis),
+	reflect.TypeFor[domaine.Etat]():          mots(domaine.Etats),
+	reflect.TypeFor[domaine.Sorte]():         mots(domaine.Sortes),
+	reflect.TypeFor[domaine.Voie]():          mots(domaine.Voies),
+	reflect.TypeFor[domaine.But]():           mots(domaine.Buts),
+	reflect.TypeFor[domaine.Limite]():        mots(domaine.Limites),
+	reflect.TypeFor[application.Mouvement](): mots(application.Mouvements),
+	reflect.TypeFor[domaine.Regard]():        mots(domaine.Regards),
+	reflect.TypeFor[domaine.Famille]():       mots(domaine.Familles),
 }
 
 // noms évite que deux types Go de même nom se confondent.

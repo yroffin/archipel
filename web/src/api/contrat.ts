@@ -110,6 +110,7 @@ export interface VueBilan {
   readonly investi: number
   readonly interets: number
   readonly emprunte: number
+  readonly place: number
   readonly premierJour: number
   readonly caisses: readonly number[]
   readonly resultats: readonly number[]
@@ -605,6 +606,131 @@ export interface VueFicheProduit {
   readonly vente: VueVente | null
 }
 
+export interface VuePartDActions {
+  readonly actions: number
+  readonly part: number
+  readonly valeur: number
+}
+
+export interface VueCours {
+  readonly jour: number
+  readonly cours: number
+  readonly indice: number
+  readonly possede: number
+}
+
+export type Mouvement = 'entree' | 'resultat' | 'achat' | 'vente' | 'faillite'
+
+export interface VueNouvelle {
+  readonly jour: number
+  readonly nom: string
+  readonly teinte: Teinte
+  readonly sorte: Mouvement
+  readonly actions: number
+  readonly montant: number
+  readonly jours: number
+  readonly effet: number | null
+}
+
+export interface VueResultat {
+  readonly jour: number
+  readonly jours: number
+  readonly resultat: number
+  readonly dividende: number
+}
+
+export interface VueMorceaux {
+  readonly resultat: number
+  readonly caisse: number
+  readonly batiments: number
+  readonly dette: number
+  readonly valeur: number
+}
+
+export type Limite = 'jour' | 'moitie' | 'caisse' | 'portefeuille'
+
+export interface VuePrix {
+  readonly actions: number
+  readonly prix: number
+}
+
+export interface VueSens {
+  readonly auPlus: number
+  readonly limite: Limite
+  readonly prix: readonly VuePrix[]
+}
+
+export interface VueCotee {
+  readonly id: string
+  readonly nom: string
+  readonly teinte: Teinte
+  readonly faillite: boolean
+  readonly cours: number
+  readonly valeur: number
+  readonly mois: number | null
+  readonly trimestre: number | null
+  readonly periode: number
+  readonly actions: number
+  readonly fondateur: VuePartDActions
+  readonly joueur: VuePartDActions
+  readonly public: VuePartDActions
+  readonly gain: number | null
+  readonly dividende: number
+  readonly prochaine: number
+  readonly courbe: readonly VueCours[]
+  readonly reperes: readonly VueNouvelle[]
+  readonly resultats: readonly VueResultat[]
+  readonly morceaux: VueMorceaux
+  readonly achat: VueSens
+  readonly vente: VueSens
+}
+
+export interface VueACoter {
+  readonly nom: string
+  readonly teinte: Teinte
+  readonly jour: number
+}
+
+export interface VueReglement {
+  readonly publication: number
+  readonly annees: number
+  readonly parJour: number
+  readonly plafond: number
+  readonly dividende: number
+  readonly frais: string
+}
+
+export interface VuePortefeuille {
+  readonly actions: number
+  readonly valeur: number
+  readonly paye: number
+  readonly hausse: number
+  readonly dividendes: number
+  readonly gain: number | null
+  readonly prochaine: number | null
+}
+
+export interface VueBourse {
+  readonly jour: number
+  readonly jours: number
+  readonly maisons: readonly VueCotee[]
+  readonly avenir: readonly VueACoter[]
+  readonly regles: VueReglement
+  readonly portefeuille: VuePortefeuille
+  readonly nouvelles: readonly VueNouvelle[]
+}
+
+export interface VueOrdre {
+  readonly actions: number
+  readonly cours: number
+  readonly prix: number
+  readonly frais: number
+  readonly total: number
+  readonly apres: number
+  readonly caisse: number
+  readonly part: number
+}
+
 export interface VueOffreAchat {
   readonly prix: number
   readonly parJour: number
@@ -646,6 +772,11 @@ export interface VueDestination {
 
 export interface DemandeAchat {
   readonly noeud: string
+}
+
+export interface DemandeActions {
+  readonly maison: string
+  readonly actions: number
 }
 
 export interface DemandeCommande {

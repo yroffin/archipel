@@ -268,6 +268,8 @@ type VueBilan struct {
 	// rendu, hors du résultat.
 	Interets domaine.Centimes `json:"interets"`
 	Emprunte domaine.Centimes `json:"emprunte"`
+	// Place est ce qui a été mis en actions, moins ce que les ventes et les dividendes ont rendu, hors du résultat.
+	Place domaine.Centimes `json:"place"`
 	// Les courbes : une valeur par jour, à partir de PremierJour.
 	PremierJour int                `json:"premierJour"`
 	Caisses     []domaine.Centimes `json:"caisses"`
@@ -646,7 +648,7 @@ func (v *MondeVivant) voirGisement(n domaine.Noeud, parJour int) *VueGisement {
 
 func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 	recents := m.Historique[max(0, len(m.Historique)-domaine.JoursDuBilan):]
-	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi, Emprunte: m.Emprunte,
+	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi, Emprunte: m.Emprunte, Place: m.Place,
 		Caisses: []domaine.Centimes{}, Resultats: []domaine.Centimes{}}
 	if len(m.Historique) > 0 {
 		b.PremierJour = m.Historique[0].Jour
@@ -660,6 +662,7 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 		b.Investi += j.Investi
 		b.Interets += j.Interets
 		b.Emprunte += j.Emprunte
+		b.Place += j.Place
 		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats, 0)
 		for _, c := range j.Villes {
 			if comptes[c.Ville] == nil {

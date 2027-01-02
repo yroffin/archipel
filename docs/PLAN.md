@@ -46,7 +46,7 @@ Ce qui tranche en cas de doute :
 | 0012 | Passer à l'électrique, jusqu'à la voiture : 50 produits | moyenne | 0011 | fait |
 | **4. Affronter et gagner** | | | | |
 | 0008 | Gagner une partie : un objectif et une échéance | petite | 0018 | fait |
-| 0022 | Investir chez ses rivaux : cours, graphiques, dividendes | moyenne | 0014 | à faire |
+| 0022 | Investir chez ses rivaux : cours, graphiques, dividendes | moyenne | 0014 | fait |
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | à faire |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | à faire |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | à faire |
@@ -92,7 +92,8 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Banque : durées, plafond, taux | `config/banque.yaml` | fait |
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
-| Publicité, bourse | un fichier par sujet dans `config/` | avec leur étape |
+| Bourse : cours, ordres, dividende | `config/bourse.yaml` | fait |
+| Publicité | un fichier dans `config/` | avec son étape |
 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
 avec des erreurs claires.
@@ -131,7 +132,7 @@ avec des erreurs claires.
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) ; les rivaux achètent peu avant 0007 |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une réputation commune à toute la maison | en retard, 0013 |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour le joueur seul |
-| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | non | en retard, 0022 puis 0015 ; détail ci-dessous |
+| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | acheter et vendre les actions des rivaux, avec leurs dividendes ; ni émission, ni contrôle | en retard, 0015 ; détail ci-dessous |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | une offre tous les 6 jours, 12 jours pour livrer, 20 % de prime ou de pénalité | acquis (0018) |
 | Événements | émeutes, maladies, découvertes | événements économiques | foire, mode, canicule, panne | acquis (0019) |
@@ -149,10 +150,10 @@ Ce que l'on en retient :
 ### La bourse, avec un troisième jeu
 Offworld Trading Company (2016) est ajouté ici seulement : la bourse y est la façon de gagner, et son auteur a raconté ce qui n'a pas marché.
 
-| Sujet | Capitalism Plus (1996) | Offworld Trading Company (2016) | Pignon sur rue, prévu en 0022 et 0015 |
+| Sujet | Capitalism Plus (1996) | Offworld Trading Company (2016) | Pignon sur rue, fait en 0022, le reste prévu en 0015 |
 | --- | --- | --- | --- |
 | Le cours | fixé par le marché ; bénéfice et valeur comptable par action affichés | caisse, stocks et bâtiments, moins la dette ; on peut en voir le détail | comptes publiés et trois ans de résultat, détail affiché |
-| Courbes | le cours sur 30 jours, 30 mois ou 30 ans | non vérifié | cours, valeur comptable et raisons sur la même courbe, parts dans le temps |
+| Courbes | le cours sur 30 jours, 30 mois ou 30 ans | non vérifié | cours, ce que la maison possède et raisons sur la même courbe ; parts dans le temps en 0015 |
 | Acheter | au public, 5 % par opération ; offre plus chère aux autres actionnaires | dix actions par maison ; chacune achetée fait monter le cours | au public, 5 % par jour ; chaque achat fait monter le cours |
 | Lever de l'argent | émission, plafonnée par le résultat de l'année et la date de la précédente | non vérifié | émission, un cinquième par trimestre |
 | Se défendre | racheter ses actions, qui disparaissent | acheter ses propres actions | garder la moitié, ou racheter ses actions |

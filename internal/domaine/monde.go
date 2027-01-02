@@ -34,6 +34,8 @@ type Maison struct {
 	Emprunts []Emprunt
 	Interets Centimes
 	Emprunte Centimes
+	// Place est ce qu'elle a mis en actions depuis la veille au soir, frais compris, moins ce que les siennes lui ont rendu, dividendes compris.
+	Place Centimes
 	// Historique est vide chez un concurrent. Le plus récent est à la fin.
 	Historique []JourDeCompte
 	// Flux est ce qui a circulé la veille entre ses bâtiments.
@@ -85,16 +87,20 @@ type Monde struct {
 	// Honorees compte les commandes que le joueur a livrées à temps, et Issue dit comment l'objectif de la map a fini (décision 0027).
 	Honorees int
 	Issue    Issue
+	// Cotations sont les maisons des concurrents vues de la bourse, et SortBourse le hasard de leurs cours (décision 0028).
+	Cotations  []Cotation
+	SortBourse uint64
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.
 func NouveauMonde(c Catalogue, k Carte, graine uint64) Monde {
-	m := Monde{Jour: 1, Graine: graine, Hasard: graine, Sort: sortDepart(graine), SortCommandes: sortDesCommandes(graine), Carte: k}
+	m := Monde{Jour: 1, Graine: graine, Hasard: graine, Sort: sortDepart(graine), SortCommandes: sortDesCommandes(graine), SortBourse: sortDeLaBourse(graine), Carte: k}
 	for _, a := range k.Maisons {
 		m.Maisons = append(m.Maisons, Maison{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: a.Tresorerie, Reputation: reputationDepart})
 	}
 	m.noter("%s : la partie commence.", k.Nom)
 	m.apparaitre(c)
+	m.ouvrirLesComptes(0)
 	return m
 }
 
@@ -331,6 +337,8 @@ func (m Monde) Estimer(c Catalogue) Monde {
 func Reprendre(c Catalogue, ancien Monde, k Carte) Monde {
 	m := NouveauMonde(c, k, ancien.Hasard)
 	m.Jour, m.Journal = ancien.Jour, ancien.Journal
+	m.Cotations = nil
+	m.ouvrirLesComptes(m.Jour) // leurs comptes d'avant n'ont pas été gardés
 	for _, a := range ancien.Maisons {
 		if b := m.maison(a.Id); b != nil {
 			*b = a
@@ -371,6 +379,10 @@ func (m Monde) Copie() Monde {
 		m.Achats[i].EnRoute = slices.Clone(m.Achats[i].EnRoute)
 	}
 	m.Negoces = slices.Clone(m.Negoces)
+	m.Cotations = slices.Clone(m.Cotations)
+	for i := range m.Cotations {
+		m.Cotations[i] = m.Cotations[i].copie()
+	}
 	m.Trajets = slices.Clone(m.Trajets)
 	for i := range m.Trajets {
 		m.Trajets[i].EnRoute = slices.Clone(m.Trajets[i].EnRoute)

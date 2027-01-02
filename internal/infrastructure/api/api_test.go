@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,6 +121,8 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/emprunt", `{"montant":99000000,"ans":1}`, "", http.StatusConflict},
 		{"/api/emprunt", `{"montant":100000,"ans":3}`, "", http.StatusConflict},
 		{"/api/emprunt", `{"montant":100000,"ans":1}`, "", http.StatusNoContent},
+		{"/api/actions", `{"maison":"brumeval","actions":10}`, "", http.StatusConflict}, // pas avant sa première publication
+		{"/api/actions", `{"maison":"brumeval"`, "", http.StatusBadRequest},
 		{"/api/remboursement", `{"numero":7}`, "", http.StatusConflict},
 		{"/api/remboursement", `{"numero":1}`, "", http.StatusNoContent},
 		{"/api/gros", `{"batiment":"brumeval-ferme","prix":60}`, "", http.StatusConflict},
@@ -202,6 +204,33 @@ func TestUnEmpruntSeChiffreAvantDeSeSigner(t *testing.T) {
 		reponse.Body.Close()
 		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Mois == 12 && lu.Mensualite > 0 && lu.Taux != "") || (code == http.StatusOK) != (lu.Message == "") {
 			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
+		}
+	}
+}
+
+// En tout début de partie, personne n'est encore coté : la bourse dit quand elle ouvre, et aucun ordre ne se chiffre.
+func TestLaBourseSeDemandeAPart(t *testing.T) {
+	s := serveur(t)
+	for chemin, code := range map[string]int{
+		"bourse?jours=0":                    http.StatusOK,
+		"bourse?jours=90":                   http.StatusOK,
+		"bourse":                            http.StatusBadRequest,
+		"bourse?jours=-3":                   http.StatusBadRequest,
+		"actions?maison=brumeval&actions=5": http.StatusConflict,
+		"actions?maison=brumeval":           http.StatusBadRequest,
+	} {
+		reponse, err := s.Client().Get(s.URL + "/api/" + chemin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lu struct {
+			application.VueBourse
+			Message string
+		}
+		err = json.NewDecoder(reponse.Body).Decode(&lu)
+		reponse.Body.Close()
+		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (len(lu.Avenir) > 0 && lu.Avenir[0].Jour == 90) || (code == http.StatusOK) != (lu.Message == "") {
+			t.Errorf("%s : %d, %v, %+v", chemin, reponse.StatusCode, err, lu)
 		}
 	}
 }

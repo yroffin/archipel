@@ -19,7 +19,7 @@ Source unique des règles pour les agents de code. CLAUDE.md ne fait que l'impor
 - L'argent est en centimes entiers (`Centimes`), jamais en nombre à virgule.
 - Même graine et mêmes ordres, même partie : le hasard passe par `Tirer`, et aucune règle ne boucle sur une map.
 - Les produits sont dans `config/produits.yaml`, les chiffres des bâtiments dans `config/batiments.yaml`, les événements dans
-  `config/evenements.yaml`, les achats et la vente en gros dans `config/fournisseurs.yaml`, les commandes dans `config/commandes.yaml`, la banque dans `config/banque.yaml`, les routes dans `config/transport.yaml`, chaque map dans un fichier de `cartes/`. L'id d'un produit ne change
+  `config/evenements.yaml`, les achats et la vente en gros dans `config/fournisseurs.yaml`, les commandes dans `config/commandes.yaml`, la banque dans `config/banque.yaml`, les routes dans `config/transport.yaml`, la bourse dans `config/bourse.yaml`, chaque map dans un fichier de `cartes/`. L'id d'un produit ne change
   plus : les parties enregistrées s'en servent. Une partie garde sa propre copie de la map.
 - Aucun id de nœud ni de maison n'est écrit dans le code : tout vient de la map.
 

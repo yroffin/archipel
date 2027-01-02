@@ -1,4 +1,4 @@
-import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueObjectif, VueRoute } from './api/contrat'
+import type { EtatBatiment, Souci, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueAmont, VueFournisseur, VueMaillon, VueNouvelle, VueObjectif, VueRoute } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -15,6 +15,17 @@ export const euros = (centimes: number) => `${(Math.abs(centimes) < 10_000 ? pre
 export const centime = (centimes: number) => `${precis.format(centimes / 100)} €`
 /** Un résultat : un gain porte son signe, lui aussi. */
 export const gain = (centimes: number) => `${centimes > 0 ? '+ ' : ''}${euros(centimes)}`
+
+/** Une grosse somme, là où la place manque. */
+export const court = (centimes: number) => {
+  const e = centimes / 100
+  return Math.abs(e) >= 1_000_000 ? `${fin.format(e / 1_000_000)} M€` : Math.abs(e) >= 10_000 ? `${entier.format(e / 1_000)} k€` : euros(centimes)
+}
+const dixieme = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+/** Une part, déjà en pourcentage. */
+export const part = (p: number) => `${dixieme.format(p)} %`
+/** Une évolution, déjà en pourcentage. Rien à comparer : un tiret. */
+export const evolution = (p: number | null) => p === null ? '—' : `${p > 0 ? '+ ' : ''}${part(p)}`
 
 /** Les jours que couvrent des comptes, et pourquoi ils sont moins nombreux quand une partie a commencé avant eux. */
 export const periode = ({ jours, depuis }: { jours: number; depuis?: number | null }) =>
@@ -148,4 +159,15 @@ export function avancer({ but, fait, voulu }: Pick<VueObjectif, 'but' | 'fait' |
 /** Un nombre de jours. */
 export function duree(jours: number): string {
   return jours < 1 ? 'moins d’un jour' : `${nombre(jours)} jour${jours > 1 ? 's' : ''}`
+}
+
+/** Ce qui a fait bouger un cours, en peu de mots : la phrase se pose aussi sur une courbe. */
+export function bouger({ sorte, actions, montant, jours }: VueNouvelle): string {
+  switch (sorte) {
+    case 'entree': return `Entrée en bourse, ${court(montant)} en ${nombre(jours)} jours`
+    case 'resultat': return `Résultat publié : ${court(montant)} en ${nombre(jours)} jours`
+    case 'achat': return `Vous achetez ${pluriel(actions, 'action')}`
+    case 'vente': return `Vous vendez ${pluriel(actions, 'action')}`
+    case 'faillite': return 'Faillite'
+  }
 }

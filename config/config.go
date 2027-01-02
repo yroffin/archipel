@@ -37,3 +37,8 @@ var Banque []byte
 //
 //go:embed transport.yaml
 var Transport []byte
+
+// Bourse dit comment se fixe le cours d'un concurrent, et ce que l'on peut en acheter.
+//
+//go:embed bourse.yaml
+var Bourse []byte
