@@ -68,6 +68,8 @@ type Monde struct {
 	// Sort est un hasard à part de celui de la météo, et Aleas les événements annoncés ou en cours (décision 0018).
 	Sort  uint64
 	Aleas []Alea
+	// Achats est ce que les ateliers du joueur achètent ailleurs (décision 0019).
+	Achats []Achat
 }
 
 // NouveauMonde commence une partie sur une map vérifiée, dont chaque nœud a sa place.
@@ -243,7 +245,8 @@ func NouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
 			p, _ := c.Produit(produit)
 			r := nouveauRayon(p)
 			if avance {
-				r.ajouter(p.parTaille(b.Capacite(c)*5/6/len(produits)), 0.5)
+				n := p.parTaille(b.Capacite(c) * 5 / 6 / len(produits))
+				r.ajouter(n, 0.5, Centimes(n)*c.Cout(p.Id))
 			}
 			b.Rayons = append(b.Rayons, r)
 		}
@@ -253,7 +256,8 @@ func NouveauBatiment(c Catalogue, n Noeud, avance bool) Batiment {
 	b.equiper(p)
 	if avance {
 		for i := range b.Entrees {
-			b.Entrees[i].ajouter(p.Recette[i].Quantite*b.Capacite(c), 0.5)
+			n := p.Recette[i].Quantite * b.Capacite(c)
+			b.Entrees[i].ajouter(n, 0.5, Centimes(n)*c.Cout(p.Recette[i].Produit))
 		}
 	}
 	return b
@@ -269,6 +273,30 @@ func (b *Batiment) equiper(p Produit) {
 	for _, i := range p.Recette {
 		b.Entrees = append(b.Entrees, Stock{Produit: i.Produit})
 	}
+}
+
+// Estimer donne une valeur aux stocks d'une partie d'avant les achats : celle du catalogue.
+func (m Monde) Estimer(c Catalogue) Monde {
+	m = m.Copie()
+	estimer := func(s *Stock) {
+		if s.Quantite > 0 && s.Valeur == 0 {
+			s.Cout = c.Cout(s.Produit)
+			s.Valeur = Centimes(s.Quantite) * s.Cout
+		}
+	}
+	for i := range m.Maisons {
+		for j := range m.Maisons[i].Batiments {
+			b := &m.Maisons[i].Batiments[j]
+			estimer(&b.Sortie)
+			for k := range b.Entrees {
+				estimer(&b.Entrees[k])
+			}
+			for k := range b.Rayons {
+				estimer(&b.Rayons[k].Stock)
+			}
+		}
+	}
+	return m
 }
 
 // Reprendre met sur une map une partie enregistrée avant que les maps existent. Les deux ont les mêmes bâtiments de départ.
@@ -309,6 +337,10 @@ func (m Monde) Copie() Monde {
 	m.Priorites = slices.Clone(m.Priorites)
 	m.Gisements = slices.Clone(m.Gisements)
 	m.Aleas = slices.Clone(m.Aleas)
+	m.Achats = slices.Clone(m.Achats)
+	for i := range m.Achats {
+		m.Achats[i].EnRoute = slices.Clone(m.Achats[i].EnRoute)
+	}
 	m.Villes = copierVilles(m.Villes)
 	m.Maisons = slices.Clone(m.Maisons)
 	for i := range m.Maisons {

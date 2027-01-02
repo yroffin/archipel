@@ -29,7 +29,7 @@ func TestChoisirSauteLesVillesTropProches(t *testing.T) {
 }
 
 func TestLaMapEcriteEstJouable(t *testing.T) {
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestLaMapEcriteEstJouable(t *testing.T) {
 
 // Les rivaux et les terrains se partagent les quatorze chaînes, et chaque produit d'une maison a de quoi être fabriqué chez elle.
 func TestLesChainesSePartagentLesVilles(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 
 // Quelle que soit la place d'une ville dans la rotation, ses chaînes et ses gisements tiennent sur son plateau.
 func TestChaqueVilleASesGisements(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}

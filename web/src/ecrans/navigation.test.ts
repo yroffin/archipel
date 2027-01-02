@@ -28,3 +28,11 @@ it('mène d’un problème au bâtiment d’une autre ville, et du bouton Carte 
   expect(versLaCarte(basculerProduits(fiche))).toEqual(fiche) // on revient où l'on était
   expect(versLaCarte(fiche)).toMatchObject({ ville: '', choisi: null })
 })
+it('vient acheter une matière dans une fiche, et l’oublie en la quittant', () => {
+  const venu = choisir(fiche, 'poterie', 'Gaz')
+  expect(venu).toMatchObject({ choisi: 'poterie', matiere: 'Gaz' })
+  expect(echapper(basculer(venu, 'comptes'))).toEqual(venu)
+  expect([choisir(venu, 'ferme'), echapper(venu), aller(venu, 'tours')].map((n) => n.matiere)).toEqual(['', '', ''])
+  expect(choisir(venu, 'poterie', 'Gaz').venues).toBe(venu.venues + 1) // la même, une seconde fois : la commande se rouvre
+  expect(aller(DEPART, 'tours', 'poterie', 'Gaz')).toMatchObject({ ville: 'tours', choisi: 'poterie', matiere: 'Gaz' })
+})

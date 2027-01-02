@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io/fs"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/yroffin/archipel/internal/application"
@@ -76,6 +77,14 @@ type DemandeVente struct {
 	Batiment string `json:"batiment"`
 }
 
+// DemandeFourniture achète une matière ailleurs, ou arrête une importation.
+type DemandeFourniture struct {
+	Batiment string       `json:"batiment"`
+	Produit  string       `json:"produit"`
+	Voie     domaine.Voie `json:"voie"`
+	ParJour  int          `json:"parJour"` // 0 arrête une importation
+}
+
 // DemandePartie commence une partie sur une map.
 type DemandePartie struct {
 	Carte string `json:"carte"`
@@ -101,6 +110,24 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/produit", recevoir(func(d DemandeProduit) error { return monde.ChangerProduit(d.Batiment, d.Produit) }))
 	mux.HandleFunc("POST /api/rayon", recevoir(func(d DemandeRayon) error { return monde.ChangerRayon(d.Batiment, d.Produit, d.Ouvert) }))
 	mux.HandleFunc("POST /api/vente", recevoir(func(d DemandeVente) error { return monde.Revendre(d.Batiment) }))
+	mux.HandleFunc("POST /api/fourniture", recevoir(func(d DemandeFourniture) error { return monde.Fournir(d.Batiment, d.Produit, d.Voie, d.ParJour) }))
+	// « ?batiment=&produit=&voie=&parJour= » : ce que donnerait un achat, avant de le demander.
+	mux.HandleFunc("GET /api/fourniture", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		parJour, err := strconv.Atoi(q.Get("parJour"))
+		if err != nil {
+			refuser(w, http.StatusBadRequest, "demande illisible")
+			return
+		}
+		offre, err := monde.Chiffrer(q.Get("batiment"), q.Get("produit"), domaine.Voie(q.Get("voie")), parJour)
+		if err != nil {
+			refuser(w, http.StatusConflict, err.Error())
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(offre)
+	})
 	// « ?noeud=&genre=&produit=&produit= » : ce que coûtera un choix, avant de construire.
 	mux.HandleFunc("GET /api/devis", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()

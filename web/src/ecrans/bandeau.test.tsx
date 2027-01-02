@@ -7,9 +7,9 @@ import { DEPART, type Navigation } from './navigation'
 
 const etat: Etat = {
   partie: 'p', carte: 'France', niveaux: 2, ville: '', fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 1 }, terrains: [],
-  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [],
+  jour: 1, vitesse: 1, vitesses: [0, 1], finie: false, maisons: [], villes: [], liens: [], journal: [], fabriques: [], enRayon: [], alertes: [], chaines: [], evenements: [], couts: [],
 }
-const bilan: VueBilan = { jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
+const bilan: VueBilan = { jours: 0, villes: [], total: { id: '', nom: '', ventes: 0, depenses: 0, achats: 0, resultat: 0 }, investi: 0, premierJour: 0, caisses: [], resultats: [] }
 const rien = () => {}
 const page = (chiffres: Omit<VueComptes, 'bilan' | 'avantFaillite'>, avantFaillite: number | null = null) => {
   const comptes = { ...chiffres, avantFaillite, bilan }

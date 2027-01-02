@@ -174,7 +174,7 @@ func (a *Maison) servir(c Catalogue, b *Batiment) {
 	recette, qualite, poids := Centimes(0), 0.0, 0.0
 	for i := range b.Rayons {
 		r := &b.Rayons[i]
-		r.Quantite -= r.Fait
+		r.retirer(r.Fait)
 		recette += Centimes(r.Fait) * r.Prix
 		p := float64(r.Fait)
 		if b.Fait == 0 { // rien de vendu : ce qui est en rayon se voit quand même

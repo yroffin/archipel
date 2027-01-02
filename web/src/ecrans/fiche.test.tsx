@@ -1,22 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { Famille, VueAlea, VueAlerte, VueBatiment, VueBesoin, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille } from '../api/contrat'
+import type { Famille, VueAlea, VueAlerte, VueBatiment, VueBesoin, VueMaison, VueOffre, VueRayon, VueTerrain, VueUsage, VueVille, VueMatiere, VueOffreAchat } from '../api/contrat'
+import { Chiffres } from './Ailleurs'
 import { Fiche } from './Fiche'
 import { ChoixDesRayons, FicheTerrain } from './FicheTerrain'
 import { Boutiques, FicheVille } from './FicheVille'
 import { Curseur } from './Curseur'
+import { solder } from '../textes'
 
 const pain: VueRayon = { id: 'pain', produit: 'Pain', regard: 'prix', famille: 'alimentation', prix: 160, prixReference: 160, prixMaximal: 480, pas: 5, cout: 100, demande: 616, part: 0.44, rival: null }
 const vin: VueRayon = { id: 'vin', produit: 'Vin', regard: 'qualite', famille: 'alimentation', prix: 550, prixReference: 550, prixMaximal: 1650, pas: 5, cout: 340, demande: 90, part: 0.2, rival: null }
 const boutique: VueBatiment = {
   id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, rayons: [pain],
   details: { etat: 'manque', fait: 500, capacite: 600, clients: 616, perdus: 116, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false,
-    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation' }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [] },
+    devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation' }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], du: 0, enRoute: 0 },
 }
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, comptes: null, batiments: [boutique] }
 const lanterne: VueVille = { id: 'v', nom: 'Lanterne', habitants: 8000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null }
 const rien = () => {}
-const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = []) => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
+const page = (m: VueMaison, b: VueBatiment, alertes: VueAlerte[] = [], evenements: VueAlea[] = [], matiere = '') => renderToStaticMarkup(<Fiche maison={m} batiment={b} alertes={alertes} evenements={evenements} matiere={matiere} onFournir={rien} onChoisir={rien} onPrix={rien} onAgrandir={rien} onRayon={rien} onProduit={rien} onLien={rien} onPriorite={rien} onVendre={rien} onFermer={rien} />)
 
 it('explique ce qui coince et bloque les travaux trop chers', () => {
   const html = page(maison, boutique)
@@ -159,7 +161,7 @@ it('laisse choisir l’atelier livré d’abord, quand il y en a plusieurs', () 
   expect(voir([])).not.toContain('Livrer d’abord')
 })
 it('dit d’abord la cause, et mène au bâtiment en cause', () => {
-  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'] }
+  const alerte: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'v', nomVille: 'Lanterne', batiment: 'a', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['b'], ailleurs: '' }
   const html = page(maison, boutique, [alerte, { ...alerte, batiment: 'z', nom: 'Ailleurs', touches: ['y'] }])
   expect(html).toMatch(/Plus de pain en rayon.*Fournil du Marché : 500 par jour, pour 758 demandés\..*Voir Fournil du Marché.*116 clients sont repartis sans rien hier.*Encaissé hier/)
   expect(html).not.toContain('Ailleurs')
@@ -238,4 +240,54 @@ it('prévient dans la fiche des bâtiments qu’un événement gêne, et dit qua
   const html = page(maison, puits, [], [{ ...canicule, sorte: 'panne', genre: 'extraction', effet: -100 }])
   expect(html).toMatch(/Un événement arrête le site\. Ses frais continuent, mais son gisement ne baisse pas\. Réouverture le jour 48\./)
   expect(html).not.toContain('etat evenement')
+})
+
+const gaz: VueMatiere = { id: 'gaz', nom: 'Gaz', consommation: 500, livre: 0, manque: 500, offre: 250, duree: 60, delai: 10, prixContrat: 135, prixImport: 182, achats: [] }
+const contrat = { voie: 'contrat' as const, parJour: 100, prix: 135, fin: 61, jours: 12, renouvelable: false, arretee: false, arrivee: 0, enRoute: 0, bloquee: false, recu: 100, perdu: 0 }
+const importe = { ...contrat, voie: 'importation' as const, prix: 182, fin: 0, jours: 0, arrivee: 21, enRoute: 800 }
+const poterie = (plus: Partial<VueMatiere>, details = {}): VueBatiment => ({ ...boutique, genre: 'atelier', produit: 'Vaisselle', rayons: [], details: { ...boutique.details!, etat: 'marche', matieres: [{ ...gaz, ...plus }], ...details } })
+const net = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
+it('montre les achats en cours : la quantité, le prix, la fin ou la prochaine arrivée', () => {
+  const html = net(page(maison, poterie({ achats: [contrat, importe] })))
+  expect(html).toMatch(/Gaz : contrat local.*100 par jour à 1,35 €, jusqu’au jour 61 \(encore 12 jours\).*Gaz : importation.*Jusqu’à 100 par jour, à 1,82 € cette semaine.*800 en route, prochaine arrivée le jour 21.*Arrêter l’importation/)
+  expect(html).not.toMatch(/Renouveler|payés et perdus|rien n’est parti/)
+  const arretee = net(page(maison, poterie({ achats: [{ ...importe, arretee: true }] })))
+  expect(arretee).toContain('Arrêtée : ce qui est en route arrive')
+  expect(arretee).not.toContain('Arrêter l’importation')
+})
+it('dit ce qu’un contrat fait perdre, ce que la caisse bloque, et propose de renouveler', () => {
+  const html = net(page(maison, poterie({ achats: [{ ...contrat, perdu: 40, renouvelable: true }, { ...importe, bloquee: true }] })))
+  expect(html).toContain('La réserve était pleine hier : 40 payés et perdus.')
+  expect(html).toContain('Renouveler 60 jours à 1,35 €')
+  expect(html).toContain('rien n’est parti hier')
+})
+it('n’ouvre la commande que si une matière manque, ou si l’on vient la chercher', () => {
+  expect(page(maison, poterie({}))).toMatch(/<details><summary>Se fournir ailleurs/)
+  expect(page(maison, poterie({}, { manques: ['Gaz'] }))).toMatch(/<details open=""><summary>/)
+  const venu = net(page(maison, poterie({}), [], [], 'Gaz'))
+  expect(venu).toMatch(/aria-pressed="true">Contrat local.*250 par jour au plus\. Pendant 60 jours, tout se paie.*value="250".*disabled=""[^>]*>Signer pour 60 jours/) // rien ne se signe avant d'avoir vu le prix
+  const epuise = net(page(maison, poterie({ offre: 0 }), [], [], 'Gaz'))
+  expect(epuise).toMatch(/disabled="">Contrat local.*n’a plus rien à offrir.*arrive 10 jours après.*value="500".*Commander/)
+  // Par défaut, seulement ce qui manque.
+  expect(net(page(maison, poterie({ livre: 380, manque: 120 }), [], [], 'Gaz'))).toMatch(/il en faut 500, vous en livrez 380.*value="120"/)
+  expect(page(maison, boutique)).not.toContain('Se fournir ailleurs')
+})
+it('montre avant de signer le prix, l’engagement et ce que devient la marge', () => {
+  const offre: VueOffreAchat = { prix: 135, parJour: 33750, engagement: 2025000, surplus: 0, produit: 'Vaisselle', cout: 345, coutActuel: 300, marge: 155, margeActuelle: 200 }
+  const voir = (o: VueOffreAchat, voie: 'contrat' | 'importation' = 'contrat') => net(renderToStaticMarkup(<Chiffres offre={o} voie={voie} jours={60} />))
+  expect(voir(offre)).toMatch(/Prix d’une unité<\/dt><dd>1,35 €.*En tout, sur 60 jours<\/dt><dd>20 250 €.*Marge : vaisselle<\/dt><dd class=""><small>2,00 € → <\/small>1,55 €/)
+  expect(voir({ ...offre, marge: -20 })).toContain('vous vendriez à perte')
+  const verre = voir({ ...offre, engagement: 0, marge: null, margeActuelle: null })
+  expect(verre).toContain('Par jour, au plus')
+  expect(verre).not.toMatch(/Marge|En tout|de trop/)
+  expect(voir({ ...offre, surplus: 40 })).toContain('C’est 40 de trop par jour')
+  expect(voir({ ...offre, surplus: 40 }, 'importation')).toContain('il en partira 40 de moins')
+})
+it('annonce ce que coûtera un contrat à solder, et mène du puits à l’atelier', () => {
+  // Le détail d'une confirmation n'est montré qu'après un clic : son texte se vérifie à part.
+  expect(net(solder({ du: 648000, enRoute: 800 }))).toBe(' Ses contrats se paient jusqu’au bout, tout de suite : 6 480 €. Ce qui est en route, 800 unités, est perdu.')
+  expect(solder({ du: 0, enRoute: 0 })).toBe('')
+  const alerte: VueAlerte = { souci: 'epuise', produit: 'Gaz', ville: '', nomVille: '', batiment: 'b', nom: 'Puits', fait: 500, voulu: 19, fournisseurs: 0, suffit: false, touches: ['p'], ailleurs: 'p' }
+  const puits = net(page(maison, { ...boutique, genre: 'extraction', rayons: [] }, [alerte]))
+  expect(puits).toMatch(/class="etat plein".*Bientôt plus de gaz.*Puits : vide dans 19 jours, à 500 par jour.*Se fournir ailleurs/)
 })

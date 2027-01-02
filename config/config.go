@@ -17,3 +17,8 @@ var Batiments []byte
 //
 //go:embed evenements.yaml
 var Evenements []byte
+
+// Fournisseurs donne les prix et les délais de ce qui s'achète ailleurs.
+//
+//go:embed fournisseurs.yaml
+var Fournisseurs []byte

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import type { VueFicheProduit } from '../api/contrat'
+import type { VueCout, VueFicheProduit } from '../api/contrat'
 import { lireCatalogue } from '../rendu/catalogue.essai'
 import { ranger } from '../rendu/rangement'
 import { FicheProduit } from './FicheProduit'
@@ -14,8 +14,8 @@ const produits: VueFicheProduit[] = [
   { id: 'pain', nom: 'Pain', batiment: 'Atelier', travail: 20, cout: 100, vente: { prix: 160, marge: 60, besoin: 35, regard: 'prix', famille: 'alimentation' }, recette: [{ produit: 'ble', nom: 'Blé', quantite: 2, cout: 80 }] },
   { id: 'carafe', nom: 'Carafe', batiment: 'Atelier', travail: 300, cout: 610, vente: { prix: 1250, marge: 640, besoin: 2, regard: 'qualite', famille: 'maison' }, recette: [{ produit: 'verre', nom: 'Verre', quantite: 1, cout: 310 }] },
 ]
-const fiche = (id: string, fabriques: string[] = [], enRayon: string[] = []) => renderToStaticMarkup(
-  <FicheProduit produit={produits.find((p) => p.id === id)!} produits={produits} etat={{ fabriques, enRayon }} onChoisir={() => {}} />).replace(/[  ]/g, ' ')
+const fiche = (id: string, fabriques: string[] = [], enRayon: string[] = [], couts: VueCout[] = []) => renderToStaticMarkup(
+  <FicheProduit produit={produits.find((p) => p.id === id)!} produits={produits} etat={{ fabriques, enRayon, couts }} onChoisir={() => {}} />).replace(/[  ]/g, ' ')
 /** Les étapes de la chaîne : « Blé : Vous en produisez ». */
 const etapes = (html: string) => [...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, li]) => li!.replace(/<span[^>]*>/, ' : ').replace(/<[^>]+>/g, ''))
 
@@ -63,4 +63,10 @@ it('garde d’une famille ses produits vendus, et toute leur chaîne', () => {
   expect(ids('loisirs')).toEqual(['bois', 'livre', 'papier'])
   expect(ids('habillement')).toEqual(['chaussures', 'cuir', 'drap', 'laine', 'manteau', 'peau'])
   expect(ids(null)).toHaveLength(32)
+})
+
+it('montre ce qu’a vraiment coûté le stock du joueur, et la marge qui reste', () => {
+  const html = fiche('pain', [], [], [{ produit: 'pain', cout: 118, marge: 42 }])
+  expect(html).toMatch(/Coût de revient<\/dt><dd>1,18 €.*Marge<\/dt><dd>0,42 €.*reviendrait à 1,00 €/)
+  expect(fiche('ble', [], [], [{ produit: 'pain', cout: 118, marge: 42 }])).toContain('0,40 €')
 })

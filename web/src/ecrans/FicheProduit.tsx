@@ -6,7 +6,7 @@ import { Volet } from './Volet'
 interface Props {
   produit: VueFicheProduit
   produits: readonly VueFicheProduit[]
-  etat: Pick<Etat, 'fabriques' | 'enRayon'>
+  etat: Pick<Etat, 'fabriques' | 'enRayon' | 'couts'>
   onChoisir: (id: string | null) => void
 }
 
@@ -20,17 +20,19 @@ function etape({ id, batiment, vente }: VueFicheProduit, { fabriques, enRayon }:
 /** Ce que coûte un produit, ce qu'il rapporte, et où en est le joueur pour le faire. Tous les montants viennent du serveur. */
 export function FicheProduit({ produit, produits, etat, onChoisir }: Props) {
   const { nom, batiment, recette, travail, cout, vente } = produit
+  const reel = etat.couts.find((c) => c.produit === produit.id)
   const eclaires = chaine(produits, produit.id)
   const nature = vente ? 'Produit vendu' : recette.length ? 'À transformer' : 'Matière'
   return (
     <Volet nom={nom} titre={nom} detail={`${nature} · ${batiment.toLocaleLowerCase('fr')}`} onFermer={() => onChoisir(null)}>
       <dl className="montants">
-        <div><dt>Coût de revient</dt><dd>{euros(cout)}</dd></div>
+        <div><dt>Coût de revient</dt><dd>{euros(reel?.cout ?? cout)}</dd></div>
         {vente && <>
           <div><dt>Prix habituel</dt><dd>{euros(vente.prix)}</dd></div>
-          <div className="marge"><dt>Marge</dt><dd>{euros(vente.marge)}</dd></div>
+          <div className="marge"><dt>Marge</dt><dd>{euros(reel?.marge ?? vente.marge)}</dd></div>
         </>}
       </dl>
+      {reel && <p className="discret">C’est ce qu’a vraiment coûté votre stock, toutes villes réunies. Sans rien acheter ailleurs, une unité reviendrait à {euros(cout)}.</p>}
       {recette.length > 0 && (
         <section>
           <h3>Ce qu’il faut pour une unité</h3>

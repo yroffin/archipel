@@ -23,7 +23,7 @@ func ouvrir(t *testing.T, fichier string) *Depot {
 }
 
 func TestLaPartieRevientIdentique(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,6 +34,7 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 		t.Fatalf("base neuve : %v, %v", trouve, err)
 	}
 	m := domaine.NouveauMonde(c, lues[len(lues)-1].Carte, 1<<63+5) // plus grand qu'un nombre de JavaScript
+	m = fournir(t, c, m)
 	for range 40 {
 		m = domaine.Journee(c, m)
 		if err := d.Sauver(t.Context(), m); err != nil {
@@ -49,6 +50,46 @@ func TestLaPartieRevientIdentique(t *testing.T) {
 	if err != nil || !trouve || !reflect.DeepEqual(lu, m) {
 		t.Errorf("trouvée : %v, erreur : %v\n%+v\n%+v", trouve, err, lu, m)
 	}
+	// Rien de ce qui est en route n'est perdu ni doublé : les deux parties continuent pareil.
+	if len(lu.Achats) != 2 || lu.Achats[1].Attendu() == 0 {
+		t.Fatalf("rien en route : %+v", lu.Achats)
+	}
+	for range 25 {
+		m, lu = domaine.Journee(c, m), domaine.Journee(c, lu)
+	}
+	if !reflect.DeepEqual(lu, m) {
+		t.Errorf("après 25 jours : %+v, attendu %+v", lu.Achats, m.Achats)
+	}
+}
+
+// fournir signe un contrat et commande une importation pour le premier atelier du joueur qui le peut, dont les fournisseurs s'arrêtent.
+func fournir(t *testing.T, c domaine.Catalogue, m domaine.Monde) domaine.Monde {
+	t.Helper()
+	for _, a := range m.Maisons {
+		for _, b := range a.Batiments {
+			if !a.Joueur || len(b.Entrees) == 0 || !b.Achetable(c, b.Entrees[0].Produit) {
+				continue
+			}
+			produit := b.Entrees[0].Produit
+			for _, l := range m.LiensOuverts() {
+				if l.A == b.Id {
+					var err error
+					if m, err = domaine.Relier(m, l.De, l.A, false); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			for _, voie := range domaine.Voies {
+				var err error
+				if m, err = domaine.Fournir(c, m, b.Id, produit, voie, 20); err != nil {
+					t.Fatal(err)
+				}
+			}
+			return m
+		}
+	}
+	t.Fatal("aucun atelier n'achète de matière")
+	return m
 }
 
 func TestUnSeulServeurParPartie(t *testing.T) {
@@ -95,7 +136,7 @@ func TestLArgentChangeDEchelleAuCentimeLePlusProche(t *testing.T) {
 
 // Une partie commencée avant les événements reçoit leur hasard, sans que sa météo change.
 func TestUnePartieDAvantLesEvenementsEnRecoit(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}

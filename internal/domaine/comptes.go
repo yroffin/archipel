@@ -16,7 +16,8 @@ type JourDeCompte struct {
 	Caisse   Centimes // le soir
 	Ventes   Centimes
 	Depenses Centimes
-	Investi  Centimes        // terrains et travaux depuis la veille au soir, moins les reventes, hors des dépenses
+	Achats   Centimes        // la part des dépenses payée à d'autres, pour des matières
+	Investi  Centimes        // terrains, travaux et contrats soldés depuis la veille au soir, moins les reventes, hors des dépenses
 	Villes   []CompteDeVille // vide au-delà de JoursDuBilan
 }
 
@@ -28,6 +29,7 @@ type CompteDeVille struct {
 	Ville    string // vide sur une map à un niveau
 	Ventes   Centimes
 	Depenses Centimes
+	Achats   Centimes
 }
 
 // depenser paie ce que coûte la journée d'un bâtiment.
@@ -37,6 +39,12 @@ func (a *Maison) depenser(b *Batiment, montant Centimes) {
 	b.Depenses += montant
 }
 
+// acheter paie des matières à d'autres. C'est une dépense de la journée, comptée aussi à part.
+func (a *Maison) acheter(b *Batiment, montant Centimes) {
+	a.depenser(b, montant)
+	b.Achats += montant
+}
+
 // encaisser reçoit l'argent d'une boutique.
 func (a *Maison) encaisser(b *Batiment, montant Centimes) {
 	a.Tresorerie += montant
@@ -44,7 +52,7 @@ func (a *Maison) encaisser(b *Batiment, montant Centimes) {
 	b.Ventes += montant
 }
 
-// payer règle un terrain ou des travaux : un investissement, pas une dépense de la journée. Une revente est un montant négatif.
+// payer règle un terrain, des travaux ou un contrat à solder : un investissement, pas une dépense de la journée. Une revente est un montant négatif.
 func (a *Maison) payer(montant Centimes) {
 	a.Tresorerie -= montant
 	a.Investi += montant
@@ -72,8 +80,11 @@ func (m Monde) ResteARemplir(c Catalogue, a Maison) Centimes {
 // compter clôt la journée. Seul le joueur garde un historique : personne ne lit celui des autres.
 func (m *Monde) compter(a *Maison) {
 	if a.Joueur {
-		a.Historique = append(a.Historique, JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses,
-			Investi: a.Investi, Villes: m.compterParVille(a)})
+		jour := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Villes: m.compterParVille(a)}
+		for _, v := range jour.Villes {
+			jour.Achats += v.Achats
+		}
+		a.Historique = append(a.Historique, jour)
 		if trop := len(a.Historique) - joursDHistorique; trop > 0 {
 			a.Historique = a.Historique[trop:]
 		}
@@ -95,6 +106,7 @@ func (m *Monde) compterParVille(a *Maison) []CompteDeVille {
 		}
 		comptes[i].Ventes += b.Ventes
 		comptes[i].Depenses += b.Depenses
+		comptes[i].Achats += b.Achats
 	}
 	return comptes
 }

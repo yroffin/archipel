@@ -13,7 +13,7 @@ import (
 )
 
 // echanges liste ce qui passe sur le réseau. Les types qu'ils contiennent suivent d'eux-mêmes.
-var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, api.DemandeAchat{}, api.DemandeConstruction{}, api.DemandeLien{},
+var echanges = []any{application.Etat{}, application.VueCarte{}, application.VueFicheProduit{}, application.VueOffreAchat{}, api.DemandeAchat{}, api.DemandeConstruction{}, api.DemandeFourniture{}, api.DemandeLien{},
 	api.DemandePartie{}, api.DemandePriorite{}, api.DemandePrix{}, api.DemandeProduit{}, api.DemandeRayon{}, api.DemandeTravaux{}, api.DemandeVente{}, api.DemandeVitesse{}}
 
 // valeurs donne les mots possibles des types qui n'en ont que quelques-uns.
@@ -23,6 +23,7 @@ var valeurs = map[reflect.Type]string{
 	reflect.TypeFor[application.Souci]():  mots(application.Soucis),
 	reflect.TypeFor[domaine.Etat]():       mots(domaine.Etats),
 	reflect.TypeFor[domaine.Sorte]():      mots(domaine.Sortes),
+	reflect.TypeFor[domaine.Voie]():       mots(domaine.Voies),
 	reflect.TypeFor[domaine.Regard]():     mots(domaine.Regards),
 	reflect.TypeFor[domaine.Famille]():    mots(domaine.Familles),
 }

@@ -106,7 +106,7 @@ func ecrire(nombre int, ecart float64, boutiques int, depart []string, sortie st
 		return err
 	}
 	nom := strings.TrimSuffix(sortie, ".yaml")
-	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	produits, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		return err
 	}

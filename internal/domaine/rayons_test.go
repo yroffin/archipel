@@ -70,7 +70,7 @@ func TestLesRayonsSePartagentLaCapacite(t *testing.T) {
 func TestUneBoutiqueTropPetiteSertChaqueRayonAutant(t *testing.T) {
 	a := Maison{}
 	b := Batiment{Genre: Boutique, Niveau: 1, Rayons: []Rayon{
-		{Stock: Stock{"pain", 900, 0.5}, Prix: 100, Demande: 801}, {Stock: Stock{"fromage", 100, 0.5}, Prix: 200, Demande: 400}, {Stock: Stock{"brioche", 0, 0.5}, Prix: 300, Demande: 50}}}
+		{Stock: Stock{Produit: "pain", Quantite: 900, Qualite: 0.5}, Prix: 100, Demande: 801}, {Stock: Stock{Produit: "fromage", Quantite: 100, Qualite: 0.5}, Prix: 200, Demande: 400}, {Stock: Stock{Produit: "brioche", Quantite: 0, Qualite: 0.5}, Prix: 300, Demande: 50}}}
 	a.servir(varie, &b)
 	if p, f, v := b.Rayons[0].Fait, b.Rayons[1].Fait, b.Rayons[2].Fait; p != 533 || f != 67 || v != 0 || b.Fait != 600 || b.Etat != Sature {
 		t.Errorf("%d, %d et %d : %+v", p, f, v, b)
@@ -101,7 +101,7 @@ func TestUnRayonVideNeGenePasLesAutres(t *testing.T) {
 
 func TestUneFermeDeLaitSePartageEntreDeuxAteliers(t *testing.T) {
 	m := NouveauMonde(varie, halles, 1)
-	batiment(&m, "lait").Sortie = Stock{"lait", 1001, 0.5}
+	batiment(&m, "lait").Sortie = Stock{Produit: "lait", Quantite: 1001, Qualite: 0.5}
 	batiment(&m, "fromagerie").Entrees[0].Quantite = 2900 // il reste 100 places
 	batiment(&m, "brioches").Entrees[1].Quantite = 0
 	batiment(&m, "ble").Sortie.Quantite = 0

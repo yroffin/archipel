@@ -70,6 +70,7 @@ export interface VueCompteVille {
   readonly nom: string
   readonly ventes: number
   readonly depenses: number
+  readonly achats: number
   readonly resultat: number
 }
 
@@ -123,6 +124,37 @@ export interface VuePriorite {
   readonly premier: boolean
 }
 
+export type Voie = 'contrat' | 'importation'
+
+export interface VueAchat {
+  readonly voie: Voie
+  readonly parJour: number
+  readonly prix: number
+  readonly fin: number
+  readonly jours: number
+  readonly renouvelable: boolean
+  readonly arretee: boolean
+  readonly arrivee: number
+  readonly enRoute: number
+  readonly bloquee: boolean
+  readonly recu: number
+  readonly perdu: number
+}
+
+export interface VueMatiere {
+  readonly id: string
+  readonly nom: string
+  readonly consommation: number
+  readonly livre: number
+  readonly manque: number
+  readonly offre: number
+  readonly duree: number
+  readonly delai: number
+  readonly prixContrat: number
+  readonly prixImport: number
+  readonly achats: readonly VueAchat[]
+}
+
 export interface VueDetails {
   readonly etat: EtatBatiment
   readonly fait: number
@@ -144,6 +176,9 @@ export interface VueDetails {
   readonly priorites: readonly VuePriorite[]
   readonly manques: readonly string[]
   readonly gisement: VueGisement | null
+  readonly matieres: readonly VueMatiere[]
+  readonly du: number
+  readonly enRoute: number
 }
 
 export type Regard = 'prix' | 'qualite'
@@ -246,7 +281,13 @@ export interface Evenement {
   readonly texte: string
 }
 
-export type Souci = 'rupture' | 'matiere' | 'taille' | 'trop'
+export interface VueCout {
+  readonly produit: string
+  readonly cout: number
+  readonly marge: number | null
+}
+
+export type Souci = 'rupture' | 'matiere' | 'taille' | 'epuise' | 'trop'
 
 export interface VueAlerte {
   readonly souci: Souci
@@ -260,6 +301,7 @@ export interface VueAlerte {
   readonly fournisseurs: number
   readonly suffit: boolean
   readonly touches: readonly string[]
+  readonly ailleurs: string
 }
 
 export interface VueMaillon {
@@ -309,6 +351,7 @@ export interface Etat {
   readonly journal: readonly Evenement[]
   readonly fabriques: readonly string[]
   readonly enRayon: readonly string[]
+  readonly couts: readonly VueCout[]
   readonly alertes: readonly VueAlerte[]
   readonly chaines: readonly VueChaine[]
   readonly evenements: readonly VueAlea[]
@@ -346,6 +389,18 @@ export interface VueFicheProduit {
   readonly vente: VueVente | null
 }
 
+export interface VueOffreAchat {
+  readonly prix: number
+  readonly parJour: number
+  readonly engagement: number
+  readonly surplus: number
+  readonly produit: string
+  readonly cout: number
+  readonly coutActuel: number
+  readonly marge: number | null
+  readonly margeActuelle: number | null
+}
+
 export interface DemandeAchat {
   readonly noeud: string
 }
@@ -354,6 +409,13 @@ export interface DemandeConstruction {
   readonly noeud: string
   readonly genre: Genre
   readonly produits: readonly string[]
+}
+
+export interface DemandeFourniture {
+  readonly batiment: string
+  readonly produit: string
+  readonly voie: Voie
+  readonly parJour: number
 }
 
 export interface DemandeLien {

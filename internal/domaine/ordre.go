@@ -168,6 +168,9 @@ func Revendre(c Catalogue, avant Monde, id string) (Monde, error) {
 	return agir(avant, id, func(m *Monde, a *Maison, b *Batiment) error {
 		prix := m.PrixDeRevente(c, *b)
 		a.payer(-prix)
+		if err := m.solder(a, id); err != nil {
+			return err
+		}
 		m.noter("Vous vendez : %s, pour %v.", m.situer(id), prix)
 		if m.Carte.Noeud(id).AVendre == 0 && !slices.Contains(m.Revendus, id) {
 			m.Revendus = append(m.Revendus, id)
@@ -196,6 +199,9 @@ func ChangerProduit(c Catalogue, avant Monde, id, produit string) (Monde, error)
 		}
 		if b.Produit == produit {
 			return ErrDeja
+		}
+		if err := m.solder(a, id); err != nil {
+			return err
 		}
 		p, _ := c.Produit(produit)
 		b.equiper(p)

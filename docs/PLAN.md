@@ -36,7 +36,7 @@ Ce qui tranche en cas de doute :
 | **2. Une partie qui vit** | | | | |
 | 0018 | Honorer des commandes : un produit, une date, une prime | moyenne | 0003, 0017 | à faire |
 | 0019 | Profiter des événements : foire, mode, canicule, panne | petite | 0005, 0017 | fait |
-| 0020 | Combler un manque de matière : contrat local ou importation | moyenne | 0004, 0017 | à faire |
+| 0020 | Combler un manque de matière : contrat local ou importation | moyenne | 0004, 0017 | fait |
 | 0014 | Emprunter pour grandir dès le début | petite | 0001 | à faire |
 | 0009 | Livrer une autre ville, avec un coût et un délai | grande | 0002 | à faire |
 | **3. Échanger et industrialiser** | | | | |
@@ -86,7 +86,7 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Bâtiments : capacité, frais, travaux, niveau maximal | `config/batiments.yaml` | fait |
 | Commandes : fréquence, durée, prime, pénalité | `config/commandes.yaml` | à créer en 0018 |
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
-| Achats : prix, délais, limites | `config/fournisseurs.yaml` | à créer en 0020 |
+| Achats : prix, délais, limites | `config/fournisseurs.yaml` | fait |
 | Caractères des rivaux | `config/caracteres.yaml` | à créer en 0007 |
 | Transport, publicité, banque, bourse | un fichier par sujet dans `config/` | avec leur étape |
 

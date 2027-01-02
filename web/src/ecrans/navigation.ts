@@ -7,19 +7,23 @@ export interface Navigation {
   readonly ville: string
   /** Le nœud dont la fiche est ouverte. Elle attend derrière un volet, et revient quand il se ferme. */
   readonly choisi: string | null
+  /** Le nom de la matière que l'on vient acheter dans cette fiche, vide sinon. */
+  readonly matiere: string
+  /** Combien de fois on est venu acheter : redemander la même matière rouvre la commande. */
+  readonly venues: number
   readonly volet: Volet | null
   /** La page des produits remplace la vue du commerce. */
   readonly produits: boolean
   readonly produit: string | null
 }
 
-export const DEPART: Navigation = { ville: '', choisi: null, volet: null, produits: false, produit: null }
+export const DEPART: Navigation = { ville: '', choisi: null, matiere: '', venues: 0, volet: null, produits: false, produit: null }
 
 /** Entre dans une ville, ou revient à la carte. Un bâtiment à montrer s'ouvre en arrivant. */
-export const aller = (n: Navigation, ville: string, choisi: string | null = null): Navigation => ({ ...n, ville, choisi, volet: null, produits: false })
+export const aller = (n: Navigation, ville: string, choisi: string | null = null, matiere = ''): Navigation => ({ ...n, ville, choisi, matiere, venues: n.venues + (matiere ? 1 : 0), volet: null, produits: false })
 
 /** Ouvre une fiche à la place du volet. Un clic dans le vide ferme d'abord le volet. */
-export const choisir = (n: Navigation, id: string | null): Navigation => ({ ...n, choisi: id ?? (n.volet ? n.choisi : null), volet: null })
+export const choisir = (n: Navigation, id: string | null, matiere = ''): Navigation => ({ ...n, choisi: id ?? (n.volet ? n.choisi : null), matiere: id ? matiere : n.volet ? n.matiere : '', venues: n.venues + (id && matiere ? 1 : 0), volet: null })
 
 export const choisirProduit = (n: Navigation, id: string | null): Navigation => ({ ...n, produit: id ?? (n.volet ? n.produit : null), volet: null })
 
@@ -35,5 +39,5 @@ export const versLaCarte = (n: Navigation): Navigation => n.produits || n.volet 
 export function echapper(n: Navigation): Navigation {
   if (n.volet) return { ...n, volet: null }
   if (n.produits) return { ...n, produits: false }
-  return n.choisi ? { ...n, choisi: null } : aller(n, '')
+  return n.choisi ? { ...n, choisi: null, matiere: '' } : aller(n, '')
 }

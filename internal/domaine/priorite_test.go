@@ -113,7 +113,7 @@ func TestUnePrioriteSuitLeGraphe(t *testing.T) {
 
 func TestUnAtelierDeTroisIngredientsNommeCeluiQuiManque(t *testing.T) {
 	for rang, nom := range []string{"Fruit", "Sucre", "Pot"} {
-		b := Batiment{Genre: Atelier, Produit: "confiture", Niveau: 1, Entrees: []Stock{{"fruit", 900, 0.5}, {"sucre", 900, 0.5}, {"pot", 900, 0.5}}, Sortie: Stock{Produit: "confiture"}}
+		b := Batiment{Genre: Atelier, Produit: "confiture", Niveau: 1, Entrees: []Stock{{Produit: "fruit", Quantite: 900, Qualite: 0.5}, {Produit: "sucre", Quantite: 900, Qualite: 0.5}, {Produit: "pot", Quantite: 900, Qualite: 0.5}}, Sortie: Stock{Produit: "confiture"}}
 		b.Entrees[rang].Quantite = 0
 		(&Maison{}).fabriquer(gourmand, &b)
 		if manques := b.Manques(gourmand); b.Etat != Manque || b.Fait != 0 || len(manques) != 1 || manques[0] != nom {

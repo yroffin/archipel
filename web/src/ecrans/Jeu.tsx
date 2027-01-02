@@ -17,15 +17,15 @@ import { Produits } from './Produits'
 
 export function Jeu() {
   const [navigation, naviguer] = useState(DEPART)
-  const { ville: entree, choisi, volet, produits, produit } = navigation
+  const { ville: entree, choisi, matiere, venues, volet, produits, produit } = navigation
   const { etat, relie } = useDirect(entree)
   const [cartes, setCartes] = useState(false) // le choix d'une nouvelle partie
   const [famille, setFamille] = useState<Famille | null>(null) // la même sur tous les écrans, et d'une ville à l'autre
   const [refus, setRefus] = useState('')
   const bouton = useRef<HTMLButtonElement | null>(null) // celui de la page ouverte
   const surLaCarte = etat?.niveaux === 2 && etat.ville === ''
-  const entrer = (ville: string, batiment?: string) => naviguer((n) => aller(n, ville, batiment))
-  const ouvrir = (id: string | null) => naviguer((n) => choisir(n, id))
+  const entrer = (ville: string, batiment?: string, matiere?: string) => naviguer((n) => aller(n, ville, batiment, matiere))
+  const ouvrir = (id: string | null, matiere?: string) => naviguer((n) => choisir(n, id, matiere))
   const ouvrirProduit = useCallback((id: string | null) => naviguer((n) => choisirProduit(n, id)), []) // la vitrine se referait avec une autre
   const clic = useRef<(id: string | null) => void>(ouvrir)
   useEffect(() => { clic.current = surLaCarte ? (id) => id ? entrer(id) : ouvrir(null) : ouvrir })
@@ -78,13 +78,14 @@ export function Jeu() {
         {volet === 'partie' && <Partie etat={etat} onNouvelle={() => setCartes(true)} onFermer={fermerVolet} />}
         {!volet && !produits && <>
           {maison && batiment && (
-            <Fiche key={batiment.id} maison={maison} batiment={batiment} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
+            <Fiche key={`${batiment.id} ${venues}`} maison={maison} batiment={batiment} matiere={matiere} alertes={etat.alertes} evenements={etat.evenements} onChoisir={ouvrir} onFermer={() => ouvrir(null)}
               onPrix={(produit, prix) => donner(ordres.prix({ batiment: batiment.id, produit, prix }))}
               onAgrandir={() => donner(ordres.travaux({ batiment: batiment.id }))}
               onRayon={(produit, ouvert) => donner(ordres.rayon({ batiment: batiment.id, produit, ouvert }))}
               onProduit={(produit) => donner(ordres.produit({ batiment: batiment.id, produit }))}
               onLien={(de, a, ouvert) => donner(ordres.lien({ de, a, ouvert }))}
               onPriorite={(a) => donner(ordres.priorite({ de: batiment.id, a }))}
+              onFournir={(produit, voie, parJour) => donner(ordres.fourniture({ batiment: batiment.id, produit, voie, parJour }))}
               onVendre={() => donner(ordres.vente({ batiment: batiment.id }))} />
           )}
           {terrain && (

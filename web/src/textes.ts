@@ -1,4 +1,4 @@
-import type { EtatBatiment, Famille, Genre, Regard, VueAlea, VueAlerte, VueMaillon } from './api/contrat'
+import type { EtatBatiment, Famille, Genre, Regard, VueAchat, VueAlea, VueAlerte, VueMaillon } from './api/contrat'
 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const precis = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -24,9 +24,11 @@ export function dire(alerte: VueAlerte): { titre: string; cause: string } {
   const { souci, produit, nom, fait, voulu, fournisseurs, suffit } = alerte
   switch (souci) {
     case 'taille': return { titre: `${nom} trop petite`, cause: `${nombre(fait)} ventes par jour au plus, pour ${pluriel(voulu, 'client')}` }
+    case 'epuise': return { titre: `Bientôt plus ${de(produit)}`, cause: `${nom} : vide dans ${duree(voulu)}, à ${nombre(fait)} par jour` }
     case 'trop': return { titre: `Trop ${de(produit)}`, cause: `${nom} : ${nombre(fait)} en réserve, ${pluriel(voulu, 'vendu')} par jour` }
   }
   const titre = souci === 'rupture' ? `Plus ${de(produit)}` : `Manque ${de(produit)}`
+  if (fournisseurs === 0 && fait > 0 && souci === 'matiere') return { titre, cause: `${nom} : ${nombre(fait)} par jour achetés ailleurs, pour ${pluriel(voulu, 'demandé')}` }
   if (fournisseurs === 0) return { titre, cause: `${nom} : aucun bâtiment relié n’en livre` }
   const qui = fournisseurs > 1 ? `${nom} et ${pluriel(fournisseurs - 1, 'autre')}` : nom
   return { titre, cause: `${qui} : ${nombre(fait)} par jour, pour ${pluriel(voulu, 'demandé')}${suffit ? '. Les réserves se remplissent' : ''}` }
@@ -86,7 +88,19 @@ export function explication(genre: Genre, etat: EtatBatiment, manques: readonly 
   return manques.length ? `Il manque des matières : ${manques.join(', ').toLocaleLowerCase('fr')}.` : etats[genre as Bati][etat]
 }
 
-/** Ce que dure un gisement. */
+/** Où en est un achat, ligne par ligne. */
+export function suivre({ voie, parJour, prix, fin, jours, arretee, arrivee, enRoute }: VueAchat): string[] {
+  if (voie === 'contrat') return [`${nombre(parJour)} par jour à ${euros(prix)}, jusqu’au jour ${nombre(fin)} (encore ${pluriel(jours, 'jour')})`]
+  const route = enRoute > 0 ? `${nombre(enRoute)} en route, prochaine arrivée le jour ${nombre(arrivee)}` : 'Rien en route : vos bâtiments suffisent, ou la commande part demain'
+  return [arretee ? 'Arrêtée : ce qui est en route arrive' : `Jusqu’à ${nombre(parJour)} par jour, à ${euros(prix)} cette semaine`, route]
+}
+
+/** Ce que perd un atelier qui se vend ou change de produit. */
+export function solder({ du, enRoute }: { du: number; enRoute: number }): string {
+  return `${du > 0 ? ` Ses contrats se paient jusqu’au bout, tout de suite : ${euros(du)}.` : ''}${enRoute > 0 ? ` Ce qui est en route, ${pluriel(enRoute, 'unité')}, est perdu.` : ''}`
+}
+
+/** Un nombre de jours. */
 export function duree(jours: number): string {
   return jours < 1 ? 'moins d’un jour' : `${nombre(jours)} jour${jours > 1 ? 's' : ''}`
 }

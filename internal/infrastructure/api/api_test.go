@@ -26,7 +26,7 @@ func (oubli) Sauver(context.Context, domaine.Monde) error                       
 
 func serveur(t *testing.T) *httptest.Server {
 	t.Helper()
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,6 +112,10 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/produit", `{"batiment":"joueur-ferme","produit":"lait"}`, "", http.StatusNoContent},
 		{"/api/rayon", `{"batiment":"joueur-boutique","produit":"pain","ouvert":false}`, "", http.StatusConflict},
 		{"/api/rayon", `{"batiment":"joueur-boutique","produit":"vin","ouvert":true}`, "", http.StatusNoContent},
+		{"/api/fourniture", `{"batiment":"joueur-ferme","produit":"ble","voie":"contrat","parJour":10}`, "", http.StatusConflict},
+		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"contrat","parJour":999999}`, "", http.StatusConflict},
+		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"contrat","parJour":10}`, "", http.StatusNoContent},
+		{"/api/fourniture", `{"batiment":"joueur-atelier","produit":"ble","voie":"importation","parJour":10}`, "", http.StatusNoContent},
 		{"/api/vente", `{"batiment":"brumeval-ferme"}`, "", http.StatusConflict},
 		{"/api/vente", `{"batiment":"joueur-ferme"}`, "", http.StatusNoContent},
 		{"/api/recommencer", `{"carte":"deux-rives"}`, "https://ailleurs.example", http.StatusForbidden},
@@ -139,6 +143,30 @@ func TestLeDevisSeDemandeAvantDeConstruire(t *testing.T) {
 		reponse.Body.Close()
 		if strings.TrimSpace(string(lu)) != attendu || (reponse.StatusCode == http.StatusOK) != strings.Contains(attendu, "remplissage") {
 			t.Errorf("%s : %d %s", question, reponse.StatusCode, lu)
+		}
+	}
+}
+
+func TestUnAchatSeChiffreAvantDeSeDemander(t *testing.T) {
+	s := serveur(t)
+	for question, code := range map[string]int{
+		"batiment=joueur-atelier&produit=ble&voie=contrat&parJour=10":       http.StatusOK,
+		"batiment=joueur-atelier&produit=ble&voie=contrat&parJour=beaucoup": http.StatusBadRequest,
+		"batiment=joueur-atelier&produit=lait&voie=contrat&parJour=10":      http.StatusConflict,
+	} {
+		r, _ := http.NewRequestWithContext(t.Context(), "GET", s.URL+"/api/fourniture?"+question, nil)
+		reponse, err := s.Client().Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lu struct {
+			application.VueOffreAchat
+			Message string
+		}
+		err = json.NewDecoder(reponse.Body).Decode(&lu)
+		reponse.Body.Close()
+		if err != nil || reponse.StatusCode != code || (code == http.StatusOK) != (lu.Prix > 0 && lu.Engagement == 600*lu.Prix) || (code == http.StatusOK) != (lu.Message == "") {
+			t.Errorf("%s : %d, %v, %+v", question, reponse.StatusCode, err, lu)
 		}
 	}
 }

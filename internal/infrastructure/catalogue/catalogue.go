@@ -1,4 +1,4 @@
-// Package catalogue lit les produits, les bâtiments, les événements et les maps.
+// Package catalogue lit les produits, les bâtiments, les événements, les fournisseurs et les maps.
 package catalogue
 
 import (
@@ -54,13 +54,28 @@ type fichierEvenements struct {
 	} `yaml:"evenements"`
 }
 
-// Lire donne le contenu de produits.yaml, de batiments.yaml et d'evenements.yaml, ou dit ce qui ne va pas.
-func Lire(produits, batiments, evenements []byte) (domaine.Catalogue, error) {
+type fichierFournisseurs struct {
+	Contrat struct {
+		Prix  int `yaml:"prix"`
+		Part  int `yaml:"part"`
+		Duree int `yaml:"duree"`
+		Avis  int `yaml:"avis"`
+	} `yaml:"contrat"`
+	Importation struct {
+		Prix  int `yaml:"prix"`
+		Ecart int `yaml:"ecart"`
+		Delai int `yaml:"delai"`
+	} `yaml:"importation"`
+}
+
+// Lire donne le contenu des fichiers de config/, ou dit ce qui ne va pas.
+func Lire(produits, batiments, evenements, fournisseurs []byte) (domaine.Catalogue, error) {
 	var p fichierProduits
 	var b fichierBatiments
 	var e fichierEvenements
+	var f fichierFournisseurs
 	var c domaine.Catalogue
-	errP, errB, errE := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e)
+	errP, errB, errE, errF := decoder(produits, &p), decoder(batiments, &b), decoder(evenements, &e), decoder(fournisseurs, &f)
 	if errP != nil {
 		errP = fmt.Errorf("produits.yaml : %w", errP)
 	}
@@ -70,7 +85,10 @@ func Lire(produits, batiments, evenements []byte) (domaine.Catalogue, error) {
 	if errE != nil {
 		errE = fmt.Errorf("evenements.yaml : %w", errE)
 	}
-	if err := errors.Join(errP, errB, errE); err != nil {
+	if errF != nil {
+		errF = fmt.Errorf("fournisseurs.yaml : %w", errF)
+	}
+	if err := errors.Join(errP, errB, errE, errF); err != nil {
 		return c, err
 	}
 	for _, p := range p.Produits {
@@ -84,6 +102,8 @@ func Lire(produits, batiments, evenements []byte) (domaine.Catalogue, error) {
 		c.Batiments = append(c.Batiments, domaine.Fiche{Genre: domaine.Genre(f.Genre), Capacite: f.Capacite, Frais: centimes(f.Frais), Travaux: centimes(f.Travaux), NiveauMax: f.NiveauMax, Terrain: centimes(f.Terrain)})
 	}
 	c.Intervalle = e.Intervalle
+	c.Fournisseurs = domaine.Fournisseurs{PrixContrat: f.Contrat.Prix, Part: f.Contrat.Part, Duree: f.Contrat.Duree, Avis: f.Contrat.Avis,
+		PrixImport: f.Importation.Prix, Ecart: f.Importation.Ecart, Delai: f.Importation.Delai}
 	for _, x := range e.Evenements {
 		r := domaine.Regle{Sorte: domaine.Sorte(x.Sorte), Annonce: x.Annonce, Duree: x.Duree, Familles: x.Familles, Genre: domaine.Genre(x.Genre)}
 		if (x.Demande == nil) == (x.Production == nil) || (x.Demande == nil) != (x.Genre != "") {

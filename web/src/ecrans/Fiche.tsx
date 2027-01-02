@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
-import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon } from '../api/contrat'
-import { dire, euros, explication, genres, nombre, pourcent } from '../textes'
+import type { VueAlea, VueAlerte, VueBatiment, VueDetails, VueMaison, VueRayon, Voie } from '../api/contrat'
+import { dire, euros, explication, genres, nombre, pourcent, solder } from '../textes'
+import { Ailleurs } from './Ailleurs'
 import { Confirmer } from './Confirmer'
 import { Reglage } from './Curseur'
 import { Devis } from './Devis'
@@ -17,19 +18,22 @@ interface Props {
   alertes: readonly VueAlerte[]
   /** Ceux d'ici : la fiche montre ceux qui gênent ce genre de bâtiment. */
   evenements: readonly VueAlea[]
+  /** La matière que l'on vient acheter, vide sinon. */
+  matiere: string
   onPrix: (produit: string, prix: number) => void
   onAgrandir: () => void
   onRayon: (produit: string, ouvert: boolean) => void
   onProduit: (produit: string) => void
   onLien: (de: string, a: string, ouvert: boolean) => void
   onPriorite: (atelier: string) => void
+  onFournir: (produit: string, voie: Voie, parJour: number) => void
   onVendre: () => void
-  onChoisir: (id: string) => void
+  onChoisir: (id: string, matiere?: string) => void
   onFermer: () => void
 }
 
 /** Un bâtiment : ce qui cloche et pourquoi, trois chiffres, puis ce que l'on peut y faire. */
-export function Fiche({ maison, batiment, alertes, evenements, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onVendre, onChoisir, onFermer }: Props) {
+export function Fiche({ maison, batiment, alertes, evenements, matiere, onPrix, onAgrandir, onRayon, onProduit, onLien, onPriorite, onFournir, onVendre, onChoisir, onFermer }: Props) {
   const { id, details, rayons, genre, produit, niveau } = batiment
   const detail = `${maison.nom}${genre === 'boutique' ? '' : ` · ${genres[genre]} · ${produit}`}, niveau ${niveau}`
   const genants = details?.etat === 'panne' ? [] : evenements.filter((e) => e.genre === genre) // une panne se dit déjà avec l'état
@@ -54,10 +58,13 @@ export function Fiche({ maison, batiment, alertes, evenements, onPrix, onAgrandi
             <Rayons rayons={rayons} stocks={details.stocks} onPrix={onPrix} onRetirer={(p) => onRayon(p, false)} />
             {details.produits.length > 0 && <NouveauRayon produits={details.produits} onAjouter={(p) => onRayon(p, true)} />}
           </> }
-          : { nom: 'Production', contenu: <dl>
-            {details.gisement && <Gisement gisement={details.gisement} rythme="au rythme actuel" />}
-            {details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
-          </dl> },
+          : { nom: 'Production', contenu: <>
+            <dl>
+              {details.gisement && <Gisement gisement={details.gisement} rythme="au rythme actuel" />}
+              {details.stocks.map((s) => <Stock key={s.produit} {...s} />)}
+            </dl>
+            <Ailleurs batiment={id} details={details} matiere={matiere} onFournir={onFournir} />
+          </> },
         { nom: 'Liens', contenu: <>
           {details.liens.length > 0 ? <Liens liens={details.liens} onLien={onLien} /> : <p className="discret">Aucun de vos bâtiments de cette ville n’a besoin de lui, ni lui d’eux.</p>}
           {details.priorites.length > 0 && <Priorite priorites={details.priorites} onPriorite={onPriorite} />}
@@ -69,7 +76,7 @@ export function Fiche({ maison, batiment, alertes, evenements, onPrix, onAgrandi
           <section>
             <Confirmer libelle={`Vendre pour ${euros(details.revente)}`} onOui={onVendre}>{details.etat === 'vide'
               ? 'Son stock est perdu. Son terrain ne revient pas en vente : il n’y a plus rien à extraire.'
-              : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}</Confirmer>
+              : `Le bâtiment ferme, son stock est perdu et son terrain revient en vente${details.gisement ? ', avec ce qui reste du gisement' : ''}.`}{solder(details)}</Confirmer>
           </section>
         </> },
       ]} />
@@ -78,12 +85,12 @@ export function Fiche({ maison, batiment, alertes, evenements, onPrix, onAgrandi
 }
 
 /** Pourquoi cela va mal. Un problème connu dit sa cause et mène à elle ; sinon, l'état du bâtiment l'explique. */
-function Causes({ id, genre, details: { etat, manques, reprise, perdus }, alertes, onChoisir }: { id: string; genre: VueBatiment['genre']; details: VueDetails; alertes: readonly VueAlerte[]; onChoisir: (id: string) => void }) {
+function Causes({ id, genre, details: { etat, manques, reprise, perdus }, alertes, onChoisir }: { id: string; genre: VueBatiment['genre']; details: VueDetails; alertes: readonly VueAlerte[]; onChoisir: Props['onChoisir'] }) {
   if (alertes.length === 0) {
     if (etat === 'marche') return null
     return <p className={`etat ${etat}`}>{explication(genre, etat, manques)}{reprise > 0 && ` Réouverture le jour ${nombre(reprise)}.`}</p>
   }
-  const grave = alertes.some((a) => a.souci !== 'trop')
+  const grave = alertes.some((a) => a.souci !== 'trop' && a.souci !== 'epuise')
   return (
     <div className={`etat ${grave ? 'manque' : 'plein'}`}>
       {alertes.map((a) => {
@@ -93,6 +100,7 @@ function Causes({ id, genre, details: { etat, manques, reprise, perdus }, alerte
             <strong><Forme grave={a.souci === 'rupture' || a.souci === 'matiere'} />{titre}{a.souci === 'rupture' && ' en rayon'}</strong>
             <span>{cause}.</span>
             {a.batiment !== id && <button type="button" className="lien" onClick={() => onChoisir(a.batiment)}>Voir {a.nom}</button>}
+            {a.batiment === id && a.ailleurs && a.ailleurs !== id && <button type="button" className="lien" onClick={() => onChoisir(a.ailleurs, a.produit)}>Se fournir ailleurs</button>}
           </p>
         )
       })}
@@ -177,7 +185,7 @@ function NouveauRayon({ produits, onAjouter }: { produits: VueDetails['produits'
   )
 }
 
-function AutreProduit({ details: { produits, arret }, onProduit }: { details: VueDetails; onProduit: Props['onProduit'] }) {
+function AutreProduit({ details: { produits, arret, du, enRoute }, onProduit }: { details: VueDetails; onProduit: Props['onProduit'] }) {
   const [voulu, setVoulu] = useState('')
   const choisi = produits.find((p) => p.id === voulu) ?? produits[0]
   if (!choisi) return null
@@ -185,7 +193,7 @@ function AutreProduit({ details: { produits, arret }, onProduit }: { details: Vu
     <section>
       <h3>Changer de produit</h3>
       <ListeDeProduits nom="Nouveau produit" produits={produits} choisi={choisi.id} onChoisir={setVoulu} />
-      <Confirmer key={choisi.id} libelle={`Passer au produit « ${choisi.nom.toLocaleLowerCase('fr')} »`} onOui={() => onProduit(choisi.id)}>Il ferme {nombre(arret)} jours et perd son stock. Ses frais continuent.</Confirmer>
+      <Confirmer key={choisi.id} libelle={`Passer au produit « ${choisi.nom.toLocaleLowerCase('fr')} »`} onOui={() => onProduit(choisi.id)}>Il ferme {nombre(arret)} jours et perd son stock. Ses frais continuent.{solder({ du, enRoute })}</Confirmer>
     </section>
   )
 }

@@ -1,0 +1,23 @@
+# 0019 : un achat n'a ni nœud ni lien
+
+Un atelier peut acheter une matière à un producteur de la ville ou à l'étranger. Ce vendeur n'est à personne, ne se choisit pas sur la map, et
+n'a rien à montrer.
+
+- **Un achat vit dans `Monde.Achats`** et arrive droit dans la réserve de l'atelier. « Tout ce qui circule passe par un lien » vaut entre les
+  bâtiments du graphe. Un nœud pour l'étranger aurait demandé un lien vers chaque atelier, et changé toutes les maps.
+- **Il passe après les liens** : les bâtiments du joueur livrent d'abord, puis le contrat, puis ce qui arrive de l'étranger.
+- **Une importation se paie au départ**, pour ce que l'atelier consomme, moins ce qu'il a reçu la veille de ses fournisseurs et de son contrat. Ce
+  qui est en route est donc toujours payé, et il n'en part jamais plus que la réserve n'en prendra.
+- **Le prix d'une importation se calcule** : il se tire de la graine, de la matière et de la semaine. Rien n'en est gardé, et il ne touche ni à
+  `Hasard`, ni à `Sort` (décision 0018). Acheter ne change donc pas le temps qu'il fait.
+- **Un contrat garde son prix et son dernier jour** : changer `config/fournisseurs.yaml` ne touche que les suivants. Renouvelé, il s'allonge
+  sans changer de quantité ; sinon, ce serait une façon de le rompre.
+- **Solder un contrat est un investissement**, comme un terrain : l'ordre se donne entre deux journées, et le résultat du jour n'en dit rien.
+- **Chaque stock connaît ce qu'il a coûté** (`Stock.Valeur`), et le passe à ce qui en est fait. Le reste d'une division va à ce qui part en
+  dernier : aucun centime ne se perd. Le rival, lui, fixe ses prix sur le coût du catalogue, puisqu'il n'achète rien.
+- **Le catalogue de la page Produits ne change toujours pas.** Les coûts réels viennent avec l'état, et seulement là où ils en diffèrent.
+
+Conséquences :
+- Le format des parties passe à 12. Les stocks d'une partie plus ancienne sont estimés au coût du catalogue, qui était le leur.
+- L'alerte d'une matière qui manque propose d'acheter, et un gisement qui s'épuise a la sienne : c'est la demande qu'attendait la décision 0017.
+- Les rivaux n'achètent rien. L'étape 0007 pourra leur ouvrir les mêmes ordres.

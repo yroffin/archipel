@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeConstruction, DemandeLien, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis, VueFicheProduit } from './contrat'
+import type { DemandeAchat, DemandeConstruction, DemandeFourniture, DemandeLien, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandeRayon, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueCarte, VueDevis, VueFicheProduit, VueOffreAchat } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -33,6 +33,7 @@ export const ordres = {
   priorite: (demande: DemandePriorite) => envoyer('priorite', demande),
   produit: (demande: DemandeProduit) => envoyer('produit', demande),
   rayon: (demande: DemandeRayon) => envoyer('rayon', demande),
+  fourniture: (demande: DemandeFourniture) => envoyer('fourniture', demande),
   vente: (demande: DemandeVente) => envoyer('vente', demande),
   recommencer: (demande: DemandePartie) => envoyer('recommencer', demande),
 }
@@ -45,7 +46,15 @@ export async function lireDevis({ noeud, genre, produits }: DemandeConstruction)
   return await reponse.json() as VueDevis
 }
 
-/** Le catalogue, avec ses coûts : il ne change pas en cours de partie. */
+/** Ce que donnerait un achat ailleurs. Un refus lève une erreur, avec le message du serveur. */
+export async function lireOffre({ batiment, produit, voie, parJour }: DemandeFourniture): Promise<VueOffreAchat> {
+  const reponse = await fetch(`/api/fourniture?${new URLSearchParams({ batiment, produit, voie, parJour: String(parJour) })}`)
+  if (reponse.ok) return await reponse.json() as VueOffreAchat
+  const refus = await reponse.json().catch(() => null) as { message?: string } | null
+  throw new Error(refus?.message ?? 'le serveur ne répond pas')
+}
+
+/** Le catalogue, avec ses coûts : il ne change pas en cours de partie. Ce que vos stocks ont vraiment coûté vient avec l'état. */
 export async function lireProduits(): Promise<readonly VueFicheProduit[]> {
   const reponse = await fetch('/api/produits')
   if (!reponse.ok) throw new Error('le serveur ne répond pas')

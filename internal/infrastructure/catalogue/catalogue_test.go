@@ -18,7 +18,7 @@ import (
 )
 
 func TestLeFichierDuJeu(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func TestLeFichierDuJeu(t *testing.T) {
 
 func TestFichiersRefuses(t *testing.T) {
 	for _, source := range []string{"", "produits: []", "produits:\n  - { id: ble, nom: Blé, travial: 2 }"} {
-		if _, err := Lire([]byte(source), config.Batiments, config.Evenements); err == nil {
+		if _, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs); err == nil {
 			t.Errorf("accepté : %q", source)
 		}
 	}
@@ -42,12 +42,12 @@ func TestUnProduitVenduAUneFamille(t *testing.T) {
 		"sans famille":     strings.Replace(bon, "    famille: loisirs\n", "", 1),
 		"famille inconnue": strings.Replace(bon, "famille: loisirs", "famille: jeux", 1),
 	} {
-		_, err := Lire([]byte(source), config.Batiments, config.Evenements)
+		_, err := Lire([]byte(source), config.Batiments, config.Evenements, config.Fournisseurs)
 		if source == bon || err == nil || !strings.Contains(err.Error(), "livre : ce qui se vend a une famille : alimentation, maison, habillement, loisirs ou equipement") {
 			t.Errorf("%s : %v", cas, err)
 		}
 	}
-	if _, err := Lire([]byte(strings.Replace(bon, "travail: 0.25", "travail: 0.25, famille: maison", 1)), config.Batiments, config.Evenements); err == nil || !strings.Contains(err.Error(), "betterave : famille ne sert que") {
+	if _, err := Lire([]byte(strings.Replace(bon, "travail: 0.25", "travail: 0.25, famille: maison", 1)), config.Batiments, config.Evenements, config.Fournisseurs); err == nil || !strings.Contains(err.Error(), "betterave : famille ne sert que") {
 		t.Errorf("une matière avec une famille : %v", err)
 	}
 }
@@ -55,7 +55,7 @@ func TestUnProduitVenduAUneFamille(t *testing.T) {
 func TestBatimentsRefuses(t *testing.T) {
 	const bon = "batiments:\n  - { genre: ferme, capacite: 1000, frais: 20, travaux: 2400, niveau_max: 5, terrain: 2000 }\n  - { genre: extraction, capacite: 1000, frais: 60, travaux: 4200, niveau_max: 5, terrain: 2000 }\n  - { genre: atelier, capacite: 500, frais: 40, travaux: 3600, niveau_max: 5, terrain: 2000 }\n"
 	const boutique = "  - { genre: boutique, capacite: 600, frais: 30, travaux: 3000, niveau_max: 5, terrain: 2000 }\n"
-	if _, err := Lire(config.Produits, []byte(bon+boutique), config.Evenements); err != nil {
+	if _, err := Lire(config.Produits, []byte(bon+boutique), config.Evenements, config.Fournisseurs); err != nil {
 		t.Fatal(err)
 	}
 	for attendu, source := range map[string]string{
@@ -67,7 +67,7 @@ func TestBatimentsRefuses(t *testing.T) {
 		"\"moulin\" n'existe pas":         bon + boutique + strings.Replace(boutique, "boutique", "moulin", 1),
 		"batiments.yaml : yaml":           bon + "  - { gnere: boutique }",
 	} {
-		if _, err := Lire(config.Produits, []byte(source), config.Evenements); err == nil || !strings.Contains(err.Error(), attendu) {
+		if _, err := Lire(config.Produits, []byte(source), config.Evenements, config.Fournisseurs); err == nil || !strings.Contains(err.Error(), attendu) {
 			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
 		}
 	}
@@ -82,15 +82,36 @@ func TestEvenementsRefuses(t *testing.T) {
 		"evenements.yaml : yaml":                   strings.Replace(bon, "duree:", "durre:", 1),
 		"panne : il faut familles et demande, ou":  strings.Replace(bon, "production: 0", "demande: 50", 1),
 	} {
-		if _, err := Lire(config.Produits, config.Batiments, []byte(source)); err == nil || !strings.Contains(err.Error(), attendu) {
+		if _, err := Lire(config.Produits, config.Batiments, []byte(source), config.Fournisseurs); err == nil || !strings.Contains(err.Error(), attendu) {
 			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
 		}
 	}
 }
 
 // Un an sans rien faire, événements compris : personne ne fait faillite.
+func TestDesFournisseursImpossiblesSontRefuses(t *testing.T) {
+	bon := string(config.Fournisseurs)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
+	if err != nil || c.Fournisseurs != (domaine.Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}) {
+		t.Fatalf("%+v, %v", c.Fournisseurs, err)
+	}
+	for _, x := range [][3]string{
+		{"prix: 150", "prix: 0", "un prix pour chaque voie"},
+		{"part: 50", "part: 0", "une part"},
+		{"avis: 7", "avis: 60", "un avis plus court"},
+		{"ecart: 15", "ecart: 100", "un écart de 0 à 99"},
+		{"delai: 10", "delai: 0", "un délai"},
+		{"delai: 10", "delais: 10", "fournisseurs.yaml"},
+	} {
+		source := strings.Replace(bon, x[0], x[1], 1)
+		if _, err := Lire(config.Produits, config.Batiments, config.Evenements, []byte(source)); source == bon || err == nil || !strings.Contains(err.Error(), x[2]) {
+			t.Errorf("%s : %v", x[1], err)
+		}
+	}
+}
+
 func TestPersonneNeFaitFailliteEnUnAnSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +147,7 @@ func TestPersonneNeFaitFailliteEnUnAnSurLaFrance(t *testing.T) {
 
 // Dès le premier jour, chacun des quatorze produits est vendu par au moins un rival, et une chaîne complète le fabrique.
 func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,7 +182,7 @@ func TestChaqueProduitADeLaConcurrenceSurLaFrance(t *testing.T) {
 // Acheter toute la chaîne du vin le premier jour ruine le joueur en une semaine : il doit en être prévenu avant de finir. Chaque ville
 // a aussi des terrains libres.
 func TestLaChaineDuVinPrevientSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,7 +225,7 @@ func TestLaChaineDuVinPrevientSurLaFrance(t *testing.T) {
 }
 
 func TestLesMapsDuJeuSontJouables(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -231,7 +252,7 @@ func TestLesMapsDuJeuSontJouables(t *testing.T) {
 }
 
 func TestUnGisementSeLitDansLaMap(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	const source = `
 nom: Essai
 maisons: [{ id: moi, nom: Moi, joueur: true, tresorerie: 100 }]
@@ -259,7 +280,7 @@ noeuds:
 
 // La carafe coûte 6,10 € et en rapporte 6,40. Pour chaque produit du jeu, les lignes de la fiche font la somme exacte.
 func TestLesFichesDesProduitsTombentJuste(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,7 +314,7 @@ func (sansPartie) Sauver(context.Context, domaine.Monde) error                  
 
 // Les matières du sol coûtent plus cher à exploiter que les cultures.
 func TestUneExtractionCoutePlusQuUneFerme(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if f, e := c.Fiche(domaine.Ferme), c.Fiche(domaine.Extraction); e.Frais <= f.Frais || e.Terrain <= f.Terrain || e.Travaux <= f.Travaux {
 		t.Errorf("ferme %+v, extraction %+v", f, e)
 	}
@@ -301,7 +322,7 @@ func TestUneExtractionCoutePlusQuUneFerme(t *testing.T) {
 
 // Sur la France, qui fabrique du verre ou de la vaisselle a de quoi le faire chez lui : un gisement relié pour chaque matière du sol.
 func TestLesVerreriesOntLeursGisementsSurLaFrance(t *testing.T) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -338,7 +359,7 @@ func TestLesVerreriesOntLeursGisementsSurLaFrance(t *testing.T) {
 }
 
 func TestUneMapDuDossierRemplaceCelleDuJeu(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	abimee := fstest.MapFS{"trois-villes.yaml": {Data: []byte("nom: Cassée\nnoeuds:\n  - { id: a, genre: moulin }\n  - { id: b, gnere: ville }")}}
 	for _, l := range (Cartes{Produits: c, Dossiers: []fs.FS{cartes.Fichiers, abimee}}).Lister() {
 		if l.Carte.Id == "trois-villes" && (l.Erreur == nil || !strings.Contains(l.Erreur.Error(), "line 4")) {
@@ -348,7 +369,7 @@ func TestUneMapDuDossierRemplaceCelleDuJeu(t *testing.T) {
 }
 
 func TestLExempleDuGuideEstJouable(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	guide, err := os.ReadFile("../../../docs/creer-une-map.md")
 	if err != nil {
 		t.Fatal(err)
@@ -363,7 +384,7 @@ func TestLExempleDuGuideEstJouable(t *testing.T) {
 // Un jour de la plus grande map, avec les produits du jeu, puis avec 22 produits vendus. La limite est dans la décision 0007 :
 // « make mesurer ».
 func BenchmarkJourneeFrance(b *testing.B) {
-	c, err := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -399,7 +420,7 @@ func BenchmarkJourneeFrance(b *testing.B) {
 }
 
 func TestUnReliefSansSesImagesEstRefuse(t *testing.T) {
-	c, _ := Lire(config.Produits, config.Batiments, config.Evenements)
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	france, err := fs.ReadFile(cartes.Fichiers, "france.yaml")
 	if err != nil {
 		t.Fatal(err)

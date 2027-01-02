@@ -84,7 +84,7 @@ func Reveiller(ctx context.Context, depot Depot, c domaine.Catalogue, cartes Car
 	if r := v.reliefArrive(m.Carte); r != nil {
 		m.Carte.Relief, v.change = r, true
 	}
-	v.monde = m
+	v.monde = m.Estimer(c)
 	return v, nil
 }
 

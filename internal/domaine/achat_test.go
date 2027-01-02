@@ -1,0 +1,364 @@
+package domaine
+
+import (
+	"errors"
+	"reflect"
+	"testing"
+)
+
+// vendeurs ajoute à la fouille ceux qui vendent des matières.
+var vendeurs = Catalogue{Produits: fouille.Produits, Batiments: fouille.Batiments,
+	Fournisseurs: Fournisseurs{PrixContrat: 150, Part: 50, Duree: 60, Avis: 7, PrixImport: 200, Ecart: 15, Delai: 10}}
+
+func vivreAvec(m Monde, jours int) Monde {
+	for range jours {
+		m = Journee(vendeurs, m)
+	}
+	return m
+}
+
+// sansGaz donne une poterie dont le puits est vide, et la réserve de gaz aussi. Ses pots se vendent tous.
+func sansGaz() Monde {
+	m := NouveauMonde(vendeurs, bassin(0), 1)
+	batiment(&m, "gaz").Etat = Vide
+	entree(&m, "poterie", "gaz").Quantite, entree(&m, "poterie", "gaz").Valeur = 0, 0
+	return m
+}
+
+func entree(m *Monde, id, produit string) *Stock {
+	s, _ := batiment(m, id).reserve(vendeurs, produit)
+	return s
+}
+
+// plein est ce qu'une poterie de niveau 1 consomme de gaz en un jour.
+func plein(m Monde) int { return batiment(&m, "poterie").Consommation(vendeurs, "gaz") }
+
+func TestUnContratLivreLeLendemainAuPrixSigne(t *testing.T) {
+	m := sansGaz()
+	offre := m.Offre(vendeurs, "poterie", "gaz")
+	if offre != plein(m)/2 {
+		t.Fatalf("le producteur offre %d, pour un besoin de %d", offre, plein(m))
+	}
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, offre))
+	m = vivreAvec(m, 1)
+	a, b := m.Achats[0], batiment(&m, "poterie")
+	if a.Prix != vendeurs.Cout("gaz")*3/2 || a.Recu != offre || b.Fait != offre || b.Achats != Centimes(offre)*a.Prix {
+		t.Fatalf("%+v, %d pots, %v d'achats", a, b.Fait, b.Achats)
+	}
+	// Il s'arrête après 60 livraisons, toutes payées au même prix.
+	total := b.Achats
+	for range 70 {
+		m = vivreAvec(m, 1)
+		total += batiment(&m, "poterie").Achats
+	}
+	if total != Centimes(60*offre)*a.Prix || len(m.Achats) != 0 {
+		t.Errorf("%v payés, reste %+v", total, m.Achats)
+	}
+	if citer(m, "le contrat finit dans 7 jours") != 1 || citer(m, "le contrat est fini") != 1 {
+		t.Errorf("le journal : %+v", m.Journal)
+	}
+}
+
+func TestUneImportationArriveDixJoursApres(t *testing.T) {
+	m := sansGaz()
+	commande := m.Jour
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Importation, 50))
+	for m.Jour < commande+40 {
+		m = vivreAvec(m, 1)
+		attendu := 0
+		if m.Jour >= commande+10 {
+			attendu = 50
+		}
+		if a := m.Achats[0]; a.Recu != attendu || batiment(&m, "poterie").Fait != attendu {
+			t.Fatalf("jour %d : %d reçus, attendu %d", m.Jour, a.Recu, attendu)
+		}
+	}
+	// Arrêtée, elle n'envoie plus rien, mais ce qui est en route arrive.
+	enRoute := m.Achats[0].Attendu()
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Importation, 0))
+	recu := 0
+	for range 15 {
+		m = vivreAvec(m, 1)
+		recu += batiment(&m, "poterie").Fait
+		if p := batiment(&m, "poterie").Achats; p != 0 {
+			t.Fatalf("jour %d : %v payés après l'arrêt", m.Jour, p)
+		}
+	}
+	if recu != enRoute || enRoute == 0 || len(m.Achats) != 0 {
+		t.Errorf("%d reçus sur %d, reste %+v", recu, enRoute, m.Achats)
+	}
+}
+
+func TestLePuitsDuJoueurPasseDAbord(t *testing.T) {
+	m := vivreAvec(NouveauMonde(vendeurs, bassin(0), 1), 5)
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Importation, 1000))
+	for range 15 {
+		if m = vivreAvec(m, 1); batiment(&m, "poterie").Achats != 0 || len(m.Achats[0].EnRoute) != 0 {
+			t.Fatalf("jour %d : le puits suffit, et pourtant %+v", m.Jour, m.Achats[0])
+		}
+	}
+	// Il n'en livre plus que 30 : le reste seulement part, et se paie.
+	batiment(&m, "gaz").Etat = Vide
+	batiment(&m, "gaz").Sortie.Quantite = 30
+	entree(&m, "poterie", "gaz").Quantite = 0
+	prix := m.PrixImport(vendeurs, "gaz")
+	if (m.Jour+1)%joursDeSemaine == 0 {
+		t.Fatal("le prix change pendant l'essai")
+	}
+	m = vivreAvec(m, 1)
+	part := m.Achats[0].EnRoute[0].Quantite
+	if part != plein(m)-30 || batiment(&m, "poterie").Achats != Centimes(part)*prix {
+		t.Errorf("%d partis pour %v, attendu %d à %v", part, batiment(&m, "poterie").Achats, plein(m)-30, prix)
+	}
+}
+
+func TestUnContratSePaieMemeSiLaReserveEstPleine(t *testing.T) {
+	m := vivreAvec(NouveauMonde(vendeurs, bassin(0), 1), 3)
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 50))
+	s := entree(&m, "poterie", "gaz")
+	s.Quantite = batiment(&m, "poterie").PlaceEntree(vendeurs, "gaz")
+	m = vivreAvec(m, 1)
+	if a := m.Achats[0]; a.Recu != 0 || a.Perdu != 50 || batiment(&m, "poterie").Achats != 50*a.Prix {
+		t.Errorf("%+v, %v payés", a, batiment(&m, "poterie").Achats)
+	}
+}
+
+func TestLeProducteurNOffrePasPlusQuIlNeProduit(t *testing.T) {
+	m := sansGaz()
+	offre := m.Offre(vendeurs, "poterie", "gaz")
+	n, err := Fournir(vendeurs, m, "poterie", "gaz", Contrat, offre+1)
+	if !errors.Is(err, ErrOffre) || !reflect.DeepEqual(n, m) {
+		t.Errorf("%v, %+v", err, n.Achats)
+	}
+	// Deux ateliers d'une ville se partagent le même producteur ; celui d'une autre ville a le sien.
+	m = NouveauMonde(vendeurs, deuxBassins(), 1)
+	m = reussir(t)(Fournir(vendeurs, m, "est-poterie", "gaz", Contrat, offre-10))
+	batiment(&m, "est-ble").Genre = Atelier
+	if a, b := m.Offre(vendeurs, "est-ble", "gaz"), m.Offre(vendeurs, "ouest-poterie", "gaz"); a != 10 || b != offre {
+		t.Errorf("il reste %d ici et %d ailleurs", a, b)
+	}
+}
+
+func TestSansArgentRienNePartDeLEtranger(t *testing.T) {
+	m := sansGaz()
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Importation, 50))
+	for _, id := range []string{"argile", "ble"} { // ce qu'ils coûtent mènerait à la faillite
+		batiment(&m, id).Etat = Vide
+	}
+	for range 3 { // ses ventes la renflouent chaque jour
+		m.Maisons[0].Tresorerie = Euros(10)
+		m = vivreAvec(m, 1)
+	}
+	if a := m.Achats[0]; len(a.EnRoute) != 0 || !a.Bloquee || batiment(&m, "poterie").Achats != 0 {
+		t.Errorf("%+v", a)
+	}
+	if n := citer(m, "la caisse ne suffit pas, rien ne part de l'étranger (gaz)"); n != 1 {
+		t.Errorf("dit %d fois", n)
+	}
+	m.Maisons[0].Tresorerie = Euros(90_000)
+	if m = vivreAvec(m, 1); m.Achats[0].Attendu() != 50 || m.Achats[0].Bloquee {
+		t.Errorf("elle reprend : %+v", m.Achats[0])
+	}
+}
+
+func TestVendreOuTransformerSoldeLesContrats(t *testing.T) {
+	m := sansGaz()
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 40))
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Importation, 20))
+	m = vivreAvec(m, 12)
+	du, enRoute := m.ResteDu("poterie")
+	if du != 48*40*m.Achats[0].Prix || enRoute != m.Achats[1].Attendu() || enRoute == 0 {
+		t.Fatalf("%v dus, %d en route : %+v", du, enRoute, m.Achats)
+	}
+	caisse := m.Maisons[0].Tresorerie
+	autre := reussir(t)(ChangerProduit(vendeurs, m, "poterie", "pain"))
+	if len(autre.Achats) != 0 || autre.Maisons[0].Tresorerie != caisse-du || citer(autre, "contrats soldés") != 1 {
+		t.Errorf("transformé : %+v, %v", autre.Achats, autre.Maisons[0].Tresorerie)
+	}
+	revente := m.PrixDeRevente(vendeurs, *batiment(&m, "poterie"))
+	vendu := reussir(t)(Revendre(vendeurs, m, "poterie"))
+	if len(vendu.Achats) != 0 || vendu.Maisons[0].Tresorerie != caisse+revente-du {
+		t.Errorf("vendu : %+v, %v", vendu.Achats, vendu.Maisons[0].Tresorerie)
+	}
+	m.Maisons[0].Tresorerie = du - 1
+	if n, err := ChangerProduit(vendeurs, m, "poterie", "pain"); !errors.Is(err, ErrArgent) || !reflect.DeepEqual(n, m) {
+		t.Errorf("sans de quoi solder : %v", err)
+	}
+}
+
+func TestLeCoutDeRevientSuitCeQuiEstPaye(t *testing.T) {
+	m := sansGaz()
+	offre := m.Offre(vendeurs, "poterie", "gaz")
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, offre))
+	m = vivreAvec(m, 40) // le temps de vendre ce qui avait coûté moins
+	surcout := m.Achats[0].Prix - vendeurs.Cout("gaz")
+	attendu := vendeurs.Cout("vaisselle") + surcout
+	rayon := batiment(&m, "boutique").Rayons[0].Stock
+	if sortie := batiment(&m, "poterie").Sortie; surcout <= 0 || sortie.CoutDeRevient(vendeurs) != attendu || rayon.CoutDeRevient(vendeurs) != attendu {
+		t.Errorf("à l'atelier %v, en rayon %v, attendu %v", sortie.CoutDeRevient(vendeurs), rayon.CoutDeRevient(vendeurs), attendu)
+	}
+	if estime := m.CoutAvec(vendeurs, *batiment(&m, "poterie"), "gaz", m.Achats[0].Prix, offre); estime != attendu {
+		t.Errorf("estimé à %v, attendu %v", estime, attendu)
+	}
+	// Sans rien acheter, c'est celui du catalogue, au centime.
+	seul := vivreAvec(NouveauMonde(vendeurs, bassin(0), 1), 50)
+	if c := batiment(&seul, "boutique").Rayons[0].CoutDeRevient(vendeurs); c != vendeurs.Cout("vaisselle") {
+		t.Errorf("sans achat : %v", c)
+	}
+	// Une réserve vide et jamais servie aussi.
+	if c := (Stock{Produit: "gaz"}).CoutDeRevient(vendeurs); c != vendeurs.Cout("gaz") {
+		t.Errorf("sans stock : %v", c)
+	}
+}
+
+func TestUnePanneNArretePasLesAchats(t *testing.T) {
+	m := NouveauMonde(vendeurs, deuxBassins(), 1)
+	id := "est-poterie"
+	m = reussir(t)(Fournir(vendeurs, m, id, "gaz", Contrat, 40))
+	m = reussir(t)(Fournir(vendeurs, m, id, "gaz", Importation, 30))
+	entree(&m, id, "gaz").Quantite = 0
+	batiment(&m, "est-gaz").Sortie.Quantite = 0
+	m.Aleas = []Alea{{Sorte: EnPanne, Ville: "est", Genre: Extraction, Effet: 0, Debut: 2, Fin: 30}}
+	m = vivreAvec(m, 12)
+	if batiment(&m, "est-gaz").Etat != Panne {
+		t.Fatal("le puits devrait être en panne")
+	}
+	if c, i := m.Achats[0], m.Achats[1]; c.Recu != 40 || i.Recu != 30 || i.Attendu() == 0 {
+		t.Errorf("%+v", m.Achats)
+	}
+}
+
+func TestLesPrixDImportationNeDependentQueDeLaGraine(t *testing.T) {
+	a := NouveauMonde(vendeurs, bassin(0), 7)
+	b := a.Copie()
+	batiment(&b, "gaz").Etat = Vide
+	b = reussir(t)(Fournir(vendeurs, b, "poterie", "gaz", Importation, 50))
+	base, prix := 2*vendeurs.Cout("gaz"), map[Centimes]bool{}
+	var veille Centimes
+	for range 140 {
+		x := a.PrixImport(vendeurs, "gaz")
+		if y := b.PrixImport(vendeurs, "gaz"); x != y {
+			t.Fatalf("jour %d : %v et %v", a.Jour, x, y)
+		}
+		if x < base*85/100 || x > base*115/100 {
+			t.Fatalf("jour %d : %v s'écarte trop de %v", a.Jour, x, base)
+		}
+		if veille != 0 && x != veille && a.Jour%7 != 0 {
+			t.Fatalf("jour %d : le prix change en cours de semaine", a.Jour)
+		}
+		prix[x], veille = true, x
+		a, b = vivreAvec(a, 1), vivreAvec(b, 1)
+	}
+	if len(prix) < 8 {
+		t.Errorf("%d prix en vingt semaines", len(prix))
+	}
+	// Acheter ne change pas le temps qu'il fait.
+	if a.Hasard != b.Hasard || a.Sort != b.Sort {
+		t.Error("acheter a changé le hasard")
+	}
+}
+
+func TestUnContratSeRenouvelleTelQuel(t *testing.T) {
+	m := sansGaz()
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 40))
+	fin := m.Achats[0].Fin
+	refuse := func(quantite int, attendu error) {
+		t.Helper()
+		if _, err := Fournir(vendeurs, m, "poterie", "gaz", Contrat, quantite); !errors.Is(err, attendu) {
+			t.Errorf("jour %d, %d : %v", m.Jour, quantite, err)
+		}
+	}
+	refuse(40, ErrContrat)
+	refuse(0, ErrEngage)
+	m = vivreAvec(m, fin-7-m.Jour)
+	refuse(1, ErrContrat) // ce serait le rompre
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 40))
+	if a := m.Achats[0]; len(m.Achats) != 1 || a.Fin != fin+60 || a.ParJour != 40 {
+		t.Errorf("%+v", m.Achats)
+	}
+	refuse(40, ErrContrat)
+}
+
+func TestOnNAcheteQueDesMatieresPremieres(t *testing.T) {
+	m := sansGaz()
+	for _, x := range []struct {
+		atelier, produit string
+		voie             Voie
+		quantite         int
+		attendu          error
+	}{
+		{"poterie", "ble", Importation, 10, ErrMatiere},
+		{"poterie", "vaisselle", Importation, 10, ErrMatiere},
+		{"boutique", "vaisselle", Importation, 10, ErrMatiere},
+		{"gaz", "gaz", Importation, 10, ErrMatiere},
+		{"poterie", "gaz", "troc", 10, ErrVendeur},
+		{"poterie", "gaz", Importation, 0, ErrQuantite},
+		{"poterie", "gaz", Importation, -1, ErrQuantite},
+		{"poterie", "gaz", Importation, quantiteMaxi + 1, ErrQuantite},
+		{"ailleurs", "gaz", Importation, 10, ErrBatiment},
+	} {
+		if n, err := Fournir(vendeurs, m, x.atelier, x.produit, x.voie, x.quantite); !errors.Is(err, x.attendu) || len(n.Achats) != 0 {
+			t.Errorf("%+v : %v", x, err)
+		}
+	}
+	if _, err := Fournir(fouille, m, "poterie", "gaz", Contrat, 1); !errors.Is(err, ErrVendeur) {
+		t.Errorf("sans vendeur : %v", err)
+	}
+}
+
+func TestLesComptesMontrentLesAchatsAPart(t *testing.T) {
+	m := sansGaz()
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 40))
+	avant := m.Copie()
+	n := vivreAvec(m, 1)
+	if !reflect.DeepEqual(avant, m) {
+		t.Error("le monde reçu a changé")
+	}
+	j := n.Maisons[0].Historique[0]
+	if attendu := 40 * n.Achats[0].Prix; j.Achats != attendu || j.Villes[0].Achats != attendu || j.Depenses <= attendu {
+		t.Errorf("%+v, attendu %v", j, attendu)
+	}
+}
+
+func TestUnePartieDAvantLesAchatsEstEstimeeAuCatalogue(t *testing.T) {
+	m := vivreAvec(NouveauMonde(vendeurs, bassin(0), 1), 5)
+	ancienne := m.Copie()
+	for i := range ancienne.Maisons[0].Batiments {
+		b := &ancienne.Maisons[0].Batiments[i]
+		b.Sortie.Valeur, b.Sortie.Cout = 0, 0
+		for j := range b.Entrees {
+			b.Entrees[j].Valeur, b.Entrees[j].Cout = 0, 0
+		}
+		for j := range b.Rayons {
+			b.Rayons[j].Valeur, b.Rayons[j].Cout = 0, 0
+		}
+	}
+	lue := vivreAvec(ancienne.Estimer(vendeurs), 10)
+	m = vivreAvec(m, 10)
+	if a, b := lue.Maisons[0], m.Maisons[0]; a.Tresorerie != b.Tresorerie || !reflect.DeepEqual(a.Batiments, b.Batiments) {
+		t.Errorf("%+v\nattendu : %+v", a.Batiments, b.Batiments)
+	}
+	if !reflect.DeepEqual(m.Estimer(vendeurs), m) {
+		t.Error("une partie récente n'a rien à estimer")
+	}
+}
+
+func TestCeQuiManqueNeCompteNiLeJoueurNiSonContrat(t *testing.T) {
+	m := sansGaz()
+	batiment(&m, "gaz").Sortie.Quantite = 30
+	m = vivreAvec(m, 1)
+	poterie := func() Batiment { return *batiment(&m, "poterie") }
+	if l, n := m.Livre("poterie", "gaz"), m.Manque(vendeurs, poterie(), "gaz"); l != 30 || n != plein(m)-30 {
+		t.Errorf("%d livrés, %d manquent", l, n)
+	}
+	m = reussir(t)(Fournir(vendeurs, m, "poterie", "gaz", Contrat, 50))
+	if n := m.Manque(vendeurs, poterie(), "gaz"); n != plein(m)-80 {
+		t.Errorf("avec un contrat, %d manquent", n)
+	}
+	// La réserve pleine ne reçoit rien, et rien ne lui manque.
+	entree(&m, "poterie", "gaz").Quantite = 3 * plein(m)
+	m = vivreAvec(m, 1)
+	if n := m.Manque(vendeurs, poterie(), "gaz"); m.Achats[0].Recu != 0 || n != 0 {
+		t.Errorf("réserve pleine : %d manquent, %+v", n, m.Achats[0])
+	}
+}

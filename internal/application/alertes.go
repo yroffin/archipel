@@ -14,11 +14,12 @@ const (
 	Rupture Souci = "rupture" // des clients repartent sans rien : le rayon est vide
 	Matiere Souci = "matiere" // un atelier s'arrête, faute d'un ingrédient
 	Taille  Souci = "taille"  // une boutique a plus de clients qu'elle ne peut en servir
+	Epuise  Souci = "epuise"  // un gisement sera bientôt vide
 	Trop    Souci = "trop"    // un atelier fait plus que ses boutiques ne vendent
 )
 
 // Soucis les donne tous, le plus grave d'abord.
-var Soucis = []Souci{Rupture, Matiere, Taille, Trop}
+var Soucis = []Souci{Rupture, Matiere, Taille, Epuise, Trop}
 
 // VueAlerte est un problème en cours, avec sa cause et deux chiffres. Elle se lit dans l'état du jour : rien n'en est gardé (décision 0017).
 type VueAlerte struct {
@@ -28,15 +29,17 @@ type VueAlerte struct {
 	NomVille string `json:"nomVille"` // celui de la ville
 	Batiment string `json:"batiment"` // l'id de celui qui est en cause
 	Nom      string `json:"nom"`      // son nom
-	// Fait et Voulu sont ce qui est produit en un jour et ce qui est demandé. Quand il y en a trop : ce qui attend en réserve et ce qui se
-	// vend en un jour.
+	// Fait et Voulu sont ce qui est produit ou acheté en un jour, et ce qui est demandé. Quand il y en a trop : ce qui attend en réserve et ce qui se
+	// vend en un jour. Pour un gisement : ce qui en sort en un jour, et les jours qui lui restent.
 	Fait  int `json:"fait"`
 	Voulu int `json:"voulu"`
-	// Fournisseurs est le nombre de bâtiments reliés qui font ce produit : les chiffres les comptent tous. À 0, personne n'en livre.
+	// Fournisseurs est le nombre de bâtiments reliés qui font ce produit : les chiffres les comptent tous. À 0, aucun n'en livre.
 	Fournisseurs int  `json:"fournisseurs"`
 	Suffit       bool `json:"suffit"` // ils en font assez : les réserves se remplissent
 	// Touches donne les bâtiments qui en souffrent, sans celui qui est en cause.
 	Touches []string `json:"touches"`
+	// Ailleurs est l'atelier qui peut acheter ce produit ailleurs, vide si rien ne s'achète.
+	Ailleurs string `json:"ailleurs"`
 }
 
 // VueChaine suit un produit vendu dans une ville, de la matière à la boutique. Sans nom, elle réunit ce qui ne sert à aucune autre.
@@ -94,7 +97,7 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 	var tout []pesee
 	liens := v.monde.LiensOuverts()
 	for _, q := range v.quartiers(pl) {
-		g := reseau{v.catalogue, q.batiments, liens}
+		g := reseau{v.catalogue, q.batiments, liens, v.monde.Achats}
 		ajouter := func(a VueAlerte, perte int) {
 			a.Ville, a.NomVille = q.id, q.nom
 			tout = append(tout, pesee{a, perte})
@@ -118,6 +121,9 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 			}
 			if len(ateliers) > 0 {
 				a := g.expliquer(Matiere, p, ateliers)
+				if v.vendu(p) {
+					a.Ailleurs = ateliers[0].Id
+				}
 				ajouter(a, a.Voulu-a.Fait)
 			}
 		}
@@ -130,6 +136,10 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 			case b.Etat == domaine.Sature:
 				voulu := clients(b)
 				ajouter(VueAlerte{Souci: Taille, Batiment: b.Id, Nom: b.Nom, Fait: b.Capacite(v.catalogue), Voulu: voulu, Touches: []string{}}, voulu-b.Fait)
+			case b.Genre == domaine.Extraction:
+				if a, oui := v.epuiser(g, b); oui {
+					ajouter(a, 0)
+				}
 			case b.Genre == domaine.Atelier && b.Etat == domaine.Plein && p.Besoin > 0 && !rompus[p.Id]:
 				vendus := 0
 				for _, a := range g.clients([]*domaine.Batiment{b}, p.Id) {
@@ -151,11 +161,47 @@ func (v *MondeVivant) voirAlertes(pl plateau) []VueAlerte {
 	return alertes
 }
 
+// vendu dit si ce produit s'achète ailleurs : une matière première, et quelqu'un pour la vendre.
+func (v *MondeVivant) vendu(p domaine.Produit) bool {
+	return len(p.Recette) == 0 && v.catalogue.Fournisseurs != (domaine.Fournisseurs{})
+}
+
+// epuiser prévient qu'un gisement sera bientôt vide, tant que l'un des ateliers qu'il livre n'achète rien ailleurs.
+func (v *MondeVivant) epuiser(g reseau, b *domaine.Batiment) (VueAlerte, bool) {
+	p, _ := v.catalogue.Produit(b.Produit)
+	reste, fini := v.monde.Reste(v.monde.Carte.Noeud(b.Id))
+	jours, connu := domaine.JoursRestants(reste, b.Fait)
+	if !fini || !connu || reste == 0 || jours >= domaine.JoursDAlerte {
+		return VueAlerte{}, false
+	}
+	a := VueAlerte{Souci: Epuise, Produit: p.Nom, Batiment: b.Id, Nom: b.Nom, Fait: b.Fait, Voulu: jours, Touches: []string{}}
+	clients := g.clients([]*domaine.Batiment{b}, p.Id)
+	for _, x := range clients {
+		a.Touches = append(a.Touches, x.Id)
+		achete := slices.ContainsFunc(v.monde.Achats, func(y domaine.Achat) bool { return y.Atelier == x.Id && y.Produit == p.Id && !y.Arretee })
+		if a.Ailleurs == "" && !achete && v.vendu(p) {
+			a.Ailleurs = x.Id
+		}
+	}
+	return a, len(clients) == 0 || a.Ailleurs != "" || !v.vendu(p)
+}
+
 // reseau relie les bâtiments d'un quartier.
 type reseau struct {
 	catalogue domaine.Catalogue
 	batiments []*domaine.Batiment
 	liens     []domaine.Lien
+	achats    []domaine.Achat
+}
+
+// recu est ce qu'un atelier a reçu la veille de ce qu'il achète.
+func (g reseau) recu(atelier, produit string) (n int) {
+	for _, a := range g.achats {
+		if a.Atelier == atelier && a.Produit == produit {
+			n += a.Recu
+		}
+	}
+	return n
 }
 
 // fournisseurs donne ceux qui livrent ce produit à l'un de ces bâtiments.
@@ -202,8 +248,9 @@ func (g reseau) expliquer(souci Souci, p domaine.Produit, touches []*domaine.Bat
 	}
 	for _, b := range demandeurs {
 		a.Voulu += g.besoin(b, p.Id)
+		a.Fait += g.recu(b.Id, p.Id)
 	}
-	a.Suffit = a.Fournisseurs > 0 && a.Fait >= a.Voulu
+	a.Suffit = a.Fait > 0 && a.Fait >= a.Voulu
 	for _, b := range touches {
 		if b.Id != a.Batiment {
 			a.Touches = append(a.Touches, b.Id)

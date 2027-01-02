@@ -1,7 +1,7 @@
 package domaine
 
-// joursDAlerte est le temps laissé au joueur pour remplacer un gisement qui s'épuise.
-const joursDAlerte = 90
+// JoursDAlerte est le temps laissé au joueur pour remplacer un gisement qui s'épuise.
+const JoursDAlerte = 90
 
 // Gisement est ce qu'une extraction a sorti du sol. Il tient au terrain : revendre le site ne le remplit pas.
 type Gisement struct {
@@ -48,7 +48,7 @@ func (m *Monde) extraire(c Catalogue, a *Maison, b *Batiment, rendement int) {
 	if fini {
 		voulu = min(voulu, reste)
 	}
-	a.produire(c, b, voulu, b.savoirFaire())
+	a.produire(c, b, voulu, b.savoirFaire(), 0)
 	if !fini || b.Fait == 0 {
 		return
 	}
@@ -62,10 +62,10 @@ func (m *Monde) extraire(c Catalogue, a *Maison, b *Batiment, rendement int) {
 		}
 		return
 	}
-	if jours, _ := JoursRestants(reste, b.Fait); a.Joueur && !g.Annonce && jours < joursDAlerte {
+	if jours, _ := JoursRestants(reste, b.Fait); a.Joueur && !g.Annonce && jours < JoursDAlerte {
 		g.Annonce = true
 		p, _ := c.Produit(b.Produit)
-		m.noter("%s : le gisement s'épuise (%s), il reste moins de %d jours au rythme actuel.", m.situer(b.Id), minuscule(p.Nom), joursDAlerte)
+		m.noter("%s : le gisement s'épuise (%s), il reste moins de %d jours au rythme actuel.", m.situer(b.Id), minuscule(p.Nom), JoursDAlerte)
 	}
 }
 

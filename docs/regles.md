@@ -3,7 +3,7 @@
 ## Une journée
 1. Les nœuds de la map prévus ce jour apparaissent, et les événements du jour commencent ou finissent. Puis les stocks suivent les liens,
    dans la limite de la place : trois jours de travail. Un nœud qui en livre plusieurs partage également, sauf si le joueur a choisi un
-   atelier à livrer d'abord.
+   atelier à livrer d'abord. Ce que les ateliers du joueur achètent ailleurs arrive ensuite.
 2. Les fermes récoltent, de 80 à 120 % de leur capacité selon la météo. Les extractions sortent toute la leur, par tous les temps, tant que
    leur gisement n'est pas vide. Les ateliers fabriquent avec ce qu'ils ont.
 3. Dans chaque centre-ville, et pour chaque produit, les clients choisissent une boutique ou n'achètent rien.
@@ -101,6 +101,32 @@ Sur la France, du gaz est à vendre dans chaque ville, avec de l'argile ou du sa
 contiennent de 60 000 à 140 000 unités : au niveau 1, de huit mois à un an et demi de travail. Ceux des concurrents sont sans fin. Leurs
 emplacements sont inventés.
 
+## Se fournir ailleurs
+Un atelier du joueur peut acheter les matières premières de sa recette, mais pas un produit déjà transformé.
+
+| | Contrat local | Importation |
+| --- | --- | --- |
+| Vendeur | un producteur de la ville | l'étranger |
+| Prix, face au coût de revient | 50 % de plus, fixé à la signature | le double, à 15 % près ; il change chaque semaine, le même partout |
+| Première livraison | le lendemain | 10 jours après la commande |
+| Quantité par jour | la moitié de ce qu'un atelier de niveau 1 consomme, pour tous les ateliers de la ville | libre |
+| Engagement | 60 jours, tout est payé | aucun : ce qui est en route arrive |
+
+- **Ce qui vient du joueur passe d'abord.** Une importation ne fait partir que ce qui manque pour travailler un jour à plein, et se paie au départ. Si
+  la caisse n'y suffit pas, rien ne part, et le journal le dit.
+- **Un contrat se paie même quand la réserve est pleine** : ce qui n'y tient pas est perdu, et la fiche le dit. Il ne se rompt pas. Il prévient
+  7 jours avant sa fin, et se renouvelle alors d'un clic pour 60 jours de plus, avec la même quantité.
+- **Vendre l'atelier ou changer son produit** arrête ses importations, perd ce qui est en route, et paie d'un coup ce qui reste dû à ses contrats.
+  La fiche donne ce montant avant de confirmer. Si la caisse n'y suffit pas, c'est refusé.
+- **Une panne** arrête les extractions, pas les achats. Ce qui s'achète a la qualité d'une ferme ou d'une extraction de niveau 1.
+
+Avant de valider, la fiche de l'atelier propose la quantité qui manque. Elle donne le prix, ce que deviennent le coût et la marge de ce qu'il
+fait si tout sert, et ce qui serait de trop. Elle montre ensuite chaque
+achat en cours. Tout cela se règle dans `config/fournisseurs.yaml`. Les concurrents n'achètent rien ailleurs.
+
+**Le coût de revient** compte ce que les matières ont vraiment coûté, et suit chaque stock jusqu'en rayon. Une boutique montre celui de ce
+qu'elle a en rayon, et la page Produits la moyenne de tous les stocks du joueur. Sans stock, c'est celui du catalogue.
+
 ## Les rayons
 Une boutique a un à quatre rayons, un par produit, chacun avec son prix. Ils se partagent sa réserve à parts égales. Ensemble, ils ne
 vendent pas plus que sa capacité : quand elle est trop petite, chacun sert la même part de ce qu'il pouvait vendre. Un rayon vide
@@ -132,7 +158,10 @@ un seul volet à la fois : une fiche, les comptes, le journal ou la partie. Éch
 - **Plus de…** : des clients sont repartis, le rayon est vide. La cause est ce que ses fournisseurs font en un jour, face à la demande ;
 - **Manque de…** : un atelier n'a pas eu assez d'un ingrédient ;
 - **Trop petite** : une boutique a plus de clients qu'elle ne peut en servir ;
+- **Bientôt plus de…** : un gisement sera vide dans moins de 90 jours, et un atelier qu'il livre n'achète encore rien ailleurs ;
 - **Trop de…** : la réserve d'un atelier est pleine, ses boutiques vendent moins qu'il ne fait.
+
+Quand une matière première manque ou va manquer, « Se fournir ailleurs » ouvre l'atelier sur de quoi l'acheter.
 
 À gravité égale, ce qui manque le plus passe d'abord. Plusieurs boutiques privées du même produit dans une ville font une seule ligne. Une
 ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les deux premiers genres.
@@ -147,9 +176,9 @@ montre les boutiques. Ce que personne ne vend est signalé.
 bouton « Afficher ». À partir de 100 euros, un montant s'affiche sans ses centimes, mais le jeu les compte toujours.
 
 ## Les comptes
-Le résultat d'une journée est ce que les boutiques encaissent, moins les frais et la production. Un terrain ou des travaux sont un
+Le résultat d'une journée est ce que les boutiques encaissent, moins les frais, la production et les achats de matières. Un terrain, des travaux ou un contrat soldé sont un
 investissement : ils sortent de la caisse, mais sont comptés à part. Une revente s'en déduit. La page « Comptes » montre les ventes, les dépenses et le
-résultat de chaque ville sur 30 jours, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
+résultat de chaque ville sur 30 jours, avec la part des dépenses qui vient des achats, puis la caisse et le résultat de chaque jour sur 365 jours au plus. Un clic entre dans la ville.
 Chaque bâtiment montre ce qu'il a dépensé la veille, et une boutique ce qu'elle a encaissé. Une ferme et un atelier n'encaissent rien :
 c'est la boutique qui vend. Sur une map à un niveau, tous les bâtiments sont comptés ensemble. Les comptes des concurrents restent secrets.
 

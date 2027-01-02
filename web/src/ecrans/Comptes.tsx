@@ -26,11 +26,12 @@ export function Comptes({ bilan, onEntrer, onFermer }: Props) {
         </table>
         <Courbes bilan={bilan} />
       </>}
-      {investi !== 0 && <p>{investi > 0 ? 'Terrains et travaux' : 'Reventes, moins les terrains et travaux'} : <strong>{euros(Math.abs(investi))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
+      {investi !== 0 && <p>{investi > 0 ? 'Terrains, travaux et contrats soldés' : 'Reventes, moins les terrains, travaux et contrats soldés'} : <strong>{euros(Math.abs(investi))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
     </Volet>
   )
 }
 
-function Montants({ ventes, depenses, resultat }: { ventes: number; depenses: number; resultat: number }) {
-  return <><td>{euros(ventes)}</td><td>{euros(depenses)}</td><td className={resultat < 0 ? 'alerte' : ''}>{euros(resultat)}</td></>
+/** Ce que coûtent les matières achetées ailleurs se lit sous les dépenses, dont elles font partie. */
+function Montants({ ventes, depenses, achats, resultat }: { ventes: number; depenses: number; achats: number; resultat: number }) {
+  return <><td>{euros(ventes)}</td><td>{euros(depenses)}{achats > 0 && <small>dont achats {euros(achats)}</small>}</td><td className={resultat < 0 ? 'alerte' : ''}>{euros(resultat)}</td></>
 }

@@ -49,15 +49,42 @@ type Stock struct {
 	Produit  string
 	Quantite int
 	Qualite  float64
+	// Valeur est ce qu'il a vraiment coûté, et Cout ce que cela fait par unité. Vidé, il garde le dernier coût connu.
+	Valeur Centimes
+	Cout   Centimes
 }
 
-func (s *Stock) ajouter(quantite int, qualite float64) {
+func (s *Stock) ajouter(quantite int, qualite float64, valeur Centimes) {
 	if quantite <= 0 {
 		return
 	}
 	total := s.Quantite + quantite
 	s.Qualite = (s.Qualite*float64(s.Quantite) + qualite*float64(quantite)) / float64(total)
 	s.Quantite = total
+	s.Valeur += valeur
+	s.Cout = (s.Valeur + Centimes(total/2)) / Centimes(total)
+}
+
+// retirer enlève une quantité, et donne ce qu'elle avait coûté. Rien ne se perd dans les arrondis : le dernier emporte le reste.
+func (s *Stock) retirer(quantite int) Centimes {
+	if quantite <= 0 {
+		return 0
+	}
+	valeur := s.Valeur
+	if quantite < s.Quantite {
+		valeur = s.Valeur * Centimes(quantite) / Centimes(s.Quantite)
+	}
+	s.Quantite -= quantite
+	s.Valeur -= valeur
+	return valeur
+}
+
+// CoutDeRevient est ce que coûte une unité de ce stock, au prix vraiment payé. Tant que rien n'y est passé, c'est celui du catalogue.
+func (s Stock) CoutDeRevient(c Catalogue) Centimes {
+	if s.Cout > 0 {
+		return s.Cout
+	}
+	return c.Cout(s.Produit)
 }
 
 // Rayon est un produit en vente dans une boutique, à son prix.
@@ -87,6 +114,7 @@ type Batiment struct {
 	// Ses comptes de la veille. Seule une boutique a des ventes.
 	Ventes   Centimes
 	Depenses Centimes
+	Achats   Centimes // la part des dépenses payée à d'autres, pour ses matières
 	// Alerte est le jour du dernier incident raconté dans le journal.
 	Alerte int
 	// Reprise est le jour où il a été construit, agrandi ou transformé pour la dernière fois, 0 s'il est du début. Quand il change de

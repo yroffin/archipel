@@ -8,9 +8,10 @@ import { Pays } from './Pays'
 interface Props {
   etat: Etat
   choisi: string | null
-  onChoisir: (id: string) => void
+  /** Ouvre une fiche, et de quoi y acheter une matière si elle est donnée. */
+  onChoisir: (id: string, matiere?: string) => void
   /** Entre dans une ville, et y ouvre la fiche d'un bâtiment s'il est donné. */
-  onEntrer: (ville: string, batiment?: string) => void
+  onEntrer: (ville: string, batiment?: string, matiere?: string) => void
 }
 
 /** Le seul panneau de gauche : ce qui demande une décision, puis ce que l'on a ici. Il se replie. */
@@ -28,7 +29,8 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
         <span className="compte">{nombre(n)}</span>
         <button type="button" className="fermer" aria-expanded aria-label="Replier" title="Replier" onClick={() => setReplie(true)}><Icone nom="replier" /></button>
       </header>
-      <ARegler alertes={etat.alertes} carte={carte} onVoir={(x) => carte ? onEntrer(x.ville, x.batiment) : onChoisir(x.batiment)} />
+      <ARegler alertes={etat.alertes} carte={carte} onVoir={(x) => carte ? onEntrer(x.ville, x.batiment) : onChoisir(x.batiment)}
+        onAilleurs={(x) => carte ? onEntrer(x.ville, x.ailleurs, x.produit) : onChoisir(x.ailleurs, x.produit)} />
       <Evenements evenements={etat.evenements} ville={etat.ville} carte={carte} onVoir={(ville) => carte ? onEntrer(ville, ville) : onChoisir(ville)} />
       {carte
         ? <Pays villes={etat.villes} comptes={joueur?.comptes?.bilan.villes ?? []} jours={joueur?.comptes?.bilan.jours ?? 0} onEntrer={onEntrer} />
@@ -45,8 +47,8 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
 /** Au-delà, le reste attend derrière un clic : les plus graves viennent d'abord. */
 const MONTREES = 5
 
-/** Les problèmes en cours. Un clic mène au bâtiment en cause. */
-export function ARegler({ alertes, carte, onVoir }: { alertes: readonly VueAlerte[]; carte: boolean; onVoir: (alerte: VueAlerte) => void }) {
+/** Les problèmes en cours. Un clic mène au bâtiment en cause, un autre à l'atelier qui peut acheter ce qui manque. */
+export function ARegler({ alertes, carte, onVoir, onAilleurs }: { alertes: readonly VueAlerte[]; carte: boolean; onVoir: (alerte: VueAlerte) => void; onAilleurs: (alerte: VueAlerte) => void }) {
   if (alertes.length === 0) return <p className="calme">Rien à régler : tout suit son cours.</p>
   const liste = (montrees: readonly VueAlerte[]) => (
     <ul className="alertes">
@@ -59,6 +61,7 @@ export function ARegler({ alertes, carte, onVoir }: { alertes: readonly VueAlert
               <strong>{titre}{carte && ` ${a(x.nomVille)}`}</strong>
               <span className="discret">{cause}</span>
             </button>
+            {x.ailleurs && <button type="button" className="lien" onClick={() => onAilleurs(x)}>Se fournir ailleurs</button>}
           </li>
         )
       })}

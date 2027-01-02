@@ -33,7 +33,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 		a.Ventes, a.Depenses = 0, 0
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
-			b.Ventes, b.Depenses = 0, 0
+			b.Ventes, b.Depenses, b.Achats = 0, 0, 0
 			if b.Etat == Arret && m.Jour >= b.Reprise {
 				b.Etat = Marche
 				m.noter("%s rouvre.", m.situer(b.Id))
@@ -43,6 +43,9 @@ func Journee(c Catalogue, avant Monde) Monde {
 			continue
 		}
 		a.livrer(c, liens, m.Priorites)
+		if a.Joueur {
+			m.approvisionner(c, a)
+		}
 		for j := range a.Batiments {
 			b := &a.Batiments[j]
 			a.depenser(b, b.Frais(c))
@@ -124,9 +127,8 @@ func (a *Maison) livrer(c Catalogue, liens, priorites []Lien) {
 		}
 		envoyer := func(n, envoi int) {
 			envoi = min(envoi, libres[n])
-			places[n].ajouter(envoi, b.Sortie.Qualite)
+			places[n].ajouter(envoi, b.Sortie.Qualite, b.Sortie.retirer(envoi))
 			libres[n] -= envoi
-			b.Sortie.Quantite -= envoi
 			a.Flux[debut+n].Quantite += envoi
 		}
 		autres := len(places)
@@ -158,7 +160,7 @@ func (a *Maison) recolter(c Catalogue, b *Batiment, meteo float64, rendement int
 	if place < voulu {
 		b.Etat = Plein
 	}
-	a.produire(c, b, min(voulu, place), b.savoirFaire())
+	a.produire(c, b, min(voulu, place), b.savoirFaire(), 0)
 }
 
 func (a *Maison) fabriquer(c Catalogue, b *Batiment) {
@@ -176,17 +178,20 @@ func (a *Maison) fabriquer(c Catalogue, b *Batiment) {
 		qualite += b.Entrees[i].Qualite * float64(besoin.Quantite)
 		unites += besoin.Quantite
 	}
+	matieres := Centimes(0)
 	for i, besoin := range p.Recette {
-		b.Entrees[i].Quantite -= voulu * besoin.Quantite
+		matieres += b.Entrees[i].retirer(voulu * besoin.Quantite)
 	}
-	a.produire(c, b, voulu, poidsIngredients*qualite/float64(unites)+(1-poidsIngredients)*b.savoirFaire())
+	a.produire(c, b, voulu, poidsIngredients*qualite/float64(unites)+(1-poidsIngredients)*b.savoirFaire(), matieres)
 }
 
-func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64) {
+// produire ajoute ce qui sort d'un bâtiment. Une unité coûte ce qu'ont coûté ses matières, et son travail.
+func (a *Maison) produire(c Catalogue, b *Batiment, n int, qualite float64, matieres Centimes) {
 	p, _ := c.Produit(b.Produit)
 	b.Fait = max(0, n)
-	b.Sortie.ajouter(b.Fait, qualite)
-	a.depenser(b, Centimes(b.Fait)*p.Travail)
+	travail := Centimes(b.Fait) * p.Travail
+	b.Sortie.ajouter(b.Fait, qualite, matieres+travail)
+	a.depenser(b, travail)
 }
 
 // alerter raconte au joueur ce qui coince chez lui.

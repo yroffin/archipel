@@ -59,7 +59,7 @@ relief: { altitudes: temoin-relief.png, image: temoin.jpg, cadre: [-20, -10, 20,
 
 // Une partie de chaque format est gardée dans testdata/. Elles ne changent plus : ce sont celles des joueurs.
 func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
-	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements)
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,6 +107,8 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Priorites []domaine.Lien
 				// Ce qui est annoncé ou en cours.
 				Aleas []domaine.Alea
+				// Ce qui s'achète ailleurs.
+				Achats []domaine.Achat
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
 				t.Fatalf("témoin illisible : %+v, %v", avant, err)
@@ -195,6 +197,18 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if forme >= 11 && (len(avant.Aleas) == 0 || len(e.Evenements) != len(avant.Aleas)) {
 				t.Errorf("%d événements repris sur %d", len(e.Evenements), len(avant.Aleas))
 			}
+			repris, enRoute := 0, 0
+			for _, b := range e.Maisons[0].Batiments {
+				for _, m := range b.Details.Matieres {
+					repris += len(m.Achats)
+					for _, a := range m.Achats {
+						enRoute += a.EnRoute
+					}
+				}
+			}
+			if attendu := len(avant.Achats); repris != attendu || (forme >= 12 && (attendu != 2 || enRoute == 0)) {
+				t.Errorf("%d achats repris sur %d, %d en route", repris, attendu, enRoute)
+			}
 			slices.Reverse(avant.Journal) // la page lit le plus récent d'abord
 			if !slices.Equal(e.Journal, avant.Journal) {
 				t.Errorf("le journal a changé : %+v ; attendu : %+v", e.Journal, avant.Journal)
@@ -244,8 +258,12 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Prioriser(m, "ma-ferme", "bassin")
 		case 30:
 			m, err = domaine.Revendre(c, m, "mon-etable")
+		case 24:
+			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Importation, 300)
 		case 35:
 			m, err = domaine.ChangerProduit(c, m, "quai", "fromage")
+		case 36:
+			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Contrat, 50)
 		}
 		if err != nil {
 			t.Fatal(err)
