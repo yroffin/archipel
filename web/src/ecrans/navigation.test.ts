@@ -49,5 +49,7 @@ it('ouvre la bourse à la place de la vue, et Échap remonte de la maison au mar
   expect(echapper(maison)).toEqual(marche)
   expect(echapper(marche)).toMatchObject({ bourse: false, choisi: 'boutique', ville: 'angers' })
   expect(basculerBourse(basculerBourse(maison))).toMatchObject({ bourse: true, cotee: null }) // elle se rouvre sur le marché
+  // Depuis la ville ou un volet, l'alerte d'une menace y mène tout droit.
+  for (const depart of [fiche, basculer(basculerProduits(fiche), 'journal')]) expect(voirCotee(depart, 'moi')).toMatchObject({ bourse: true, cotee: 'moi', produits: false, volet: null, ville: 'angers', choisi: 'boutique' })
   for (const ailleurs of [versLaCarte(maison), basculerProduits(maison), voirProduit(maison, 'pain'), aller(maison, 'tours')]) expect(ailleurs.bourse).toBe(false)
 })

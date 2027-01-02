@@ -7,6 +7,8 @@ interface Props {
   navigation: Navigation
   /** Les offres qui attendent une réponse : elles partent vite. */
   offres?: number
+  /** Un rival peut prendre la maison du joueur. */
+  menace?: boolean
   /** Le bouton à qui rendre le clavier quand sa page se ferme. */
   dernier?: Ref<HTMLButtonElement>
   onCarte: () => void
@@ -16,9 +18,9 @@ interface Props {
 }
 
 /** La colonne de gauche : une page par bouton. Une page de plus y ajoute le sien. */
-export function Colonne({ navigation: { volet, produits, bourse }, offres = 0, dernier, onCarte, onProduits, onBourse, onVolet }: Props) {
+export function Colonne({ navigation: { volet, produits, bourse }, offres = 0, menace = false, dernier, onCarte, onProduits, onBourse, onVolet }: Props) {
   const bouton = (nom: 'carte' | 'produits' | 'bourse' | Volet, titre: string, ouvert: boolean, onClick: () => void) => (
-    <button type="button" className={nom} aria-pressed={ouvert} ref={ouvert && nom !== 'carte' ? dernier : undefined} onClick={onClick}><Icone nom={nom} />{titre}{nom === 'commandes' && offres > 0 && <span className="compte" title="Des offres attendent votre réponse">{nombre(offres)}<span className="cache"> à prendre</span></span>}</button>
+    <button type="button" className={nom} aria-pressed={ouvert} ref={ouvert && nom !== 'carte' ? dernier : undefined} onClick={onClick}><Icone nom={nom} />{titre}{nom === 'commandes' && offres > 0 && <span className="compte" title="Des offres attendent votre réponse">{nombre(offres)}<span className="cache"> à prendre</span></span>}{nom === 'bourse' && menace && <span className="compte grave" title="Un rival peut prendre votre maison">!<span className="cache"> Un rival peut prendre votre maison</span></span>}</button>
   )
   return (
     <nav className="colonne" aria-label="Les pages">

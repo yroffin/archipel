@@ -1,7 +1,7 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import type { Teinte } from '../api/contrat'
 import { nombre } from '../textes'
 import { ecarter, etager, graduer, graduerJours } from './tracer'
+import { useTaille, useViseur } from './viser'
 
 export interface Serie {
   readonly nom: string
@@ -9,7 +9,9 @@ export interface Serie {
   readonly points: readonly { readonly jour: number; readonly valeur: number }[]
   /** Une valeur qui reste la même jusqu'à la suivante : un trait en escalier, plus discret. */
   readonly escalier?: boolean
-  /** Ce qui s'écrit au bout de la courbe, sous son nom. Sans lui, rien ne s'y écrit. */
+  /** Ce qui est sous la courbe se teinte. */
+  readonly aire?: boolean
+  /** Ce qui s'écrit au bout de la courbe, à côté de son nom. Sans lui, rien ne s'y écrit. */
   readonly bout?: string
 }
 export interface Repere { readonly jour: number; readonly texte: string }
@@ -24,7 +26,7 @@ interface Props {
   dire: (jour: number) => string
 }
 
-const HAUT = 100, LARGE = 1000
+export const HAUT = 100, LARGE = 1000
 /** Une lettre de 12 px, au plus : mieux vaut une étiquette de moins que deux qui se touchent. */
 const LETTRE = 6.2
 const NIVEAUX = 3
@@ -34,60 +36,35 @@ export const valeurA = <P extends { readonly jour: number }>(points: readonly P[
 
 /** Des courbes sur les mêmes jours et un seul axe. Passer dessus, ou les flèches du clavier, choisit un jour. */
 export function Evolution({ nom, series, reperes = [], graduation, dire }: Props) {
-  const [vise, setVise] = useState<number | null>(null)
-  const trace = useRef<HTMLDivElement>(null)
-  const [{ large, haut }, setTaille] = useState({ large: 800, haut: 200 })
-  useEffect(() => {
-    if (!trace.current) return
-    const mesure = new ResizeObserver(([e]) => { if (e) setTaille({ large: e.contentRect.width, haut: e.contentRect.height }) })
-    mesure.observe(trace.current)
-    return () => mesure.disconnect()
-  }, [])
-
   const jours = [...new Set(series.flatMap((s) => s.points.map((p) => p.jour)))].toSorted((a, b) => a - b)
-  const premier = jours[0] ?? 0, dernier = jours.at(-1) ?? 0
+  const { premier, dernier, jour, vise, x, cadre, survol } = useViseur(nom, jours, dire)
+  const { element, large, haut } = useTaille()
   const valeurs = series.flatMap((s) => s.points.map((p) => p.valeur))
   const marques = graduer(Math.min(...valeurs), Math.max(...valeurs))
   const plancher = marques[0]!, plafond = marques.at(-1)!
-  const x = (jour: number) => dernier === premier ? 1 : (jour - premier) / (dernier - premier)
   const y = (v: number) => 1 - (v - plancher) / (plafond - plancher)
-
-  const jour = vise === null ? dernier : Math.min(dernier, Math.max(premier, vise))
-  const proche = (voulu: number) => jours.reduce((a, b) => Math.abs(b - voulu) < Math.abs(a - voulu) ? b : a, premier)
-  const survol = (e: PointerEvent<HTMLElement>) => {
-    const { left, width } = e.currentTarget.getBoundingClientRect()
-    setVise(proche(premier + (e.clientX - left) / width * (dernier - premier)))
-  }
-  const touche = (e: KeyboardEvent) => {
-    const rang = jours.indexOf(proche(jour))
-    const vers = { ArrowLeft: jours[rang - 1], ArrowRight: jours[rang + 1], PageUp: proche(jour - 30), PageDown: proche(jour + 30), Home: premier, End: dernier }
-    if (!(e.key in vers)) return
-    e.preventDefault()
-    setVise(vers[e.key as keyof typeof vers] ?? jour)
-  }
 
   // Les étiquettes les plus récentes se posent d'abord.
   const recents = reperes.toReversed()
   const largeurs = recents.map((r) => Math.ceil(r.texte.length * LETTRE) + 8)
   const places = etager(recents.map((r, i) => ({ x: x(r.jour) * large, largeur: largeurs[i]! })), large, NIVEAUX)
   const etages = Math.max(0, ...places.map((p) => p ? p.niveau + 1 : 0))
-  const bouts = series.filter((s) => s.bout !== undefined)
-  const hauteurs = ecarter(bouts.map((s) => y(s.points.at(-1)?.valeur ?? plancher) * haut), haut, 36)
+  // Deux courbes d'une même maison ont sa couleur : leur trait les distingue.
+  const traits = series.some((s) => s.escalier)
+  const bouts = series.flatMap(({ nom, teinte, points, escalier, bout: texte }) => texte === undefined ? [] : { nom, signe: `${traits ? 'trait' : 'puce'}${escalier ? ' escalier' : ''} ${teinte}`, texte, y: y(points.at(-1)?.valeur ?? plancher) })
   const premiere = series[0]
   return (
-    <div className={`evolution${bouts.length ? ' nommee' : ''}`} role="slider" tabIndex={0} aria-label={`${nom} : le jour montré`} aria-valuemin={premier} aria-valuemax={dernier} aria-valuenow={jour} aria-valuetext={dire(jour)}
-      onKeyDown={touche} onBlur={() => setVise(null)}>
+    <div className={`evolution${bouts.length ? ' nommee' : ''}`} {...cadre}>
       <p className="lecture">{dire(jour)}</p>
       <div className="reperes" style={{ height: etages * 17 }} aria-hidden="true">
         {recents.map((r, i) => { const p = places[i]; return p && <span key={`${r.jour} ${r.texte}`} style={{ left: p.gauche, bottom: p.niveau * 17, width: largeurs[i], textAlign: p.cote }}>{r.texte}</span> })}
       </div>
       <div className="graduations" aria-hidden="true">{marques.map((m) => <span key={m} style={{ top: `${100 * y(m)}%` }}>{graduation(m)}</span>)}</div>
-      <div ref={trace} className="trace" onPointerMove={survol} onPointerLeave={() => setVise(null)}>
+      <div ref={element} className="trace" {...survol}>
         <svg viewBox={`0 0 ${LARGE} ${HAUT}`} preserveAspectRatio="none" aria-hidden="true">
           {marques.map((m) => <line key={m} className="zero" x1={0} x2={LARGE} y1={HAUT * y(m)} y2={HAUT * y(m)} />)}
-          {vise !== null && <line className="viseur" x1={LARGE * x(jour)} x2={LARGE * x(jour)} y1={0} y2={HAUT} />}
-          {series.length > 0 && bouts.length === 0 && premiere && premiere.points.length > 1 &&
-            <path className={`aire ${premiere.teinte}`} d={`${chemin(premiere)} L${LARGE},${HAUT} L0,${HAUT}Z`} />}
+          {vise && <line className="viseur" x1={LARGE * x(jour)} x2={LARGE * x(jour)} y1={0} y2={HAUT} />}
+          {series.filter((s) => s.aire && s.points.length > 1).map((s) => <path key={s.nom} className={`aire ${s.teinte}`} d={`${chemin(s)} L${LARGE},${HAUT} L0,${HAUT}Z`} />)}
           {series.toReversed().map((s) => <path key={s.nom} className={`${s.teinte}${s.escalier ? ' escalier' : ''}`} d={chemin(s)} />)}
         </svg>
         {premiere && reperes.map((r, i) => {
@@ -103,8 +80,8 @@ export function Evolution({ nom, series, reperes = [], graduation, dire }: Props
         })}
         {series.map((s) => { const v = valeurA(s.points, jour); return v && <span key={s.nom} className={`point ${s.teinte}`} style={{ left: `${100 * x(jour)}%`, top: `${100 * y(v.valeur)}%` }} /> })}
       </div>
-      {bouts.length > 0 && <div className="bouts" aria-hidden="true">{bouts.map((s, i) => <span key={s.nom} style={{ top: hauteurs[i] }}><span><i className={`puce ${s.teinte}`} />{s.nom}</span><strong>{s.bout}</strong></span>)}</div>}
-      <div className="dates" aria-hidden="true">{graduerJours(premier, dernier).filter((j) => x(j) > 0.04 && x(j) < 0.96 || premier === dernier).map((j) => <span key={j} style={{ left: `${100 * x(j)}%` }}>{j === premier || premier === dernier ? `jour ${nombre(j)}` : nombre(j)}</span>)}</div>
+      <Bouts bouts={bouts} haut={haut} />
+      <Dates premier={premier} dernier={dernier} x={x} />
     </div>
   )
 
@@ -114,4 +91,21 @@ export function Evolution({ nom, series, reperes = [], graduation, dire }: Props
       return i === 0 ? `M${a},${b}` : escalier ? `H${a}V${b}` : `L${a},${b}`
     }).join('')
   }
+}
+
+/** Au-delà, chaque nom tient sur une ligne avec son chiffre. */
+const SUR_DEUX_LIGNES = 3
+
+/** Les noms au bout d'un graphique, écartés pour ne pas se toucher. `signe` est leur marque de couleur, comme dans une légende. */
+export function Bouts({ bouts, haut }: { bouts: readonly { nom: string; signe: string; texte: string; y: number }[]; haut: number }) {
+  if (bouts.length === 0) return null
+  const serres = bouts.length > SUR_DEUX_LIGNES
+  const hauteurs = ecarter(bouts.map((b) => b.y * haut), haut, serres ? 19 : 36)
+  return <div className={`bouts${serres ? ' serres' : ''}`} aria-hidden="true">{bouts.map((b, i) => <span key={b.nom} style={{ top: hauteurs[i] }}><span><i className={b.signe} />{b.nom}</span><strong>{b.texte}</strong></span>)}</div>
+}
+
+/** Des jours ronds sous un graphique. Ceux qui touchent un bord ne s'écrivent pas. Un jour seul s'écrit au bord, sous son point. */
+export function Dates({ premier, dernier, x }: { premier: number; dernier: number; x: (jour: number) => number }) {
+  if (premier === dernier) return <div className="dates" aria-hidden="true"><span className="seul">jour {nombre(premier)}</span></div>
+  return <div className="dates" aria-hidden="true">{graduerJours(premier, dernier).filter((j) => x(j) > 0.04 && x(j) < 0.96).map((j) => <span key={j} style={{ left: `${100 * x(j)}%` }}>{nombre(j)}</span>)}</div>
 }

@@ -23,4 +23,4 @@ Le joueur peut acheter des actions de ses concurrents. Il fallait un cours qui a
 Conséquences :
 - Le format des parties passe à 20. Une partie du format 19 garde tout, et ses concurrents sont cotés 90 jours après la reprise.
 - Les concurrents n'achètent pas d'actions. `Porteurs` accepte déjà n'importe quelle maison, mais la valeur d'une maison devra compter ce qu'elle a des
-  autres quand ils le feront (0015).
+  autres quand ils le feront (0015). *Depuis la décision 0032, ils achètent celles du joueur, et la valeur compte les actions des autres.*

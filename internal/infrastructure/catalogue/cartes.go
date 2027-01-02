@@ -83,6 +83,7 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 		Nom         string   `yaml:"nom"`
 		Description string   `yaml:"description"`
 		Echelle     *float64 `yaml:"echelle"`
+		Bourse      *bool    `yaml:"bourse"`
 		Objectif    *struct {
 			But      string  `yaml:"but"`
 			Echeance int     `yaml:"echeance"`
@@ -131,7 +132,7 @@ func LireCarte(source []byte, id string, produits domaine.Catalogue) (domaine.Ca
 	if err := decoder(source, &f); err != nil {
 		return domaine.Carte{}, err
 	}
-	k := domaine.Carte{Id: id, Nom: f.Nom, Description: f.Description}
+	k := domaine.Carte{Id: id, Nom: f.Nom, Description: f.Description, SansBourse: f.Bourse != nil && !*f.Bourse}
 	for _, a := range f.Maisons {
 		k.Maisons = append(k.Maisons, domaine.MaisonDeCarte{Id: a.Id, Nom: a.Nom, Joueur: a.Joueur, Tresorerie: centimes(a.Tresorerie), Caractere: domaine.Temperament(a.Caractere)})
 	}

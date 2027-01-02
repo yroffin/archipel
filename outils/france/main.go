@@ -120,6 +120,34 @@ var bassins = map[string]bassin{
 	"Strasbourg":            {[]string{"lithium", "fer", "petrole", "cuivre"}, []chaine{velo, lampe, voiture}},
 }
 
+// concurrent est une maison de la map, qui n'est pas celle du joueur.
+type concurrent struct{ id, nom, caractere string }
+
+// concurrents les donne dans l'ordre de la map : les deux grands, qui se partagent le pays, puis les petits.
+var concurrents = []concurrent{
+	{"brumeval", "Régie Brumeval", "batisseur"},
+	{"vantour", "Comptoir Vantour", "casseur_de_prix"},
+	{"aubrelle", "Maison Aubrelle", "prudent"},
+	{"corvaine", "Ateliers Corvaine", "prudent"},
+}
+
+var grands = [2]string{"brumeval", "vantour"}
+
+// petits donne les villes où une petite maison tient la place d'un des deux grands, et n'est nulle part ailleurs : le joueur peut la racheter en bourse, quand un
+// grand lui coûterait des millions (décision 0032). Peu de villes conviennent : une petite maison se ruine dans la plupart, et devient un géant à Paris.
+var petits = map[string][2]string{
+	"Nantes":  {"aubrelle", "vantour"},
+	"Avignon": {"brumeval", "corvaine"},
+}
+
+// chez donne les deux concurrents d'une ville.
+func chez(ville string) [2]string {
+	if ici, petite := petits[ville]; petite {
+		return ici
+	}
+	return grands
+}
+
 type ville struct {
 	Nom         string `json:"nom"`
 	Code        string `json:"code"`
@@ -416,11 +444,11 @@ func (q quartierDeVille) proprietaire() string {
 // prix de départ des terrains, en euros.
 var prix = map[string]int{"ferme": 1800, "atelier": 2800, "boutique": 2400, "libre": 2400, "extraction": 3200}
 
-// partager donne les chaînes d'une ville : celles du joueur, puis celles des concurrents, puis les terrains. Les deux concurrents
+// partager donne les chaînes d'une ville : celles du joueur, puis celles de ses deux concurrents, puis les terrains. Les deux concurrents
 // vendent les mêmes produits et se disputent les clients, sauf autour d'un bassin. Dans ses villes de départ, le joueur a du pain et du fromage face à un
 // concurrent pour chacun, et peut acheter le reste. Ailleurs, les terrains offrent d'abord ce que personne ne vend, et les concurrents exploitent les
 // matières rares de la ville, s'il y en a. La dernière chaîne à vendre de chaque ville devient des terrains libres, aux mêmes places.
-func partager(rang, habitants, boutiques int, chezSoi bool, industries []chaine, c domaine.Catalogue) []quartierDeVille {
+func partager(rang, habitants, boutiques int, chezSoi bool, industries []chaine, rivaux [2]string, c domaine.Catalogue) []quartierDeVille {
 	tourner := func(l ...chaine) []chaine { return append(l[rang%len(l):], l[:rang%len(l)]...) }
 	joueur, terrains := 0, 4
 	o := tourner(fromage, vaisselle, brioche, confiture, vin, meuble, biscuit, manteau, soupe, carafe, livre, chaussures, fauteuil)
@@ -443,7 +471,7 @@ func partager(rang, habitants, boutiques int, chezSoi bool, industries []chaine,
 		parProduit[ch.dernier.produit]++
 	}
 	for i, ch := range rivales[:boutiques-joueur-terrains] {
-		q = append(q, quartierDeVille{chaine: ch, maison: [2]string{"brumeval", "vantour"}[(i+rang)%2]})
+		q = append(q, quartierDeVille{chaine: ch, maison: rivaux[(i+rang)%2]})
 		parProduit[ch.dernier.produit]++
 	}
 	// À eux tous, ils sont juste assez grands pour la ville. Leurs boutiques vendent tout ce que leur maison y fabrique.
@@ -542,7 +570,7 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		habitants := int(math.Round(populationJeu*math.Sqrt(float64(v.Population)/populationMediane)/1000)) * 1000
 		fmt.Fprintf(&noeuds, "\n  # %s, %d habitants en réalité\n", v.Nom, v.Population)
 		fmt.Fprintf(&noeuds, "  - { id: %s, genre: ville, nom: %q, habitants: %d, position: [%.1f, %.1f]%s }\n", id, v.Nom, habitants, v.x, v.z, recoltes(v.Nom))
-		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), bassins[v.Nom].chaines, c)
+		tous := partager(rang, habitants, boutiques, slices.Contains(depart, v.Nom), bassins[v.Nom].chaines, chez(v.Nom), c)
 		de := func(quoi string, i int) string { return fmt.Sprintf("%s-%s-%d", id, quoi, i+1) }
 		vendus := rang // les villes ne commencent pas toutes par la même quantité
 		contenance := func() string {
@@ -629,6 +657,12 @@ func rediger(villes []ville, contours [][]point, boutiques int, depart []string,
 		}
 	}
 
+	var maisons strings.Builder
+	for _, x := range concurrents {
+		if parMaison[x.id] > 0 {
+			fmt.Fprintf(&maisons, "  - { id: %s, nom: %s, tresorerie: %d, caractere: %s }\n", x.id, x.nom, parNiveau*parMaison[x.id], x.caractere)
+		}
+	}
 	var f bytes.Buffer
 	fmt.Fprintf(&f, `# Écrit par « make carte-france ». Ne pas modifier à la main : copier ce fichier sous un autre nom.
 # Villes, places et populations : INSEE, par l'API Découpage administratif (geo.api.gouv.fr), Licence Ouverte, lues le %s.
@@ -641,10 +675,8 @@ objectif: { but: caisse, montant: %d, echeance: %d }
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: %d }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: %d, caractere: batisseur }
-  - { id: vantour, nom: Comptoir Vantour, tresorerie: %d, caractere: casseur_de_prix }
-
-noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), kmParUnite, butEnCaisse, echeance, parChaine*parMaison["joueur"], parNiveau*parMaison["brumeval"], parNiveau*parMaison["vantour"])
+%s
+noeuds:`, time.Now().Format("2006-01-02"), boutiques, len(villes), boutiques-1, enumerer(depart), kmParUnite, butEnCaisse, echeance, parChaine*parMaison["joueur"], maisons.String())
 	f.Write(noeuds.Bytes())
 	f.WriteString("\nliens:\n")
 	f.Write(liens.Bytes())

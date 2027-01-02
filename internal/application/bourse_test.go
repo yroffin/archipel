@@ -11,7 +11,8 @@ import (
 // avecBourse joue jusqu'à l'entrée du concurrent, au jour 10, avec de quoi acheter.
 func avecBourse(t *testing.T) *MondeVivant {
 	v := ouvrir(t, &memoire{})
-	v.catalogue.Bourse = domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 10, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Plafond: 50, Hasard: 100, Frais: 100, Poussee: 150}
+	v.catalogue.Bourse = domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 10, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Emission: 20, Absorption: 75, Prime: 30, Alertes: [2]int{20, 35},
+		Hasard: 100, Frais: 100, Poussee: 150}
 	v.monde.Maisons[0].Tresorerie, v.monde.Maisons[1].Tresorerie = 500_000_000, 20_000_000
 	vivre(v, 9)
 	return v
@@ -26,11 +27,11 @@ func echanger(t *testing.T, v *MondeVivant, actions int) {
 
 func TestLaBourseDitQuandElleOuvre(t *testing.T) {
 	v := ouvrir(t, &memoire{})
-	if b := v.VoirBourse(0); b.Maisons == nil || b.Avenir == nil || b.Nouvelles == nil || len(b.Avenir) != 0 {
+	if b := v.VoirBourse(0); b.Ouverte || b.Maisons == nil || b.Avenir == nil || b.Nouvelles == nil || len(b.Avenir) != 0 || b.Vous.Entree != nil {
 		t.Errorf("sans bourse : %+v", b)
 	}
 	v.catalogue.Bourse = avecBourse(t).catalogue.Bourse
-	if b := v.VoirBourse(0); len(b.Maisons) != 0 || len(b.Avenir) != 1 || b.Avenir[0] != (VueACoter{"Régie", "rival", 10}) || b.Portefeuille.Prochaine != nil || b.Regles.Frais != "1 %" {
+	if b := v.VoirBourse(0); !b.Ouverte || len(b.Maisons) != 0 || len(b.Avenir) != 1 || b.Avenir[0] != (VueACoter{"Régie", "rival", 10}) || b.Portefeuille.Prochaine != nil || b.Regles.Frais != "1 %" {
 		t.Errorf("avant l'ouverture : %+v", b)
 	}
 }
@@ -48,7 +49,7 @@ func TestUneMaisonCoteeMontreTout(t *testing.T) {
 		t.Errorf("les propriétaires : %+v", x)
 	}
 	m := x.Morceaux
-	if ecart := m.Resultat + m.Caisse + m.Batiments + m.Dette - m.Valeur; ecart != 0 || m.Resultat <= 0 || m.Batiments <= 0 {
+	if ecart := m.Resultat + m.Caisse + m.Batiments + m.Titres + m.Leve + m.Dette - m.Valeur; ecart != 0 || m.Resultat <= 0 || m.Batiments <= 0 {
 		t.Errorf("les morceaux : %+v", m)
 	}
 	dernier := x.Courbe[len(x.Courbe)-1]
@@ -92,6 +93,11 @@ func TestUneMaisonCoteeMontreTout(t *testing.T) {
 func TestLaBourseNeTrahitPasLesComptesSecrets(t *testing.T) {
 	lire := func(secret domaine.Centimes) string {
 		v := avecBourse(t)
+		if err := v.EntrerEnBourse(); err != nil {
+			t.Fatal(err)
+		}
+		echanger(t, v, 4000)
+		v.monde.Cotations[1].Fondateur, v.monde.Cotations[1].Porteurs = 45_000, []domaine.Porteur{{Maison: "brumeval", Actions: 40_000}} // il menace
 		vivre(v, 3)
 		v.monde.Maisons[1].Tresorerie += secret
 		v.monde.Cotations[0].Resultat += secret
@@ -131,7 +137,7 @@ func TestUnOrdreEnBourseSeChiffreSansRienChanger(t *testing.T) {
 		t.Errorf("une vente : %+v, %v", o, err)
 	}
 	if _, err = v.ChiffrerActions("brumeval", 60_000); err == nil {
-		t.Error("plus de la moitié")
+		t.Error("plus que le public n'en a")
 	}
 	x := v.VoirBourse(0).Maisons[0]
 	if x.Achat.AuPlus != 4000 || x.Achat.Limite != domaine.LimiteJour || x.Vente.AuPlus != 1000 || x.Vente.Limite != domaine.LimitePortefeuille {

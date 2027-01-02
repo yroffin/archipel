@@ -104,6 +104,7 @@
   --c-socle-rival: #ecbcb4;
   --c-socle-rival-2: #cfc3e4;
   --c-socle-rival-3: #ecd3a8;
+  --c-socle-rival-4: #d69ab4;
   --c-socle-terrain: #cfd6cd;
   --c-socle-ville: #f6eddb;
   --c-mur: #fbf1dc;
@@ -119,6 +120,7 @@
   --c-rival: #b8433a; /* les concurrents, dans l'ordre de la map */
   --c-rival-2: #7453a6;
   --c-rival-3: #b9791b;
+  --c-rival-4: #7a2048;
   /* Le repère au-dessus d'un bâtiment, selon son état */
   --c-marche: #4f9a55;
   --c-manque: #d1442c;

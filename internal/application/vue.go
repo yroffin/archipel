@@ -13,22 +13,24 @@ import (
 // Etat est tout ce que reçoit la page, prêt à afficher. Sur une map à deux niveaux, il ne contient que le plateau qu'elle
 // regarde : la carte avec toutes les villes, ou une seule ville avec ses bâtiments.
 type Etat struct {
-	Partie   string              `json:"partie"`  // change à chaque nouvelle partie
-	Carte    string              `json:"carte"`   // le nom de la map
-	Niveaux  int                 `json:"niveaux"` // 2 si l'on peut entrer dans les villes
-	Ville    string              `json:"ville"`   // celle où l'on est entré, vide sur la carte
-	Fond     []VueContour        `json:"fond"`
-	Relief   *VueRelief          `json:"relief"` // nul si les terres sont plates, et dans une ville
-	Cadre    VueCadre            `json:"cadre"`
-	Terrains []VueTerrain        `json:"terrains"`
-	Jour     int                 `json:"jour"`
-	Vitesse  int                 `json:"vitesse"`
-	Vitesses []int               `json:"vitesses"`
-	Finie    bool                `json:"finie"`
-	Maisons  []VueMaison         `json:"maisons"`
-	Villes   []VueVille          `json:"villes"`
-	Liens    []VueLien           `json:"liens"`
-	Journal  []domaine.Evenement `json:"journal"` // le plus récent d'abord
+	Partie   string       `json:"partie"`  // change à chaque nouvelle partie
+	Carte    string       `json:"carte"`   // le nom de la map
+	Niveaux  int          `json:"niveaux"` // 2 si l'on peut entrer dans les villes
+	Ville    string       `json:"ville"`   // celle où l'on est entré, vide sur la carte
+	Fond     []VueContour `json:"fond"`
+	Relief   *VueRelief   `json:"relief"` // nul si les terres sont plates, et dans une ville
+	Cadre    VueCadre     `json:"cadre"`
+	Terrains []VueTerrain `json:"terrains"`
+	Jour     int          `json:"jour"`
+	Vitesse  int          `json:"vitesse"`
+	Vitesses []int        `json:"vitesses"`
+	Finie    bool         `json:"finie"`
+	// Acquereur est le rival qui a pris la maison du joueur, vide si aucun ne l'a : une partie finit aussi par une faillite.
+	Acquereur string              `json:"acquereur"`
+	Maisons   []VueMaison         `json:"maisons"`
+	Villes    []VueVille          `json:"villes"`
+	Liens     []VueLien           `json:"liens"`
+	Journal   []domaine.Evenement `json:"journal"` // le plus récent d'abord
 	// Ce que le joueur produit et ce qu'il a en rayon, dans toutes ses villes : des id de produits.
 	Fabriques []string `json:"fabriques"`
 	EnRayon   []string `json:"enRayon"`
@@ -47,6 +49,8 @@ type Etat struct {
 	Routes []VueRoute `json:"routes"`
 	// Objectif est nul dans une partie libre.
 	Objectif *VueObjectif `json:"objectif"`
+	// Menace est un rival qui a passé un avertissement, tant que le public a de quoi lui vendre la tête de la maison. Nulle sinon, et quand la partie est finie.
+	Menace *VueMenace `json:"menace"`
 }
 
 // VueContour est le tour d'une terre, à dessiner sous les villes.
@@ -219,7 +223,7 @@ type VueLien struct {
 type Teinte string
 
 // Teintes commence par celle du joueur, puis en donne une à chaque concurrent.
-var Teintes = []Teinte{"joueur", "rival", "rival-2", "rival-3"}
+var Teintes = []Teinte{"joueur", "rival", "rival-2", "rival-3", "rival-4"}
 
 func (v *MondeVivant) teinte(maison string) Teinte {
 	rang := 0
@@ -244,6 +248,7 @@ type VueMaison struct {
 	Joueur    bool          `json:"joueur"`
 	Teinte    Teinte        `json:"teinte"`
 	Faillite  bool          `json:"faillite"`
+	Absorbee  bool          `json:"absorbee"` // elle fait maintenant partie de celle du joueur
 	Comptes   *VueComptes   `json:"comptes"`
 	Batiments []VueBatiment `json:"batiments"`
 }
@@ -271,8 +276,10 @@ type VueBilan struct {
 	// rendu, hors du résultat.
 	Interets domaine.Centimes `json:"interets"`
 	Emprunte domaine.Centimes `json:"emprunte"`
-	// Place est ce qui a été mis en actions, moins ce que les ventes et les dividendes ont rendu, hors du résultat.
+	// Place est ce qui a été mis en actions, moins ce que les ventes et les dividendes ont rendu, hors du résultat. Leve est ce que le public a payé
+	// d'actions de cette maison, moins ce que des rachats et des dividendes lui ont rendu.
 	Place domaine.Centimes `json:"place"`
+	Leve  domaine.Centimes `json:"leve"`
 	// Les courbes : une valeur par jour, à partir de PremierJour.
 	PremierJour int                `json:"premierJour"`
 	Caisses     []domaine.Centimes `json:"caisses"`
@@ -467,6 +474,12 @@ func (v *MondeVivant) voir(ville string) Etat {
 	e.Banque = v.voirBanque()
 	e.Routes = v.voirRoutes()
 	e.Objectif = v.voirObjectif()
+	if a := v.monde.Acquereur(); a != nil {
+		e.Acquereur = a.Nom
+	}
+	if x := v.voirMenace(); x != nil && x.Alerte > 0 && x.Public >= x.Manque && !e.Finie {
+		e.Menace = x
+	}
 	return e
 }
 
@@ -495,7 +508,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 	var offres []domaine.OffreEnGros
 	var sources amont
 	var attente domaine.Centimes
-	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite}
+	vue := VueMaison{Id: m.Id, Nom: m.Nom, Joueur: m.Joueur, Teinte: v.teinte(m.Id), Faillite: m.Faillite, Absorbee: m.Absorbee}
 	if m.Joueur {
 		vue.Comptes = &VueComptes{Tresorerie: m.Tresorerie, Ventes: m.Ventes, Depenses: m.Depenses, Reputation: m.Reputation, Bilan: v.voirBilan(m)}
 		if reste, menacee := m.AvantFaillite(); menacee {
@@ -653,7 +666,7 @@ func (v *MondeVivant) voirGisement(n domaine.Noeud, parJour int) *VueGisement {
 
 func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 	recents := m.Historique[max(0, len(m.Historique)-domaine.JoursDuBilan):]
-	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi, Emprunte: m.Emprunte, Place: m.Place,
+	b := VueBilan{Jours: len(recents), Villes: []VueCompteVille{}, Total: VueCompteVille{Nom: "Toute la maison"}, Investi: m.Investi, Emprunte: m.Emprunte, Place: m.Place, Leve: m.Leve,
 		Caisses: []domaine.Centimes{}, Resultats: []domaine.Centimes{}}
 	if len(m.Historique) > 0 {
 		b.PremierJour = m.Historique[0].Jour
@@ -668,6 +681,7 @@ func (v *MondeVivant) voirBilan(m domaine.Maison) VueBilan {
 		b.Interets += j.Interets
 		b.Emprunte += j.Emprunte
 		b.Place += j.Place
+		b.Leve += j.Leve
 		b.Total.ajouter(j.Ventes, j.Depenses, j.Achats, 0, 0)
 		for _, c := range j.Villes {
 			if comptes[c.Ville] == nil {

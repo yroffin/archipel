@@ -26,19 +26,23 @@ const (
 	MouvementResultat Mouvement = "resultat"
 	MouvementAchat    Mouvement = "achat"
 	MouvementVente    Mouvement = "vente"
+	MouvementEmission Mouvement = "emission" // des actions neuves de la maison du joueur
+	MouvementRachat   Mouvement = "rachat"   // celles qu'il fait disparaître
 	MouvementFaillite Mouvement = "faillite"
 )
 
 // Mouvements les donne tous.
-var Mouvements = []Mouvement{MouvementEntree, MouvementResultat, MouvementAchat, MouvementVente, MouvementFaillite}
+var Mouvements = []Mouvement{MouvementEntree, MouvementResultat, MouvementAchat, MouvementVente, MouvementEmission, MouvementRachat, MouvementFaillite}
 
 // VueBourse est toute la bourse. Ce qui vient d'un concurrent est ce qu'il a publié, et rien de plus récent.
 type VueBourse struct {
 	Jour    int          `json:"jour"`
 	Jours   int          `json:"jours"`   // ceux que couvrent les courbes, 0 pour toute la partie
-	Maisons []VueCotee   `json:"maisons"` // celles qui sont cotées, même ruinées, dans l'ordre de la partie
+	Ouverte bool         `json:"ouverte"` // faux si la map n'a pas de bourse
+	Maisons []VueCotee   `json:"maisons"` // celles qui sont cotées, même ruinées : celle du joueur, puis les autres dans l'ordre de la partie
 	Avenir  []VueACoter  `json:"avenir"`  // celles qui le seront
 	Regles  VueReglement `json:"regles"`
+	Vous    VueChezVous  `json:"vous"`
 	// Portefeuille réunit les actions du joueur.
 	Portefeuille VuePortefeuille `json:"portefeuille"`
 	// Nouvelles est ce qui a fait bouger les cours, le plus récent d'abord.
@@ -57,8 +61,10 @@ type VueReglement struct {
 	Publication int    `json:"publication"` // jours entre deux résultats
 	Annees      int    `json:"annees"`      // de résultat dans la valeur d'une maison
 	ParJour     int    `json:"parJour"`
-	Plafond     int    `json:"plafond"`
 	Dividende   int    `json:"dividende"`
+	Emission    int    `json:"emission"`   // ce que le joueur peut créer d'actions d'un coup
+	Absorption  int    `json:"absorption"` // la part d'une maison qui permet de l'absorber
+	Prime       int    `json:"prime"`      // ce que demandent un fondateur et les derniers actionnaires, au-dessus du cours
 	Frais       string `json:"frais"`
 }
 
@@ -78,6 +84,7 @@ type VueCotee struct {
 	Id       string           `json:"id"`
 	Nom      string           `json:"nom"`
 	Teinte   Teinte           `json:"teinte"`
+	Vous     bool             `json:"vous"` // c'est la maison du joueur : il en est le fondateur
 	Faillite bool             `json:"faillite"`
 	Cours    domaine.Centimes `json:"cours"`  // d'une action
 	Valeur   domaine.Centimes `json:"valeur"` // de toutes
@@ -86,10 +93,15 @@ type VueCotee struct {
 	Trimestre *float64 `json:"trimestre"`
 	Periode   float64  `json:"periode"` // depuis le début de la courbe
 	Actions   int      `json:"actions"`
-	// Ses trois sortes de propriétaires.
+	// Ses propriétaires. Autres sont les maisons qui en ont, hors de celle du joueur, de la plus grande part à la plus petite.
 	Fondateur VuePartDActions `json:"fondateur"`
 	Joueur    VuePartDActions `json:"joueur"`
+	Autres    []VuePorteur    `json:"autres"`
 	Public    VuePartDActions `json:"public"`
+	// Controle est nul pour la maison du joueur, et pour une maison en faillite.
+	Controle *VueControle `json:"controle"`
+	// Versement est la part de son résultat qu'elle verse en dividende, en pourcentage.
+	Versement int `json:"versement"`
 	// Gain est ce qu'ont donné les actions du joueur, dividendes compris. Nul s'il n'en a pas.
 	Gain      *domaine.Centimes `json:"gain"`
 	Dividende domaine.Centimes  `json:"dividende"` // par action, sur un an
@@ -103,6 +115,13 @@ type VueCotee struct {
 	Vente    VueSens     `json:"vente"`
 }
 
+// VuePorteur est une maison qui a des actions d'une autre.
+type VuePorteur struct {
+	Nom    string          `json:"nom"`
+	Teinte Teinte          `json:"teinte"`
+	Part   VuePartDActions `json:"part"`
+}
+
 // VuePartDActions est ce qu'a un propriétaire.
 type VuePartDActions struct {
 	Actions int              `json:"actions"`
@@ -112,10 +131,11 @@ type VuePartDActions struct {
 
 // VueCours est un point de la courbe.
 type VueCours struct {
-	Jour    int              `json:"jour"`
-	Cours   domaine.Centimes `json:"cours"`
-	Indice  float64          `json:"indice"`  // 100 au début de la courbe
-	Possede domaine.Centimes `json:"possede"` // la caisse et les bâtiments, moins la dette, par action, d'après les comptes connus ce jour-là
+	Jour   int              `json:"jour"`
+	Cours  domaine.Centimes `json:"cours"`
+	Indice float64          `json:"indice"` // 100 au début de la courbe
+	// Possede est la caisse, les bâtiments et les actions des autres, moins la dette, par action, d'après ce que l'on savait ce jour-là.
+	Possede domaine.Centimes `json:"possede"`
 }
 
 // VueNouvelle est ce qui a fait bouger un cours.
@@ -124,6 +144,7 @@ type VueNouvelle struct {
 	Nom     string           `json:"nom"` // la maison
 	Teinte  Teinte           `json:"teinte"`
 	Sorte   Mouvement        `json:"sorte"`
+	Par     string           `json:"par"`     // le rival qui a donné cet ordre, vide si c'est le joueur
 	Actions int              `json:"actions"` // échangées, 0 pour un résultat
 	Montant domaine.Centimes `json:"montant"` // le résultat, ou ce que l'ordre a coûté ou rendu
 	Jours   int              `json:"jours"`   // ceux que couvre un résultat
@@ -138,12 +159,14 @@ type VueResultat struct {
 	Dividende domaine.Centimes `json:"dividende"` // par action
 }
 
-// VueMorceaux dit de quoi est faite la valeur d'une action. Les quatre premiers font le total, au centime.
+// VueMorceaux dit de quoi est faite la valeur d'une action. Tous ensemble, ils font Valeur, au centime.
 type VueMorceaux struct {
 	Resultat  domaine.Centimes `json:"resultat"`
 	Caisse    domaine.Centimes `json:"caisse"`
 	Batiments domaine.Centimes `json:"batiments"`
-	Dette     domaine.Centimes `json:"dette"` // négative
+	Titres    domaine.Centimes `json:"titres"` // les actions qu'elle a des autres
+	Leve      domaine.Centimes `json:"leve"`   // payé par le public depuis ces comptes, moins ce que des rachats lui ont rendu
+	Dette     domaine.Centimes `json:"dette"`  // négative
 	Valeur    domaine.Centimes `json:"valeur"`
 }
 
@@ -151,7 +174,7 @@ type VueMorceaux struct {
 type VueSens struct {
 	AuPlus int            `json:"auPlus"`
 	Limite domaine.Limite `json:"limite"` // ce qui empêche d'aller plus loin
-	Prix   []VuePrix      `json:"prix"`   // de 0 à ce qui s'échange en une journée
+	Prix   []VuePrix      `json:"prix"`   // de 0 au plus grand ordre que laissent les règles, vide si le prix ne dépend pas de la taille
 }
 
 // VuePrix est le prix moyen d'une action dans un ordre de cette taille.
@@ -170,14 +193,16 @@ type VueOrdre struct {
 	Apres   domaine.Centimes `json:"apres"` // le cours après l'ordre
 	Caisse  domaine.Centimes `json:"caisse"`
 	Part    float64          `json:"part"` // de la maison, en pourcentage, après l'ordre
+	// Expose dit qu'après lui, le joueur aurait moins de la moitié de sa propre maison : un rival pourrait la prendre.
+	Expose bool `json:"expose"`
 }
 
-// Echanger achète des actions d'un concurrent, ou en vend si le nombre est négatif.
+// Echanger achète des actions au public, ou lui en vend si le nombre est négatif. Sur la maison du joueur, c'est un rachat ou une émission.
 func (v *MondeVivant) Echanger(maison string, actions int) error {
 	return v.ordonner(func(m domaine.Monde) (domaine.Monde, error) { return domaine.Echanger(v.catalogue, m, maison, actions) })
 }
 
-// ChiffrerActions dit ce que donnerait un ordre, ou pourquoi il serait refusé. Rien ne change.
+// ChiffrerActions dit ce que donnerait un ordre avec le public, ou pourquoi il serait refusé. Rien ne change.
 func (v *MondeVivant) ChiffrerActions(maison string, actions int) (VueOrdre, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
@@ -185,14 +210,22 @@ func (v *MondeVivant) ChiffrerActions(maison string, actions int) (VueOrdre, err
 	if err != nil {
 		return VueOrdre{}, err
 	}
-	a := v.joueur()
-	x := v.monde.Cotations[slices.IndexFunc(v.monde.Cotations, func(x domaine.Cotation) bool { return x.Maison == maison })]
-	caisse := a.Tresorerie - o.Total
-	if actions < 0 {
-		caisse = a.Tresorerie + o.Total
+	return v.voirOrdre(maison, o), nil
+}
+
+func (v *MondeVivant) voirOrdre(maison string, o domaine.Ordre) VueOrdre {
+	a, x := v.joueur(), v.cotation(maison)
+	vue := VueOrdre{Actions: o.Actions, Cours: x.ParAction(o.Avant), Prix: prixMoyen(o), Frais: o.Frais, Total: o.Total, Apres: x.ParAction(o.Apres), Caisse: a.Tresorerie - o.Total}
+	if o.Actions < 0 {
+		vue.Caisse = a.Tresorerie + o.Total
 	}
-	return VueOrdre{Actions: actions, Cours: x.ParAction(o.Avant), Prix: prixMoyen(o), Frais: o.Frais, Total: o.Total, Apres: x.ParAction(o.Apres), Caisse: caisse,
-		Part: pourcents(x.Porteur(a.Id).Actions+actions, x.Actions)}, nil
+	if maison == a.Id { // un rachat fait disparaître des actions, une émission en crée
+		reste := x.Actions - o.Actions
+		vue.Part, vue.Expose = pourcents(x.Fondateur, reste), 2*x.Fondateur < reste
+	} else {
+		vue.Part = pourcents(x.Porteur(a.Id).Actions+o.Actions, x.Actions)
+	}
+	return vue
 }
 
 func prixMoyen(o domaine.Ordre) domaine.Centimes {
@@ -203,7 +236,7 @@ func prixMoyen(o domaine.Ordre) domaine.Centimes {
 func pourcents(n, total int) float64 { return 100 * float64(n) / float64(total) }
 
 // ecart est l'évolution d'une valeur à l'autre, en pourcentage. Nul si la première l'est.
-func ecart(avant, apres domaine.Centimes) *float64 {
+func ecart[T domaine.Centimes | float64](avant, apres T) *float64 {
 	if avant == 0 {
 		return nil
 	}
@@ -211,26 +244,42 @@ func ecart(avant, apres domaine.Centimes) *float64 {
 	return &e
 }
 
+// prix est celui d'une action un soir, sans l'arrondir au centime : une petite maison ne bougerait pas.
+func prix(y domaine.Cours) float64 { return float64(y.Valeur) / float64(max(1, y.Actions)) }
+
 // VoirBourse montre la bourse, avec des courbes sur ces derniers jours, ou toute la partie avec 0.
 func (v *MondeVivant) VoirBourse(jours int) VueBourse {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	b, moi := v.catalogue.Bourse, v.joueur().Id
-	vue := VueBourse{Jour: v.monde.Jour, Jours: jours, Maisons: []VueCotee{}, Avenir: []VueACoter{}, Nouvelles: []VueNouvelle{},
-		Regles: VueReglement{Publication: b.Publication, Annees: b.Annees, ParJour: b.ParJour, Plafond: b.Plafond, Dividende: b.Dividende, Frais: domaine.Pourcentage(b.Frais)}}
-	if b == (domaine.Bourse{}) {
-		return vue
+	b, moi := v.monde.Bourse(v.catalogue), v.joueur()
+	vue := VueBourse{Jour: v.monde.Jour, Jours: jours, Ouverte: b != (domaine.Bourse{}), Maisons: []VueCotee{}, Avenir: []VueACoter{}, Nouvelles: []VueNouvelle{},
+		Regles: VueReglement{Publication: b.Publication, Annees: b.Annees, ParJour: b.ParJour, Dividende: b.Dividende, Emission: b.Emission, Absorption: b.Absorption, Prime: b.Prime, Frais: domaine.Pourcentage(b.Frais)}}
+	ajouter := func(a domaine.Maison, x domaine.Cotation) {
+		nouvelles := v.raconter(a, x)
+		for _, n := range slices.Backward(nouvelles) { // le même jour, la dernière d'abord
+			vue.Nouvelles = append(vue.Nouvelles, n)
+		}
+		vue.Maisons = append(vue.Maisons, v.voirCotee(a, x, nouvelles, jours))
 	}
+	debut := 0
+	if x := v.cotation(moi.Id); x != nil {
+		ajouter(moi, *x)
+		debut = vue.Maisons[0].Courbe[0].Jour
+	}
+	vue.Vous = v.voirChezVous(debut)
 	pf := &vue.Portefeuille
 	for _, x := range v.monde.Cotations {
-		a := v.monde.Maisons[slices.IndexFunc(v.monde.Maisons, func(a domaine.Maison) bool { return a.Id == x.Maison })]
+		a := v.maison(x.Maison)
+		if a.Joueur || !vue.Ouverte {
+			continue
+		}
 		if !x.Cotee() {
 			if !a.Faillite {
 				vue.Avenir = append(vue.Avenir, VueACoter{Nom: a.Nom, Teinte: v.teinte(a.Id), Jour: b.Prochaine(x)})
 			}
 			continue
 		}
-		p := x.Porteur(moi)
+		p := x.Porteur(moi.Id)
 		pf.Actions += p.Actions
 		pf.Valeur += x.ValeurDe(p.Actions)
 		pf.Paye += p.Paye
@@ -238,9 +287,7 @@ func (v *MondeVivant) VoirBourse(jours int) VueBourse {
 		if n := b.Prochaine(x); !a.Faillite && (pf.Prochaine == nil || n < *pf.Prochaine) {
 			pf.Prochaine = &n
 		}
-		nouvelles := v.raconter(a, x)
-		vue.Nouvelles = append(vue.Nouvelles, nouvelles...)
-		vue.Maisons = append(vue.Maisons, v.voirCotee(a, x, p, nouvelles, jours))
+		ajouter(a, x)
 	}
 	pf.Hausse = pf.Valeur - pf.Paye
 	pf.Gain = ecart(pf.Paye, pf.Valeur+pf.Dividendes)
@@ -249,22 +296,32 @@ func (v *MondeVivant) VoirBourse(jours int) VueBourse {
 	return vue
 }
 
-func (v *MondeVivant) voirCotee(a domaine.Maison, x domaine.Cotation, p domaine.Porteur, nouvelles []VueNouvelle, jours int) VueCotee {
-	b := v.catalogue.Bourse
+func (v *MondeVivant) voirCotee(a domaine.Maison, x domaine.Cotation, nouvelles []VueNouvelle, jours int) VueCotee {
+	b, moi := v.catalogue.Bourse, v.joueur().Id
+	p := x.Porteur(moi)
 	part := func(n int) VuePartDActions {
 		return VuePartDActions{Actions: n, Part: pourcents(n, x.Actions), Valeur: x.ValeurDe(n)}
 	}
-	vue := VueCotee{Id: a.Id, Nom: a.Nom, Teinte: v.teinte(a.Id), Faillite: a.Faillite, Cours: x.ParAction(x.Valeur), Valeur: x.Valeur, Actions: x.Actions,
+	vue := VueCotee{Id: a.Id, Nom: a.Nom, Teinte: v.teinte(a.Id), Vous: a.Joueur, Faillite: a.Faillite, Versement: v.monde.Dividende(v.catalogue, x), Autres: []VuePorteur{}, Cours: x.ParAction(x.Valeur), Valeur: x.Valeur, Actions: x.Actions,
 		Mois: depuis(x, v.monde.Jour-30), Trimestre: depuis(x, v.monde.Jour-90), Fondateur: part(x.Fondateur), Joueur: part(p.Actions), Public: part(x.Public()),
 		Prochaine: b.Prochaine(x), Courbe: []VueCours{}, Reperes: []VueNouvelle{}, Resultats: []VueResultat{}}
 	if p.Actions > 0 {
 		gain := x.ValeurDe(p.Actions) + p.Dividendes - p.Paye
 		vue.Gain = &gain
 	}
+	for _, y := range x.Porteurs {
+		if y.Maison != moi {
+			vue.Autres = append(vue.Autres, VuePorteur{Nom: v.maison(y.Maison).Nom, Teinte: v.teinte(y.Maison), Part: part(y.Actions)})
+		}
+	}
+	slices.SortStableFunc(vue.Autres, func(x, y VuePorteur) int { return cmp.Compare(y.Part.Actions, x.Part.Actions) })
+	if !a.Joueur && !a.Faillite {
+		vue.Controle = v.voirControle(x)
+	}
 	for _, r := range x.Publications {
-		vue.Resultats = append(vue.Resultats, VueResultat{Jour: r.Jour, Jours: r.Jours, Resultat: r.Resultat, Dividende: x.ParAction(r.Dividende)})
+		vue.Resultats = append(vue.Resultats, VueResultat{Jour: r.Jour, Jours: r.Jours, Resultat: r.Resultat, Dividende: r.ParAction()})
 		if r.Jour > v.monde.Jour-unAn {
-			vue.Dividende += x.ParAction(r.Dividende)
+			vue.Dividende += r.ParAction()
 		}
 	}
 	// Une maison ruinée avant le début garde son dernier cours : il en faut au moins un pour dire où elle en est.
@@ -277,13 +334,14 @@ func (v *MondeVivant) voirCotee(a domaine.Maison, x domaine.Cotation, p domaine.
 		for connue < len(x.Publications)-1 && x.Publications[connue+1].Jour <= c.Jour {
 			connue++
 		}
-		point := VueCours{Jour: c.Jour, Cours: x.ParAction(c.Valeur), Possede: x.ParAction(x.Publications[connue].Possede())}
-		if depart := x.Cours[premier].Valeur; depart > 0 {
-			point.Indice = 100 * float64(c.Valeur) / float64(depart)
+		y := x.Publications[connue]
+		point := VueCours{Jour: c.Jour, Cours: c.ParAction(c.Valeur), Possede: c.ParAction(y.Possede() + x.LeveEntre(y.Jour, c.Jour))}
+		if depart := prix(x.Cours[premier]); depart > 0 {
+			point.Indice = 100 * prix(c) / depart
 		}
 		vue.Courbe = append(vue.Courbe, point)
 	}
-	if e := ecart(x.Cours[premier].Valeur, x.Valeur); e != nil {
+	if e := ecart(prix(x.Cours[premier]), prix(x.Cours[len(x.Cours)-1])); e != nil {
 		vue.Periode = *e
 	}
 	for _, n := range nouvelles {
@@ -300,7 +358,7 @@ func (v *MondeVivant) voirCotee(a domaine.Maison, x domaine.Cotation, p domaine.
 func depuis(x domaine.Cotation, jour int) *float64 {
 	for i := len(x.Cours) - 1; i >= 0; i-- {
 		if x.Cours[i].Jour <= jour {
-			return ecart(x.Cours[i].Valeur, x.Valeur)
+			return ecart(prix(x.Cours[i]), prix(x.Cours[len(x.Cours)-1]))
 		}
 	}
 	return nil
@@ -316,7 +374,8 @@ func decouper(b domaine.Bourse, x domaine.Cotation) VueMorceaux {
 		lu = x.ParAction(cumul)
 		return lu - avant
 	}
-	return VueMorceaux{Resultat: morceau(b.PartDuResultat(p)), Caisse: morceau(p.Caisse), Batiments: morceau(p.Batiments), Dette: morceau(-p.Dette), Valeur: x.ParAction(b.Estimer(x))}
+	return VueMorceaux{Resultat: morceau(b.PartDuResultat(p)), Caisse: morceau(p.Caisse), Batiments: morceau(p.Batiments), Titres: morceau(p.Titres), Leve: morceau(x.Leve), Dette: morceau(-p.Dette),
+		Valeur: x.ParAction(b.Estimer(x))}
 }
 
 func (v *MondeVivant) voirSens(x domaine.Cotation, vente bool) VueSens {
@@ -326,8 +385,12 @@ func (v *MondeVivant) voirSens(x domaine.Cotation, vente bool) VueSens {
 	if x.Valeur == 0 {
 		return vue
 	}
+	tout := b.ParJourAuPlus(x)
+	if vente && x.Maison == v.joueur().Id {
+		tout = x.Actions * b.Emission / 100
+	}
 	for i := 1; i <= pasDePrix; i++ {
-		n := b.ParJourAuPlus(x) * i / pasDePrix
+		n := tout * i / pasDePrix
 		if n == 0 {
 			continue
 		}
@@ -342,7 +405,7 @@ func (v *MondeVivant) voirSens(x domaine.Cotation, vente bool) VueSens {
 
 // raconter dit ce qui a fait bouger le cours d'une maison, du plus ancien au plus récent : ses résultats, les gros ordres et sa faillite.
 func (v *MondeVivant) raconter(a domaine.Maison, x domaine.Cotation) []VueNouvelle {
-	teinte := v.teinte(a.Id)
+	teinte, moi := v.teinte(a.Id), v.joueur().Id
 	var l []VueNouvelle
 	for i, p := range x.Publications {
 		n := VueNouvelle{Jour: p.Jour, Nom: a.Nom, Teinte: teinte, Sorte: MouvementResultat, Montant: p.Resultat, Jours: p.Jours}
@@ -354,12 +417,17 @@ func (v *MondeVivant) raconter(a domaine.Maison, x domaine.Cotation) []VueNouvel
 		l = append(l, n)
 	}
 	for _, o := range x.Mouvements {
-		taille, sorte := o.Actions, MouvementAchat
+		taille, sorte, par := o.Actions, MouvementAchat, ""
 		if taille < 0 {
 			taille, sorte = -taille, MouvementVente
 		}
+		if a.Joueur && o.Maison == moi {
+			sorte = map[Mouvement]Mouvement{MouvementAchat: MouvementRachat, MouvementVente: MouvementEmission}[sorte]
+		} else if o.Maison != moi {
+			par = v.maison(o.Maison).Nom
+		}
 		if taille*100 >= grosOrdre*x.Actions {
-			l = append(l, VueNouvelle{Jour: o.Jour, Nom: a.Nom, Teinte: teinte, Sorte: sorte, Actions: taille, Montant: o.Montant, Effet: ecart(o.Avant, o.Apres)})
+			l = append(l, VueNouvelle{Jour: o.Jour, Nom: a.Nom, Teinte: teinte, Sorte: sorte, Par: par, Actions: taille, Montant: o.Montant, Effet: ecart(o.Avant, o.Apres)})
 		}
 	}
 	slices.SortStableFunc(l, func(x, y VueNouvelle) int { return cmp.Compare(x.Jour, y.Jour) })

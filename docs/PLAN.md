@@ -50,7 +50,7 @@ Ce qui tranche en cas de doute :
 | 0013 | Se faire connaître dans une ville par la publicité | moyenne | 0002 | fait |
 | 0006 | Agrandir au bon moment, et y gagner | petite | 0001 | fait |
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | fait |
-| 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | à faire |
+| 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | fait |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
@@ -90,9 +90,9 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Événements : sortes, effets, durées | `config/evenements.yaml` | fait |
 | Achats et gros : prix, délais, limites | `config/fournisseurs.yaml` | fait |
 | Banque : durées, plafond, taux | `config/banque.yaml` | fait |
-| Caractères des rivaux : rythme, marge, réserve, dette, publicité | `config/caracteres.yaml` | fait |
+| Caractères des rivaux : rythme, marge, réserve, dette, publicité, achats en bourse | `config/caracteres.yaml` | fait |
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
-| Bourse : cours, ordres, dividende | `config/bourse.yaml` | fait |
+| Bourse : cours, ordres, dividende, émission, absorption, alertes | `config/bourse.yaml` | fait |
 | Publicité : gain, oubli, effet, plus grand budget | `config/publicite.yaml` | fait |
 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
@@ -107,13 +107,14 @@ avec des erreurs claires.
 
 ## À surveiller partout
 - Un jour de jeu doit rester sous 10 ms. Il en prend 4 à 5 depuis l'étape 0009, même avec 22 produits vendus au catalogue ou des routes entre toutes les villes
-  du départ. Le jour où un rival décide, un sur dix-sept, en prend environ 20 depuis l'étape 0007.
+  du départ. Le jour où un rival décide, un sur quinze, en prend environ 20 depuis l'étape 0007. La bourse du joueur (0015) ajoute environ 5 %, et 15 % quand il a absorbé les deux
+  grands rivaux.
 - Presque toutes les étapes changent `Monde` : nouveau `format`, conversion, puis `make temoin`.
 - Les montants des demandes sont des propositions de départ, à régler en jouant.
 
 ## La comparaison avec les deux jeux
 
-À jour de `develop` (f19b6d7, version 0.20), une fois livrées les trois premières vagues. Un numéro renvoie à une étape du plan.
+À jour de la version 0.26, une fois livrées les quatre vagues. Un numéro renvoie à une étape du plan.
 
 | Sujet | Capitalism Plus (1996) | Rise of Industry (2019) | Pignon sur rue aujourd'hui | Où l'on en est |
 | --- | --- | --- | --- | --- |
@@ -125,14 +126,14 @@ avec des erreurs claires.
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
 | Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
-| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | achètent des terrains, ouvrent des chaînes et des routes, empruntent ; trois caractères | acquis (0007), sans réglage de difficulté |
+| Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | achètent des terrains et des actions du joueur, ouvrent des chaînes et des routes, empruntent ; trois caractères | acquis (0007, 0015), sans réglage de difficulté |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), un seul objectif à la fois |
 | Transport | payé, compris dans le coût du produit | camion, train, bateau, dirigeable, payés au trajet | gratuit dans une ville ; entre deux villes, payé selon la distance et la taille, avec un délai | acquis (0009), sans choix du véhicule |
 | Atouts d'un lieu | climat et pluie propres à chaque culture | non vérifié | de bonnes terres, produit par produit, dans 35 villes de France | acquis (0009) |
 | Achats entre entreprises | oui, et vente réservée à soi | commerce avec les villes | oui, dans une même ville, et vente réservée à soi | acquis (0010) |
 | Publicité et marque | médias, notoriété, fidélité, trois stratégies | relations avec les villes | une notoriété par ville, qui amplifie la réputation de la maison ; un budget par ville | acquis (0013), sans choix du média ni marque par produit |
 | Emprunt | oui, à taux variable | oui, trois prêts au plus | oui, à taux fixe, sur un à quatre ans ; un découvert de 2 000 € au plus, payant | acquis (0014), pour les rivaux aussi (0007) |
-| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | acheter et vendre les actions des rivaux, avec leurs dividendes ; ni émission, ni contrôle | en retard, 0015 ; détail ci-dessous |
+| Bourse | émission, rachat, dividende, prise de contrôle | rachat hostile possible | émission, rachat, dividende, prise de contrôle et absorption ; le joueur peut perdre sa maison | acquis (0022, 0015) ; détail ci-dessous |
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | une offre tous les 6 jours, 12 jours pour livrer, 20 % de prime ou de pénalité | acquis (0018) |
 | Événements | émeutes, maladies, découvertes | événements économiques | foire, mode, canicule, panne | acquis (0019) |
@@ -143,17 +144,16 @@ avec des erreurs claires.
 Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
-- **Ce qui reste est la rivalité.** Les rivaux prennent des clients au joueur par la publicité (0013), et des terrains (0007), mais pas encore sa
-  maison (0015).
+- **La rivalité est acquise aussi.** Les rivaux prennent au joueur des clients par la publicité (0013), des terrains (0007), et sa maison s'il en vend plus de la moitié (0015).
 - **Recherche, villes qui grandissent et éditeur de map** sont les seuls autres sujets où les deux jeux ont de l'avance. Ils restent sans étape.
 
 ### La bourse, avec un troisième jeu
 Offworld Trading Company (2016) est ajouté ici seulement : la bourse y est la façon de gagner, et son auteur a raconté ce qui n'a pas marché.
 
-| Sujet | Capitalism Plus (1996) | Offworld Trading Company (2016) | Pignon sur rue, fait en 0022, le reste prévu en 0015 |
+| Sujet | Capitalism Plus (1996) | Offworld Trading Company (2016) | Pignon sur rue (0022 et 0015) |
 | --- | --- | --- | --- |
 | Le cours | fixé par le marché ; bénéfice et valeur comptable par action affichés | caisse, stocks et bâtiments, moins la dette ; on peut en voir le détail | comptes publiés et trois ans de résultat, détail affiché |
-| Courbes | le cours sur 30 jours, 30 mois ou 30 ans | non vérifié | cours, ce que la maison possède et raisons sur la même courbe ; parts dans le temps en 0015 |
+| Courbes | le cours sur 30 jours, 30 mois ou 30 ans | non vérifié | cours, ce que la maison possède et raisons sur la même courbe ; parts de la maison du joueur jour après jour |
 | Acheter | au public, 5 % par opération ; offre plus chère aux autres actionnaires | dix actions par maison ; chacune achetée fait monter le cours | au public, 5 % par jour ; chaque achat fait monter le cours |
 | Lever de l'argent | émission, plafonnée par le résultat de l'année et la date de la précédente | non vérifié | émission, un cinquième par trimestre |
 | Se défendre | racheter ses actions, qui disparaissent | acheter ses propres actions | garder la moitié, ou racheter ses actions |
@@ -207,8 +207,11 @@ l'électrique viennent de la décision 0026.
   dit trop petit rapporte de 14 à 17 % de plus en un an qu'attendre, sur quatre graines (décision 0030).
 - **Les rivaux dépensent leur argent la première année** (0007) : de 0,9 à 1,4 million chacun au bout d'un an, au lieu de 3 à 4,6, et le joueur qui ne fait rien finit avec
   environ 300 000 € au lieu de 370 000 (décision 0031). Les autres lignes du tableau datent d'avant, et sont à remesurer.
-- **Ils redeviennent très riches ensuite** : Brumeval a de 16 à 20 millions au bout de trois ans. En bourse (0015), ils pourraient racheter le joueur sans effort : à
-  régler avant.
+- **Ils redeviennent très riches ensuite** : Brumeval a de 16 à 20 millions au bout de trois ans. Cela ne suffit pas à prendre la maison du joueur en bourse : il faut qu'il en ait
+  vendu plus de la moitié. Avec cinq émissions de suite, il la perd en moins de deux ans (décision 0032).
+- **Vendre ses actions rapporte beaucoup, et sans danger jusqu'à la moitié** (0015) : trois émissions donnent de 515 000 à 591 000 € en neuf mois, sans intérêts. À surveiller, par
+  `emission` dans `config/bourse.yaml`.
+- **Seules les deux petites maisons sont à la portée du joueur** (0015) : la moitié de Corvaine vaut environ 130 000 € les six premiers mois, et celle de Vantour un million.
 
 Limite : une seule graine, sauf pour l'attente et les commandes, et un joueur robot très simple, qui ne change jamais ses prix. Les tendances sont
 nettes, les montants exacts ne le sont pas.

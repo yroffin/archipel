@@ -212,11 +212,11 @@ func (h marche) repartir() {
 }
 
 // prixLePlusBas est celui des autres maisons, pour le même produit, dans les villes où mène cet étal. joueur dit si le joueur y
-// vend aussi.
-func (h marche) prixLePlusBas(e *etal) (prix Centimes, existe, joueur bool) {
+// vend aussi. Une filiale ne compte pas les prix du joueur.
+func (h marche) prixLePlusBas(e *etal, filiale bool) (prix Centimes, existe, joueur bool) {
 	for _, ville := range e.villes {
 		for _, o := range h.offres[ville][e.rang] {
-			if o.maison == e.maison || o.maison.Faillite {
+			if o.maison == e.maison || o.maison.Faillite || filiale && o.maison.Joueur {
 				continue
 			}
 			joueur = joueur || o.maison.Joueur

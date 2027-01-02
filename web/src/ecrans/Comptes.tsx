@@ -10,7 +10,7 @@ interface PropsProduits { famille: Famille | null; onFamille: (famille: Famille 
 
 /** Où se gagne l'argent, par ville ou par produit, et la tendance sur un an. */
 export function Comptes({ bilan, onEntrer, onFermer, ...produits }: Props) {
-  const { investi, emprunte, place, caisses } = bilan
+  const { investi, emprunte, place, leve, caisses } = bilan
   return (
     <Volet nom="Comptes" titre="Comptes" detail="Où se gagne l’argent, et la tendance" onFermer={onFermer}>
       {caisses.length === 0 ? <p>Les comptes commencent au prochain jour.</p> : <>
@@ -23,6 +23,7 @@ export function Comptes({ bilan, onEntrer, onFermer, ...produits }: Props) {
       {investi !== 0 && <p>{investi > 0 ? 'Terrains, travaux et contrats soldés' : 'Reventes, moins les terrains, travaux et contrats soldés'} : <strong>{euros(Math.abs(investi))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
       {emprunte !== 0 && <p>{emprunte > 0 ? 'Emprunté à la banque, moins ce qui lui est rendu' : 'Rendu à la banque, sans les intérêts'} : <strong>{euros(Math.abs(emprunte))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
       {place !== 0 && <p>{place > 0 ? 'Placé en actions, moins les ventes et les dividendes' : 'Rendu par vos actions, moins ce que vous y avez placé'} : <strong>{euros(Math.abs(place))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
+      {leve !== 0 && <p>{leve > 0 ? 'Payé par le public pour vos actions, moins vos rachats et dividendes' : 'Rendu au public en rachats et en dividendes, moins ce qu’il a payé'} : <strong>{euros(Math.abs(leve))}</strong> <span className="discret">comptés à part du résultat.</span></p>}
     </Volet>
   )
 }

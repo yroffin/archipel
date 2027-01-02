@@ -123,6 +123,17 @@ func TestDemandesRefusees(t *testing.T) {
 		{"/api/emprunt", `{"montant":100000,"ans":1}`, "", http.StatusNoContent},
 		{"/api/actions", `{"maison":"brumeval","actions":10}`, "", http.StatusConflict}, // pas avant sa première publication
 		{"/api/actions", `{"maison":"brumeval"`, "", http.StatusBadRequest},
+		{"/api/actions", `{"maison":"joueur","actions":-100}`, "", http.StatusConflict}, // pas avant d'y être
+		{"/api/dividende", `{"maison":"joueur","pourcentage":10}`, "", http.StatusConflict},
+		{"/api/entree", `{"cours":5}`, "", http.StatusBadRequest},
+		{"/api/entree", `{}`, "", http.StatusNoContent},
+		{"/api/entree", `{}`, "", http.StatusConflict}, // une seule fois
+		{"/api/actions", `{"maison":"joueur","actions":-100}`, "", http.StatusNoContent},
+		{"/api/dividende", `{"maison":"joueur","pourcentage":101}`, "", http.StatusConflict},
+		{"/api/dividende", `{"maison":"joueur","pourcentage":10}`, "", http.StatusNoContent},
+		{"/api/dividende", `{"maison":"brumeval","pourcentage":10}`, "", http.StatusConflict}, // ce n'est pas sa filiale
+		{"/api/fondateur", `{"maison":"brumeval","actions":10}`, "", http.StatusConflict},
+		{"/api/absorption", `{"maison":"brumeval"}`, "", http.StatusConflict},
 		{"/api/publicite", `{"ville":"lune","budget":100}`, "", http.StatusConflict},
 		{"/api/publicite", `{"ville":"port-sauge","budget":-1}`, "", http.StatusConflict},
 		{"/api/publicite", `{"ville":"port-sauge","budget":1500}`, "", http.StatusNoContent},
@@ -239,12 +250,14 @@ func TestUnePubliciteSeChiffreAvantDeSePayer(t *testing.T) {
 func TestLaBourseSeDemandeAPart(t *testing.T) {
 	s := serveur(t)
 	for chemin, code := range map[string]int{
-		"bourse?jours=0":                    http.StatusOK,
-		"bourse?jours=90":                   http.StatusOK,
-		"bourse":                            http.StatusBadRequest,
-		"bourse?jours=-3":                   http.StatusBadRequest,
-		"actions?maison=brumeval&actions=5": http.StatusConflict,
-		"actions?maison=brumeval":           http.StatusBadRequest,
+		"bourse?jours=0":                      http.StatusOK,
+		"bourse?jours=90":                     http.StatusOK,
+		"bourse":                              http.StatusBadRequest,
+		"bourse?jours=-3":                     http.StatusBadRequest,
+		"actions?maison=brumeval&actions=5":   http.StatusConflict,
+		"actions?maison=brumeval":             http.StatusBadRequest,
+		"fondateur?maison=brumeval&actions=5": http.StatusConflict,
+		"fondateur?maison=brumeval":           http.StatusBadRequest,
 	} {
 		reponse, err := s.Client().Get(s.URL + "/api/" + chemin)
 		if err != nil {

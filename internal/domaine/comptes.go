@@ -10,7 +10,7 @@ const (
 )
 
 // JourDeCompte est une journée dans les comptes d'une maison. Sa caisse est celle de la veille, plus les ventes, moins les
-// dépenses, ce qui a été investi et ce qui a été placé, plus ce qui a été emprunté.
+// dépenses, ce qui a été investi et ce qui a été placé, plus ce qui a été emprunté et ce qui a été levé.
 type JourDeCompte struct {
 	Jour     int
 	Caisse   Centimes // le soir
@@ -20,7 +20,8 @@ type JourDeCompte struct {
 	Investi  Centimes        // terrains, travaux et contrats soldés depuis la veille au soir, moins les reventes, hors des dépenses
 	Interets Centimes        // la part des dépenses payée à la banque, qui n'est à aucune ville
 	Emprunte Centimes        // ce que la banque a prêté, moins ce qui lui a été rendu, hors du résultat
-	Place    Centimes        // mis en actions, moins ce que les ventes et les dividendes ont rendu, hors du résultat
+	Place    Centimes        // mis en actions, moins ce que les ventes et les dividendes ont rendu, hors du résultat. La caisse d'une maison absorbée le diminue
+	Leve     Centimes        // reçu du public pour des actions neuves, moins les rachats et les dividendes versés, hors du résultat
 	Villes   []CompteDeVille // vide au-delà de JoursDuBilan
 }
 
@@ -87,7 +88,7 @@ func (m Monde) ResteARemplir(c Catalogue, a Maison) Centimes {
 
 // compter clôt la journée. D'un concurrent, il ne garde que ce que lit la banque : personne d'autre ne regarde ses comptes.
 func (m *Monde) compter(c Catalogue, a *Maison) {
-	jour, gardes := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Interets: a.Interets, Emprunte: a.Emprunte, Place: a.Place}, JoursDuCredit
+	jour, gardes := JourDeCompte{Jour: m.Jour, Caisse: a.Tresorerie, Ventes: a.Ventes, Depenses: a.Depenses, Investi: a.Investi, Interets: a.Interets, Emprunte: a.Emprunte, Place: a.Place, Leve: a.Leve}, JoursDuCredit
 	if a.Joueur {
 		gardes, jour.Villes = joursDHistorique, m.compterParVille(c, a)
 		for _, v := range jour.Villes {
@@ -103,7 +104,7 @@ func (m *Monde) compter(c Catalogue, a *Maison) {
 			a.Historique[vieux].Villes = nil
 		}
 	}
-	a.Investi, a.Interets, a.Emprunte, a.Place = 0, 0, 0, 0
+	a.Investi, a.Interets, a.Emprunte, a.Place, a.Leve = 0, 0, 0, 0, 0
 }
 
 func (m *Monde) compterParVille(c Catalogue, a *Maison) []CompteDeVille {

@@ -6,6 +6,8 @@
 # laisse      part des terrains d'une ville qu'elle laisse en vente, en pourcentage, et toujours un au moins
 # dette       ce qu'elle accepte de devoir, en pourcentage de ce que la banque lui prêterait
 # publicite   part de ce que lui achète une ville qu'elle y met en publicité, en pourcentage
+# convoite    part de la maison du joueur qu'elle voudrait avoir, en pourcentage : s'il est en bourse, elle en achète au public à chaque décision
+# offre       le cours le plus haut qu'elle en paie, en pourcentage de ce que vaut cette maison d'après ses comptes publiés
 caracteres:
   - caractere: prudent
     rythme: 42
@@ -15,6 +17,8 @@ caracteres:
     laisse: 70
     dette: 0
     publicite: 2
+    convoite: 0
+    offre: 0
   - caractere: batisseur
     rythme: 28
     marge: 113
@@ -23,6 +27,8 @@ caracteres:
     laisse: 50
     dette: 50
     publicite: 4
+    convoite: 5
+    offre: 100
   - caractere: casseur_de_prix
     rythme: 35
     marge: 110
@@ -31,3 +37,5 @@ caracteres:
     laisse: 60
     dette: 25
     publicite: 5
+    convoite: 60
+    offre: 120

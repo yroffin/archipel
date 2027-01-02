@@ -13,6 +13,7 @@ import { Comptes } from './Comptes'
 import { Fiche } from './Fiche'
 import { FicheTerrain } from './FicheTerrain'
 import { FicheVille } from './FicheVille'
+import { Fin } from './Fin'
 import { Gauche } from './Gauche'
 import { Journal } from './Journal'
 import { aller, basculer, basculerBourse, basculerProduits, choisir, choisirProduit, DEPART, echapper, versLaCarte, voirCotee, voirProduit } from './navigation'
@@ -73,15 +74,21 @@ export function Jeu() {
 
   return (
     <>
-      <Colonne navigation={navigation} offres={etat?.commandes.filter((c) => !c.acceptee).length} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onBourse={() => naviguer(basculerBourse)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
+      <Colonne navigation={navigation} offres={etat?.commandes.filter((c) => !c.acceptee).length} menace={etat?.menace != null} dernier={(b) => { if (b) bouton.current = b }} onCarte={() => naviguer(versLaCarte)} onProduits={() => naviguer(basculerProduits)} onBourse={() => naviguer(basculerBourse)} onVolet={(v) => naviguer((n) => basculer(n, v))} />
       <canvas ref={toile} className="vue" hidden={entiere} aria-label="Le graphe du commerce en 3D" />
       {etat && joueur && <>
         <Bandeau etat={etat} maison={joueur} page={bourse ? { nom: 'Bourse', detail: etat.maisons.find((m) => m.id === cotee)?.nom, onRetour: () => naviguer((n) => voirCotee(n, null)) } : null} onVitesse={(vitesse) => donner(ordres.vitesse({ vitesse }))} onCarte={() => entrer('')} />
         {produits
           ? <Produits etat={etat} bilan={joueur.comptes?.bilan.parProduit} choisi={produit} famille={famille} couvert={volet !== null} onChoisir={ouvrirProduit} onFamille={setFamille} />
           : bourse
-          ? <Bourse etat={etat} cotee={cotee} onVoir={(id) => naviguer((n) => voirCotee(n, id))} onEchanger={(maison, actions) => donner(ordres.actions({ maison, actions }))} />
-          : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} />}
+          ? <Bourse etat={etat} cotee={cotee} onVoir={(id) => naviguer((n) => voirCotee(n, id))} ordres={{
+              echanger: (maison, actions) => donner(ordres.actions({ maison, actions })),
+              acheterAuFondateur: (maison, actions) => donner(ordres.fondateur({ maison, actions })),
+              verser: (maison, pourcentage) => donner(ordres.dividende({ maison, pourcentage })),
+              absorber: (maison) => donner(ordres.absorption({ maison })),
+              entrer: () => donner(ordres.entree()),
+            }} />
+          : <Gauche etat={etat} choisi={choisi} onChoisir={ouvrir} onEntrer={entrer} onDefendre={() => naviguer((n) => voirCotee(n, joueur.id))} />}
         {volet === 'commandes' && <Commandes commandes={etat.commandes} onAccepter={(numero) => donner(ordres.commande({ numero }))} onVoir={entrer} onFermer={fermerVolet} />}
         {volet === 'comptes' && joueur.comptes && <Comptes bilan={joueur.comptes.bilan} famille={famille} onFamille={setFamille} onProduit={(id) => naviguer((n) => voirProduit(n, id))} onFermer={fermerVolet} onEntrer={entrer} />}
         {volet === 'banque' && <Banque banque={etat.banque} onEmprunter={(montant, ans) => donner(ordres.emprunt({ montant, ans }))} onRembourser={(numero) => donner(ordres.remboursement({ numero }))} onFermer={fermerVolet} />}
@@ -106,17 +113,11 @@ export function Jeu() {
             <FicheTerrain key={terrain.id} terrain={terrain} onFermer={() => ouvrir(null)}
               onConstruire={(genre, produits) => donner(terrain.genre === 'libre' ? ordres.construction({ noeud: terrain.id, genre, produits }) : ordres.achat({ noeud: terrain.id }))} />
           )}
-          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onPublicite={(budget) => donner(ordres.publicite({ ville: ville.id, budget }))} onFermer={() => ouvrir(null)} />}
+          {ville && !surLaCarte && <FicheVille key={ville.id} ville={ville} evenements={etat.evenements} maisons={etat.maisons.filter((m) => !m.absorbee)} famille={famille} onFamille={setFamille} onChoisir={ouvrir} onPublicite={(budget) => donner(ordres.publicite({ ville: ville.id, budget }))} onFermer={() => ouvrir(null)} />}
         </>}
       </>}
       {etat?.objectif?.issue?.bilan && joueur?.comptes && !etat.finie && <BilanObjectif objectif={etat.objectif} issue={etat.objectif.issue} comptes={joueur.comptes} dette={etat.banque.dette} onContinuer={() => donner(ordres.suite())} onNouvelle={() => setCartes(true)} />}
-      {etat?.finie && (
-        <div className="panneau message fin" role="alertdialog" aria-label="Fin de la partie">
-          <h2>Votre maison a fait faillite</h2>
-          <p>Elle aura tenu {etat.jour} jours.</p>
-          <button type="button" className="principal" onClick={() => setCartes(true)}>Nouvelle partie</button>
-        </div>
-      )}
+      {etat?.finie && <Fin etat={etat} onNouvelle={() => setCartes(true)} />}
       {cartes && <Cartes onFermer={() => setCartes(false)} onChoisir={(carte) => { setCartes(false); entrer(''); donner(ordres.recommencer({ carte })) }} />}
       {!relie && <p className="panneau message" role="status">Connexion au serveur du jeu…</p>}
       {relie && refus && <p className="panneau message alerte" role="alert">Refusé : {refus}.</p>}

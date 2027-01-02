@@ -12,7 +12,7 @@ const (
 	// EcartMinimal est la plus petite distance entre deux nœuds, pour qu'ils ne se touchent pas à l'écran.
 	EcartMinimal = 5
 	// maisonsMax est le nombre de couleurs prévues.
-	maisonsMax = 4
+	maisonsMax = 5
 	// CentreVille est le genre des nœuds où vivent les clients.
 	CentreVille Genre = "ville"
 	// Libre est le genre d'un terrain dont le joueur choisit l'usage.
@@ -35,6 +35,8 @@ type Carte struct {
 	KmParUnite float64
 	// Objectif est nul pour une partie libre.
 	Objectif *Objectif
+	// SansBourse ferme la bourse : aucune maison n'a d'actions.
+	SansBourse bool
 }
 
 // Relief est un décor posé sur les terres : deux images qui couvrent le même rectangle du plateau.

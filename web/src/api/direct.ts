@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre } from './contrat'
+import type { DemandeAbsorption, DemandeAchat, DemandeActions, DemandeCommande, DemandeConstruction, DemandeDividende, DemandeEmprunt, DemandeFourniture, DemandeGros, DemandeLien, DemandeNegoce, DemandePartie, DemandePriorite, DemandePrix, DemandeProduit, DemandePublicite, DemandeRayon, DemandeRemboursement, DemandeRoute, DemandeTravaux, DemandeVente, DemandeVitesse, Etat, VueBourse, VueCarte, VueDestination, VueDevis, VueFicheProduit, VueOffreAchat, VueOffreEmprunt, VueOffrePublicite, VueOffreRoute, VueOrdre } from './contrat'
 
 /** Suit la partie, depuis une ville ou depuis la carte. L'ancien état reste affiché jusqu'au premier du nouveau. Le navigateur reprend lui-même le direct quand il est coupé. */
 export function useDirect(ville: string): { etat: Etat | null; relie: boolean } {
@@ -42,6 +42,12 @@ export const ordres = {
   remboursement: (demande: DemandeRemboursement) => envoyer('remboursement', demande),
   route: (demande: DemandeRoute) => envoyer('route', demande),
   actions: (demande: DemandeActions) => envoyer('actions', demande),
+  /** Achète au fondateur d'une filiale. */
+  fondateur: (demande: DemandeActions) => envoyer('fondateur', demande),
+  /** Met la maison du joueur en bourse. */
+  entree: () => envoyer('entree', {}),
+  dividende: (demande: DemandeDividende) => envoyer('dividende', demande),
+  absorption: (demande: DemandeAbsorption) => envoyer('absorption', demande),
   publicite: (demande: DemandePublicite) => envoyer('publicite', demande),
   /** Ferme le bilan de l'objectif, et continue la partie. */
   suite: () => envoyer('suite', {}),
@@ -64,6 +70,9 @@ export const lireEmprunt = ({ montant, ans }: DemandeEmprunt) => chiffrer<VueOff
 
 /** Ce que donnerait un ordre en bourse. Une vente a un nombre négatif. */
 export const lireOrdre = ({ maison, actions }: DemandeActions) => chiffrer<VueOrdre>('actions', { maison, actions: String(actions) })
+
+/** Ce que donnerait un achat au fondateur d'une filiale. */
+export const lireFondateur = ({ maison, actions }: DemandeActions) => chiffrer<VueOrdre>('fondateur', { maison, actions: String(actions) })
 
 /** Toute la bourse, avec des courbes sur ces derniers jours, ou toute la partie avec 0. */
 export const lireBourse = (jours: number) => chiffrer<VueBourse>('bourse', { jours: String(jours) })

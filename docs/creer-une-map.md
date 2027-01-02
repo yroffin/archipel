@@ -54,9 +54,10 @@ liens:
 | `tresorerie` | en euros |
 | `caractere` | celui d'un concurrent : `prudent`, `batisseur` ou `casseur_de_prix`. Sans lui, il est prudent. La vôtre n'en a pas |
 
-Le caractère règle le rythme des achats, les prix, la dette et la publicité d'un concurrent. Les chiffres sont dans `config/caracteres.yaml`.
+Le caractère règle le rythme des achats, les prix, la dette et la publicité d'un concurrent, et ce qu'il achète de votre maison en bourse. Les chiffres sont dans
+`config/caracteres.yaml`.
 
-Quatre maisons au plus. Un pain vaut 1,60 € : avec 4 000 €, une maison remplit les réserves d'une chaîne de pain. Une chaîne plus longue ou
+Cinq maisons au plus. Un pain vaut 1,60 € : avec 4 000 €, une maison remplit les réserves d'une chaîne de pain. Une chaîne plus longue ou
 plus chère en demande davantage.
 
 ## L'objectif
@@ -69,10 +70,10 @@ objectif: { but: caisse, montant: 1000000, echeance: 365 }
 
 | `but` | Ce qu'il faut | Ses champs |
 | --- | --- | --- |
-| `caisse` | avoir ce montant en caisse, dette à la banque déduite | `montant`, en euros |
+| `caisse` | avoir ce montant en caisse, sans la dette à la banque ni l'argent reçu en vendant des actions de sa maison | `montant`, en euros |
 | `part_de_marche` | servir cette part des clients d'un produit, dans ce nombre de villes le même jour | `produit`, `part` de 1 à 99 %, `villes` |
 | `commandes` | livrer ce nombre de commandes à temps | `nombre` |
-| `dernier_debout` | voir tous les rivaux en faillite | aucun |
+| `dernier_debout` | voir tous les rivaux en faillite, ou les absorber | aucun |
 
 Par exemple, 30 % du pain de cinq villes avant le jour 730 :
 
@@ -82,6 +83,19 @@ objectif: { but: part_de_marche, produit: pain, part: 30, villes: 5, echeance: 7
 
 Seules comptent les villes qui apparaissent avant l'échéance : en demander davantage est une erreur. Avant de choisir un montant, jouer sans rien faire
 jusqu'à l'échéance : l'objectif doit être bien au-dessus.
+
+## La bourse
+
+Elle est ouverte, sauf si la map le refuse :
+
+```yaml
+bourse: false
+```
+
+Aucune maison n'a alors d'actions : on ne peut ni acheter un rival, ni perdre sa maison autrement que par une faillite.
+
+Pour qu'un rival soit à la portée du joueur, lui donner une seule ville, peu de caisse et un caractère prudent. Celui qui part avec beaucoup d'argent et de villes vaut vite
+plusieurs millions d'euros.
 
 ## Les nœuds
 

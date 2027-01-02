@@ -1,6 +1,7 @@
 package domaine
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math"
@@ -17,30 +18,42 @@ const (
 	mouvementsGardes = 100
 )
 
-// Bourse dit comment se fixe le cours d'un concurrent, et ce que l'on peut en acheter (décision 0028). Nulle, personne n'est coté.
+// Bourse dit comment se fixe le cours d'une maison, et ce que l'on peut faire de ses actions (décisions 0028 et 0032). Nulle, personne n'est coté.
 type Bourse struct {
 	Actions     int // par maison, à son entrée
-	Fondateur   int // en pourcentage : ce qu'il garde, et ne vend pas
-	Publication int // jours entre deux résultats publiés
+	Fondateur   int // en pourcentage : ce que garde celui d'un concurrent
+	Publication int // jours entre deux résultats publiés, et au moins entre deux émissions
 	Annees      int // de résultat comptées dans la valeur
 	Approche    int // en pourcentage de l'écart entre le cours et la valeur, chaque jour
 	ParJour     int // en pourcentage d'une maison, achats et ventes ensemble
-	Dividende   int // en pourcentage du résultat publié
-	Plafond     int // en pourcentage d'une maison, pour le joueur
+	Dividende   int // en pourcentage du résultat publié, tant que le joueur ne le choisit pas
+	Emission    int // en pourcentage des actions : ce que le joueur peut créer d'un coup
+	Absorption  int // en pourcentage d'une maison : la part qui permet de l'absorber
+	Prime       int // en pourcentage au-dessus du cours : ce que demandent un fondateur, puis les derniers actionnaires
+	// Alertes sont les parts de sa maison, en pourcentage, où le joueur est averti de ce qu'un rival a.
+	Alertes [2]int
 	// En centièmes de pour cent : ce que le cours bouge au plus par hasard chaque jour, ce que coûte un ordre, et ce que gagne le cours pour chaque
 	// pour cent acheté.
 	Hasard, Frais, Poussee int
 }
 
-// Cotation est la maison d'un concurrent vue de la bourse. Elle est cotée à partir de sa première publication.
+// Cotation est une maison vue de la bourse. Un concurrent est coté à partir de sa première publication, et le joueur quand il le veut.
 type Cotation struct {
 	Maison string
 	// Debut est le soir où ses comptes en cours ont commencé, et Resultat ce qu'ils donnent depuis : un secret jusqu'à la publication.
 	Debut    int
 	Resultat Centimes
-	// Actions est leur nombre en tout. Le fondateur et les porteurs ont les leurs, le reste est au public.
+	// Actions est leur nombre en tout. Le fondateur et les porteurs ont les leurs, le reste est au public. Le joueur est le fondateur de sa maison.
 	Actions, Fondateur int
 	Porteurs           []Porteur
+	// Dividende est ce que le joueur a choisi d'en verser, en pourcentage du résultat. Il ne compte que pour sa maison et pour ses filiales.
+	Dividende int
+	// Emission est le jour de la dernière, nul sans aucune. Leve est ce que le public a payé d'actions neuves depuis la dernière publication, moins ce que des
+	// rachats lui ont rendu : tout le monde le sait, et la valeur en tient compte. Apport est le même compte depuis l'entrée, dividendes déduits.
+	Emission     int
+	Leve, Apport Centimes
+	// Partages dit à qui est la maison du joueur, d'un changement au suivant. Il est vide pour les autres.
+	Partages []Partage
 	// Valeur est celle de toutes les actions ensemble. Le cours d'une seule s'en déduit : gardé au centime, il ne bougerait pas pour une petite maison.
 	Valeur       Centimes
 	Publications []Publication // la dernière à la fin, comme tout ce qui suit
@@ -64,25 +77,28 @@ type Publication struct {
 	Resultat  Centimes
 	Caisse    Centimes // une fois le dividende versé
 	Batiments Centimes // à la revente
+	Titres    Centimes // ce que valent ce soir-là les actions qu'elle a des autres
 	Dette     Centimes
 	Dividende Centimes // pour toutes les actions, celles du fondateur comprises
+	Actions   int      // leur nombre quand il est versé
 	// La valeur de toutes les actions la veille, nulle le jour de l'entrée, et ce soir-là.
 	Avant, Apres Centimes
 }
 
-// Cours est la valeur de toutes les actions un soir.
+// Cours est la valeur de toutes les actions un soir, et leur nombre ce soir-là.
 type Cours struct {
-	Jour   int
-	Valeur Centimes
+	Jour    int
+	Valeur  Centimes
+	Actions int
 }
 
-// Mouvement réunit les ordres d'une maison dans la même journée et le même sens.
+// Mouvement réunit les ordres d'une maison dans la même journée et le même sens. Sur ses propres actions, un achat les fait disparaître, et une vente en crée.
 type Mouvement struct {
 	Jour    int
 	Maison  string
 	Actions int      // négatif pour une vente
 	Montant Centimes // payé ou reçu, frais compris
-	// La valeur de toutes les actions, avant et après.
+	// La valeur des actions d'avant l'ordre, avant et après lui.
 	Avant, Apres Centimes
 }
 
@@ -92,7 +108,7 @@ type Ordre struct {
 	Montant Centimes
 	Frais   Centimes
 	Total   Centimes // ce qui quitte la caisse, ou ce qui y entre
-	// La valeur de toutes les actions, avant et après.
+	// La valeur des actions d'avant l'ordre, avant et après lui.
 	Avant, Apres Centimes
 }
 
@@ -101,22 +117,34 @@ type Limite string
 
 const (
 	LimiteJour         Limite = "jour"         // ce qui s'échange en une journée
-	LimiteMoitie       Limite = "moitie"       // ce que le joueur peut avoir d'une maison
-	LimiteCaisse       Limite = "caisse"       // ce qu'il peut payer
+	LimitePublic       Limite = "public"       // ce que le public a encore
+	LimiteFondateur    Limite = "fondateur"    // ce que le fondateur a encore
+	LimiteCaisse       Limite = "caisse"       // ce que le joueur peut payer
 	LimitePortefeuille Limite = "portefeuille" // ce qu'il a à vendre
+	LimiteEmission     Limite = "emission"     // ce qu'il peut créer d'un coup
+	LimiteTrimestre    Limite = "trimestre"    // sa dernière émission est trop récente
+	LimiteRival        Limite = "rival"        // un rachat plus grand donnerait plus de la moitié de sa maison à un rival
 )
 
 // Limites les donne toutes.
-var Limites = []Limite{LimiteJour, LimiteMoitie, LimiteCaisse, LimitePortefeuille}
+var Limites = []Limite{LimiteJour, LimitePublic, LimiteFondateur, LimiteCaisse, LimitePortefeuille, LimiteEmission, LimiteTrimestre, LimiteRival}
 
 // Les refus de la bourse.
 var (
 	ErrCotation = errors.New("cette maison n'est pas en bourse")
 	ErrActions  = errors.New("il faut au moins une action")
-	ErrMoitie   = errors.New("le public ne vous laisse pas dépasser cette part d'une maison")
+	ErrPublic   = errors.New("le public n'a pas autant d'actions à vendre")
 	ErrVolume   = errors.New("il ne s'échange pas autant d'actions en un jour")
 	ErrSansElle = errors.New("vous n'avez pas autant d'actions de cette maison")
 )
+
+// Bourse donne les règles de la bourse sur cette map, nulles si elle y est fermée.
+func (m Monde) Bourse(c Catalogue) Bourse {
+	if m.Carte.SansBourse {
+		return Bourse{}
+	}
+	return c.Bourse
+}
 
 // sortDeLaBourse donne un hasard à part de tous les autres (décision 0028).
 func sortDeLaBourse(graine uint64) uint64 { return graine ^ 0x6a09e667f3bcc909 }
@@ -127,10 +155,26 @@ func (m *Monde) OuvrirLaBourse() {
 	m.ouvrirLesComptes(m.Jour)
 }
 
+// CompterLesActions complète une partie d'avant la décision 0032 : le nombre d'actions d'une maison n'y avait jamais changé.
+func (m *Monde) CompterLesActions() {
+	for i := range m.Cotations {
+		x := &m.Cotations[i]
+		for j := range x.Cours {
+			x.Cours[j].Actions = x.Actions
+		}
+		for j := range x.Publications {
+			x.Publications[j].Actions = x.Actions
+		}
+	}
+}
+
 // ouvrirLesComptes commence à compter pour les concurrents qui ont un bâtiment.
 func (m *Monde) ouvrirLesComptes(debut int) {
+	if m.Carte.SansBourse {
+		return
+	}
 	for _, a := range m.Maisons {
-		if !a.Joueur && !a.Faillite && len(a.Batiments) > 0 && m.cotation(a.Id) == nil {
+		if !a.Joueur && !a.HorsJeu() && len(a.Batiments) > 0 && m.cotation(a.Id) == nil {
 			m.Cotations = append(m.Cotations, Cotation{Maison: a.Id, Debut: debut})
 		}
 	}
@@ -148,6 +192,7 @@ func (m *Monde) cotation(maison string) *Cotation {
 func (x Cotation) copie() Cotation {
 	x.Porteurs, x.Publications = slices.Clone(x.Porteurs), slices.Clone(x.Publications)
 	x.Cours, x.Mouvements = slices.Clone(x.Cours), slices.Clone(x.Mouvements)
+	x.Partages = slices.Clone(x.Partages)
 	return x
 }
 
@@ -173,13 +218,40 @@ func (x Cotation) Porteur(maison string) Porteur {
 	return Porteur{Maison: maison}
 }
 
-// ParAction ramène à une action une somme qui vaut pour toutes, au centime le plus proche.
-func (x Cotation) ParAction(total Centimes) Centimes {
-	n := Centimes(max(1, x.Actions))
+// parAction ramène à une action une somme qui vaut pour toutes, au centime le plus proche.
+func parAction(total Centimes, actions int) Centimes {
+	n := Centimes(max(1, actions))
 	if total < 0 {
 		return -((-total + n/2) / n)
 	}
 	return (total + n/2) / n
+}
+
+// ParAction ramène une somme à une action, avec leur nombre d'aujourd'hui.
+func (x Cotation) ParAction(total Centimes) Centimes { return parAction(total, x.Actions) }
+
+// ParAction est le dividende qu'a reçu chaque action.
+func (p Publication) ParAction() Centimes { return parAction(p.Dividende, p.Actions) }
+
+// ParAction ramène une somme à une action, avec leur nombre de ce soir-là.
+func (y Cours) ParAction(total Centimes) Centimes { return parAction(total, y.Actions) }
+
+// PourLaMoitie est ce qui manque à celui qui a tant d'actions pour en avoir plus de la moitié. À 0, la maison est à lui.
+func (x Cotation) PourLaMoitie(actions int) int { return max(0, x.Actions/2+1-actions) }
+
+// LeveEntre est ce que le public a payé d'actions neuves ces jours-là, compris, moins ce que des rachats lui ont rendu.
+func (x Cotation) LeveEntre(debut, fin int) (leve Centimes) {
+	for _, o := range x.Mouvements {
+		if o.Maison != x.Maison || o.Jour < debut || o.Jour > fin {
+			continue
+		}
+		if o.Actions < 0 {
+			leve += o.Montant
+		} else {
+			leve -= o.Montant
+		}
+	}
+	return leve
 }
 
 // ValeurDe est celle de tant d'actions, au cours du soir.
@@ -192,13 +264,14 @@ func (b Bourse) PartDuResultat(p Publication) Centimes {
 	return max(0, p.Resultat) * Centimes(b.Annees*joursDeLAnnee) / Centimes(max(1, p.Jours))
 }
 
-// Possede est la caisse et les bâtiments, moins la dette.
-func (p Publication) Possede() Centimes { return p.Caisse + p.Batiments - p.Dette }
+// Possede est la caisse, les bâtiments et les actions des autres, moins la dette.
+func (p Publication) Possede() Centimes { return p.Caisse + p.Batiments + p.Titres - p.Dette }
 
-// Estimer donne la valeur que rejoint le cours, d'après les seuls comptes publiés. Une action vaut toujours un centime, sauf après une faillite.
+// Estimer donne la valeur que rejoint le cours, d'après les seuls comptes publiés et l'argent que le public a mis ou repris depuis. Une action vaut toujours un
+// centime, sauf après une faillite.
 func (b Bourse) Estimer(x Cotation) Centimes {
 	p := x.Publications[len(x.Publications)-1]
-	return max(Centimes(x.Actions), p.Possede()+b.PartDuResultat(p))
+	return max(Centimes(x.Actions), p.Possede()+x.Leve+b.PartDuResultat(p))
 }
 
 // Prochaine est le jour de la prochaine publication d'une maison.
@@ -206,7 +279,7 @@ func (b Bourse) Prochaine(x Cotation) int { return x.Debut + b.Publication }
 
 // coter vit la journée de la bourse, une fois tous les comptes faits : les publications, puis les cours.
 func (m *Monde) coter(c Catalogue) {
-	b := c.Bourse
+	b := m.Bourse(c)
 	if b == (Bourse{}) {
 		return
 	}
@@ -245,7 +318,7 @@ func (m *Monde) coter(c Catalogue) {
 
 // noterLeCours garde le cours du soir, et ne laisse au-delà d'un an qu'un cours par semaine, et ceux des jours de publication.
 func (x *Cotation) noterLeCours(jour int) {
-	x.Cours = append(x.Cours, Cours{Jour: jour, Valeur: x.Valeur})
+	x.Cours = append(x.Cours, Cours{Jour: jour, Valeur: x.Valeur, Actions: x.Actions})
 	vieux := jour - joursDeCours
 	if vieux%7 != 0 && !slices.ContainsFunc(x.Publications, func(p Publication) bool { return p.Jour == vieux }) {
 		x.Cours = slices.DeleteFunc(x.Cours, func(y Cours) bool { return y.Jour == vieux })
@@ -254,35 +327,50 @@ func (x *Cotation) noterLeCours(jour int) {
 
 // publier ouvre les comptes d'une maison, et verse son dividende. La première fois, elle entre en bourse.
 func (m *Monde) publier(c Catalogue, a *Maison, x *Cotation) {
-	b := c.Bourse
-	p := Publication{Jour: m.Jour, Jours: m.Jour - x.Debut, Resultat: x.Resultat, Dette: a.Dette()}
+	b, resultat, jours, dividende := c.Bourse, x.Resultat, m.Jour-x.Debut, Centimes(0)
 	if !x.Cotee() {
 		x.Actions = b.Actions
 		x.Fondateur = b.Actions * b.Fondateur / 100
-		m.noter("Bourse : %s entre en bourse, avec un résultat de %v en %d jours.", a.Nom, p.Resultat, p.Jours)
+		m.noter("Bourse : %s entre en bourse, avec un résultat de %v en %d jours.", a.Nom, resultat, jours)
 	} else {
-		p.Dividende = m.verser(c, a, x)
-		m.noter("Bourse : %s publie un résultat de %v en %d jours, et verse %v par action.", a.Nom, p.Resultat, p.Jours, x.ParAction(p.Dividende))
+		dividende = m.verser(c, a, x)
+		qui, verbe := a.Nom+" publie", "verse"
+		if a.Joueur {
+			qui, verbe = "vous publiez", "versez"
+		}
+		m.noter("Bourse : %s un résultat de %v en %d jours, et %s %v par action.", qui, resultat, jours, verbe, x.ParAction(dividende))
 	}
-	p.Caisse = a.Tresorerie
+	p := m.dresser(c, a, jours, resultat)
+	p.Dividende, p.Actions = dividende, x.Actions
+	x.Publications = append(x.Publications, p)
+	x.Debut, x.Resultat, x.Leve = m.Jour, 0, 0
+}
+
+// dresser fait les comptes qu'une maison publie ce soir.
+func (m *Monde) dresser(c Catalogue, a *Maison, jours int, resultat Centimes) Publication {
+	p := Publication{Jour: m.Jour, Jours: jours, Resultat: resultat, Caisse: a.Tresorerie, Dette: a.Dette()}
 	for _, batiment := range a.Batiments {
 		p.Batiments += m.PrixDeRevente(c, batiment)
 	}
-	x.Publications = append(x.Publications, p)
-	x.Debut, x.Resultat = m.Jour, 0
+	for _, x := range m.Cotations {
+		p.Titres += x.ValeurDe(x.Porteur(a.Id).Actions)
+	}
+	return p
 }
 
 // verser paie le dividende. La part du fondateur reste dans la maison, et ce que les divisions laissent va au public. Rien ne se verse à découvert.
 func (m *Monde) verser(c Catalogue, a *Maison, x *Cotation) Centimes {
-	total := min(max(0, x.Resultat)*Centimes(c.Bourse.Dividende)/100, max(0, a.Tresorerie))
+	total := min(max(0, x.Resultat)*Centimes(m.Dividende(c, *x))/100, max(0, a.Tresorerie))
 	part := func(actions int) Centimes { return total * Centimes(actions) / Centimes(x.Actions) }
-	a.Tresorerie -= total - part(x.Fondateur)
+	sorti := total - part(x.Fondateur)
+	a.Tresorerie -= sorti
+	a.Leve -= sorti
+	x.Apport -= sorti
 	for i := range x.Porteurs {
 		p := &x.Porteurs[i]
 		recu, porteur := part(p.Actions), m.maison(p.Maison)
 		p.Dividendes += recu
-		porteur.Tresorerie += recu
-		porteur.Place -= recu
+		porteur.placer(-recu)
 		if porteur.Joueur {
 			m.noter("Bourse : vos %d actions de %s vous rapportent %v.", p.Actions, a.Nom, recu)
 		}
@@ -327,50 +415,85 @@ func (b Bourse) Chiffrer(x Cotation, actions int) Ordre {
 // ParJourAuPlus est ce qui s'échange d'une maison en une journée.
 func (b Bourse) ParJourAuPlus(x Cotation) int { return x.Actions * b.ParJour / 100 }
 
-// Passer chiffre un ordre du joueur sans le donner. Un refus vient avec les chiffres, quand la maison est cotée.
+// borne est le plus grand ordre que permet une règle, et ce qu'elle répond à un plus grand.
+type borne struct {
+	actions int
+	limite  Limite
+	refus   error
+}
+
+// bornes donne celles d'un ordre du joueur avec le public, hors de sa caisse. Sur sa propre maison, un achat est un rachat, et une vente une émission.
+func (m Monde) bornes(b Bourse, x Cotation, vente bool) []borne {
+	joueur, public := m.Carte.joueur(), x.Public()
+	libres := max(0, b.ParJourAuPlus(x)-x.Echangees)
+	aVendre := borne{public, LimitePublic, fmt.Errorf("%w : il en a %d", ErrPublic, public)}
+	duJour := borne{libres, LimiteJour, fmt.Errorf("%w : encore %d aujourd'hui, sur %d", ErrVolume, libres, b.ParJourAuPlus(x))}
+	switch {
+	case x.Maison == joueur && vente:
+		return m.bornesDuneEmission(b, x)
+	case x.Maison == joueur:
+		return []borne{m.borneDuRival(x), aVendre, duJour}
+	case vente:
+		tenues := x.Porteur(joueur).Actions
+		return []borne{{tenues, LimitePortefeuille, fmt.Errorf("%w : vous en avez %d", ErrSansElle, tenues)}, duJour}
+	}
+	return []borne{aVendre, duJour}
+}
+
+// enBourse donne une maison dont les actions s'échangent, ou rien.
+func (m Monde) enBourse(c Catalogue, maison string) *Cotation {
+	x := m.cotation(maison)
+	if m.Bourse(c) == (Bourse{}) || x == nil || !x.Cotee() || x.Valeur == 0 {
+		return nil
+	}
+	return x
+}
+
+// Passer chiffre un ordre du joueur avec le public, sans le donner. Un refus vient avec les chiffres, quand la maison est cotée.
 func (m Monde) Passer(c Catalogue, maison string, actions int) (Ordre, error) {
-	b, x, a := c.Bourse, m.cotation(maison), m.maison(m.Carte.joueur())
-	if b == (Bourse{}) || x == nil || !x.Cotee() || x.Valeur == 0 {
+	b, x := c.Bourse, m.enBourse(c, maison)
+	if x == nil {
 		return Ordre{}, ErrCotation
 	}
 	if actions == 0 || actions > x.Actions || actions < -x.Actions {
 		return Ordre{}, ErrActions
 	}
-	o, tenues, moitie := b.Chiffrer(*x, actions), x.Porteur(a.Id).Actions, x.Actions*b.Plafond/100
-	libres := max(0, b.ParJourAuPlus(*x)-x.Echangees)
-	switch {
-	case -actions > tenues:
-		return o, fmt.Errorf("%w : vous en avez %d", ErrSansElle, tenues)
-	case actions > 0 && tenues+actions > moitie:
-		return o, fmt.Errorf("%w : c'est %d %% au plus, et vous pouvez encore en acheter %d", ErrMoitie, b.Plafond, max(0, moitie-tenues))
-	case max(actions, -actions) > libres:
-		return o, fmt.Errorf("%w : encore %d aujourd'hui, sur %d", ErrVolume, libres, b.ParJourAuPlus(*x))
-	case actions > 0 && o.Total > a.Tresorerie:
+	o := b.Chiffrer(*x, actions)
+	for _, y := range m.bornes(b, *x, actions < 0) {
+		if max(actions, -actions) > y.actions {
+			return o, y.refus
+		}
+	}
+	if actions > 0 && o.Total > m.maison(m.Carte.joueur()).Tresorerie {
 		return o, ErrArgent
 	}
 	return o, nil
 }
 
-// AuPlus donne le plus grand ordre possible aujourd'hui, et ce qui l'arrête.
+// AuPlus donne le plus grand ordre possible aujourd'hui avec le public, et ce qui l'arrête.
 func (m Monde) AuPlus(c Catalogue, maison string, vente bool) (actions int, limite Limite) {
-	b, x, a := c.Bourse, m.cotation(maison), m.maison(m.Carte.joueur())
-	if b == (Bourse{}) || x == nil || !x.Cotee() || x.Valeur == 0 {
+	b, x := c.Bourse, m.enBourse(c, maison)
+	if x == nil {
 		return 0, LimiteJour
 	}
-	tenues := x.Porteur(a.Id).Actions
-	actions, limite = max(0, b.ParJourAuPlus(*x)-x.Echangees), LimiteJour
+	actions, limite = laPlusPetite(m.bornes(b, *x, vente))
 	if vente {
-		if tenues <= actions {
-			return tenues, LimitePortefeuille
-		}
 		return actions, limite
 	}
-	if reste := max(0, x.Actions*b.Plafond/100-tenues); reste <= actions {
-		actions, limite = reste, LimiteMoitie
-	}
-	// Le premier nombre trop cher, moins un.
-	if possible := sort.Search(actions, func(n int) bool { return b.Chiffrer(*x, n+1).Total > a.Tresorerie }); possible < actions {
-		actions, limite = possible, LimiteCaisse
+	return m.payables(actions, limite, func(n int) Centimes { return b.Chiffrer(*x, n).Total })
+}
+
+// laPlusPetite est la borne qui arrête un ordre. À égalité, c'est la première.
+func laPlusPetite(bornes []borne) (actions int, limite Limite) {
+	y := slices.MinFunc(bornes, func(x, y borne) int { return cmp.Compare(x.actions, y.actions) })
+	return max(0, y.actions), y.limite
+}
+
+// payables réduit un achat du joueur à ce que sa caisse permet : le premier nombre trop cher, moins un.
+func (m Monde) payables(actions int, limite Limite, cout func(int) Centimes) (int, Limite) {
+	caisse := m.maison(m.Carte.joueur()).Tresorerie
+	if n := sort.Search(actions, func(n int) bool { return cout(n+1) > caisse }); n < actions {
+		return n, LimiteCaisse
 	}
 	return actions, limite
 }
@@ -386,38 +509,69 @@ func Echanger(c Catalogue, avant Monde, maison string, actions int) (Monde, erro
 	}
 	m := avant.Copie()
 	a, x, nom := m.maison(m.Carte.joueur()), m.cotation(maison), m.maison(maison).Nom
-	x.Echangees += max(actions, -actions)
-	x.Valeur = o.Apres
-	x.Cours[len(x.Cours)-1].Valeur = o.Apres
-	i := slices.IndexFunc(x.Porteurs, func(p Porteur) bool { return p.Maison == a.Id })
-	if i < 0 {
-		i = len(x.Porteurs)
-		x.Porteurs = append(x.Porteurs, Porteur{Maison: a.Id})
-	}
-	p := &x.Porteurs[i]
-	if actions > 0 {
-		a.placer(o.Total)
-		p.Actions += actions
-		p.Paye += o.Total
+	switch {
+	case maison == a.Id:
+		m.changerLeCapital(c, a, x, o)
+	case actions > 0:
+		m.prendre(c, a, x, o)
 		m.noter("Bourse : vous achetez %s de %s, pour %v.", compterLesActions(actions), nom, o.Total)
-	} else {
-		a.placer(-o.Total)
-		vendues, tenues := Centimes(-actions), Centimes(p.Actions)
-		cout, recus := p.Paye*vendues/tenues, p.Dividendes*vendues/tenues
-		p.Actions += actions
-		p.Paye -= cout
-		p.Dividendes -= recus
+	default:
+		cout := m.ceder(a, x, o)
 		ecart, sens := o.Total-cout, "plus"
 		if ecart < 0 {
 			ecart, sens = -ecart, "moins"
 		}
 		m.noter("Bourse : vous vendez %s de %s, pour %v : %v de %s qu'à l'achat.", compterLesActions(-actions), nom, o.Total, ecart, sens)
-		if p.Actions == 0 {
-			x.Porteurs = slices.Delete(x.Porteurs, i, i+1)
-		}
 	}
-	x.retenir(Mouvement{Jour: m.Jour, Maison: a.Id, Actions: actions, Montant: o.Total, Avant: o.Avant, Apres: o.Apres})
 	return m, nil
+}
+
+// prendre achète des actions pour une maison, la même chose pour le joueur et pour un concurrent.
+func (m *Monde) prendre(c Catalogue, a *Maison, x *Cotation, o Ordre) {
+	i := slices.IndexFunc(x.Porteurs, func(p Porteur) bool { return p.Maison == a.Id })
+	if i < 0 {
+		i = len(x.Porteurs)
+		x.Porteurs = append(x.Porteurs, Porteur{Maison: a.Id})
+	}
+	filiale := m.Filiale(x.Maison)
+	a.placer(o.Total)
+	x.Porteurs[i].Actions += o.Actions
+	x.Porteurs[i].Paye += o.Total
+	if !filiale && m.Filiale(x.Maison) {
+		x.Dividende = c.Bourse.Dividende // il continue, jusqu'à ce que le joueur en choisisse un autre
+	}
+	x.bouger(m.Jour, a.Id, o)
+}
+
+// ceder vend des actions d'une maison au public, et dit ce qu'elles avaient coûté.
+func (m *Monde) ceder(a *Maison, x *Cotation, o Ordre) (cout Centimes) {
+	i := slices.IndexFunc(x.Porteurs, func(p Porteur) bool { return p.Maison == a.Id })
+	p := &x.Porteurs[i]
+	vendues, tenues := Centimes(-o.Actions), Centimes(p.Actions)
+	cout = p.Paye * vendues / tenues
+	a.placer(-o.Total)
+	p.Dividendes -= p.Dividendes * vendues / tenues
+	p.Paye -= cout
+	p.Actions += o.Actions
+	if p.Actions == 0 {
+		x.Porteurs = slices.Delete(x.Porteurs, i, i+1)
+	}
+	x.bouger(m.Jour, a.Id, o)
+	return cout
+}
+
+// bouger met le cours à ce que donne un ordre avec le public. Quand une maison change le nombre de ses propres actions, chacune vaut ce cours : la valeur de
+// toutes suit leur nombre.
+func (x *Cotation) bouger(jour int, maison string, o Ordre) {
+	x.Echangees += max(o.Actions, -o.Actions)
+	x.Valeur = o.Apres
+	if maison == x.Maison {
+		x.Valeur = Centimes(math.Round(float64(o.Apres) * float64(x.Actions-o.Actions) / float64(x.Actions)))
+		x.Actions -= o.Actions
+	}
+	soir := &x.Cours[len(x.Cours)-1]
+	soir.Valeur, soir.Actions = x.Valeur, x.Actions
+	x.retenir(Mouvement{Jour: jour, Maison: maison, Actions: o.Actions, Montant: o.Total, Avant: o.Avant, Apres: o.Apres})
 }
 
 // placer met de l'argent en actions. Ce n'est ni une dépense ni une vente de la journée, et le résultat n'en dépend pas.
@@ -432,7 +586,7 @@ func (x *Cotation) retenir(n Mouvement) {
 		if d := &x.Mouvements[i]; d.Jour == n.Jour && d.Maison == n.Maison && (d.Actions > 0) == (n.Actions > 0) {
 			d.Actions += n.Actions
 			d.Montant += n.Montant
-			d.Apres = n.Apres
+			d.Apres = Centimes(math.Round(float64(d.Apres) * float64(n.Apres) / float64(n.Avant))) // entre les deux, le nombre d'actions a pu changer
 			return
 		}
 	}
@@ -461,8 +615,12 @@ func (b Bourse) verifier() error {
 		return errors.New("bourse : il faut au moins un jour entre deux publications, et un nombre d'années positif ou nul")
 	case !pourcentage(b.Fondateur) || !pourcentage(b.Approche) || !pourcentage(b.Dividende):
 		return errors.New("bourse : fondateur, approche et dividende vont de 0 à 100")
-	case b.ParJour < 1 || b.ParJour > 100 || b.Plafond < 1 || b.Plafond > 100-b.Fondateur:
-		return errors.New("bourse : par_jour va de 1 à 100, et plafond de 1 à ce que laisse le fondateur")
+	case b.ParJour < 1 || b.ParJour > 100 || b.Emission < 1 || b.Emission > 100:
+		return errors.New("bourse : par_jour et emission vont de 1 à 100")
+	case b.Absorption <= 50 || b.Absorption > 100 || b.Prime < 0:
+		return errors.New("bourse : absorption va de 51 à 100, et prime n'est pas négative")
+	case b.Alertes[0] < 1 || b.Alertes[1] <= b.Alertes[0] || b.Alertes[1] > 50:
+		return errors.New("bourse : il faut deux alertes, la plus petite d'abord, de 1 à 50")
 	case b.Hasard < 0 || b.Hasard >= tauxEntier || b.Frais < 0 || b.Frais > tauxEntier:
 		return errors.New("bourse : hasard et frais vont de 0 à 100")
 	case b.Poussee <= 0 || b.Poussee > tauxEntier:

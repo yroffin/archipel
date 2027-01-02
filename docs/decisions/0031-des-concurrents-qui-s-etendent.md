@@ -33,6 +33,6 @@ Décider plus souvent enrichit : à sept jours, Brumeval finit l'année avec plu
 
 Conséquences :
 - **Passé la première année, ils s'enrichissent plus qu'avant** : de 16 à 20 millions pour Brumeval au bout de trois ans, contre 7 pour la graine 1. Ce qu'ils ont ouvert rapporte, et
-  ils ont moins à acheter. À regarder avant les rachats (0015).
+  ils ont moins à acheter. À regarder avant les rachats (0015). *La décision 0032 les laisse s'enrichir, et protège le joueur autrement.*
 - Une petite map leur laisse peu de place : sur Trois villes, un concurrent prudent n'achète rien, car il laisse 70 % des terrains.
 - L'historique des comptes d'un concurrent, sur 90 jours, entre dans la partie enregistrée : la banque en a besoin.

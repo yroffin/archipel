@@ -1,0 +1,4569 @@
+{
+ "Carte": {
+  "Id": "temoin",
+  "Nom": "Témoin",
+  "Description": "",
+  "Maisons": [
+   {
+    "Id": "moi",
+    "Nom": "Ma maison",
+    "Joueur": true,
+    "Tresorerie": 2000000,
+    "Caractere": ""
+   },
+   {
+    "Id": "rival",
+    "Nom": "Les Frères Corbin",
+    "Joueur": false,
+    "Tresorerie": 4000000,
+    "Caractere": "batisseur"
+   }
+  ],
+  "Noeuds": [
+   {
+    "Id": "port",
+    "Nom": "Le Port",
+    "Genre": "ville",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "",
+    "Habitants": 15000,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": -10,
+     "Z": 0
+    }
+   },
+   {
+    "Id": "ma-ferme",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "moi",
+    "Produit": "ble",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 1.285879139104719e-15,
+     "Z": 21
+    }
+   },
+   {
+    "Id": "mon-atelier",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "moi",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 8.57252759403146e-16,
+     "Z": 14
+    }
+   },
+   {
+    "Id": "ma-boutique",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "moi",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 0,
+     "Z": 9
+    }
+   },
+   {
+    "Id": "mon-etable",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "moi",
+    "Produit": "lait",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": -21,
+     "Z": 2.571758278209438e-15
+    }
+   },
+   {
+    "Id": "ma-carriere",
+    "Nom": "",
+    "Genre": "extraction",
+    "Maison": "moi",
+    "Produit": "argile",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 30000,
+    "Recoltes": null,
+    "Place": {
+     "X": 1.714505518806292e-15,
+     "Z": 28
+    }
+   },
+   {
+    "Id": "puits",
+    "Nom": "",
+    "Genre": "extraction",
+    "Maison": "",
+    "Produit": "gaz",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 320000,
+    "Gisement": 40000,
+    "Recoltes": null,
+    "Place": {
+     "X": -5.143516556418876e-15,
+     "Z": -28
+    }
+   },
+   {
+    "Id": "quai",
+    "Nom": "Terrain du Quai",
+    "Genre": "libre",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 240000,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 2.143131898507865e-15,
+     "Z": 35
+    }
+   },
+   {
+    "Id": "bassin",
+    "Nom": "Terrain du Bassin",
+    "Genre": "libre",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 240000,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": -6.429395695523595e-15,
+     "Z": -35
+    }
+   },
+   {
+    "Id": "sa-ferme",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "rival",
+    "Produit": "ble",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 2,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": -3.857637417314157e-15,
+     "Z": -21
+    }
+   },
+   {
+    "Id": "son-atelier",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "rival",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 2,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": -12.124355652982143,
+     "Z": -6.9999999999999964
+    }
+   },
+   {
+    "Id": "sa-boutique",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "rival",
+    "Produit": "",
+    "Produits": [
+     "pain",
+     "fromage"
+    ],
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": -1.285879139104719e-15,
+     "Z": -7
+    }
+   },
+   {
+    "Id": "son-lait",
+    "Nom": "",
+    "Genre": "ferme",
+    "Maison": "rival",
+    "Produit": "lait",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 21,
+     "Z": -5.143516556418876e-15
+    }
+   },
+   {
+    "Id": "sa-fromagerie",
+    "Nom": "",
+    "Genre": "atelier",
+    "Maison": "rival",
+    "Produit": "fromage",
+    "Produits": null,
+    "Ville": "port",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 0,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 12.124355652982137,
+     "Z": -7.000000000000006
+    }
+   },
+   {
+    "Id": "phare",
+    "Nom": "Le Phare",
+    "Genre": "ville",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "",
+    "Habitants": 8000,
+    "Niveau": 0,
+    "Apparait": 10,
+    "AVendre": 0,
+    "Gisement": 0,
+    "Recoltes": [
+     {
+      "Produit": "lait",
+      "Bonus": 20
+     }
+    ],
+    "Place": {
+     "X": 10,
+     "Z": 0
+    }
+   },
+   {
+    "Id": "terrain",
+    "Nom": "",
+    "Genre": "boutique",
+    "Maison": "",
+    "Produit": "pain",
+    "Produits": null,
+    "Ville": "phare",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 60,
+    "AVendre": 240000,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 4.28626379701573e-16,
+     "Z": 7
+    }
+   },
+   {
+    "Id": "jetee",
+    "Nom": "Terrain de la Jetée",
+    "Genre": "libre",
+    "Maison": "",
+    "Produit": "",
+    "Produits": null,
+    "Ville": "phare",
+    "Habitants": 0,
+    "Niveau": 0,
+    "Apparait": 10,
+    "AVendre": 240000,
+    "Gisement": 0,
+    "Recoltes": null,
+    "Place": {
+     "X": 8.57252759403146e-16,
+     "Z": 14
+    }
+   }
+  ],
+  "Liens": [
+   {
+    "De": "ma-ferme",
+    "A": "mon-atelier",
+    "Distance": 0
+   },
+   {
+    "De": "mon-atelier",
+    "A": "ma-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "ma-boutique",
+    "A": "port",
+    "Distance": 1
+   },
+   {
+    "De": "quai",
+    "A": "port",
+    "Distance": 1
+   },
+   {
+    "De": "bassin",
+    "A": "port",
+    "Distance": 1
+   },
+   {
+    "De": "sa-ferme",
+    "A": "son-atelier",
+    "Distance": 0
+   },
+   {
+    "De": "son-atelier",
+    "A": "sa-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "son-lait",
+    "A": "sa-fromagerie",
+    "Distance": 0
+   },
+   {
+    "De": "sa-fromagerie",
+    "A": "sa-boutique",
+    "Distance": 0
+   },
+   {
+    "De": "sa-boutique",
+    "A": "port",
+    "Distance": 2
+   },
+   {
+    "De": "terrain",
+    "A": "phare",
+    "Distance": 1
+   },
+   {
+    "De": "jetee",
+    "A": "phare",
+    "Distance": 1
+   }
+  ],
+  "Fond": [
+   [
+    {
+     "X": -20,
+     "Z": -10
+    },
+    {
+     "X": 20,
+     "Z": -10
+    },
+    {
+     "X": 0,
+     "Z": 20
+    }
+   ]
+  ],
+  "Relief": {
+   "Altitudes": "temoin-relief.png",
+   "Image": "temoin.jpg",
+   "Ouest": -20,
+   "Nord": -10,
+   "Est": 20,
+   "Sud": 20,
+   "Hauteur": 3
+  },
+  "KmParUnite": 50,
+  "Objectif": {
+   "But": "part_de_marche",
+   "Echeance": 30,
+   "Montant": 0,
+   "Produit": "pain",
+   "Part": 5,
+   "Villes": 1,
+   "Nombre": 0
+  },
+  "SansBourse": false
+ },
+ "Graine": 7,
+ "Jour": 43,
+ "Hasard": 7624080738302008531,
+ "Maisons": [
+  {
+   "Id": "moi",
+   "Nom": "Ma maison",
+   "Joueur": true,
+   "Tresorerie": 688065,
+   "Reputation": 0.30384670500195615,
+   "Batiments": [
+    {
+     "Id": "ma-ferme",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 1001,
+      "Qualite": 0.5,
+      "Valeur": 40040,
+      "Cout": 40
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 1001,
+     "Ventes": 0,
+     "Depenses": 42040,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 60,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "mon-atelier",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 1100,
+       "Qualite": 0.5030695894163442,
+       "Valeur": 55127,
+       "Cout": 50
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 500,
+      "Qualite": 0.5018417536498065,
+      "Valeur": 60114,
+      "Cout": 120,
+      "Etapes": [
+       {
+        "Produit": "ble",
+        "Valeur": 50114
+       },
+       {
+        "Produit": "pain",
+        "Valeur": 10000
+       }
+      ]
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 500,
+     "Ventes": 0,
+     "Depenses": 19080,
+     "Achats": 5080,
+     "Honore": 647,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 33,
+     "Reprise": 0
+    },
+    {
+     "Id": "ma-boutique",
+     "Nom": "Boutique",
+     "Genre": "boutique",
+     "Produit": "",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0,
+      "Valeur": 0,
+      "Cout": 0
+     },
+     "Rayons": [
+      {
+       "Produit": "pain",
+       "Quantite": 142,
+       "Qualite": 0.508726331303749,
+       "Valeur": 17855,
+       "Cout": 126,
+       "Etapes": [
+        {
+         "Produit": "pain",
+         "Valeur": 3995
+        },
+        {
+         "Produit": "ble",
+         "Valeur": 13860
+        }
+       ],
+       "Prix": 160,
+       "Demande": 399,
+       "Fait": 399,
+       "Part": 0.3795959038784166,
+       "CoutVendu": 50168
+      },
+      {
+       "Produit": "brioche",
+       "Quantite": 0,
+       "Qualite": 0.5,
+       "Valeur": 0,
+       "Cout": 150,
+       "Etapes": [
+        {
+         "Produit": "ble",
+         "Valeur": 80
+        },
+        {
+         "Produit": "lait",
+         "Valeur": 120
+        },
+        {
+         "Produit": "brioche",
+         "Valeur": 100
+        }
+       ],
+       "Prix": 280,
+       "Demande": 179,
+       "Fait": 0,
+       "Part": 0.7446206274748329,
+       "CoutVendu": 0
+      }
+     ],
+     "Etat": "manque",
+     "Fait": 399,
+     "Ventes": 63840,
+     "Depenses": 8200,
+     "Achats": 5200,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 21,
+     "Reprise": 7
+    },
+    {
+     "Id": "ma-carriere",
+     "Nom": "Carrière",
+     "Genre": "extraction",
+     "Produit": "argile",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "argile",
+      "Quantite": 750,
+      "Qualite": 0.5,
+      "Valeur": 45000,
+      "Cout": 60
+     },
+     "Rayons": null,
+     "Etat": "plein",
+     "Fait": 30,
+     "Ventes": 0,
+     "Depenses": 7800,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "quai",
+     "Nom": "Atelier du Quai",
+     "Genre": "atelier",
+     "Produit": "fromage",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "lait",
+       "Quantite": 0,
+       "Qualite": 0,
+       "Valeur": 0,
+       "Cout": 0
+      }
+     ],
+     "Sortie": {
+      "Produit": "fromage",
+      "Quantite": 0,
+      "Qualite": 0,
+      "Valeur": 0,
+      "Cout": 0
+     },
+     "Rayons": null,
+     "Etat": "arret",
+     "Fait": 0,
+     "Ventes": 0,
+     "Depenses": 4000,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 0,
+     "Reprise": 47
+    },
+    {
+     "Id": "bassin",
+     "Nom": "Atelier du Bassin",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 2000,
+       "Qualite": 0.5,
+       "Valeur": 80000,
+       "Cout": 40
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 500,
+      "Qualite": 0.5,
+      "Valeur": 50000,
+      "Cout": 100,
+      "Etapes": [
+       {
+        "Produit": "ble",
+        "Valeur": 40000
+       },
+       {
+        "Produit": "pain",
+        "Valeur": 10000
+       }
+      ]
+     },
+     "Rayons": null,
+     "Etat": "marche",
+     "Fait": 500,
+     "Ventes": 0,
+     "Depenses": 14000,
+     "Achats": 0,
+     "Honore": 1500,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 28,
+     "Reprise": 27
+    },
+    {
+     "Id": "jetee",
+     "Nom": "Atelier de la Jetée",
+     "Genre": "atelier",
+     "Produit": "vaisselle",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "argile",
+       "Quantite": 240,
+       "Qualite": 0.5,
+       "Valeur": 110400,
+       "Cout": 460,
+       "Etapes": [
+        {
+         "Produit": "argile",
+         "Valeur": 14400
+        },
+        {
+         "Produit": "",
+         "Valeur": 96000
+        }
+       ]
+      },
+      {
+       "Produit": "gaz",
+       "Quantite": 0,
+       "Qualite": 0,
+       "Valeur": 0,
+       "Cout": 0
+      }
+     ],
+     "Sortie": {
+      "Produit": "vaisselle",
+      "Quantite": 0,
+      "Qualite": 0,
+      "Valeur": 0,
+      "Cout": 0
+     },
+     "Rayons": null,
+     "Etat": "manque",
+     "Fait": 0,
+     "Ventes": 0,
+     "Depenses": 4000,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 30,
+     "Reprise": 29
+    }
+   ],
+   "Faillite": false,
+   "Absorbee": false,
+   "Ventes": 63840,
+   "Depenses": 113620,
+   "Investi": 0,
+   "Emprunts": [
+    {
+     "Numero": 1,
+     "Signe": 5,
+     "Montant": 200000,
+     "Taux": 1000,
+     "Mois": 12,
+     "Mensualite": 17583,
+     "Payees": 1,
+     "Reste": 184084
+    }
+   ],
+   "Interets": 0,
+   "Emprunte": 0,
+   "Place": 0,
+   "Leve": 0,
+   "Historique": [
+    {
+     "Jour": 2,
+     "Caisse": 1911760,
+     "Ventes": 40320,
+     "Depenses": 128560,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 3,
+     "Caisse": 1835800,
+     "Ventes": 58720,
+     "Depenses": 134680,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 4,
+     "Caisse": 1774900,
+     "Ventes": 57920,
+     "Depenses": 118820,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 5,
+     "Caisse": 1740160,
+     "Ventes": 57280,
+     "Depenses": 92020,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 6,
+     "Caisse": 1923920,
+     "Ventes": 56800,
+     "Depenses": 73040,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 200000,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 7,
+     "Caisse": 1593700,
+     "Ventes": 56480,
+     "Depenses": 146700,
+     "Achats": 0,
+     "Investi": 240000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 8,
+     "Caisse": 1506280,
+     "Ventes": 79840,
+     "Depenses": 167260,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 9,
+     "Caisse": 1443040,
+     "Ventes": 79960,
+     "Depenses": 143200,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 10,
+     "Caisse": 1402800,
+     "Ventes": 79680,
+     "Depenses": 119920,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 11,
+     "Caisse": 1368800,
+     "Ventes": 79960,
+     "Depenses": 113960,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 12,
+     "Caisse": 989180,
+     "Ventes": 79800,
+     "Depenses": 139420,
+     "Achats": 0,
+     "Investi": 320000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 13,
+     "Caisse": 960710,
+     "Ventes": 79800,
+     "Depenses": 108270,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 14,
+     "Caisse": 931180,
+     "Ventes": 79800,
+     "Depenses": 109330,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79800,
+       "Depenses": 109330,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 34780,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 336,
+         "Ventes": 53760,
+         "Cout": 33600,
+         "Frais": 7349
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 93,
+         "Ventes": 26040,
+         "Cout": 13950,
+         "Frais": 7651
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 15,
+     "Caisse": 932910,
+     "Ventes": 79800,
+     "Depenses": 78070,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79800,
+       "Depenses": 78070,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 3520,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 336,
+         "Ventes": 53760,
+         "Cout": 33600,
+         "Frais": 7725
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 93,
+         "Ventes": 26040,
+         "Cout": 13950,
+         "Frais": 7275
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 16,
+     "Caisse": 928200,
+     "Ventes": 79800,
+     "Depenses": 84510,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79800,
+       "Depenses": 84510,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 9960,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 336,
+         "Ventes": 53760,
+         "Cout": 33600,
+         "Frais": 8123
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 93,
+         "Ventes": 26040,
+         "Cout": 13950,
+         "Frais": 6877
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 17,
+     "Caisse": 923870,
+     "Ventes": 79640,
+     "Depenses": 83970,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79640,
+       "Depenses": 83970,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 9520,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 335,
+         "Ventes": 53600,
+         "Cout": 33500,
+         "Frais": 8161
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 93,
+         "Ventes": 26040,
+         "Cout": 13950,
+         "Frais": 6839
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 18,
+     "Caisse": 1135366,
+     "Ventes": 79800,
+     "Depenses": 85110,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 216806,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79800,
+       "Depenses": 85110,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 10560,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 336,
+         "Ventes": 53760,
+         "Cout": 33600,
+         "Frais": 8151
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 93,
+         "Ventes": 26040,
+         "Cout": 13950,
+         "Frais": 6849
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 19,
+     "Caisse": 1121576,
+     "Ventes": 80080,
+     "Depenses": 93870,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 80080,
+       "Depenses": 93870,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 19170,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 336,
+         "Ventes": 53760,
+         "Cout": 33600,
+         "Frais": 8155
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 94,
+         "Ventes": 26320,
+         "Cout": 14100,
+         "Frais": 6845
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 20,
+     "Caisse": 1113696,
+     "Ventes": 79800,
+     "Depenses": 87680,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79800,
+       "Depenses": 87680,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13130,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 336,
+         "Ventes": 53760,
+         "Cout": 33600,
+         "Frais": 8193
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 93,
+         "Ventes": 26040,
+         "Cout": 13950,
+         "Frais": 6807
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 21,
+     "Caisse": 1142606,
+     "Ventes": 111720,
+     "Depenses": 82810,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111720,
+       "Depenses": 82810,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -10740,
+         "Frais": 12000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 469,
+         "Ventes": 75040,
+         "Cout": 46900,
+         "Frais": 8158
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 131,
+         "Ventes": 36680,
+         "Cout": 19650,
+         "Frais": 6842
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 22,
+     "Caisse": 1330556,
+     "Ventes": 111120,
+     "Depenses": 83170,
+     "Achats": 0,
+     "Investi": -160000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111120,
+       "Depenses": 83170,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -4130,
+         "Frais": 6000
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 474,
+         "Ventes": 75840,
+         "Cout": 47400,
+         "Frais": 8160
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 126,
+         "Ventes": 35280,
+         "Cout": 18900,
+         "Frais": 6840
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 23,
+     "Caisse": 1362656,
+     "Ventes": 111120,
+     "Depenses": 79020,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111120,
+       "Depenses": 79020,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -10780,
+         "Frais": 8500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 474,
+         "Ventes": 75840,
+         "Cout": 47400,
+         "Frais": 8120
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 126,
+         "Ventes": 35280,
+         "Cout": 18900,
+         "Frais": 6880
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 24,
+     "Caisse": 1382769,
+     "Ventes": 111240,
+     "Depenses": 89440,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 1687,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111240,
+       "Depenses": 89440,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -410,
+         "Frais": 8500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 473,
+         "Ventes": 75680,
+         "Cout": 47300,
+         "Frais": 8051
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 127,
+         "Ventes": 35560,
+         "Cout": 19050,
+         "Frais": 6949
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 25,
+     "Caisse": 1407559,
+     "Ventes": 111240,
+     "Depenses": 86450,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111240,
+       "Depenses": 86450,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -3400,
+         "Frais": 8500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 473,
+         "Ventes": 75680,
+         "Cout": 47300,
+         "Frais": 8142
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 127,
+         "Ventes": 35560,
+         "Cout": 19050,
+         "Frais": 6858
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 26,
+     "Caisse": 1426101,
+     "Ventes": 111360,
+     "Depenses": 92818,
+     "Achats": 13288,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111360,
+       "Depenses": 92818,
+       "Achats": 13288,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 2918,
+         "Frais": 8500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 472,
+         "Ventes": 75520,
+         "Cout": 47200,
+         "Frais": 8099
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 128,
+         "Ventes": 35840,
+         "Cout": 19200,
+         "Frais": 6901
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 27,
+     "Caisse": 1432625,
+     "Ventes": 111360,
+     "Depenses": 104836,
+     "Achats": 14256,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111360,
+       "Depenses": 104836,
+       "Achats": 14256,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 14936,
+         "Frais": 8500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 472,
+         "Ventes": 75520,
+         "Cout": 47200,
+         "Frais": 8360
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 128,
+         "Ventes": 35840,
+         "Cout": 19200,
+         "Frais": 6640
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 28,
+     "Caisse": 1180145,
+     "Ventes": 111360,
+     "Depenses": 123840,
+     "Achats": 23700,
+     "Investi": 240000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111360,
+       "Depenses": 123840,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 29940,
+         "Frais": 12500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 472,
+         "Ventes": 75520,
+         "Cout": 47200,
+         "Frais": 8360
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 128,
+         "Ventes": 35840,
+         "Cout": 19200,
+         "Frais": 6640
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 29,
+     "Caisse": 1171825,
+     "Ventes": 110880,
+     "Depenses": 119200,
+     "Achats": 23700,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 110880,
+       "Depenses": 119200,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 25500,
+         "Frais": 8500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 476,
+         "Ventes": 76160,
+         "Cout": 47600,
+         "Frais": 12380
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 124,
+         "Ventes": 34720,
+         "Cout": 18600,
+         "Frais": 6620
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 30,
+     "Caisse": 923585,
+     "Ventes": 111000,
+     "Depenses": 119240,
+     "Achats": 23700,
+     "Investi": 240000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 111000,
+       "Depenses": 115240,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 21490,
+         "Frais": 12500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 475,
+         "Ventes": 76000,
+         "Cout": 47500,
+         "Frais": 8375
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 125,
+         "Ventes": 35000,
+         "Cout": 18750,
+         "Frais": 6625
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 4000,
+       "Achats": 0,
+       "Transport": 0,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 31,
+     "Caisse": 872815,
+     "Ventes": 80240,
+     "Depenses": 131010,
+     "Achats": 23700,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 80240,
+       "Depenses": 113210,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 37810,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 344,
+         "Ventes": 55040,
+         "Cout": 34400,
+         "Frais": 8377
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 90,
+         "Ventes": 25200,
+         "Cout": 13500,
+         "Frais": 6623
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 32,
+     "Caisse": 920515,
+     "Ventes": 79920,
+     "Depenses": 122220,
+     "Achats": 23700,
+     "Investi": -90000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 79920,
+       "Depenses": 104420,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 31220,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 342,
+         "Ventes": 54720,
+         "Cout": 34200,
+         "Frais": 8375
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 90,
+         "Ventes": 25200,
+         "Cout": 13500,
+         "Frais": 4625
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 33,
+     "Caisse": 858929,
+     "Ventes": 61960,
+     "Depenses": 123580,
+     "Achats": 23700,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": -34,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 61960,
+       "Depenses": 105780,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 43830,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 228,
+         "Ventes": 36480,
+         "Cout": 22800,
+         "Frais": 8144
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 91,
+         "Ventes": 25480,
+         "Cout": 13650,
+         "Frais": 4856
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 34,
+     "Caisse": 792179,
+     "Ventes": 61360,
+     "Depenses": 128110,
+     "Achats": 23700,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 61360,
+       "Depenses": 110310,
+       "Achats": 23700,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 48710,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 226,
+         "Ventes": 36160,
+         "Cout": 22600,
+         "Frais": 8145
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 90,
+         "Ventes": 25200,
+         "Cout": 13500,
+         "Frais": 4855
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 35,
+     "Caisse": 899959,
+     "Ventes": 61360,
+     "Depenses": 125727,
+     "Achats": 27000,
+     "Investi": 0,
+     "Interets": 1667,
+     "Emprunte": -15916,
+     "Place": 0,
+     "Leve": 188063,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 61360,
+       "Depenses": 106260,
+       "Achats": 27000,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 44660,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 226,
+         "Ventes": 36160,
+         "Cout": 22600,
+         "Frais": 8145
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 90,
+         "Ventes": 25200,
+         "Cout": 13500,
+         "Frais": 4855
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 36,
+     "Caisse": 822485,
+     "Ventes": 57520,
+     "Depenses": 115660,
+     "Achats": 27000,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": -19334,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 57520,
+       "Depenses": 97860,
+       "Achats": 27000,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 37034,
+         "Frais": 2500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 202,
+         "Ventes": 32320,
+         "Cout": 21826,
+         "Frais": 12075
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 90,
+         "Ventes": 25200,
+         "Cout": 13500,
+         "Frais": 4925
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 37,
+     "Caisse": 770405,
+     "Ventes": 57680,
+     "Depenses": 109760,
+     "Achats": 27000,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 57680,
+       "Depenses": 91960,
+       "Achats": 27000,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 29639,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 203,
+         "Ventes": 32480,
+         "Cout": 23321,
+         "Frais": 12078
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 90,
+         "Ventes": 25200,
+         "Cout": 13500,
+         "Frais": 922
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 38,
+     "Caisse": 767785,
+     "Ventes": 114600,
+     "Depenses": 117220,
+     "Achats": 30000,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 114600,
+       "Depenses": 99420,
+       "Achats": 30000,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -3115,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 403,
+         "Ventes": 64480,
+         "Cout": 50185,
+         "Frais": 12077
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 179,
+         "Ventes": 50120,
+         "Cout": 26850,
+         "Frais": 923
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 39,
+     "Caisse": 761765,
+     "Ventes": 114560,
+     "Depenses": 120580,
+     "Achats": 30000,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 114560,
+       "Depenses": 102780,
+       "Achats": 30000,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -910,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 401,
+         "Ventes": 64160,
+         "Cout": 51190,
+         "Frais": 12070
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 180,
+         "Ventes": 50400,
+         "Cout": 27000,
+         "Frais": 930
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 40,
+     "Caisse": 750765,
+     "Ventes": 114280,
+     "Depenses": 125280,
+     "Achats": 32080,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 114280,
+       "Depenses": 107480,
+       "Achats": 32080,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 3996,
+         "Frais": 10500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 401,
+         "Ventes": 64160,
+         "Cout": 51134,
+         "Frais": 8074
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 179,
+         "Ventes": 50120,
+         "Cout": 26850,
+         "Frais": 926
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 41,
+     "Caisse": 765145,
+     "Ventes": 114400,
+     "Depenses": 100020,
+     "Achats": 5080,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 114400,
+       "Depenses": 82220,
+       "Achats": 5080,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -22309,
+         "Frais": 10500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 400,
+         "Ventes": 64000,
+         "Cout": 52029,
+         "Frais": 8068
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 180,
+         "Ventes": 50400,
+         "Cout": 27000,
+         "Frais": 932
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 42,
+     "Caisse": 737845,
+     "Ventes": 64400,
+     "Depenses": 91700,
+     "Achats": 5080,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 64400,
+       "Depenses": 73900,
+       "Achats": 5080,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": -1931,
+         "Frais": 10500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 399,
+         "Ventes": 63840,
+         "Cout": 50031,
+         "Frais": 8985
+        },
+        {
+         "Produit": "brioche",
+         "Vendus": 2,
+         "Ventes": 560,
+         "Cout": 300,
+         "Frais": 15
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Jour": 43,
+     "Caisse": 688065,
+     "Ventes": 63840,
+     "Depenses": 113620,
+     "Achats": 10280,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": [
+      {
+       "Ville": "port",
+       "Ventes": 63840,
+       "Depenses": 95820,
+       "Achats": 10280,
+       "Transport": 0,
+       "Publicite": 2500,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 20152,
+         "Frais": 6500
+        },
+        {
+         "Produit": "pain",
+         "Vendus": 399,
+         "Ventes": 63840,
+         "Cout": 50168,
+         "Frais": 13000
+        },
+        {
+         "Produit": "vaisselle",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 0,
+         "Frais": 6000
+        }
+       ]
+      },
+      {
+       "Ville": "phare",
+       "Ventes": 0,
+       "Depenses": 17800,
+       "Achats": 0,
+       "Transport": 12000,
+       "Publicite": 0,
+       "Produits": [
+        {
+         "Produit": "",
+         "Vendus": 0,
+         "Ventes": 0,
+         "Cout": 13800,
+         "Frais": 4000
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "Flux": [
+    {
+     "De": "ma-ferme",
+     "A": "mon-atelier",
+     "Produit": "ble",
+     "Quantite": 833
+    },
+    {
+     "De": "ma-ferme",
+     "A": "bassin",
+     "Produit": "ble",
+     "Quantite": 0
+    },
+    {
+     "De": "mon-atelier",
+     "A": "ma-boutique",
+     "Produit": "pain",
+     "Quantite": 0
+    },
+    {
+     "De": "bassin",
+     "A": "ma-boutique",
+     "Produit": "pain",
+     "Quantite": 0
+    }
+   ]
+  },
+  {
+   "Id": "rival",
+   "Nom": "Les Frères Corbin",
+   "Joueur": false,
+   "Tresorerie": 2942167,
+   "Reputation": 0.35412459643805033,
+   "Batiments": [
+    {
+     "Id": "sa-ferme",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "ble",
+     "Niveau": 2,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "ble",
+      "Quantite": 6000,
+      "Qualite": 0.6,
+      "Valeur": 240000,
+      "Cout": 40
+     },
+     "Rayons": null,
+     "Etat": "plein",
+     "Fait": 1070,
+     "Ventes": 2080,
+     "Depenses": 46000,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 52,
+      "Fin": 0,
+      "Vendu": 40,
+      "Recette": 2080,
+      "Cout": 1600
+     },
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "son-atelier",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "pain",
+     "Niveau": 2,
+     "Entrees": [
+      {
+       "Produit": "ble",
+       "Quantite": 4888,
+       "Qualite": 0.6,
+       "Valeur": 195520,
+       "Cout": 40
+      }
+     ],
+     "Sortie": {
+      "Produit": "pain",
+      "Quantite": 3000,
+      "Qualite": 0.5999951785362091,
+      "Valeur": 300000,
+      "Cout": 100
+     },
+     "Rayons": null,
+     "Etat": "plein",
+     "Fait": 556,
+     "Ventes": 5200,
+     "Depenses": 17520,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 130,
+      "Fin": 0,
+      "Vendu": 40,
+      "Recette": 5200,
+      "Cout": 4000
+     },
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "sa-boutique",
+     "Nom": "Boutique",
+     "Genre": "boutique",
+     "Produit": "",
+     "Niveau": 2,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "",
+      "Quantite": 0,
+      "Qualite": 0,
+      "Valeur": 0,
+      "Cout": 0
+     },
+     "Rayons": [
+      {
+       "Produit": "pain",
+       "Quantite": 1283,
+       "Qualite": 0.5999879960622178,
+       "Valeur": 128300,
+       "Cout": 100,
+       "Prix": 155,
+       "Demande": 517,
+       "Fait": 517,
+       "Part": 0.49246812353557373,
+       "CoutVendu": 51700
+      },
+      {
+       "Produit": "fromage",
+       "Quantite": 1551,
+       "Qualite": 0.5,
+       "Valeur": 310200,
+       "Cout": 200,
+       "Prix": 367,
+       "Demande": 249,
+       "Fait": 249,
+       "Part": 0.6933735219803323,
+       "CoutVendu": 49800
+      }
+     ],
+     "Etat": "marche",
+     "Fait": 766,
+     "Ventes": 171518,
+     "Depenses": 4800,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 0,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 0,
+     "Reprise": 28
+    },
+    {
+     "Id": "son-lait",
+     "Nom": "Ferme",
+     "Genre": "ferme",
+     "Produit": "lait",
+     "Niveau": 1,
+     "Entrees": null,
+     "Sortie": {
+      "Produit": "lait",
+      "Quantite": 3000,
+      "Qualite": 0.5,
+      "Valeur": 180000,
+      "Cout": 60
+     },
+     "Rayons": null,
+     "Etat": "plein",
+     "Fait": 498,
+     "Ventes": 0,
+     "Depenses": 31880,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 78,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 0,
+     "Reprise": 0
+    },
+    {
+     "Id": "sa-fromagerie",
+     "Nom": "Atelier",
+     "Genre": "atelier",
+     "Produit": "fromage",
+     "Niveau": 1,
+     "Entrees": [
+      {
+       "Produit": "lait",
+       "Quantite": 2500,
+       "Qualite": 0.5,
+       "Valeur": 150000,
+       "Cout": 60
+      }
+     ],
+     "Sortie": {
+      "Produit": "fromage",
+      "Quantite": 1500,
+      "Qualite": 0.5,
+      "Valeur": 300000,
+      "Cout": 200
+     },
+     "Rayons": null,
+     "Etat": "plein",
+     "Fait": 250,
+     "Ventes": 0,
+     "Depenses": 24000,
+     "Achats": 0,
+     "Honore": 0,
+     "Gros": {
+      "Prix": 260,
+      "Fin": 0,
+      "Vendu": 0,
+      "Recette": 0,
+      "Cout": 0
+     },
+     "Alerte": 0,
+     "Reprise": 0
+    }
+   ],
+   "Faillite": false,
+   "Absorbee": false,
+   "Ventes": 178798,
+   "Depenses": 124200,
+   "Investi": 0,
+   "Emprunts": null,
+   "Interets": 0,
+   "Emprunte": 0,
+   "Place": 0,
+   "Leve": 0,
+   "Historique": [
+    {
+     "Jour": 2,
+     "Caisse": 3827220,
+     "Ventes": 60600,
+     "Depenses": 233380,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 3,
+     "Caisse": 3692320,
+     "Ventes": 78520,
+     "Depenses": 213420,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 4,
+     "Caisse": 3557040,
+     "Ventes": 80140,
+     "Depenses": 215420,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 5,
+     "Caisse": 3406500,
+     "Ventes": 80600,
+     "Depenses": 231140,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 6,
+     "Caisse": 3263500,
+     "Ventes": 81580,
+     "Depenses": 224580,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 7,
+     "Caisse": 3178980,
+     "Ventes": 81720,
+     "Depenses": 166240,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 8,
+     "Caisse": 3106455,
+     "Ventes": 83675,
+     "Depenses": 156200,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 9,
+     "Caisse": 3013445,
+     "Ventes": 83830,
+     "Depenses": 176840,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 10,
+     "Caisse": 2920550,
+     "Ventes": 83985,
+     "Depenses": 176880,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 11,
+     "Caisse": 2849190,
+     "Ventes": 84140,
+     "Depenses": 155500,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 12,
+     "Caisse": 2775490,
+     "Ventes": 84480,
+     "Depenses": 158180,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 13,
+     "Caisse": 2742640,
+     "Ventes": 84450,
+     "Depenses": 117300,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 14,
+     "Caisse": 2755915,
+     "Ventes": 84635,
+     "Depenses": 71360,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 15,
+     "Caisse": 2769060,
+     "Ventes": 84605,
+     "Depenses": 71460,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 16,
+     "Caisse": 2782390,
+     "Ventes": 84790,
+     "Depenses": 71460,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 17,
+     "Caisse": 2795775,
+     "Ventes": 84945,
+     "Depenses": 71560,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 18,
+     "Caisse": 2809255,
+     "Ventes": 85100,
+     "Depenses": 71620,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 19,
+     "Caisse": 2822635,
+     "Ventes": 85100,
+     "Depenses": 71720,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 20,
+     "Caisse": 2836275,
+     "Ventes": 85440,
+     "Depenses": 71800,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 21,
+     "Caisse": 2879410,
+     "Ventes": 115015,
+     "Depenses": 71880,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 22,
+     "Caisse": 2922726,
+     "Ventes": 120216,
+     "Depenses": 76900,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 23,
+     "Caisse": 2952010,
+     "Ventes": 120024,
+     "Depenses": 90740,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 24,
+     "Caisse": 2981194,
+     "Ventes": 120024,
+     "Depenses": 90840,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 25,
+     "Caisse": 3010226,
+     "Ventes": 119832,
+     "Depenses": 90800,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 26,
+     "Caisse": 3039318,
+     "Ventes": 119832,
+     "Depenses": 90740,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 27,
+     "Caisse": 3068258,
+     "Ventes": 119640,
+     "Depenses": 90700,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 28,
+     "Caisse": 3097258,
+     "Ventes": 119640,
+     "Depenses": 90640,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 29,
+     "Caisse": 2744951,
+     "Ventes": 168037,
+     "Depenses": 133200,
+     "Achats": 0,
+     "Investi": 300000,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 87144,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 30,
+     "Caisse": 2693957,
+     "Ventes": 169406,
+     "Depenses": 220400,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 31,
+     "Caisse": 2585748,
+     "Ventes": 85371,
+     "Depenses": 193580,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 32,
+     "Caisse": 2533286,
+     "Ventes": 85538,
+     "Depenses": 138000,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 33,
+     "Caisse": 2489122,
+     "Ventes": 67168,
+     "Depenses": 69920,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": -41412,
+     "Villes": null
+    },
+    {
+     "Jour": 34,
+     "Caisse": 2488824,
+     "Ventes": 67502,
+     "Depenses": 67800,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 35,
+     "Caisse": 2512700,
+     "Ventes": 82916,
+     "Depenses": 59040,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 36,
+     "Caisse": 2535018,
+     "Ventes": 84878,
+     "Depenses": 62560,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 37,
+     "Caisse": 2551851,
+     "Ventes": 85033,
+     "Depenses": 68200,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 38,
+     "Caisse": 2651607,
+     "Ventes": 170376,
+     "Depenses": 70620,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 39,
+     "Caisse": 2736378,
+     "Ventes": 170531,
+     "Depenses": 85760,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 40,
+     "Caisse": 2786691,
+     "Ventes": 173133,
+     "Depenses": 122820,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 41,
+     "Caisse": 2836979,
+     "Ventes": 173288,
+     "Depenses": 123000,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 42,
+     "Caisse": 2887569,
+     "Ventes": 173810,
+     "Depenses": 123220,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    },
+    {
+     "Jour": 43,
+     "Caisse": 2942167,
+     "Ventes": 178798,
+     "Depenses": 124200,
+     "Achats": 0,
+     "Investi": 0,
+     "Interets": 0,
+     "Emprunte": 0,
+     "Place": 0,
+     "Leve": 0,
+     "Villes": null
+    }
+   ],
+   "Flux": [
+    {
+     "De": "sa-ferme",
+     "A": "son-atelier",
+     "Produit": "ble",
+     "Quantite": 1030
+    },
+    {
+     "De": "son-atelier",
+     "A": "sa-boutique",
+     "Produit": "pain",
+     "Quantite": 516
+    },
+    {
+     "De": "son-lait",
+     "A": "sa-fromagerie",
+     "Produit": "lait",
+     "Quantite": 498
+    },
+    {
+     "De": "sa-fromagerie",
+     "A": "sa-boutique",
+     "Produit": "fromage",
+     "Quantite": 250
+    }
+   ]
+  }
+ ],
+ "Villes": [
+  {
+   "Id": "port",
+   "Nom": "Le Port",
+   "Habitants": 15000,
+   "Routes": [
+    {
+     "Boutique": "ma-boutique",
+     "Produit": "pain",
+     "Distance": 1,
+     "Clients": 399,
+     "Ventes": 399,
+     "Part": 0.3795959038784166,
+     "Attente": -0.12870880418529396
+    },
+    {
+     "Boutique": "sa-boutique",
+     "Produit": "pain",
+     "Distance": 2,
+     "Clients": 517,
+     "Ventes": 517,
+     "Part": 0.49246812353557373,
+     "Attente": 0.4982850580452123
+    },
+    {
+     "Boutique": "sa-boutique",
+     "Produit": "fromage",
+     "Distance": 2,
+     "Clients": 249,
+     "Ventes": 249,
+     "Part": 0.6933735219803323,
+     "Attente": 0.1507250250980121
+    },
+    {
+     "Boutique": "ma-boutique",
+     "Produit": "brioche",
+     "Distance": 1,
+     "Clients": 179,
+     "Ventes": 0,
+     "Part": 0.7446206274748329,
+     "Attente": -0.3432114272646061
+    }
+   ],
+   "Notorietes": [
+    {
+     "Maison": "moi",
+     "Part": 0.42158406305873714,
+     "Budget": 2500,
+     "Paye": 2500,
+     "Bloquee": false
+    },
+    {
+     "Maison": "rival",
+     "Part": 0.10601118193762807,
+     "Budget": 0,
+     "Paye": 0,
+     "Bloquee": false
+    }
+   ]
+  },
+  {
+   "Id": "phare",
+   "Nom": "Le Phare",
+   "Habitants": 8000,
+   "Routes": null,
+   "Notorietes": null
+  }
+ ],
+ "Journal": [
+  {
+   "jour": 8,
+   "texte": "Le Port : une commande à prendre, 1260 unités (vin) avant le jour 37, pour 8 316 €."
+  },
+  {
+   "jour": 9,
+   "texte": "Le Port : la panne est finie."
+  },
+  {
+   "jour": 9,
+   "texte": "Le Port : une commande à prendre, 2880 unités (brioche) avant le jour 28, pour 9 677 €."
+  },
+  {
+   "jour": 10,
+   "texte": "Une ville sort de terre : Le Phare, 8000 habitants."
+  },
+  {
+   "jour": 10,
+   "texte": "Terrain à vendre : Terrain de la Jetée, Le Phare, pour 2 400 €."
+  },
+  {
+   "jour": 11,
+   "texte": "Le Port : une commande à prendre, 510 unités (vaisselle) avant le jour 40, pour 4 223 €."
+  },
+  {
+   "jour": 11,
+   "texte": "Vous ouvrez : Puits, Le Port."
+  },
+  {
+   "jour": 14,
+   "texte": "Le Port : foire du jour 21 au jour 30, demande +100 % (alimentation)."
+  },
+  {
+   "jour": 15,
+   "texte": "Le Port : une commande à prendre, 3240 unités (pain) avant le jour 34, pour 6 221 €."
+  },
+  {
+   "jour": 15,
+   "texte": "Bourse : votre maison entre en bourse, à 0,16 € l'action. Ses 100000 actions sont toutes à vous."
+  },
+  {
+   "jour": 16,
+   "texte": "Le Port : une commande à prendre, 3120 unités (brioche) avant le jour 35, pour 10 483 €."
+  },
+  {
+   "jour": 16,
+   "texte": "Bourse : Les Frères Corbin entre en bourse, avec un résultat de -12 176 € en 16 jours."
+  },
+  {
+   "jour": 17,
+   "texte": "Bourse : vous émettez 15000 actions, pour 2 168 €. Votre part passe de 100 % à 86,95 %."
+  },
+  {
+   "jour": 18,
+   "texte": "Le Port : une commande à prendre, 760 unités (vaisselle) avant le jour 47, pour 6 293 €."
+  },
+  {
+   "jour": 21,
+   "texte": "Le Port : la foire commence."
+  },
+  {
+   "jour": 21,
+   "texte": "Boutique, Le Port : trop de clients pour sa taille."
+  },
+  {
+   "jour": 21,
+   "texte": "Les Frères Corbin passe son pain de 1,55 € à 1,61 € (Boutique, Le Port)."
+  },
+  {
+   "jour": 21,
+   "texte": "Vous vendez : Puits, Le Port, pour 1 600 €."
+  },
+  {
+   "jour": 22,
+   "texte": "Le Port : vous mettez 25,00 € par jour en publicité."
+  },
+  {
+   "jour": 23,
+   "texte": "Bourse : vous achetez 50 actions de Les Frères Corbin, pour 16,87 €."
+  },
+  {
+   "jour": 24,
+   "texte": "Le Port : une commande à prendre, 3000 unités (soupe) avant le jour 53, pour 12 600 €."
+  },
+  {
+   "jour": 25,
+   "texte": "Le Port : une commande à prendre, 760 unités (vaisselle) avant le jour 54, pour 6 293 €."
+  },
+  {
+   "jour": 25,
+   "texte": "Atelier, Le Port : importation commandée, jusqu'à 300 par jour (blé)."
+  },
+  {
+   "jour": 26,
+   "texte": "Lien coupé : de Ferme, Le Port à Atelier du Quai, Le Port."
+  },
+  {
+   "jour": 27,
+   "texte": "Le Port : une commande à prendre, 2640 unités (pain) avant le jour 46, pour 5 069 €."
+  },
+  {
+   "jour": 27,
+   "texte": "Vous ouvrez : Atelier du Bassin, Le Port."
+  },
+  {
+   "jour": 28,
+   "texte": "Atelier du Bassin, Le Port : travail au ralenti, il manque des matières (blé)."
+  },
+  {
+   "jour": 28,
+   "texte": "Les Frères Corbin passe son pain de 1,61 € à 1,67 € (Boutique, Le Port)."
+  },
+  {
+   "jour": 28,
+   "texte": "Les Frères Corbin agrandit : Boutique, Le Port, au niveau 2."
+  },
+  {
+   "jour": 28,
+   "texte": "Bourse : Les Frères Corbin achète 5750 de vos actions, et a 5 % de votre maison."
+  },
+  {
+   "jour": 28,
+   "texte": "Ferme, Le Port livre d'abord : Atelier du Bassin, Le Port."
+  },
+  {
+   "jour": 29,
+   "texte": "Vous ouvrez : Atelier de la Jetée, Le Phare."
+  },
+  {
+   "jour": 30,
+   "texte": "Atelier de la Jetée, Le Phare : travail au ralenti, il manque des matières (argile, gaz)."
+  },
+  {
+   "jour": 30,
+   "texte": "Route ouverte : de Carrière, Le Port à Atelier de la Jetée, Le Phare, jusqu'à 30 par jour (argile), 1000 km."
+  },
+  {
+   "jour": 31,
+   "texte": "Le Port : la foire est finie."
+  },
+  {
+   "jour": 31,
+   "texte": "Le Port : foire du jour 38 au jour 47, demande +100 % (alimentation)."
+  },
+  {
+   "jour": 31,
+   "texte": "Le Port : une commande à prendre, 2340 unités (brioche) avant le jour 50, pour 7 862 €."
+  },
+  {
+   "jour": 31,
+   "texte": "Bourse : vous publiez un résultat de 448 € en 16 jours, et versez 0,00 € par action."
+  },
+  {
+   "jour": 31,
+   "texte": "Vous vendez : Ferme, Le Port, pour 900 €."
+  },
+  {
+   "jour": 32,
+   "texte": "Le Phare : une commande à prendre, 720 unités (vaisselle) avant le jour 51, pour 5 962 €."
+  },
+  {
+   "jour": 32,
+   "texte": "Bourse : vos 50 actions de Les Frères Corbin vous rapportent 0,34 €."
+  },
+  {
+   "jour": 32,
+   "texte": "Bourse : Les Frères Corbin publie un résultat de 1 380 € en 16 jours, et verse 0,01 € par action."
+  },
+  {
+   "jour": 33,
+   "texte": "La mode est passée : pain."
+  },
+  {
+   "jour": 33,
+   "texte": "Atelier, Le Port : travail au ralenti, il manque des matières (blé)."
+  },
+  {
+   "jour": 33,
+   "texte": "Bourse : votre maison versera 40 % de son résultat."
+  },
+  {
+   "jour": 34,
+   "texte": "Bourse : vous émettez 10000 actions, pour 1 881 €. Votre part passe de 86,95 % à 80 %."
+  },
+  {
+   "jour": 35,
+   "texte": "Mode : fromage, demande +50 % partout, jusqu'au jour 64."
+  },
+  {
+   "jour": 35,
+   "texte": "Les Frères Corbin passe son pain de 1,67 € à 1,55 € (Boutique, Le Port)."
+  },
+  {
+   "jour": 35,
+   "texte": "Bourse : vous rachetez 1000 actions pour 193 €. Elles disparaissent, et votre part passe de 80 % à 80,64 %."
+  },
+  {
+   "jour": 36,
+   "texte": "Atelier du Quai, Le Port passe au produit « fromage » et ferme 10 jours."
+  },
+  {
+   "jour": 37,
+   "texte": "Atelier, Le Port : contrat signé, 50 par jour à 0,60 € (blé), jusqu'au jour 97."
+  },
+  {
+   "jour": 38,
+   "texte": "Le Port : la foire commence."
+  },
+  {
+   "jour": 38,
+   "texte": "Le Port : une commande à prendre, 2400 unités (fromage) avant le jour 57, pour 9 792 €."
+  },
+  {
+   "jour": 39,
+   "texte": "Ferme, Le Port : votre excédent se vend en gros, à 0,60 € (blé)."
+  },
+  {
+   "jour": 39,
+   "texte": "Atelier, Le Port achète en gros à Les Frères Corbin : jusqu'à 40 par jour, à 0,52 € (blé)."
+  },
+  {
+   "jour": 39,
+   "texte": "Atelier du Bassin, Le Port achète en gros à Les Frères Corbin : jusqu'à 40 par jour, à 0,52 € (blé)."
+  },
+  {
+   "jour": 39,
+   "texte": "Boutique, Le Port achète en gros à Les Frères Corbin : jusqu'à 40 par jour, à 1,30 € (pain)."
+  },
+  {
+   "jour": 41,
+   "texte": "Le Port : vous acceptez la commande, 2400 unités (fromage), avant le jour 57."
+  },
+  {
+   "jour": 42,
+   "texte": "Le Port : une commande à prendre, 2160 unités (pain) avant le jour 61, pour 4 147 €."
+  },
+  {
+   "jour": 42,
+   "texte": "Le Port : vous acceptez la commande, 2160 unités (pain), avant le jour 61."
+  }
+ ],
+ "Liens": [
+  {
+   "De": "ma-ferme",
+   "A": "quai",
+   "Distance": 0
+  },
+  {
+   "De": "quai",
+   "A": "ma-boutique",
+   "Distance": 0
+  },
+  {
+   "De": "ma-ferme",
+   "A": "bassin",
+   "Distance": 0
+  },
+  {
+   "De": "bassin",
+   "A": "ma-boutique",
+   "Distance": 0
+  }
+ ],
+ "Coupes": [
+  {
+   "De": "ma-ferme",
+   "A": "quai",
+   "Distance": 0
+  }
+ ],
+ "Revendus": [
+  "mon-etable"
+ ],
+ "Priorites": [
+  {
+   "De": "ma-ferme",
+   "A": "bassin",
+   "Distance": 0
+  }
+ ],
+ "Gisements": [
+  {
+   "Noeud": "ma-carriere",
+   "Extrait": 1140,
+   "Annonce": false
+  },
+  {
+   "Noeud": "puits",
+   "Extrait": 750,
+   "Annonce": false
+  }
+ ],
+ "Sort": 9309934477087048352,
+ "Aleas": [
+  {
+   "Sorte": "foire",
+   "Ville": "port",
+   "Famille": "alimentation",
+   "Produit": "",
+   "Genre": "",
+   "Effet": 200,
+   "Debut": 38,
+   "Fin": 47
+  },
+  {
+   "Sorte": "mode",
+   "Ville": "",
+   "Famille": "",
+   "Produit": "fromage",
+   "Genre": "",
+   "Effet": 150,
+   "Debut": 35,
+   "Fin": 64
+  }
+ ],
+ "Achats": [
+  {
+   "Atelier": "mon-atelier",
+   "Produit": "ble",
+   "Voie": "importation",
+   "ParJour": 300,
+   "Prix": 0,
+   "Fin": 0,
+   "Arretee": false,
+   "EnRoute": [
+    {
+     "Arrivee": 44,
+     "Quantite": 300,
+     "Valeur": 27000,
+     "Qualite": 0.5
+    },
+    {
+     "Arrivee": 45,
+     "Quantite": 300,
+     "Valeur": 27000,
+     "Qualite": 0.5
+    },
+    {
+     "Arrivee": 46,
+     "Quantite": 300,
+     "Valeur": 27000,
+     "Qualite": 0.5
+    },
+    {
+     "Arrivee": 47,
+     "Quantite": 300,
+     "Valeur": 27000,
+     "Qualite": 0.5
+    },
+    {
+     "Arrivee": 48,
+     "Quantite": 300,
+     "Valeur": 27000,
+     "Qualite": 0.5
+    },
+    {
+     "Arrivee": 49,
+     "Quantite": 300,
+     "Valeur": 27000,
+     "Qualite": 0.5
+    }
+   ],
+   "Bloquee": false,
+   "Recu": 300,
+   "Perdu": 0
+  },
+  {
+   "Atelier": "mon-atelier",
+   "Produit": "ble",
+   "Voie": "contrat",
+   "ParJour": 50,
+   "Prix": 60,
+   "Fin": 97,
+   "Arretee": false,
+   "EnRoute": null,
+   "Bloquee": false,
+   "Recu": 50,
+   "Perdu": 0
+  }
+ ],
+ "Trajets": [
+  {
+   "Maison": "moi",
+   "De": "ma-carriere",
+   "A": "jetee",
+   "Produit": "argile",
+   "Km": 1000,
+   "ParJour": 30,
+   "Fermee": false,
+   "EnRoute": [
+    {
+     "Arrivee": 44,
+     "Quantite": 30,
+     "Valeur": 13800,
+     "Qualite": 0.5,
+     "Etapes": [
+      {
+       "Produit": "argile",
+       "Valeur": 1800
+      },
+      {
+       "Produit": "",
+       "Valeur": 12000
+      }
+     ]
+    },
+    {
+     "Arrivee": 45,
+     "Quantite": 30,
+     "Valeur": 13800,
+     "Qualite": 0.5,
+     "Etapes": [
+      {
+       "Produit": "argile",
+       "Valeur": 1800
+      },
+      {
+       "Produit": "",
+       "Valeur": 12000
+      }
+     ]
+    },
+    {
+     "Arrivee": 46,
+     "Quantite": 30,
+     "Valeur": 13800,
+     "Qualite": 0.5,
+     "Etapes": [
+      {
+       "Produit": "argile",
+       "Valeur": 1800
+      },
+      {
+       "Produit": "",
+       "Valeur": 12000
+      }
+     ]
+    },
+    {
+     "Arrivee": 47,
+     "Quantite": 30,
+     "Valeur": 13800,
+     "Qualite": 0.5,
+     "Etapes": [
+      {
+       "Produit": "argile",
+       "Valeur": 1800
+      },
+      {
+       "Produit": "",
+       "Valeur": 12000
+      }
+     ]
+    },
+    {
+     "Arrivee": 48,
+     "Quantite": 30,
+     "Valeur": 13800,
+     "Qualite": 0.5,
+     "Etapes": [
+      {
+       "Produit": "argile",
+       "Valeur": 1800
+      },
+      {
+       "Produit": "",
+       "Valeur": 12000
+      }
+     ]
+    }
+   ],
+   "Bloquee": false,
+   "Recu": 30,
+   "Parti": 30,
+   "Valeur": 1800,
+   "Cout": 12000
+  }
+ ],
+ "Negoces": [
+  {
+   "De": "sa-ferme",
+   "A": "mon-atelier",
+   "Produit": "ble",
+   "ParJour": 40,
+   "Recu": 40,
+   "Paye": 2080,
+   "Bloque": false
+  },
+  {
+   "De": "sa-ferme",
+   "A": "bassin",
+   "Produit": "ble",
+   "ParJour": 40,
+   "Recu": 0,
+   "Paye": 0,
+   "Bloque": false
+  },
+  {
+   "De": "son-atelier",
+   "A": "ma-boutique",
+   "Produit": "pain",
+   "ParJour": 40,
+   "Recu": 40,
+   "Paye": 5200,
+   "Bloque": false
+  }
+ ],
+ "Commandes": [
+  {
+   "Parue": 38,
+   "Ville": "port",
+   "Produit": "fromage",
+   "Quantite": 2400,
+   "Prix": 340,
+   "Montant": 979200,
+   "Penalite": 195840,
+   "Expire": 45,
+   "Echeance": 57,
+   "Maison": "moi",
+   "Livre": 0,
+   "Valeur": 0,
+   "Hier": 0,
+   "Reglee": 0
+  },
+  {
+   "Parue": 42,
+   "Ville": "port",
+   "Produit": "pain",
+   "Quantite": 2160,
+   "Prix": 160,
+   "Montant": 414720,
+   "Penalite": 82944,
+   "Expire": 49,
+   "Echeance": 61,
+   "Maison": "moi",
+   "Livre": 2147,
+   "Valeur": 226764,
+   "Hier": 2147,
+   "Reglee": 0
+  }
+ ],
+ "SortCommandes": 6105200274450340153,
+ "Honorees": 0,
+ "Issue": {
+  "Jour": 2,
+  "Gagnee": true,
+  "Fait": 1,
+  "Lue": true
+ },
+ "Cotations": [
+  {
+   "Maison": "rival",
+   "Debut": 32,
+   "Resultat": 450293,
+   "Actions": 100000,
+   "Fondateur": 40000,
+   "Porteurs": [
+    {
+     "Maison": "moi",
+     "Actions": 50,
+     "Paye": 1687,
+     "Dividendes": 34
+    }
+   ],
+   "Dividende": 0,
+   "Emission": 0,
+   "Leve": 0,
+   "Apport": -41412,
+   "Partages": null,
+   "Valeur": 7587540,
+   "Publications": [
+    {
+     "Jour": 16,
+     "Jours": 16,
+     "Resultat": -1217610,
+     "Caisse": 2782390,
+     "Batiments": 580000,
+     "Titres": 0,
+     "Dette": 0,
+     "Dividende": 0,
+     "Actions": 100000,
+     "Avant": 0,
+     "Apres": 3362390
+    },
+    {
+     "Jour": 32,
+     "Jours": 16,
+     "Resultat": 138040,
+     "Caisse": 2491874,
+     "Batiments": 730000,
+     "Titres": 95708,
+     "Dette": 0,
+     "Dividende": 69020,
+     "Actions": 100000,
+     "Avant": 3413035,
+     "Apres": 3906677
+    }
+   ],
+   "Cours": [
+    {
+     "Jour": 16,
+     "Valeur": 3362390,
+     "Actions": 100000
+    },
+    {
+     "Jour": 17,
+     "Valeur": 3356974,
+     "Actions": 100000
+    },
+    {
+     "Jour": 18,
+     "Valeur": 3348854,
+     "Actions": 100000
+    },
+    {
+     "Jour": 19,
+     "Valeur": 3345093,
+     "Actions": 100000
+    },
+    {
+     "Jour": 20,
+     "Valeur": 3363600,
+     "Actions": 100000
+    },
+    {
+     "Jour": 21,
+     "Valeur": 3383730,
+     "Actions": 100000
+    },
+    {
+     "Jour": 22,
+     "Valeur": 3359093,
+     "Actions": 100000
+    },
+    {
+     "Jour": 23,
+     "Valeur": 3339783,
+     "Actions": 100000
+    },
+    {
+     "Jour": 24,
+     "Valeur": 3369779,
+     "Actions": 100000
+    },
+    {
+     "Jour": 25,
+     "Valeur": 3396534,
+     "Actions": 100000
+    },
+    {
+     "Jour": 26,
+     "Valeur": 3396283,
+     "Actions": 100000
+    },
+    {
+     "Jour": 27,
+     "Valeur": 3403659,
+     "Actions": 100000
+    },
+    {
+     "Jour": 28,
+     "Valeur": 3404324,
+     "Actions": 100000
+    },
+    {
+     "Jour": 29,
+     "Valeur": 3405567,
+     "Actions": 100000
+    },
+    {
+     "Jour": 30,
+     "Valeur": 3389110,
+     "Actions": 100000
+    },
+    {
+     "Jour": 31,
+     "Valeur": 3413035,
+     "Actions": 100000
+    },
+    {
+     "Jour": 32,
+     "Valeur": 3906677,
+     "Actions": 100000
+    },
+    {
+     "Jour": 33,
+     "Valeur": 4309335,
+     "Actions": 100000
+    },
+    {
+     "Jour": 34,
+     "Valeur": 4760528,
+     "Actions": 100000
+    },
+    {
+     "Jour": 35,
+     "Valeur": 5155856,
+     "Actions": 100000
+    },
+    {
+     "Jour": 36,
+     "Valeur": 5580816,
+     "Actions": 100000
+    },
+    {
+     "Jour": 37,
+     "Valeur": 5898183,
+     "Actions": 100000
+    },
+    {
+     "Jour": 38,
+     "Valeur": 6225336,
+     "Actions": 100000
+    },
+    {
+     "Jour": 39,
+     "Valeur": 6510146,
+     "Actions": 100000
+    },
+    {
+     "Jour": 40,
+     "Valeur": 6771858,
+     "Actions": 100000
+    },
+    {
+     "Jour": 41,
+     "Valeur": 7132299,
+     "Actions": 100000
+    },
+    {
+     "Jour": 42,
+     "Valeur": 7346259,
+     "Actions": 100000
+    },
+    {
+     "Jour": 43,
+     "Valeur": 7587540,
+     "Actions": 100000
+    }
+   ],
+   "Mouvements": [
+    {
+     "Jour": 23,
+     "Maison": "moi",
+     "Actions": 50,
+     "Montant": 1687,
+     "Avant": 3337298,
+     "Apres": 3339783
+    }
+   ],
+   "Echangees": 0
+  },
+  {
+   "Maison": "moi",
+   "Debut": 31,
+   "Resultat": -427597,
+   "Actions": 124000,
+   "Fondateur": 100000,
+   "Porteurs": [
+    {
+     "Maison": "rival",
+     "Actions": 5750,
+     "Paye": 87144,
+     "Dividendes": 0
+    }
+   ],
+   "Dividende": 40,
+   "Emission": 34,
+   "Leve": 168729,
+   "Apport": 385535,
+   "Partages": [
+    {
+     "Jour": 15,
+     "Actions": 100000,
+     "Fondateur": 100000,
+     "Parts": null
+    },
+    {
+     "Jour": 17,
+     "Actions": 115000,
+     "Fondateur": 100000,
+     "Parts": null
+    },
+    {
+     "Jour": 28,
+     "Actions": 115000,
+     "Fondateur": 100000,
+     "Parts": [
+      {
+       "Maison": "rival",
+       "Actions": 5750
+      }
+     ]
+    },
+    {
+     "Jour": 34,
+     "Actions": 125000,
+     "Fondateur": 100000,
+     "Parts": [
+      {
+       "Maison": "rival",
+       "Actions": 5750
+      }
+     ]
+    },
+    {
+     "Jour": 35,
+     "Actions": 124000,
+     "Fondateur": 100000,
+     "Parts": [
+      {
+       "Maison": "rival",
+       "Actions": 5750
+      }
+     ]
+    }
+   ],
+   "Valeur": 3200374,
+   "Publications": [
+    {
+     "Jour": 15,
+     "Jours": 16,
+     "Resultat": -707090,
+     "Caisse": 932910,
+     "Batiments": 880000,
+     "Titres": 0,
+     "Dette": 200000,
+     "Dividende": 0,
+     "Actions": 100000,
+     "Avant": 0,
+     "Apres": 1612910
+    },
+    {
+     "Jour": 31,
+     "Jours": 16,
+     "Resultat": 44786,
+     "Caisse": 872815,
+     "Batiments": 960000,
+     "Titres": 1706,
+     "Dette": 200000,
+     "Dividende": 0,
+     "Actions": 115000,
+     "Avant": 1762326,
+     "Apres": 1914171
+    }
+   ],
+   "Cours": [
+    {
+     "Jour": 15,
+     "Valeur": 1612910,
+     "Actions": 100000
+    },
+    {
+     "Jour": 16,
+     "Valeur": 1624767,
+     "Actions": 100000
+    },
+    {
+     "Jour": 17,
+     "Valeur": 1498467,
+     "Actions": 115000
+    },
+    {
+     "Jour": 18,
+     "Valeur": 1525867,
+     "Actions": 115000
+    },
+    {
+     "Jour": 19,
+     "Valeur": 1551466,
+     "Actions": 115000
+    },
+    {
+     "Jour": 20,
+     "Valeur": 1568002,
+     "Actions": 115000
+    },
+    {
+     "Jour": 21,
+     "Valeur": 1591888,
+     "Actions": 115000
+    },
+    {
+     "Jour": 22,
+     "Valeur": 1599487,
+     "Actions": 115000
+    },
+    {
+     "Jour": 23,
+     "Valeur": 1607133,
+     "Actions": 115000
+    },
+    {
+     "Jour": 24,
+     "Valeur": 1615070,
+     "Actions": 115000
+    },
+    {
+     "Jour": 25,
+     "Valeur": 1621894,
+     "Actions": 115000
+    },
+    {
+     "Jour": 26,
+     "Valeur": 1631217,
+     "Actions": 115000
+    },
+    {
+     "Jour": 27,
+     "Valeur": 1639480,
+     "Actions": 115000
+    },
+    {
+     "Jour": 28,
+     "Valeur": 1790628,
+     "Actions": 115000
+    },
+    {
+     "Jour": 29,
+     "Valeur": 1776544,
+     "Actions": 115000
+    },
+    {
+     "Jour": 30,
+     "Valeur": 1762326,
+     "Actions": 115000
+    },
+    {
+     "Jour": 31,
+     "Valeur": 1914171,
+     "Actions": 115000
+    },
+    {
+     "Jour": 32,
+     "Valeur": 2066590,
+     "Actions": 115000
+    },
+    {
+     "Jour": 33,
+     "Valeur": 2188943,
+     "Actions": 115000
+    },
+    {
+     "Jour": 34,
+     "Valeur": 2224142,
+     "Actions": 125000
+    },
+    {
+     "Jour": 35,
+     "Valeur": 2387728,
+     "Actions": 124000
+    },
+    {
+     "Jour": 36,
+     "Valeur": 2516711,
+     "Actions": 124000
+    },
+    {
+     "Jour": 37,
+     "Valeur": 2624730,
+     "Actions": 124000
+    },
+    {
+     "Jour": 38,
+     "Valeur": 2713045,
+     "Actions": 124000
+    },
+    {
+     "Jour": 39,
+     "Valeur": 2838470,
+     "Actions": 124000
+    },
+    {
+     "Jour": 40,
+     "Valeur": 2934423,
+     "Actions": 124000
+    },
+    {
+     "Jour": 41,
+     "Valeur": 3001886,
+     "Actions": 124000
+    },
+    {
+     "Jour": 42,
+     "Valeur": 3122686,
+     "Actions": 124000
+    },
+    {
+     "Jour": 43,
+     "Valeur": 3200374,
+     "Actions": 124000
+    }
+   ],
+   "Mouvements": [
+    {
+     "Jour": 17,
+     "Maison": "moi",
+     "Actions": -15000,
+     "Montant": 216806,
+     "Avant": 1629071,
+     "Apres": 1303015
+    },
+    {
+     "Jour": 28,
+     "Maison": "rival",
+     "Actions": 5750,
+     "Montant": 87144,
+     "Avant": 1662169,
+     "Apres": 1790628
+    },
+    {
+     "Jour": 34,
+     "Maison": "moi",
+     "Actions": -10000,
+     "Montant": 188063,
+     "Avant": 2329040,
+     "Apres": 2046211
+    },
+    {
+     "Jour": 35,
+     "Maison": "moi",
+     "Actions": 1000,
+     "Montant": 19334,
+     "Avant": 2378485,
+     "Apres": 2406984
+    }
+   ],
+   "Echangees": 0
+  }
+ ],
+ "SortBourse": 7490908133607174545
+}

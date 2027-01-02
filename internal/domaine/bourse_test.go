@@ -13,7 +13,8 @@ const publierTous = 10
 // cotee est le catalogue d'essai, avec une banque et une bourse. Les publications y sont proches.
 func cotee() Catalogue {
 	c := prete()
-	c.Bourse = Bourse{Actions: 100_000, Fondateur: 40, Publication: publierTous, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Plafond: 50, Hasard: 100, Frais: 100, Poussee: 150}
+	c.Bourse = Bourse{Actions: 100_000, Fondateur: 40, Publication: publierTous, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Emission: 20, Absorption: 75, Prime: 30,
+		Alertes: [2]int{20, 35}, Hasard: 100, Frais: 100, Poussee: 150}
 	return c
 }
 
@@ -61,7 +62,7 @@ func TestUnConcurrentEntreEnBourseASaPremierePublication(t *testing.T) {
 		batiments += m.PrixDeRevente(c, b)
 	}
 	attendue := a.Tresorerie + batiments - a.Dette() + p[0].Resultat*Centimes(3*360/p[0].Jours)
-	if p[0].Resultat <= 0 || batiments <= 0 || p[0].Jours != publierTous || x.Valeur != attendue || len(x.Cours) != 1 || x.Cours[0] != (Cours{m.Jour, attendue}) {
+	if p[0].Resultat <= 0 || batiments <= 0 || p[0].Jours != publierTous || x.Valeur != attendue || len(x.Cours) != 1 || x.Cours[0] != (Cours{m.Jour, attendue, 100_000}) {
 		t.Errorf("%+v ; valeur attendue %v", x, attendue)
 	}
 	if _, err := Echanger(c, m, "joueur", 1); !errors.Is(err, ErrCotation) {
@@ -234,7 +235,7 @@ func TestUneFailliteRuineLesActionnaires(t *testing.T) {
 	m.Maisons[1].Tresorerie = -Euros(1_000_000)
 	m = Journee(c, m)
 	x := m.Cotations[0]
-	if !m.Maisons[1].Faillite || x.Valeur != 0 || x.ValeurDe(2000) != 0 || x.Cours[len(x.Cours)-1] != (Cours{m.Jour, 0}) || !auJournal(m, "ne valent plus rien") {
+	if !m.Maisons[1].Faillite || x.Valeur != 0 || x.ValeurDe(2000) != 0 || x.Cours[len(x.Cours)-1] != (Cours{m.Jour, 0, 100_000}) || !auJournal(m, "ne valent plus rien") {
 		t.Fatalf("%+v", x)
 	}
 	for _, n := range []int{1, -1} {
@@ -295,7 +296,7 @@ func TestLaBourseRefuseEtDitPourquoi(t *testing.T) {
 	pauvre := m.Copie()
 	pauvre.Maisons[0].Tresorerie = Euros(1)
 	presque := m.Copie()
-	presque.Cotations[0].Porteurs[0].Actions = 49_990
+	presque.Cotations[0].Porteurs[0].Actions = 59_990 // le fondateur a les 40 000 autres, et le public 10
 	for _, x := range []struct {
 		nom   string
 		monde Monde
@@ -305,7 +306,7 @@ func TestLaBourseRefuseEtDitPourquoi(t *testing.T) {
 	}{
 		{"rien", m, 0, ErrActions, ""},
 		{"trop en un jour", m, 4001, ErrVolume, "encore 4000 aujourd'hui"},
-		{"plus de la moitié", presque, 11, ErrMoitie, "encore en acheter 10"},
+		{"plus que n'en a le public", presque, 11, ErrPublic, "il en a 10"},
 		{"ce qu'il n'a pas", m, -1001, ErrSansElle, "vous en avez 1000"},
 		{"trop cher", pauvre, 10, ErrArgent, ""},
 		{"un nombre absurde", m, 1 << 40, ErrActions, ""},
@@ -315,8 +316,8 @@ func TestLaBourseRefuseEtDitPourquoi(t *testing.T) {
 			t.Errorf("%s : %v", x.nom, err)
 		}
 	}
-	// La moitié tout juste est permise, et la limite du jour repart le lendemain.
-	if n := reussir(t)(Echanger(c, presque, "brumeval", 10)); n.Cotations[0].Porteur("joueur").Actions != 50_000 {
+	// Tout ce qu'a le public peut s'acheter, et la limite du jour repart le lendemain.
+	if n := reussir(t)(Echanger(c, presque, "brumeval", 10)); n.Cotations[0].Porteur("joueur").Actions != 60_000 || n.Cotations[0].Public() != 0 {
 		t.Errorf("%+v", n.Cotations[0])
 	}
 	reussir(t)(Echanger(c, Journee(c, reussir(t)(Echanger(c, m, "brumeval", 4000))), "brumeval", 5000))
@@ -328,7 +329,7 @@ func TestLaBourseRefuseEtDitPourquoi(t *testing.T) {
 		limite Limite
 	}{
 		{"le jour", m, false, 4000, LimiteJour},
-		{"la moitié", presque, false, 10, LimiteMoitie},
+		{"le public", presque, false, 10, LimitePublic},
 		{"la caisse", pauvre, false, 0, LimiteCaisse},
 		{"ce qu'il a", m, true, 1000, LimitePortefeuille},
 		{"ce qu'il a, trop pour un jour", presque, true, 4000, LimiteJour},
@@ -365,7 +366,7 @@ func TestLesVieuxCoursSontUnParSemaine(t *testing.T) {
 	}
 	// Un résultat reste sur la courbe à son jour, et son effet ne change pas quand les cours d'à côté s'en vont.
 	for i, p := range m.Cotations[0].Publications {
-		if !slices.ContainsFunc(l, func(x Cours) bool { return x == Cours{p.Jour, p.Apres} }) || (p.Avant == 0) != (i == 0) {
+		if !slices.ContainsFunc(l, func(x Cours) bool { return x == Cours{p.Jour, p.Apres, 100_000} }) || (p.Avant == 0) != (i == 0) {
 			t.Errorf("le résultat du jour %d : %+v", p.Jour, p)
 		}
 	}
@@ -397,7 +398,9 @@ func TestUneBourseImpossibleEstRefusee(t *testing.T) {
 	for i, changer := range []func(*Bourse){
 		func(b *Bourse) { b.Actions = 0 }, func(b *Bourse) { b.Actions = 150 }, func(b *Bourse) { b.Publication = 0 }, func(b *Bourse) { b.Annees = -1 },
 		func(b *Bourse) { b.Fondateur = 101 }, func(b *Bourse) { b.Approche = -1 }, func(b *Bourse) { b.Dividende = 200 }, func(b *Bourse) { b.ParJour = 0 },
-		func(b *Bourse) { b.Plafond = 61 }, func(b *Bourse) { b.Hasard = tauxEntier }, func(b *Bourse) { b.Frais = -1 }, func(b *Bourse) { b.Poussee = 0 },
+		func(b *Bourse) { b.Emission = 0 }, func(b *Bourse) { b.Emission = 101 }, func(b *Bourse) { b.Absorption = 50 }, func(b *Bourse) { b.Prime = -1 },
+		func(b *Bourse) { b.Alertes = [2]int{35, 20} }, func(b *Bourse) { b.Alertes = [2]int{0, 20} }, func(b *Bourse) { b.Alertes = [2]int{20, 51} },
+		func(b *Bourse) { b.Hasard = tauxEntier }, func(b *Bourse) { b.Frais = -1 }, func(b *Bourse) { b.Poussee = 0 },
 	} {
 		b := bon
 		changer(&b)

@@ -1,13 +1,16 @@
-# Les actions des concurrents. Une maison déjà cotée garde son nombre d'actions ; tout le reste vaut dès le lendemain. Sauf mention contraire, ce sont
+# Les actions des maisons. Une maison déjà cotée garde son nombre d'actions ; tout le reste vaut dès le lendemain. Sauf mention contraire, ce sont
 # des pourcentages.
-actions: 100000     # par maison
-fondateur: 40       # ce qu'il garde, et ne vend pas ; le reste est au public
-publication: 90     # jours entre deux résultats publiés ; le premier fait entrer la maison en bourse
+actions: 100000     # par maison, à son entrée
+fondateur: 40       # ce que garde celui d'un concurrent, et ne vend qu'à celui qui contrôle sa maison ; le reste est au public
+publication: 90     # jours entre deux résultats publiés ; le premier fait entrer un concurrent en bourse. C'est aussi le temps entre deux émissions
 annees: 3           # de résultat comptées dans la valeur d'une maison
 approche: 5         # du chemin entre le cours et cette valeur, chaque jour
 hasard: 1           # ce que le cours gagne ou perd au plus par hasard, chaque jour
 par_jour: 5         # d'une maison, au plus, achats et ventes ensemble
 frais: 1            # de chaque ordre
 poussee: 1.5        # ce que gagne le cours quand on achète un pour cent de la maison, et ce qu'il perd quand on le vend
-dividende: 50       # du résultat publié, s'il est positif
-plafond: 50         # d'une maison, au plus, pour le joueur
+dividende: 50       # du résultat publié, s'il est positif ; le joueur choisit celui de sa maison et de ses filiales
+emission: 20        # d'actions de plus, au maximum, que le joueur peut créer d'un coup
+absorption: 75      # d'une maison : la part à partir de laquelle le joueur peut l'absorber
+prime: 30           # au-dessus du cours : ce que demandent le fondateur d'une filiale, puis les derniers actionnaires d'une maison que l'on absorbe
+alertes: [20, 35]   # les parts de sa maison où le joueur est averti de ce qu'un rival a déjà

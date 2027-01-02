@@ -59,7 +59,7 @@ type etude struct {
 func (m *Monde) sEtendre(c Catalogue) {
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
-		if a.Joueur || a.Faillite {
+		if a.Joueur || a.HorsJeu() {
 			continue
 		}
 		if x := m.caractere(c, a.Id); x.Rythme > 0 && m.Jour%x.Rythme == 0 {

@@ -22,6 +22,7 @@ export function BilanObjectif({ objectif, issue, comptes: { tresorerie, bilan },
         <div><dt>Objectif</dt><dd>{avancer(objectif)}</dd></div>
         <div><dt>Caisse</dt><dd>{euros(tresorerie)}</dd></div>
         <div><dt>Dette à la banque</dt><dd>{euros(dette)}</dd></div>
+        {objectif.apport > 0 && <div><dt>Reçu du public, non compté</dt><dd>{euros(objectif.apport)}</dd></div>}
         <div><dt>Résultat sur {nombre(bilan.jours)} jour{bilan.jours > 1 ? 's' : ''}</dt><dd className={resultat < 0 ? 'perdu' : ''}>{gain(resultat)}</dd></div>
       </dl>
       <p className="discret">Le temps est arrêté. La partie peut continuer, sans objectif.</p>

@@ -127,7 +127,7 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 				Negoces []domaine.Negoce
 				// Comment l'objectif a fini.
 				Issue domaine.Issue
-				// Les concurrents en bourse, et ce que le joueur a d'eux.
+				// Les maisons en bourse, et à qui elles sont.
 				Cotations []domaine.Cotation
 			}
 			if err := json.Unmarshal(texte, &avant); err != nil || avant.Jour < 2 || len(avant.Maisons) == 0 {
@@ -312,8 +312,9 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			} else if o != nil && (o.Issue == nil || o.Issue.Bilan || !o.Issue.Gagnee || o.Issue.Jour != avant.Issue.Jour || o.Fait != avant.Issue.Fait || o.Voulu != 1) {
 				t.Errorf("objectif repris : %+v, %+v ; attendu : %+v", o, o.Issue, avant.Issue)
 			}
-			// Une partie d'avant la bourse : le joueur a toute sa maison, et les concurrents publieront une période plus tard.
+			// Une partie d'avant la bourse : les concurrents publieront une période plus tard.
 			b := v.VoirBourse(0)
+			cotees := slices.DeleteFunc(slices.Clone(b.Maisons), func(x application.VueCotee) bool { return x.Vous })
 			if forme < 20 {
 				attendues := 0
 				for _, a := range avant.Maisons[1:] { // le joueur est le premier, et une maison en faillite ne sera jamais cotée
@@ -321,17 +322,44 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 						attendues++
 					}
 				}
-				if len(b.Maisons) != 0 || b.Portefeuille.Actions != 0 || len(b.Avenir) != attendues || (attendues > 0 && b.Avenir[0].Jour != avant.Jour+c.Bourse.Publication) {
+				if len(cotees) != 0 || b.Portefeuille.Actions != 0 || len(b.Avenir) != attendues || (attendues > 0 && b.Avenir[0].Jour != avant.Jour+c.Bourse.Publication) {
 					t.Errorf("format %d : %+v", forme, b)
 				}
 			} else {
-				if len(b.Maisons) != 1 || len(avant.Cotations) != 1 {
+				if len(cotees) != 1 || len(avant.Cotations) != len(b.Maisons) {
 					t.Fatalf("la bourse a changé : %+v ; attendu : %+v", b.Maisons, avant.Cotations)
 				}
-				x, lue := avant.Cotations[0], b.Maisons[0]
+				x, lue := avant.Cotations[0], cotees[0]
 				if p := x.Porteur("moi"); p.Actions != 50 || p.Dividendes == 0 || lue.Joueur.Actions != p.Actions || lue.Valeur != x.Valeur || len(lue.Courbe) != len(x.Cours) ||
 					len(lue.Resultats) != len(x.Publications) || b.Portefeuille.Paye != p.Paye || b.Portefeuille.Dividendes != p.Dividendes {
 					t.Errorf("la bourse a changé : %+v ; attendu : %+v", lue, x)
+				}
+				// Avant le format 23, le nombre d'actions ne se gardait pas avec chaque cours et chaque dividende.
+				for i, y := range x.Cours {
+					if lue.Courbe[i].Cours != x.ParAction(y.Valeur) {
+						t.Errorf("le cours du jour %d a changé : %v ; attendu : %v", y.Jour, lue.Courbe[i].Cours, x.ParAction(y.Valeur))
+					}
+				}
+				for i, y := range x.Publications {
+					if lue.Resultats[i].Dividende != x.ParAction(y.Dividende) {
+						t.Errorf("le dividende du jour %d a changé : %v ; attendu : %v", y.Jour, lue.Resultats[i].Dividende, x.ParAction(y.Dividende))
+					}
+				}
+			}
+			// Une partie d'avant l'entrée du joueur en bourse : il a toute sa maison, et rien n'est décidé pour lui.
+			if forme < 23 {
+				if p := b.Vous; p.Entree == nil || !p.Abri || p.Menace != nil || len(p.Partages) != 0 || e.Acquereur != "" {
+					t.Errorf("format %d : %+v", forme, p)
+				}
+			} else {
+				x, lue := avant.Cotations[1], b.Maisons[0]
+				p := x.Partages[len(x.Partages)-1]
+				if x.Maison != "moi" || x.Actions != 124_000 || x.Fondateur != 100_000 || x.Apport <= 0 || len(x.Porteurs) != 1 || len(x.Publications) != 2 || x.Dividende != 40 {
+					t.Fatalf("le témoin ne se sert pas de sa bourse : %+v", x)
+				}
+				if !lue.Vous || lue.Actions != x.Actions || lue.Fondateur.Actions != x.Fondateur || lue.Autres[0].Part.Actions != x.Porteurs[0].Actions || lue.Versement != x.Dividende ||
+					b.Vous.Emission != x.Emission+c.Bourse.Publication || len(b.Vous.Partages) != len(x.Partages) || p.Fondateur != x.Fondateur || b.Vous.Menace.Nom != "Les Frères Corbin" {
+					t.Errorf("la maison du joueur a changé : %+v, %+v ; attendu : %+v", lue, b.Vous, x)
 				}
 			}
 			// Une partie d'avant la publicité : chaque maison est connue là où elle vend, et nulle part ailleurs.
@@ -375,6 +403,15 @@ func TestLesPartiesDeChaqueFormatSontReprises(t *testing.T) {
 			if p := e.Maisons[0].Comptes.Bilan.ParProduit; len(p.Produits) == 0 || (repriseDite != nil) != (!compte && historique > 0) || (repriseDite != nil && (*repriseDite != e.Jour || p.Jours != 1)) {
 				t.Errorf("le lendemain, par produit : %+v", p)
 			}
+			if forme >= 23 {
+				return
+			}
+			if err := v.EntrerEnBourse(); err != nil {
+				t.Fatal(err)
+			}
+			if x := v.VoirBourse(0).Maisons[0]; !x.Vous || x.Fondateur.Part != 100 || x.Fondateur.Actions != x.Actions || x.Cours <= 0 {
+				t.Errorf("format %d : le joueur n'a pas toute sa maison : %+v", forme, x)
+			}
 		})
 	}
 }
@@ -387,7 +424,7 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 	}
 	c.Intervalle = 5 // il y en a toujours un d'annoncé ou en cours
 	c.Commandes.Intervalle, c.Commandes.ChanceRival = 2, 0
-	c.Bourse.Publication = 16 // le concurrent est coté, puis verse un dividende
+	c.Bourse.Publication = 16 // le concurrent est coté, puis verse un dividende, et le joueur après lui
 	m := domaine.NouveauMonde(c, k, 7)
 	// Le joueur se sert de tout ce qui change le graphe.
 	for jour := range 42 {
@@ -416,6 +453,16 @@ func ecrireTemoin(t *testing.T, c domaine.Catalogue, fichier string) {
 			m, err = domaine.Revendre(c, m, "mon-etable")
 		case 22:
 			m, err = domaine.Echanger(c, m, "rival", 50)
+		case 14:
+			m, err = domaine.EntrerEnBourse(c, m)
+		case 16:
+			m, err = domaine.Echanger(c, m, "moi", -15_000) // avant le jour où le concurrent décide
+		case 32:
+			m, err = domaine.FixerDividende(c, m, "moi", 40)
+		case 33:
+			m, err = domaine.Echanger(c, m, "moi", -10_000)
+		case 34:
+			m, err = domaine.Echanger(c, m, "moi", 1_000)
 		case 24:
 			m, err = domaine.Fournir(c, m, "mon-atelier", "ble", domaine.Importation, 300)
 		case 35:

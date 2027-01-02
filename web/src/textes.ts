@@ -24,8 +24,8 @@ export const court = (centimes: number) => {
 const dixieme = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 /** Une part, déjà en pourcentage. */
 export const part = (p: number) => `${dixieme.format(p)} %`
-/** Une évolution, déjà en pourcentage. Rien à comparer : un tiret. */
-export const evolution = (p: number | null) => p === null ? '—' : `${p > 0 ? '+ ' : ''}${part(p)}`
+/** Une évolution, déjà en pourcentage. Les dixièmes disparaissent à partir de 100 %. Rien à comparer : un tiret. */
+export const evolution = (p: number | null) => p === null ? '—' : `${p > 0 ? '+ ' : ''}${Math.abs(p) < 100 ? part(p) : `${nombre(p)} %`}`
 
 /** Les jours que couvrent des comptes, et pourquoi ils sont moins nombreux quand une partie a commencé avant eux. */
 export const periode = ({ jours, depuis }: { jours: number; depuis?: number | null }) =>
@@ -163,7 +163,7 @@ export function solder({ du, enRoute }: { du: number; enRoute: number }): string
 /** Où en est un objectif : « 394 000 € sur 1 000 000 € », « 3 sur 5 villes ». */
 export function avancer({ but, fait, voulu }: Pick<VueObjectif, 'but' | 'fait' | 'voulu'>): string {
   if (but === 'caisse') return `${euros(fait)} sur ${euros(voulu)}`
-  if (but === 'dernier_debout') return `${nombre(fait)} sur ${nombre(voulu)} ${voulu > 1 ? 'rivaux ruinés' : 'rival ruiné'}`
+  if (but === 'dernier_debout') return `${nombre(fait)} sur ${nombre(voulu)} ${voulu > 1 ? 'rivaux' : 'rival'} hors jeu`
   return `${nombre(fait)} sur ${pluriel(voulu, but === 'commandes' ? 'commande' : 'ville')}`
 }
 
@@ -173,12 +173,14 @@ export function duree(jours: number): string {
 }
 
 /** Ce qui a fait bouger un cours, en peu de mots : la phrase se pose aussi sur une courbe. */
-export function bouger({ sorte, actions, montant, jours }: VueNouvelle): string {
+export function bouger({ sorte, par, actions, montant, jours }: VueNouvelle): string {
   switch (sorte) {
     case 'entree': return `Entrée en bourse, ${court(montant)} en ${nombre(jours)} jours`
     case 'resultat': return `Résultat publié : ${court(montant)} en ${nombre(jours)} jours`
-    case 'achat': return `Vous achetez ${pluriel(actions, 'action')}`
-    case 'vente': return `Vous vendez ${pluriel(actions, 'action')}`
+    case 'achat': return `${par ? `${par} achète` : 'Vous achetez'} ${pluriel(actions, 'action')}`
+    case 'vente': return `${par ? `${par} vend` : 'Vous vendez'} ${pluriel(actions, 'action')}`
+    case 'emission': return `Vous émettez ${pluriel(actions, 'action')}`
+    case 'rachat': return `Vous rachetez ${pluriel(actions, 'action')}`
     case 'faillite': return 'Faillite'
   }
 }

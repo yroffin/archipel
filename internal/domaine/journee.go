@@ -42,7 +42,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 				m.noter("%s rouvre.", m.situer(b.Id))
 			}
 		}
-		if a.Faillite {
+		if a.HorsJeu() {
 			continue
 		}
 		m.honorer(c, a)
@@ -55,7 +55,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 	m.commercer(c)
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
-		if a.Faillite {
+		if a.HorsJeu() {
 			continue
 		}
 		for j := range a.Batiments {
@@ -90,7 +90,7 @@ func Journee(c Catalogue, avant Monde) Monde {
 	m.promouvoir(c, h)
 	for i := range m.Maisons {
 		a := &m.Maisons[i]
-		if a.Faillite {
+		if a.HorsJeu() {
 			continue
 		}
 		m.prelever(c, a)
@@ -104,11 +104,13 @@ func Journee(c Catalogue, avant Monde) Monde {
 			a.Faillite = true
 			m.noter("%s : faillite.", a.Nom)
 			m.fermerLeGros(c, a)
+			m.liquider(a)
 		}
 	}
 	m.deciderLeGros(c)
 	m.sEtendre(c)
 	m.coter(c)
+	m.convoiter(c)
 	m.juger(c)
 	return m
 }

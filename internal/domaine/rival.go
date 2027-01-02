@@ -26,21 +26,25 @@ type changement struct {
 }
 
 // revoirPrix : un concurrent casse les prix, jusqu'à la marge de son caractère. Dans chaque ville, il passe sous le moins cher des autres, produit par produit, sauf
-// quand il manque de marchandise. Le journal ne raconte que ce qui se passe face au joueur.
+// quand il manque de marchandise. Une filiale du joueur ne regarde pas les siens, et revient au prix habituel là où il n'y a personne d'autre. Le journal ne raconte
+// que ce qui se passe face au joueur.
 func (m *Monde) revoirPrix(c Catalogue, h marche, a *Maison) {
 	var vus []changement
-	marge := Centimes(m.caractere(c, a.Id).Marge)
+	marge, filiale := Centimes(m.caractere(c, a.Id).Marge), m.Filiale(a.Id)
 	for i := range a.Batiments {
 		b := &a.Batiments[i]
 		for j := range b.Rayons {
 			r := &b.Rayons[j]
 			p, _ := c.Produit(r.Produit)
 			voulu := r.Prix
-			autre, existe, joueur := h.prixLePlusBas(h.etals[cle{b.Id, r.Produit}])
-			if r.EnRupture() || b.Etat == Sature {
+			autre, existe, joueur := h.prixLePlusBas(h.etals[cle{b.Id, r.Produit}], filiale)
+			switch {
+			case r.EnRupture() || b.Etat == Sature:
 				voulu = r.Prix * 104 / 100
-			} else if existe {
+			case existe:
 				voulu = autre * pressionSurLesPrix / 100
+			case filiale:
+				voulu = p.PrixReference
 			}
 			voulu = max(r.CoutDeRevient(c)*marge/100, min(voulu, p.PrixReference*3/2))
 			if voulu == r.Prix {

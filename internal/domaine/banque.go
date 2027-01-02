@@ -123,10 +123,7 @@ func (m Monde) proposerA(c Catalogue, a Maison, x Credit, montant Centimes, ans 
 		return Emprunt{}, fmt.Errorf("%w : encore %v au plus, car vous devez déjà %v, sur un plafond de %v. Il vient de la revente de vos bâtiments et de votre résultat sur %d jours",
 			ErrPlafond, x.Libre, x.Dette, x.Plafond, JoursDuCredit)
 	}
-	e := Emprunt{Numero: 1, Signe: m.Jour, Montant: montant, Taux: b.taux(x, montant), Mois: ans * moisDeLAnnee, Reste: montant}
-	for _, autre := range a.Emprunts {
-		e.Numero = max(e.Numero, autre.Numero+1)
-	}
+	e := Emprunt{Numero: a.prochainEmprunt(), Signe: m.Jour, Montant: montant, Taux: b.taux(x, montant), Mois: ans * moisDeLAnnee, Reste: montant}
 	// La plus petite mensualité entière qui suffit : tout se calcule en centimes, sans puissance ni virgule.
 	e.Mensualite = Centimes(sort.Search(int(montant+interets(montant, e.Taux, joursDuMois)), func(n int) bool {
 		e.Mensualite = Centimes(n)
@@ -134,6 +131,15 @@ func (m Monde) proposerA(c Catalogue, a Maison, x Credit, montant Centimes, ans 
 		return derniere.Montant() <= e.Mensualite
 	}))
 	return e, nil
+}
+
+// prochainEmprunt est le premier numéro après ceux des emprunts en cours.
+func (a Maison) prochainEmprunt() int {
+	numero := 1
+	for _, e := range a.Emprunts {
+		numero = max(numero, e.Numero+1)
+	}
+	return numero
 }
 
 // Echeancier donne toutes les échéances, payées ou non. La dernière solde le reste, au centime.

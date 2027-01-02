@@ -1,17 +1,25 @@
 import type { VueCotee } from '../api/contrat'
 import { nombre, part } from '../textes'
+import { inscrire } from './tracer'
 
-/** Les trois propriétaires, dans l'ordre où la barre les montre. `lisible` est la part à partir de laquelle le chiffre tient sans toucher le trait. */
-const parts = ({ teinte, fondateur, joueur, public: autres }: VueCotee) => [
-  { nom: 'Fondateur', couleur: teinte as string, lisible: 14, ...fondateur }, { nom: 'Vous', couleur: 'joueur', lisible: 25, ...joueur }, { nom: 'Public', couleur: 'personne', lisible: 14, ...autres },
+/** À qui est une maison, dans l'ordre où la barre le montre. Le joueur est le fondateur de la sienne. */
+const parts = ({ vous, teinte, fondateur, joueur, autres, public: reste }: VueCotee) => [
+  { nom: vous ? 'Vous' : 'Fondateur', couleur: teinte as string, ...fondateur },
+  ...autres.map((a) => ({ nom: a.nom, couleur: a.teinte as string, ...a.part })),
+  ...(vous ? [] : [{ nom: 'Vous', couleur: 'joueur', ...joueur }]),
+  { nom: 'Public', couleur: 'personne', ...reste },
 ]
 
 /** Une maison coupée par propriétaire, avec un trait à la moitié. */
 export function Proprietaires({ maison }: { maison: VueCotee }) {
-  const tous = parts(maison)
+  const tous = parts(maison).filter((p) => p.part > 0)
+  const debuts = tous.map((_, i) => tous.slice(0, i).reduce((total, p) => total + p.part, 0))
   return (
     <div className="proprietaires" role="img" aria-label={tous.map((p) => `${p.nom} ${part(p.part)}`).join(', ')}>
-      {tous.filter((p) => p.part > 0).map((p) => <span key={p.nom} className={p.couleur} title={`${p.nom} : ${nombre(p.actions)} actions, ${part(p.part)}`} style={{ width: `${p.part}%` }}>{p.part >= p.lisible && part(p.part)}</span>)}
+      {tous.map((p, i) => {
+        const cote = inscrire(debuts[i]!, p.part)
+        return <span key={p.nom} className={p.couleur} title={`${p.nom} : ${nombre(p.actions)} actions, ${part(p.part)}`} style={{ width: `${p.part}%`, textAlign: cote ?? undefined }}>{cote && <b>{part(p.part)}</b>}</span>
+      })}
       <i className="moitie" />
     </div>
   )

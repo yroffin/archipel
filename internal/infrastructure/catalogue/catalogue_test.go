@@ -2,6 +2,7 @@ package catalogue
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -160,13 +161,19 @@ func TestUneBanqueImpossibleEstRefusee(t *testing.T) {
 func TestUneBourseImpossibleEstRefusee(t *testing.T) {
 	bon := string(config.Bourse)
 	c, err := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
-	if err != nil || c.Bourse != (domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 90, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Plafond: 50, Hasard: 100, Frais: 100, Poussee: 150}) {
+	if err != nil || c.Bourse != (domaine.Bourse{Actions: 100_000, Fondateur: 40, Publication: 90, Annees: 3, Approche: 5, ParJour: 5, Dividende: 50, Emission: 20, Absorption: 75, Prime: 30,
+		Alertes: [2]int{20, 35}, Hasard: 100, Frais: 100, Poussee: 150}) {
 		t.Fatalf("%+v, %v", c.Bourse, err)
 	}
 	for _, x := range [][3]string{
 		{"actions: 100000", "actions: 0", "nombre d'actions"},
 		{"publication: 90", "publication: 0", "au moins un jour"},
-		{"fondateur: 40", "fondateur: 60", "ce que laisse le fondateur"},
+		{"fondateur: 40", "fondateur: 101", "fondateur, approche et dividende"},
+		{"emission: 20", "emission: 0", "par_jour et emission"},
+		{"absorption: 75", "absorption: 50", "absorption va de 51 à 100"},
+		{"prime: 30", "prime: -1", "prime n'est pas négative"},
+		{"[20, 35]", "[35, 20]", "deux alertes"},
+		{"[20, 35]", "[20]", "bourse.yaml"},
 		{"frais: 1 ", "frais: -1 ", "hasard et frais"},
 		{"poussee: 1.5", "poussee: 0", "la poussée"},
 		{"annees:", "annee:", "bourse.yaml"},
@@ -560,6 +567,28 @@ noeuds:
 		if _, err := LireCarte([]byte(autre), "essai", c); err == nil || !strings.Contains(err.Error(), attendu) {
 			t.Errorf("« %s » attendu, reçu : %v", attendu, err)
 		}
+	}
+}
+
+// Une map ferme la bourse si son auteur le demande. Sans rien dire, elle l'a.
+func TestUneMapPeutFermerLaBourse(t *testing.T) {
+	c, _ := Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	const source = `
+nom: Essai
+%s
+maisons: [{ id: moi, nom: Moi, joueur: true, tresorerie: 100 }, { id: rival, nom: Rival, tresorerie: 100 }]
+noeuds: [{ id: port, genre: ville, nom: Port, habitants: 1000 }]`
+	for ligne, fermee := range map[string]bool{"": false, "bourse: true": false, "bourse: false": true} {
+		k, err := LireCarte([]byte(fmt.Sprintf(source, ligne)), "essai", c)
+		if err != nil || k.SansBourse != fermee {
+			t.Errorf("« %s » : %v, %v", ligne, k.SansBourse, err)
+		}
+		if _, err := domaine.EntrerEnBourse(c, domaine.NouveauMonde(c, k, 1)); errors.Is(err, domaine.ErrSansBourse) != fermee {
+			t.Errorf("« %s » : entrer en bourse donne %v", ligne, err)
+		}
+	}
+	if _, err := LireCarte([]byte(fmt.Sprintf(source, "bourse: peut-être")), "essai", c); err == nil {
+		t.Error("une réponse qui n'est ni oui ni non est acceptée")
 	}
 }
 

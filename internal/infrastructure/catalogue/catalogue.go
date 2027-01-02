@@ -124,7 +124,10 @@ type fichierBourse struct {
 	Frais       float64 `yaml:"frais"`
 	Poussee     float64 `yaml:"poussee"`
 	Dividende   int     `yaml:"dividende"`
-	Plafond     int     `yaml:"plafond"`
+	Emission    int     `yaml:"emission"`
+	Absorption  int     `yaml:"absorption"`
+	Prime       int     `yaml:"prime"`
+	Alertes     [2]int  `yaml:"alertes"`
 }
 
 type fichierPublicite struct {
@@ -145,6 +148,8 @@ type fichierCaracteres struct {
 		Laisse    int    `yaml:"laisse"`
 		Dette     int    `yaml:"dette"`
 		Publicite int    `yaml:"publicite"`
+		Convoite  int    `yaml:"convoite"`
+		Offre     int    `yaml:"offre"`
 	} `yaml:"caracteres"`
 }
 
@@ -214,11 +219,13 @@ func Lire(produits, batiments, evenements, fournisseurs, commandes, banque, tran
 	c.Banque = domaine.Banque{Durees: k.Durees, Minimum: centimes(k.Minimum), Revente: k.Plafond.Revente, Resultat: k.Plafond.Resultat,
 		TauxMin: centiemes(k.Taux.Min), TauxMax: centiemes(k.Taux.Max), TauxDecouvert: centiemes(k.Taux.Decouvert)}
 	c.Bourse = domaine.Bourse{Actions: a.Actions, Fondateur: a.Fondateur, Publication: a.Publication, Annees: a.Annees, Approche: a.Approche, Hasard: centiemes(a.Hasard),
-		ParJour: a.ParJour, Frais: centiemes(a.Frais), Poussee: centiemes(a.Poussee), Dividende: a.Dividende, Plafond: a.Plafond}
+		ParJour: a.ParJour, Frais: centiemes(a.Frais), Poussee: centiemes(a.Poussee), Dividende: a.Dividende,
+		Emission: a.Emission, Absorption: a.Absorption, Prime: a.Prime, Alertes: a.Alertes}
 	c.Publicite = domaine.Publicite{Gain: centiemes(r.Gain), Oubli: centiemes(r.Oubli), DemiEffet: centimes(r.DemiEffet), Maximum: centimes(r.Maximum), Effet: r.Effet}
 	c.Transport = domaine.Transport{Prix: centimes(t.Prix), Vitesse: t.Vitesse}
 	for _, x := range h.Caracteres {
-		c.Caracteres = append(c.Caracteres, domaine.Caractere{Temperament: domaine.Temperament(x.Caractere), Rythme: x.Rythme, Marge: x.Marge, Reserve: x.Reserve, Retour: x.Retour, Laisse: x.Laisse, Dette: x.Dette, Publicite: x.Publicite})
+		c.Caracteres = append(c.Caracteres, domaine.Caractere{Temperament: domaine.Temperament(x.Caractere), Rythme: x.Rythme, Marge: x.Marge, Reserve: x.Reserve, Retour: x.Retour, Laisse: x.Laisse, Dette: x.Dette, Publicite: x.Publicite,
+			Convoite: x.Convoite, Offre: x.Offre})
 	}
 	if len(c.Caracteres) == 0 {
 		return c, errors.New("caracteres.yaml : aucun caractère")

@@ -38,10 +38,11 @@ export const basculer = (n: Navigation, volet: Volet): Navigation => ({ ...n, vo
 
 export const basculerProduits = (n: Navigation): Navigation => ({ ...n, volet: null, produits: !n.produits, bourse: false })
 
-/** La bourse s'ouvre toujours sur le marché. */
+/** Le bouton de la bourse l'ouvre toujours sur le marché. */
 export const basculerBourse = (n: Navigation): Navigation => ({ ...n, volet: null, produits: false, bourse: !n.bourse, cotee: null })
 
-export const voirCotee = (n: Navigation, id: string | null): Navigation => ({ ...n, cotee: id, volet: null })
+/** Montre une maison en bourse, d'où que l'on vienne. Sans elle, c'est le marché. */
+export const voirCotee = (n: Navigation, id: string | null): Navigation => ({ ...n, bourse: true, produits: false, cotee: id, volet: null })
 
 /** Le bouton Carte : il quitte les produits ou la bourse, puis la ville. */
 export const versLaCarte = (n: Navigation): Navigation => n.produits || n.bourse || n.volet ? { ...n, volet: null, produits: false, bourse: false } : aller(n, '')

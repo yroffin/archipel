@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ecarter, etager, graduer, graduerJours } from './tracer'
+import { ecarter, etager, graduer, graduerJours, inscrire } from './tracer'
 
 const LARGE = 760 // la courbe d'une maison en 1280 × 720
 
@@ -31,6 +31,14 @@ it('écarte les noms au bout des courbes, sans sortir du cadre', () => {
   expect(ecarter([100, 102], 200, 36)).toEqual([100, 136])
   expect(ecarter([195, 190], 200, 36)).toEqual([182, 146])
   expect(ecarter([10, 150], 200, 36)).toEqual([18, 150])
+})
+it('écrit la part d’un propriétaire là où le trait de la moitié ne la coupe pas', () => {
+  expect(inscrire(0, 40)).toBe('left')
+  expect(inscrire(0, 51)).toBe('left')
+  expect(inscrire(42, 58)).toBe('right') // le public, derrière un fondateur et un rival
+  expect(inscrire(51, 49)).toBe('left')
+  expect(inscrire(0, 10)).toBeNull() // trop court
+  expect(inscrire(42, 20)).toBeNull() // de 42 à 62 % : le trait passerait dessus
 })
 it('gradue avec des valeurs rondes, autour de ce qu’il y a à montrer', () => {
   expect(graduer(96.5, 128)).toEqual([90, 100, 110, 120, 130])

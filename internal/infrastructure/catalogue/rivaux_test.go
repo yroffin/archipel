@@ -22,6 +22,8 @@ func TestDesCaracteresImpossiblesSontRefuses(t *testing.T) {
 		{"reserve: 8", "reserve: 0", "au moins un jour de dépenses"},
 		{"laisse: 70", "laisse: 101", "de 0 à 100"},
 		{"dette: 50", "dette: -1", "de 0 à 100"},
+		{"convoite: 60", "convoite: 101", "de 0 à 100"},
+		{"offre: 120", "offre: 0", "offre au moins 1 %"},
 		{"- caractere: batisseur", "- caractere: colérique", "il n'existe pas"},
 		{"- caractere: batisseur", "- caractere: prudent", "deux fois"},
 		{"rythme: 42", "rythmes: 42", "caracteres.yaml"},
@@ -80,7 +82,7 @@ func partsDuJoueur(c domaine.Catalogue, m domaine.Monde) map[string]float64 {
 	return parts
 }
 
-// Critères : la France, trois ans sans un ordre du joueur. En un an, la caisse de chaque rival a baissé de moitié au moins face à ce qu'elle était quand ils ne
+// Critères : la France, trois ans sans un ordre du joueur. En un an, la caisse de chacun des deux grands rivaux a baissé de moitié au moins face à ce qu'elle était quand ils ne
 // s'étendaient pas, et le joueur a perdu des clients dans chacune de ses villes. En trois ans, chaque ville a encore un terrain à vendre, et personne n'a fait faillite.
 func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 	c := catalogueDuJeu(t)
@@ -88,7 +90,7 @@ func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 	if k.Maisons[1].Caractere != domaine.Batisseur || k.Maisons[2].Caractere != domaine.Casseur {
 		t.Fatalf("%+v", k.Maisons)
 	}
-	// Mesuré le jour 365 avec la version 0.24, en euros, par graine et par rival.
+	// Mesuré le jour 365 avec la version 0.24, en euros, par graine et par grand rival.
 	for graine, avant := range map[uint64][2]int{1: {3_080_000, 3_664_000}, 2: {3_191_000, 3_826_000}, 3: {3_993_000, 4_646_000}} {
 		t.Run(strconv.FormatUint(graine, 10), func(t *testing.T) {
 			t.Parallel()
@@ -115,9 +117,9 @@ func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 					}
 				}
 				if m.Jour == 365 {
-					for i, a := range m.Maisons[1:] {
-						if a.Tresorerie > domaine.Euros(avant[i])/2 {
-							t.Errorf("%s a %v après un an, et avait %v", a.Nom, a.Tresorerie, domaine.Euros(avant[i]))
+					for i, caisse := range avant {
+						if a := m.Maisons[1+i]; a.Tresorerie > domaine.Euros(caisse)/2 {
+							t.Errorf("%s a %v après un an, et avait %v", a.Nom, a.Tresorerie, domaine.Euros(caisse))
 						}
 					}
 				}
@@ -144,6 +146,46 @@ func TestLesRivauxSEtendentSurLaFrance(t *testing.T) {
 			}
 			if graine == 1 && (!routes || !emprunts) {
 				t.Errorf("des routes : %v, des emprunts : %v", routes, emprunts)
+			}
+		})
+	}
+}
+
+// Au bout de six mois, prendre plus de la moitié d'une petite maison de la France coûte moins de deux fois ce qu'a un joueur qui n'a donné aucun ordre. Un grand rival
+// coûte plus de dix fois cette somme.
+func TestLesPetitesMaisonsSontALaPorteeDuJoueur(t *testing.T) {
+	c := catalogueDuJeu(t)
+	k := carteDeFrance(t, c)
+	if len(k.Maisons) != 5 {
+		t.Fatalf("%+v", k.Maisons)
+	}
+	m := domaine.NouveauMonde(c, k, 1)
+	for m.Jour < 180 {
+		m = domaine.Journee(c, m)
+	}
+	caisse := m.Maisons[0].Tresorerie
+	for i, cible := range k.Maisons[1:] {
+		t.Run(cible.Id, func(t *testing.T) {
+			t.Parallel()
+			m := m.Copie()
+			m.Maisons[0].Tresorerie = domaine.Euros(1_000_000_000)
+			for !m.Filiale(cible.Id) && m.Jour < 210 {
+				if n, _ := m.AuPlus(c, cible.Id, false); n > 0 {
+					var err error
+					if m, err = domaine.Echanger(c, m, cible.Id, n); err != nil {
+						t.Fatal(err)
+					}
+				}
+				m = domaine.Journee(c, m)
+			}
+			paye := domaine.Centimes(0)
+			for _, x := range m.Cotations {
+				if x.Maison == cible.Id {
+					paye = x.Porteur("joueur").Paye
+				}
+			}
+			if petite := i >= 2; !m.Filiale(cible.Id) || petite && paye > 2*caisse || !petite && paye < 10*caisse {
+				t.Errorf("la moitié de %s coûte %v au jour 180, quand le joueur a %v", cible.Nom, paye, caisse)
 			}
 		})
 	}

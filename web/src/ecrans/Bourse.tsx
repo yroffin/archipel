@@ -1,18 +1,20 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import type { Etat, VueBourse, VueCotee } from '../api/contrat'
+import type { Etat, VueBourse, VueCotee, VueMenace, VueNouvelle } from '../api/contrat'
 import { lireBourse } from '../api/direct'
 import { bouger, centime, court, euros, evolution, gain, nombre, part } from '../textes'
 import { Cotee } from './Cotee'
 import { Evolution, valeurA } from './Evolution'
+import type { OrdresDeBourse } from './Filiale'
 import { Proprietaires } from './Proprietaires'
+import { Alerte, Entree, VotreMaison } from './VotreMaison'
 
-interface Props { etat: Etat; cotee: string | null; onVoir: (maison: string | null) => void; onEchanger: (maison: string, actions: number) => void }
+interface Props { etat: Etat; cotee: string | null; ordres: OrdresDeBourse; onVoir: (maison: string | null) => void }
 
 /** Ce que couvrent les courbes, en jours. 0 est toute la partie. */
 const PERIODES = [[30, '30 jours'], [90, '90 jours'], [360, 'Un an'], [0, 'Toute la partie']] as const
 
 /** La page de la bourse. Ses courbes sont trop lourdes pour le direct : elle les redemande à chaque journée et après chaque ordre. */
-export function Bourse({ etat, cotee, onVoir, onEchanger }: Props) {
+export function Bourse({ etat, cotee, ordres, onVoir }: Props) {
   const [jours, setJours] = useState<number>(360)
   const [bourse, setBourse] = useState<VueBourse | null>(null)
   const [erreur, setErreur] = useState('')
@@ -23,13 +25,18 @@ export function Bourse({ etat, cotee, onVoir, onEchanger }: Props) {
   }, [etat, jours])
   if (erreur && !bourse) return <p className="panneau message alerte" role="alert">La bourse manque : {erreur}.</p>
   if (!bourse) return null
-  const maison = bourse.maisons.find((m) => m.id === cotee)
-  const periodes = <Periodes jours={jours} onChoisir={setJours} />
+  const joueur = etat.maisons.find((m) => m.joueur)
+  const maison = bourse.maisons.find((m) => m.id === cotee), { entree } = bourse.vous
+  const caisseVisee = etat.objectif?.but === 'caisse' && !etat.objectif.issue
+  const voirLaVotre = () => onVoir(joueur?.id ?? null)
+  const commun = { bourse, caisse: joueur?.comptes?.tresorerie ?? 0, periodes: <Periodes jours={jours} onChoisir={setJours} />, ordres, onRetour: () => onVoir(null) }
   return (
     <main className="page-bourse" aria-label="Bourse">
-      {bourse.maisons.length === 0 ? <Fermee bourse={bourse} />
-        : maison ? <Cotee key={maison.id} maison={maison} bourse={bourse} caisse={etat.maisons.find((m) => m.joueur)?.comptes?.tresorerie ?? 0} periodes={periodes} onRetour={() => onVoir(null)} onEchanger={(n) => onEchanger(maison.id, n)} />
-        : <Marche bourse={bourse} caisseVisee={etat.objectif?.but === 'caisse' && !etat.objectif.issue} periodes={periodes} onVoir={onVoir} />}
+      {maison?.vous ? <VotreMaison maison={maison} danger={etat.menace !== null} caisseVisee={caisseVisee} {...commun} />
+        : maison ? <Cotee key={maison.id} maison={maison} {...commun} />
+        : entree && cotee === joueur?.id ? <Entree entree={entree} regles={bourse.regles} caisseVisee={caisseVisee} onRetour={commun.onRetour} onEntrer={ordres.entrer} />
+        : bourse.maisons.length === 0 ? <Fermee bourse={bourse} onVoirLaVotre={voirLaVotre} />
+        : <Marche bourse={bourse} menace={etat.menace} caisseVisee={caisseVisee} periodes={commun.periodes} onVoir={onVoir} onVoirLaVotre={voirLaVotre} />}
     </main>
   )
 }
@@ -38,15 +45,18 @@ function Periodes({ jours, onChoisir }: { jours: number; onChoisir: (jours: numb
   return <div className="periodes" role="group" aria-label="Ce que montrent les courbes">{PERIODES.map(([n, nom]) => <button key={n} type="button" aria-pressed={n === jours} onClick={() => onChoisir(n)}>{nom}</button>)}</div>
 }
 
-/** Avant la première publication, il n'y a rien à échanger. */
-export function Fermee({ bourse: { avenir, regles } }: { bourse: VueBourse }) {
-  if (avenir.length === 0) return <section className="carte"><h2>La bourse est vide</h2><p>Aucune autre maison ne peut y entrer dans cette partie.</p></section>
+/** Tant que personne n'est coté, il n'y a rien à échanger. Le joueur peut être le premier. */
+export function Fermee({ bourse: { ouverte, avenir, regles }, onVoirLaVotre }: { bourse: VueBourse; onVoirLaVotre: () => void }) {
+  if (!ouverte) return <section className="carte attente"><h2>Il n’y a pas de bourse ici</h2><p>Sur cette map, aucune maison ne se vend par actions. La vôtre ne risque pas d’être rachetée.</p></section>
   return (
     <section className="carte attente">
-      <h2>La bourse n’est pas encore ouverte</h2>
-      <p>Une maison y entre le jour où elle publie son premier résultat. Ensuite, elle en publie un tous les {nombre(regles.publication)} jours.</p>
-      <Avenir avenir={avenir} />
-      <p className="discret">Vous pourrez alors acheter jusqu’à {nombre(regles.plafond)} % de chacune, et toucher votre part de ses dividendes.</p>
+      <h2>{avenir.length > 0 ? 'Personne n’est encore en bourse' : 'La bourse est vide'}</h2>
+      {avenir.length > 0
+        ? <><p>Une autre maison y entre le jour où elle publie son premier résultat. Ensuite, elle en publie un tous les {nombre(regles.publication)} jours.</p>
+          <Avenir avenir={avenir} />
+          <p className="discret">Vous pourrez alors acheter ses actions, toucher votre part de ses dividendes, et même la racheter.</p></>
+        : <p>Aucune autre maison ne peut y entrer dans cette partie.</p>}
+      <p>La vôtre peut y entrer quand vous voulez. <button type="button" className="lien" onClick={onVoirLaVotre}>Voir ce que cela donnerait</button></p>
     </section>
   )
 }
@@ -54,11 +64,12 @@ export function Fermee({ bourse: { avenir, regles } }: { bourse: VueBourse }) {
 const Avenir = ({ avenir }: Pick<VueBourse, 'avenir'>) => <ul className="avenir">{avenir.map((a) => <li key={a.nom}><i className={`puce ${a.teinte}`} />{a.nom} <span className="discret">au jour {nombre(a.jour)}</span></li>)}</ul>
 
 /** Le marché : qui monte, qui possède quoi, et ce que valent les actions du joueur. */
-export function Marche({ bourse, caisseVisee = false, periodes, onVoir }: { bourse: VueBourse; caisseVisee?: boolean | undefined; periodes: ReactNode; onVoir: (maison: string) => void }) {
-  const { jour, jours, maisons, avenir, nouvelles, portefeuille: p, regles } = bourse
+export function Marche({ bourse, menace = null, caisseVisee = false, periodes, onVoir, onVoirLaVotre }: { bourse: VueBourse; menace?: VueMenace | null; caisseVisee?: boolean; periodes: ReactNode; onVoir: (maison: string) => void; onVoirLaVotre: () => void }) {
+  const { jour, jours, maisons, avenir, nouvelles, portefeuille: p, vous } = bourse
+  const publiera = maisons.find((m) => !m.vous && !m.faillite && m.prochaine === p.prochaine)
   const debut = Math.min(...maisons.map((m) => m.courbe[0]?.jour ?? jour))
   const dire = (j: number) => [`Jour ${nombre(j)}`, ...maisons.flatMap((m) => { const c = valeurA(m.courbe, j); return c ? `${m.nom} ${nombre(c.indice)} (${centime(c.cours)})` : [] }),
-    ...maisons.flatMap((m) => m.reperes.filter((r) => r.jour === j).map((r) => `${m.nom} : ${minuscule(bouger(r))}`))].join(' · ')
+    ...maisons.flatMap((m) => m.reperes.filter((r) => r.jour === j).map((r) => `${m.nom} : ${suivre(r)}`))].join(' · ')
   return (
     <div className="page-marche">
       <section className="carte tendances" aria-label="Qui monte, qui baisse">
@@ -68,10 +79,11 @@ export function Marche({ bourse, caisseVisee = false, periodes, onVoir }: { bour
       </section>
       <section className="carte" aria-label="Qui possède quoi">
         <h2>Qui possède quoi</h2>
-        {maisons.map((m) => <div key={m.id} className="possede"><p>{m.nom}</p><Proprietaires maison={m} /></div>)}
-        <Legende maisons={maisons} />
-        <p className="discret">Le trait marque la moitié : personne ne vous laisse en avoir plus. Les fondateurs ne vendent pas.</p>
-        <p>Votre maison n’est pas cotée : elle est toute à vous.</p>
+        {maisons.map((m) => <div key={m.id} className="possede"><p><span><i className={`puce ${m.teinte}`} />{m.nom}</span><Situation maison={m} abri={vous.abri} /></p><Proprietaires maison={m} /></div>)}
+        <p className="legendes discret">{vous.entree && <span><i className="puce joueur" />Vous</span>}<span><i className="puce public" />Le public</span></p>
+        <p className="discret">Le trait marque la moitié. Qui la dépasse contrôle la maison.</p>
+        {menace && <Alerte menace={menace} danger><button type="button" className="lien" onClick={onVoirLaVotre}>Voir comment vous défendre</button></Alerte>}
+        {vous.entree && <p>Votre maison n’est pas en bourse : elle est toute à vous. <button type="button" className="lien" onClick={onVoirLaVotre}>Y entrer pour lever de l’argent</button></p>}
       </section>
       <section className="carte" aria-label="Les maisons cotées">
         <h2>Les maisons cotées</h2>
@@ -79,17 +91,20 @@ export function Marche({ bourse, caisseVisee = false, periodes, onVoir }: { bour
           <thead><tr><th>Maison</th><th>Cours</th><th>30 jours</th><th>90 jours</th><th>Toute la maison</th><th>Dernier résultat</th><th>Dividende sur un an</th><th>Vous en avez</th><th>Gain sur vos actions</th></tr></thead>
           <tbody>{maisons.map((m) => (
             <tr key={m.id}>
-              <td><i className={`puce ${m.teinte}`} /><button type="button" className="lien" onClick={() => onVoir(m.id)}>{m.nom}</button>{m.faillite && <small className="alerte">en faillite</small>}</td>
+              <td><i className={`puce ${m.teinte}`} /><button type="button" className="lien" onClick={() => onVoir(m.id)}>{m.nom}</button>{m.faillite && <small className="alerte">en faillite</small>}{m.controle?.filiale && <small>filiale</small>}</td>
               <td>{centime(m.cours)}</td><Ecart valeur={m.mois} /><Ecart valeur={m.trimestre} /><td>{court(m.valeur)}</td>
-              <td>{court(m.resultats.at(-1)?.resultat ?? 0)}</td><td>{centime(m.dividende)}</td><td>{m.joueur.actions > 0 ? part(m.joueur.part) : '—'}</td>
-              <td className={(m.gain ?? 0) < 0 ? 'alerte' : ''}>{m.gain === null ? '—' : gain(m.gain)}</td>
+              <td>{court(m.resultats.at(-1)?.resultat ?? 0)}</td><td>{centime(m.dividende)}</td>
+              {m.vous ? <><td>{part(m.fondateur.part)}</td><td>fondateur</td></> : <>
+                <td>{m.joueur.actions > 0 ? part(m.joueur.part) : '—'}</td>
+                <td className={(m.gain ?? 0) < 0 ? 'alerte' : ''}>{m.gain === null ? '—' : gain(m.gain)}</td>
+              </>}
             </tr>
           ))}</tbody>
         </table></div>
         {avenir.length > 0 && <><h3>Bientôt en bourse</h3><Avenir avenir={avenir} /></>}
         <h3>Ce qui a fait bouger les cours</h3>
         <ul className="secousses">{nouvelles.map((n) => (
-          <li key={`${n.nom} ${n.jour} ${n.sorte}`}><span className="discret">Jour {nombre(n.jour)}</span><span><i className={`puce ${n.teinte}`} />{n.nom} : {minuscule(bouger(n))}</span><strong>{n.effet === null ? '' : evolution(n.effet)}</strong></li>
+          <li key={`${n.nom} ${n.jour} ${n.sorte} ${n.par}`}><span className="discret">Jour {nombre(n.jour)}</span><span><i className={`puce ${n.teinte}`} />{n.nom} : {suivre(n)}</span><strong>{n.effet === null ? '' : evolution(n.effet)}</strong></li>
         ))}</ul>
       </section>
       <section className="carte" aria-label="Vos actions des autres">
@@ -104,16 +119,19 @@ export function Marche({ bourse, caisseVisee = false, periodes, onVoir }: { bour
           </dl>
           {caisseVisee && <p className="discret">Votre objectif compte l’argent en caisse : pour qu’elles y servent, il faudra les vendre.</p>}
         </>}
-        {p.prochaine !== null && <p className="discret">Prochain résultat publié au jour {nombre(p.prochaine)}. S’il est positif, {nombre(regles.dividende)} % en sont versés en dividende.</p>}
+        {publiera && <p className="discret">Prochain résultat publié : {publiera.nom}, au jour {nombre(publiera.prochaine)}. S’il est positif, {nombre(publiera.versement)} % en sont versés en dividende.</p>}
       </section>
     </div>
   )
 }
 
-const minuscule = (s: string) => s.charAt(0).toLocaleLowerCase('fr') + s.slice(1)
+/** La suite d'une phrase : sans majuscule, sauf au nom du rival qui a acheté. */
+const suivre = (n: VueNouvelle) => { const s = bouger(n); return n.par ? s : s.charAt(0).toLocaleLowerCase('fr') + s.slice(1) }
 
 const Ecart = ({ valeur }: { valeur: number | null }) => <td className={(valeur ?? 0) < 0 ? 'alerte' : ''}>{evolution(valeur)}</td>
 
-function Legende({ maisons }: { maisons: readonly VueCotee[] }) {
-  return <p className="legendes discret"><span>{maisons.map((m) => <i key={m.id} className={`puce ${m.teinte}`} />)}Fondateur</span><span><i className="puce joueur" />Vous</span><span><i className="puce public" />Public</span></p>
+/** Ce que vaut la part du joueur dans une maison, en deux mots. */
+function Situation({ maison: { vous, faillite, controle, joueur }, abri }: { maison: VueCotee; abri: boolean }) {
+  if (vous) return abri ? <span className="discret">à l’abri</span> : <span className="alerte">on peut vous racheter</span>
+  return <span className="discret">{faillite ? 'en faillite' : controle?.filiale ? 'votre filiale' : joueur.actions > 0 ? `vous en avez ${part(joueur.part)}` : ''}</span>
 }

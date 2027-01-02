@@ -24,6 +24,8 @@ type Maison struct {
 	Reputation float64 // de 0 à 1
 	Batiments  []Batiment
 	Faillite   bool
+	// Absorbee dit que le joueur l'a réunie à la sienne (décision 0032). Elle n'a plus rien.
+	Absorbee bool
 	// Les comptes de la veille.
 	Ventes   Centimes
 	Depenses Centimes
@@ -36,6 +38,8 @@ type Maison struct {
 	Emprunte Centimes
 	// Place est ce qu'elle a mis en actions depuis la veille au soir, frais compris, moins ce que les siennes lui ont rendu, dividendes compris.
 	Place Centimes
+	// Leve est ce que le public lui a payé d'actions neuves depuis la veille au soir, moins ce qu'elle lui a rendu en rachats et en dividendes.
+	Leve Centimes
 	// Historique n'a chez un concurrent que les JoursDuCredit derniers jours, sans le détail. Le plus récent est à la fin.
 	Historique []JourDeCompte
 	// Flux est ce qui a circulé la veille entre ses bâtiments.
@@ -87,7 +91,7 @@ type Monde struct {
 	// Honorees compte les commandes que le joueur a livrées à temps, et Issue dit comment l'objectif de la map a fini (décision 0027).
 	Honorees int
 	Issue    Issue
-	// Cotations sont les maisons des concurrents vues de la bourse, et SortBourse le hasard de leurs cours (décision 0028).
+	// Cotations sont les maisons vues de la bourse, et SortBourse le hasard de leurs cours (décision 0028). Celle du joueur n'y est que s'il y est entré.
 	Cotations  []Cotation
 	SortBourse uint64
 }
@@ -171,13 +175,13 @@ func (m *Monde) apparaitre(c Catalogue) {
 	}
 }
 
-// poser ajoute un nœud, sans ouvrir ses routes. Une maison en faillite ne construit plus.
+// poser ajoute un nœud, sans ouvrir ses routes. Une maison qui n'est plus dans la partie ne construit plus.
 func (m *Monde) poser(c Catalogue, n Noeud, maison string) bool {
 	if n.Genre == CentreVille {
 		m.Villes = append(m.Villes, Ville{Id: n.Id, Nom: n.Nom, Habitants: n.Habitants})
 	} else {
 		a := m.maison(maison)
-		if a.Faillite {
+		if a.HorsJeu() {
 			return false
 		}
 		a.Batiments = append(a.Batiments, NouveauBatiment(c, n, m.Jour == 1))
@@ -362,9 +366,12 @@ func (m *Monde) noter(format string, valeurs ...any) {
 	}
 }
 
-// Finie dit si le joueur a fait faillite.
+// HorsJeu dit si une maison n'est plus dans la partie : en faillite, ou absorbée.
+func (a Maison) HorsJeu() bool { return a.Faillite || a.Absorbee }
+
+// Finie dit si le joueur a perdu sa maison : en faillite, ou rachetée par un rival.
 func (m Monde) Finie() bool {
-	return slices.ContainsFunc(m.Maisons, func(a Maison) bool { return a.Joueur && a.Faillite })
+	return m.Acquereur() != nil || slices.ContainsFunc(m.Maisons, func(a Maison) bool { return a.Joueur && a.Faillite })
 }
 
 // Copie donne un monde que l'on peut changer sans toucher à celui-ci.

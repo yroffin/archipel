@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
-import type { Etat, VueAlerte, VueChaine, VueMaison, VueTerrain, VueVille } from '../api/contrat'
-import { a, dire, du, estGrave, euros, genres, nombre, rythme } from '../textes'
+import type { Etat, VueAlerte, VueChaine, VueMaison, VueMenace, VueTerrain, VueVille } from '../api/contrat'
+import { a, dire, du, estGrave, euros, genres, nombre, part, rythme } from '../textes'
 import { Evenements } from './Evenements'
 import { Icone } from './Icones'
 import { BonnesTerres } from './Recoltes'
@@ -14,14 +14,16 @@ interface Props {
   onChoisir: (id: string, matiere?: string) => void
   /** Entre dans une ville, et y ouvre la fiche d'un bâtiment s'il est donné. */
   onEntrer: (ville: string, batiment?: string, matiere?: string) => void
+  /** Montre la maison du joueur en bourse, quand un rival peut la prendre. */
+  onDefendre: () => void
 }
 
 /** Le seul panneau de gauche : ce qui demande une décision, puis ce que l'on a ici. Il se replie. */
-export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
+export function Gauche({ etat, choisi, onChoisir, onEntrer, onDefendre }: Props) {
   const [replie, setReplie] = useState(false)
   const carte = etat.niveaux === 2 && etat.ville === ''
   const joueur = etat.maisons.find((m) => m.joueur), rivaux = etat.maisons.filter((m) => !m.joueur)
-  const n = etat.alertes.length
+  const n = etat.alertes.length + (etat.menace ? 1 : 0)
   const titre = etat.ville ? 'À régler ici' : 'À régler'
   if (replie) return <button type="button" className="panneau deplier" aria-expanded={false} onClick={() => setReplie(false)}><Icone nom="deplier" />{titre} <span className="compte">{nombre(n)}</span></button>
   return (
@@ -31,7 +33,7 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
         <span className="compte">{nombre(n)}</span>
         <button type="button" className="fermer" aria-expanded aria-label="Replier" title="Replier" onClick={() => setReplie(true)}><Icone nom="replier" /></button>
       </header>
-      <ARegler alertes={etat.alertes} carte={carte} onVoir={(x) => carte ? onEntrer(x.ville, x.batiment) : onChoisir(x.batiment)}
+      <ARegler alertes={etat.alertes} menace={etat.menace} carte={carte} onDefendre={onDefendre} onVoir={(x) => carte ? onEntrer(x.ville, x.batiment) : onChoisir(x.batiment)}
         onAilleurs={(x) => carte ? onEntrer(x.ville, x.ailleurs, x.produit) : onChoisir(x.ailleurs, x.produit)} />
       <Evenements evenements={etat.evenements} ville={etat.ville} carte={carte} onVoir={(ville) => carte ? onEntrer(ville, ville) : onChoisir(ville)} />
       {carte
@@ -51,9 +53,9 @@ export function Gauche({ etat, choisi, onChoisir, onEntrer }: Props) {
 /** Au-delà, le reste attend derrière un clic : les plus graves viennent d'abord. */
 const MONTREES = 5
 
-/** Les problèmes en cours. Un clic mène au bâtiment en cause, un autre à l'atelier qui peut acheter ce qui manque. */
-export function ARegler({ alertes, carte, onVoir, onAilleurs }: { alertes: readonly VueAlerte[]; carte: boolean; onVoir: (alerte: VueAlerte) => void; onAilleurs: (alerte: VueAlerte) => void }) {
-  if (alertes.length === 0) return <p className="calme">Rien à régler : tout suit son cours.</p>
+/** Les problèmes en cours, et d'abord un rival qui peut prendre la maison. Un clic mène au bâtiment en cause, un autre à l'atelier qui peut acheter ce qui manque. */
+export function ARegler({ alertes, menace = null, carte, onVoir, onAilleurs, onDefendre }: { alertes: readonly VueAlerte[]; menace?: VueMenace | null; carte: boolean; onVoir: (alerte: VueAlerte) => void; onAilleurs: (alerte: VueAlerte) => void; onDefendre: () => void }) {
+  if (alertes.length === 0 && !menace) return <p className="calme">Rien à régler : tout suit son cours.</p>
   const liste = (montrees: readonly VueAlerte[]) => (
     <ul className="alertes">
       {montrees.map((x) => {
@@ -74,7 +76,16 @@ export function ARegler({ alertes, carte, onVoir, onAilleurs }: { alertes: reado
   const reste = alertes.length - MONTREES
   return (
     <>
-      {liste(alertes.slice(0, MONTREES))}
+      {menace && (
+        <ul className="alertes">
+          <li><button type="button" onClick={onDefendre}>
+            <Forme grave />
+            <strong>{menace.nom} peut prendre votre maison</strong>
+            <span className="discret">Sa part : {part(menace.part)}. Voir comment vous défendre</span>
+          </button></li>
+        </ul>
+      )}
+      {alertes.length > 0 && liste(alertes.slice(0, MONTREES))}
       {reste > 0 && <details><summary>{reste > 1 ? `${nombre(reste)} autres problèmes` : '1 autre problème'}</summary>{liste(alertes.slice(MONTREES))}</details>}
     </>
   )

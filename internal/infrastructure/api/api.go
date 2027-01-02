@@ -121,10 +121,24 @@ type DemandeNegoce struct {
 	ParJour int    `json:"parJour"` // au plus
 }
 
-// DemandeActions achète des actions d'un concurrent, ou en vend si le nombre est négatif.
+// DemandeActions achète des actions d'une maison, ou en vend si le nombre est négatif. Sur celle du joueur, c'est un rachat ou une émission.
 type DemandeActions struct {
 	Maison  string `json:"maison"`
 	Actions int    `json:"actions"`
+}
+
+// DemandeEntree met la maison du joueur en bourse.
+type DemandeEntree struct{}
+
+// DemandeDividende fixe la part de son résultat que verse la maison du joueur, ou une de ses filiales.
+type DemandeDividende struct {
+	Maison      string `json:"maison"`
+	Pourcentage int    `json:"pourcentage"`
+}
+
+// DemandeAbsorption joint une filiale à la maison du joueur.
+type DemandeAbsorption struct {
+	Maison string `json:"maison"`
 }
 
 // DemandePublicite fixe ce que le joueur dépense chaque jour pour se faire connaître d'une ville, ou arrête avec 0.
@@ -170,24 +184,32 @@ func Routes(monde *application.MondeVivant, image func(nom string) ([]byte, erro
 	mux.HandleFunc("POST /api/gros", recevoir(func(d DemandeGros) error { return monde.VendreEnGros(d.Batiment, d.Prix) }))
 	mux.HandleFunc("POST /api/negoce", recevoir(func(d DemandeNegoce) error { return monde.SeFournir(d.De, d.A, d.ParJour) }))
 	mux.HandleFunc("POST /api/actions", recevoir(func(d DemandeActions) error { return monde.Echanger(d.Maison, d.Actions) }))
+	mux.HandleFunc("POST /api/fondateur", recevoir(func(d DemandeActions) error { return monde.AcheterAuFondateur(d.Maison, d.Actions) }))
+	mux.HandleFunc("POST /api/entree", recevoir(func(DemandeEntree) error { return monde.EntrerEnBourse() }))
+	mux.HandleFunc("POST /api/dividende", recevoir(func(d DemandeDividende) error { return monde.FixerDividende(d.Maison, d.Pourcentage) }))
+	mux.HandleFunc("POST /api/absorption", recevoir(func(d DemandeAbsorption) error { return monde.Absorber(d.Maison) }))
 	mux.HandleFunc("POST /api/publicite", recevoir(func(d DemandePublicite) error { return monde.Promouvoir(d.Ville, d.Budget) }))
-	// « ?maison=&actions= » : ce que donnerait un ordre en bourse, avant de le passer. Une vente a un nombre négatif.
-	mux.HandleFunc("GET /api/actions", func(w http.ResponseWriter, r *http.Request) {
-		q := r.URL.Query()
-		actions, err := strconv.Atoi(q.Get("actions"))
-		if err != nil {
-			refuser(w, http.StatusBadRequest, "demande illisible")
-			return
+	// « ?maison=&actions= » : ce que donnerait un ordre, avant de le passer. En bourse, une vente a un nombre négatif.
+	ordre := func(chiffrer func(maison string, actions int) (application.VueOrdre, error)) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			q := r.URL.Query()
+			actions, err := strconv.Atoi(q.Get("actions"))
+			if err != nil {
+				refuser(w, http.StatusBadRequest, "demande illisible")
+				return
+			}
+			o, err := chiffrer(q.Get("maison"), actions)
+			if err != nil {
+				refuser(w, http.StatusConflict, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			_ = json.NewEncoder(w).Encode(o)
 		}
-		ordre, err := monde.ChiffrerActions(q.Get("maison"), actions)
-		if err != nil {
-			refuser(w, http.StatusConflict, err.Error())
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("Cache-Control", "no-store")
-		_ = json.NewEncoder(w).Encode(ordre)
-	})
+	}
+	mux.HandleFunc("GET /api/actions", ordre(monde.ChiffrerActions))
+	mux.HandleFunc("GET /api/fondateur", ordre(monde.ChiffrerFondateur))
 	// « ?jours= » : toute la bourse, avec des courbes sur ces derniers jours, ou sur toute la partie avec 0. Trop lourd pour chaque journée du direct.
 	mux.HandleFunc("GET /api/bourse", func(w http.ResponseWriter, r *http.Request) {
 		jours, err := strconv.Atoi(r.URL.Query().Get("jours"))

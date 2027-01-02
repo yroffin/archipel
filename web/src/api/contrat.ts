@@ -64,7 +64,7 @@ export interface VueTerrain {
   readonly gisement: VueGisement | null
 }
 
-export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3'
+export type Teinte = 'joueur' | 'rival' | 'rival-2' | 'rival-3' | 'rival-4'
 
 export interface VueCompteVille {
   readonly id: string
@@ -112,6 +112,7 @@ export interface VueBilan {
   readonly interets: number
   readonly emprunte: number
   readonly place: number
+  readonly leve: number
   readonly premierJour: number
   readonly caisses: readonly number[]
   readonly resultats: readonly number[]
@@ -326,6 +327,7 @@ export interface VueMaison {
   readonly joueur: boolean
   readonly teinte: Teinte
   readonly faillite: boolean
+  readonly absorbee: boolean
   readonly comptes: VueComptes | null
   readonly batiments: readonly VueBatiment[]
 }
@@ -562,7 +564,22 @@ export interface VueObjectif {
   readonly fait: number
   readonly voulu: number
   readonly jours: number
+  readonly apport: number
   readonly issue: VueIssue | null
+}
+
+export interface VueMenace {
+  readonly maison: string
+  readonly nom: string
+  readonly teinte: Teinte
+  readonly part: number
+  readonly avant: number
+  readonly achat: number
+  readonly manque: number
+  readonly public: number
+  readonly cout: number
+  readonly caisse: number | null
+  readonly alerte: number
 }
 
 export interface Etat {
@@ -578,6 +595,7 @@ export interface Etat {
   readonly vitesse: number
   readonly vitesses: readonly number[]
   readonly finie: boolean
+  readonly acquereur: string
   readonly maisons: readonly VueMaison[]
   readonly villes: readonly VueVille[]
   readonly liens: readonly VueLien[]
@@ -592,6 +610,7 @@ export interface Etat {
   readonly banque: VueBanque
   readonly routes: readonly VueRoute[]
   readonly objectif: VueObjectif | null
+  readonly menace: VueMenace | null
 }
 
 export interface VueCarte {
@@ -633,6 +652,33 @@ export interface VuePartDActions {
   readonly valeur: number
 }
 
+export interface VuePorteur {
+  readonly nom: string
+  readonly teinte: Teinte
+  readonly part: VuePartDActions
+}
+
+export type Limite = 'jour' | 'public' | 'fondateur' | 'caisse' | 'portefeuille' | 'emission' | 'trimestre' | 'rival'
+
+export interface VuePrix {
+  readonly actions: number
+  readonly prix: number
+}
+
+export interface VueSens {
+  readonly auPlus: number
+  readonly limite: Limite
+  readonly prix: readonly VuePrix[]
+}
+
+export interface VueControle {
+  readonly filiale: boolean
+  readonly manque: VuePartDActions
+  readonly fondateur: VueSens
+  readonly absorption: number
+  readonly refus: string
+}
+
 export interface VueCours {
   readonly jour: number
   readonly cours: number
@@ -640,13 +686,14 @@ export interface VueCours {
   readonly possede: number
 }
 
-export type Mouvement = 'entree' | 'resultat' | 'achat' | 'vente' | 'faillite'
+export type Mouvement = 'entree' | 'resultat' | 'achat' | 'vente' | 'emission' | 'rachat' | 'faillite'
 
 export interface VueNouvelle {
   readonly jour: number
   readonly nom: string
   readonly teinte: Teinte
   readonly sorte: Mouvement
+  readonly par: string
   readonly actions: number
   readonly montant: number
   readonly jours: number
@@ -664,27 +711,17 @@ export interface VueMorceaux {
   readonly resultat: number
   readonly caisse: number
   readonly batiments: number
+  readonly titres: number
+  readonly leve: number
   readonly dette: number
   readonly valeur: number
-}
-
-export type Limite = 'jour' | 'moitie' | 'caisse' | 'portefeuille'
-
-export interface VuePrix {
-  readonly actions: number
-  readonly prix: number
-}
-
-export interface VueSens {
-  readonly auPlus: number
-  readonly limite: Limite
-  readonly prix: readonly VuePrix[]
 }
 
 export interface VueCotee {
   readonly id: string
   readonly nom: string
   readonly teinte: Teinte
+  readonly vous: boolean
   readonly faillite: boolean
   readonly cours: number
   readonly valeur: number
@@ -694,7 +731,10 @@ export interface VueCotee {
   readonly actions: number
   readonly fondateur: VuePartDActions
   readonly joueur: VuePartDActions
+  readonly autres: readonly VuePorteur[]
   readonly public: VuePartDActions
+  readonly controle: VueControle | null
+  readonly versement: number
   readonly gain: number | null
   readonly dividende: number
   readonly prochaine: number
@@ -716,9 +756,43 @@ export interface VueReglement {
   readonly publication: number
   readonly annees: number
   readonly parJour: number
-  readonly plafond: number
   readonly dividende: number
+  readonly emission: number
+  readonly absorption: number
+  readonly prime: number
   readonly frais: string
+}
+
+export interface VueEntree {
+  readonly actions: number
+  readonly cours: number
+  readonly valeur: number
+  readonly jours: number
+  readonly morceaux: VueMorceaux
+  readonly emission: number
+  readonly rapport: number
+  readonly part: number
+}
+
+export interface VueNom {
+  readonly nom: string
+  readonly teinte: Teinte
+}
+
+export interface VuePartage {
+  readonly jour: number
+  readonly vous: number
+  readonly public: number
+  readonly autres: readonly number[]
+}
+
+export interface VueChezVous {
+  readonly entree: VueEntree | null
+  readonly emission: number
+  readonly abri: boolean
+  readonly menace: VueMenace | null
+  readonly autres: readonly VueNom[]
+  readonly partages: readonly VuePartage[]
 }
 
 export interface VuePortefeuille {
@@ -734,9 +808,11 @@ export interface VuePortefeuille {
 export interface VueBourse {
   readonly jour: number
   readonly jours: number
+  readonly ouverte: boolean
   readonly maisons: readonly VueCotee[]
   readonly avenir: readonly VueACoter[]
   readonly regles: VueReglement
+  readonly vous: VueChezVous
   readonly portefeuille: VuePortefeuille
   readonly nouvelles: readonly VueNouvelle[]
 }
@@ -750,6 +826,7 @@ export interface VueOrdre {
   readonly apres: number
   readonly caisse: number
   readonly part: number
+  readonly expose: boolean
 }
 
 export interface VueOffreAchat {
@@ -798,6 +875,10 @@ export interface VueDestination {
   readonly besoin: number
 }
 
+export interface DemandeAbsorption {
+  readonly maison: string
+}
+
 export interface DemandeAchat {
   readonly noeud: string
 }
@@ -815,6 +896,11 @@ export interface DemandeConstruction {
   readonly noeud: string
   readonly genre: Genre
   readonly produits: readonly string[]
+}
+
+export interface DemandeDividende {
+  readonly maison: string
+  readonly pourcentage: number
 }
 
 export interface DemandeEmprunt {

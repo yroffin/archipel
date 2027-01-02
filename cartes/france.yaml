@@ -9,8 +9,10 @@ objectif: { but: caisse, montant: 1000000, echeance: 365 }
 
 maisons:
   - { id: joueur, nom: Votre maison, joueur: true, tresorerie: 12000 }
-  - { id: brumeval, nom: Régie Brumeval, tresorerie: 812000, caractere: batisseur }
-  - { id: vantour, nom: Comptoir Vantour, tresorerie: 832000, caractere: casseur_de_prix }
+  - { id: brumeval, nom: Régie Brumeval, tresorerie: 784000, caractere: batisseur }
+  - { id: vantour, nom: Comptoir Vantour, tresorerie: 816000, caractere: casseur_de_prix }
+  - { id: aubrelle, nom: Maison Aubrelle, tresorerie: 28000, caractere: prudent }
+  - { id: corvaine, nom: Ateliers Corvaine, tresorerie: 16000, caractere: prudent }
 
 noeuds:
   # Paris, 2103778 habitants en réalité
@@ -247,29 +249,29 @@ noeuds:
   - { id: nantes-ble-1, ville: nantes, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 4, position: [0.0, 22.9] }
   - { id: nantes-pain-1, ville: nantes, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 4, position: [0.0, 15.9] }
   - { id: nantes-boutique-1, ville: nantes, genre: boutique, nom: Boutique du Marché, produits: [pain, meuble, biscuit], maison: vantour, niveau: 2, position: [0.0, 8.9] }
-  - { id: nantes-ble-2, ville: nantes, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 4, position: [-13.5, 18.5] }
-  - { id: nantes-pain-2, ville: nantes, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 4, position: [-9.3, 12.9] }
-  - { id: nantes-boutique-2, ville: nantes, genre: boutique, nom: Boutique de la Gare, produits: [pain, meuble, biscuit], maison: brumeval, niveau: 2, position: [-5.2, 7.2] }
+  - { id: nantes-ble-2, ville: nantes, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: aubrelle, niveau: 4, position: [-13.5, 18.5] }
+  - { id: nantes-pain-2, ville: nantes, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: aubrelle, niveau: 4, position: [-9.3, 12.9] }
+  - { id: nantes-boutique-2, ville: nantes, genre: boutique, nom: Boutique de la Gare, produits: [pain, meuble, biscuit], maison: aubrelle, niveau: 2, position: [-5.2, 7.2] }
   - { id: nantes-planche-3, ville: nantes, genre: atelier, nom: Scierie des Halles, produit: planche, maison: vantour, niveau: 2, position: [-21.8, 7.1] }
   - { id: nantes-bois-3, ville: nantes, genre: ferme, nom: Forêt des Halles, produit: bois, maison: vantour, niveau: 2, position: [-28.4, 9.2] }
   - { id: nantes-meuble-3, ville: nantes, genre: atelier, nom: Ébénisterie des Halles, produit: meuble, maison: vantour, niveau: 2, position: [-15.1, 4.9] }
   - { id: nantes-boutique-3, ville: nantes, genre: boutique, nom: Boutique des Halles, produits: [pain, meuble, biscuit], maison: vantour, niveau: 2, position: [-8.5, 2.8] }
-  - { id: nantes-planche-4, ville: nantes, genre: atelier, nom: Scierie du Pont, produit: planche, maison: brumeval, niveau: 2, position: [-21.8, -7.1] }
-  - { id: nantes-bois-4, ville: nantes, genre: ferme, nom: Forêt du Pont, produit: bois, maison: brumeval, niveau: 2, position: [-28.4, -9.2] }
-  - { id: nantes-meuble-4, ville: nantes, genre: atelier, nom: Ébénisterie du Pont, produit: meuble, maison: brumeval, niveau: 2, position: [-15.1, -4.9] }
-  - { id: nantes-boutique-4, ville: nantes, genre: boutique, nom: Boutique du Pont, produits: [pain, meuble, biscuit], maison: brumeval, niveau: 2, position: [-8.5, -2.7] }
+  - { id: nantes-planche-4, ville: nantes, genre: atelier, nom: Scierie du Pont, produit: planche, maison: aubrelle, niveau: 2, position: [-21.8, -7.1] }
+  - { id: nantes-bois-4, ville: nantes, genre: ferme, nom: Forêt du Pont, produit: bois, maison: aubrelle, niveau: 2, position: [-28.4, -9.2] }
+  - { id: nantes-meuble-4, ville: nantes, genre: atelier, nom: Ébénisterie du Pont, produit: meuble, maison: aubrelle, niveau: 2, position: [-15.1, -4.9] }
+  - { id: nantes-boutique-4, ville: nantes, genre: boutique, nom: Boutique du Pont, produits: [pain, meuble, biscuit], maison: aubrelle, niveau: 2, position: [-8.5, -2.7] }
   - { id: nantes-sucre-5, ville: nantes, genre: atelier, nom: Sucrerie du Parc, produit: sucre, maison: vantour, position: [-15.8, -16.8] }
   - { id: nantes-ble-5, ville: nantes, genre: ferme, nom: Ferme du Parc, produit: ble, maison: vantour, position: [-11.1, -20.2] }
   - { id: nantes-betterave-5, ville: nantes, genre: ferme, nom: Champ du Parc, produit: betterave, maison: vantour, position: [-19.9, -22.5] }
   - { id: nantes-lait-5, ville: nantes, genre: ferme, nom: Étable du Parc, produit: lait, maison: vantour, position: [-15.2, -25.9] }
   - { id: nantes-biscuit-5, ville: nantes, genre: atelier, nom: Biscuiterie du Parc, produit: biscuit, maison: vantour, position: [-9.3, -12.9] }
   - { id: nantes-boutique-5, ville: nantes, genre: boutique, nom: Boutique du Parc, produits: [pain, meuble, biscuit], maison: vantour, niveau: 2, position: [-5.2, -7.2] }
-  - { id: nantes-sucre-6, ville: nantes, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: brumeval, position: [-2.9, -22.9] }
-  - { id: nantes-ble-6, ville: nantes, genre: ferme, nom: Ferme du Théâtre, produit: ble, maison: brumeval, position: [2.9, -22.9] }
-  - { id: nantes-betterave-6, ville: nantes, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: brumeval, position: [-2.9, -29.9] }
-  - { id: nantes-lait-6, ville: nantes, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: brumeval, position: [2.9, -29.9] }
-  - { id: nantes-biscuit-6, ville: nantes, genre: atelier, nom: Biscuiterie du Théâtre, produit: biscuit, maison: brumeval, position: [0.0, -15.9] }
-  - { id: nantes-boutique-6, ville: nantes, genre: boutique, nom: Boutique du Théâtre, produits: [pain, meuble, biscuit], maison: brumeval, niveau: 2, position: [0.0, -8.9] }
+  - { id: nantes-sucre-6, ville: nantes, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: aubrelle, position: [-2.9, -22.9] }
+  - { id: nantes-ble-6, ville: nantes, genre: ferme, nom: Ferme du Théâtre, produit: ble, maison: aubrelle, position: [2.9, -22.9] }
+  - { id: nantes-betterave-6, ville: nantes, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: aubrelle, position: [-2.9, -29.9] }
+  - { id: nantes-lait-6, ville: nantes, genre: ferme, nom: Étable du Théâtre, produit: lait, maison: aubrelle, position: [2.9, -29.9] }
+  - { id: nantes-biscuit-6, ville: nantes, genre: atelier, nom: Biscuiterie du Théâtre, produit: biscuit, maison: aubrelle, position: [0.0, -15.9] }
+  - { id: nantes-boutique-6, ville: nantes, genre: boutique, nom: Boutique du Théâtre, produits: [pain, meuble, biscuit], maison: aubrelle, niveau: 2, position: [0.0, -8.9] }
   - { id: nantes-laine-7, ville: nantes, genre: ferme, nom: Bergerie des Remparts, produit: laine, a_vendre: 1800, position: [11.1, -20.2] }
   - { id: nantes-drap-7, ville: nantes, genre: atelier, nom: Filature des Remparts, produit: drap, a_vendre: 2800, position: [15.8, -16.8] }
   - { id: nantes-manteau-7, ville: nantes, genre: atelier, nom: Confection des Remparts, produit: manteau, a_vendre: 2800, position: [9.3, -12.9] }
@@ -1411,34 +1413,34 @@ noeuds:
 
   # Avignon, 92188 habitants en réalité
   - { id: avignon, genre: ville, nom: "Avignon", habitants: 49000, position: [22.3, 35.6], recoltes: { fruit: 30, legume: 30 } }
-  - { id: avignon-ble-1, ville: avignon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: vantour, niveau: 2, position: [0.0, 22.9] }
-  - { id: avignon-pain-1, ville: avignon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: vantour, niveau: 2, position: [0.0, 15.9] }
-  - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, radio, confiture], maison: vantour, position: [0.0, 8.9] }
+  - { id: avignon-ble-1, ville: avignon, genre: ferme, nom: Ferme du Marché, produit: ble, maison: corvaine, niveau: 2, position: [0.0, 22.9] }
+  - { id: avignon-pain-1, ville: avignon, genre: atelier, nom: Fournil du Marché, produit: pain, maison: corvaine, niveau: 2, position: [0.0, 15.9] }
+  - { id: avignon-boutique-1, ville: avignon, genre: boutique, nom: Boutique du Marché, produits: [pain, radio, confiture], maison: corvaine, position: [0.0, 8.9] }
   - { id: avignon-ble-2, ville: avignon, genre: ferme, nom: Ferme de la Gare, produit: ble, maison: brumeval, niveau: 2, position: [-13.5, 18.5] }
   - { id: avignon-pain-2, ville: avignon, genre: atelier, nom: Fournil de la Gare, produit: pain, maison: brumeval, niveau: 2, position: [-9.3, 12.9] }
   - { id: avignon-boutique-2, ville: avignon, genre: boutique, nom: Boutique de la Gare, produits: [pain, jouet, confiture], maison: brumeval, position: [-5.2, 7.2] }
-  - { id: avignon-circuit-3, ville: avignon, genre: atelier, nom: Usine de circuits des Halles, produit: circuit, maison: vantour, position: [-20.9, 9.8] }
-  - { id: avignon-plastique-3, ville: avignon, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: vantour, position: [-22.7, 4.3] }
-  - { id: avignon-cable-3, ville: avignon, genre: atelier, nom: Câblerie des Halles, produit: cable, maison: vantour, position: [-27.5, 12.0] }
-  - { id: avignon-verre-3, ville: avignon, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: vantour, position: [-29.3, 6.5] }
-  - { id: avignon-cuivre-3, ville: avignon, genre: extraction, nom: Mine de cuivre des Halles, produit: cuivre, maison: vantour, position: [-34.2, 14.2] }
-  - { id: avignon-petrole-3, ville: avignon, genre: extraction, nom: Forage des Halles, produit: petrole, maison: vantour, position: [-36.0, 8.6] }
-  - { id: avignon-sable-3, ville: avignon, genre: extraction, nom: Carrière des Halles, produit: sable, maison: vantour, position: [-40.9, 16.3] }
-  - { id: avignon-gaz-3, ville: avignon, genre: extraction, nom: Puits des Halles, produit: gaz, maison: vantour, position: [-42.6, 10.8] }
-  - { id: avignon-radio-3, ville: avignon, genre: atelier, nom: Fabrique de radios des Halles, produit: radio, maison: vantour, position: [-15.1, 4.9] }
-  - { id: avignon-boutique-3, ville: avignon, genre: boutique, nom: Boutique des Halles, produits: [pain, radio, confiture], maison: vantour, position: [-8.5, 2.8] }
+  - { id: avignon-circuit-3, ville: avignon, genre: atelier, nom: Usine de circuits des Halles, produit: circuit, maison: corvaine, position: [-20.9, 9.8] }
+  - { id: avignon-plastique-3, ville: avignon, genre: atelier, nom: Plasturgie des Halles, produit: plastique, maison: corvaine, position: [-22.7, 4.3] }
+  - { id: avignon-cable-3, ville: avignon, genre: atelier, nom: Câblerie des Halles, produit: cable, maison: corvaine, position: [-27.5, 12.0] }
+  - { id: avignon-verre-3, ville: avignon, genre: atelier, nom: Verrerie des Halles, produit: verre, maison: corvaine, position: [-29.3, 6.5] }
+  - { id: avignon-cuivre-3, ville: avignon, genre: extraction, nom: Mine de cuivre des Halles, produit: cuivre, maison: corvaine, position: [-34.2, 14.2] }
+  - { id: avignon-petrole-3, ville: avignon, genre: extraction, nom: Forage des Halles, produit: petrole, maison: corvaine, position: [-36.0, 8.6] }
+  - { id: avignon-sable-3, ville: avignon, genre: extraction, nom: Carrière des Halles, produit: sable, maison: corvaine, position: [-40.9, 16.3] }
+  - { id: avignon-gaz-3, ville: avignon, genre: extraction, nom: Puits des Halles, produit: gaz, maison: corvaine, position: [-42.6, 10.8] }
+  - { id: avignon-radio-3, ville: avignon, genre: atelier, nom: Fabrique de radios des Halles, produit: radio, maison: corvaine, position: [-15.1, 4.9] }
+  - { id: avignon-boutique-3, ville: avignon, genre: boutique, nom: Boutique des Halles, produits: [pain, radio, confiture], maison: corvaine, position: [-8.5, 2.8] }
   - { id: avignon-plastique-4, ville: avignon, genre: atelier, nom: Plasturgie du Pont, produit: plastique, maison: brumeval, position: [-21.8, -7.1] }
   - { id: avignon-petrole-4, ville: avignon, genre: extraction, nom: Forage du Pont, produit: petrole, maison: brumeval, position: [-28.4, -9.2] }
   - { id: avignon-jouet-4, ville: avignon, genre: atelier, nom: Fabrique de jouets du Pont, produit: jouet, maison: brumeval, position: [-15.1, -4.9] }
   - { id: avignon-boutique-4, ville: avignon, genre: boutique, nom: Boutique du Pont, produits: [pain, jouet, confiture], maison: brumeval, position: [-8.5, -2.7] }
-  - { id: avignon-sucre-5, ville: avignon, genre: atelier, nom: Sucrerie du Parc, produit: sucre, maison: vantour, position: [-15.8, -16.8] }
-  - { id: avignon-verre-5, ville: avignon, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: vantour, position: [-11.1, -20.2] }
-  - { id: avignon-betterave-5, ville: avignon, genre: ferme, nom: Champ du Parc, produit: betterave, maison: vantour, position: [-19.9, -22.5] }
-  - { id: avignon-sable-5, ville: avignon, genre: extraction, nom: Carrière du Parc, produit: sable, maison: vantour, position: [-15.2, -25.9] }
-  - { id: avignon-fruit-5, ville: avignon, genre: ferme, nom: Verger du Parc, produit: fruit, maison: vantour, position: [-24.0, -28.1] }
-  - { id: avignon-gaz-5, ville: avignon, genre: extraction, nom: Puits du Parc, produit: gaz, maison: vantour, position: [-19.3, -31.6] }
-  - { id: avignon-confiture-5, ville: avignon, genre: atelier, nom: Confiturerie du Parc, produit: confiture, maison: vantour, position: [-9.3, -12.9] }
-  - { id: avignon-boutique-5, ville: avignon, genre: boutique, nom: Boutique du Parc, produits: [pain, radio, confiture], maison: vantour, position: [-5.2, -7.2] }
+  - { id: avignon-sucre-5, ville: avignon, genre: atelier, nom: Sucrerie du Parc, produit: sucre, maison: corvaine, position: [-15.8, -16.8] }
+  - { id: avignon-verre-5, ville: avignon, genre: atelier, nom: Verrerie du Parc, produit: verre, maison: corvaine, position: [-11.1, -20.2] }
+  - { id: avignon-betterave-5, ville: avignon, genre: ferme, nom: Champ du Parc, produit: betterave, maison: corvaine, position: [-19.9, -22.5] }
+  - { id: avignon-sable-5, ville: avignon, genre: extraction, nom: Carrière du Parc, produit: sable, maison: corvaine, position: [-15.2, -25.9] }
+  - { id: avignon-fruit-5, ville: avignon, genre: ferme, nom: Verger du Parc, produit: fruit, maison: corvaine, position: [-24.0, -28.1] }
+  - { id: avignon-gaz-5, ville: avignon, genre: extraction, nom: Puits du Parc, produit: gaz, maison: corvaine, position: [-19.3, -31.6] }
+  - { id: avignon-confiture-5, ville: avignon, genre: atelier, nom: Confiturerie du Parc, produit: confiture, maison: corvaine, position: [-9.3, -12.9] }
+  - { id: avignon-boutique-5, ville: avignon, genre: boutique, nom: Boutique du Parc, produits: [pain, radio, confiture], maison: corvaine, position: [-5.2, -7.2] }
   - { id: avignon-sucre-6, ville: avignon, genre: atelier, nom: Sucrerie du Théâtre, produit: sucre, maison: brumeval, position: [-2.9, -22.9] }
   - { id: avignon-verre-6, ville: avignon, genre: atelier, nom: Verrerie du Théâtre, produit: verre, maison: brumeval, position: [2.9, -22.9] }
   - { id: avignon-betterave-6, ville: avignon, genre: ferme, nom: Champ du Théâtre, produit: betterave, maison: brumeval, position: [-2.9, -29.9] }

@@ -83,7 +83,7 @@ func TestLesChainesSePartagentLesVilles(t *testing.T) {
 		}{{chezSoi: true}, {}, {ici: bassins["Bordeaux"].chaines}, {ici: bassins["Metz"].chaines}, {ici: bassins["Clermont-Ferrand"].chaines}, {ici: bassins["Avignon"].chaines},
 			{ici: bassins["Brest"].chaines}, {ici: bassins["Strasbourg"].chaines}} {
 			fabrique := map[string]bool{}
-			tous := partager(rang, 60_000, 10, cas.chezSoi, cas.ici, c)
+			tous := partager(rang, 60_000, 10, cas.chezSoi, cas.ici, grands, c)
 			for _, q := range tous {
 				fabrique[q.proprietaire()+q.dernier.produit] = true
 				if q.libre {
@@ -305,5 +305,58 @@ func TestSimplifierGardeLesCaps(t *testing.T) {
 	ligne := simplifier([]point{{0, 0}, {1, detail / 2}, {2, 0}, {3, 4}, {4, 0}})
 	if len(ligne) != 4 || math.Abs(ligne[2][1]-4) > 0 {
 		t.Errorf("%v", ligne)
+	}
+}
+
+// Une petite maison tient la place d'un des deux grands dans ses villes, et n'est nulle part ailleurs. Une map où aucune de ses villes n'est choisie ne la nomme pas.
+func TestLesPetitesMaisonsTiennentLeursVilles(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport, config.Bourse, config.Publicite, config.Caracteres)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ecrire := func(noms ...string) domaine.Carte {
+		var communes []ville
+		for i, nom := range noms {
+			communes = append(communes, commune(nom, "75", 900_000-i*50_000, -7+float64(i), 47))
+		}
+		villes := choisir(communes, len(communes), 60)
+		k, err := catalogue.LireCarte(rediger(villes, [][]point{{{0, 0}, {9, 0}, {0, 9}}}, 10, noms[:1], "essai", relief{cadre: cadre{-1, -1, 10, 10}, hauteur: 3}, c), "essai", c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return k
+	}
+	noms := append([]string{"Tours", "Dijon"}, slices.Sorted(maps.Keys(petits))...)
+	k := ecrire(noms...)
+	if len(k.Maisons) != 1+len(concurrents) {
+		t.Fatalf("%+v", k.Maisons)
+	}
+	tenues := map[string]map[string]bool{}
+	for _, n := range k.Noeuds {
+		if n.Maison != "" && n.Maison != "joueur" {
+			if tenues[n.Ville] == nil {
+				tenues[n.Ville] = map[string]bool{}
+			}
+			tenues[n.Ville][n.Maison] = true
+		}
+	}
+	for _, nom := range noms {
+		ici := chez(nom)
+		if got := slices.Sorted(maps.Keys(tenues[identifiant(nom)])); !slices.Equal(got, slices.Sorted(slices.Values(ici[:]))) {
+			t.Errorf("%s est à %v, attendu %v", nom, got, ici)
+		}
+	}
+	for nom, ici := range petits {
+		if slices.Contains(grands[:], ici[0]) == slices.Contains(grands[:], ici[1]) {
+			t.Errorf("%s : un grand et un petit, et non %v", nom, ici)
+		}
+	}
+	for _, x := range k.Maisons[1:] {
+		if i := slices.IndexFunc(concurrents, func(y concurrent) bool { return y.id == x.Id }); i < 0 || concurrents[i].nom != x.Nom || concurrents[i].caractere != string(x.Caractere) || x.Tresorerie <= 0 {
+			t.Errorf("%+v", x)
+		}
+	}
+	if k := ecrire("Tours", "Dijon"); len(k.Maisons) != 3 {
+		t.Errorf("sans leurs villes : %+v", k.Maisons)
 	}
 }

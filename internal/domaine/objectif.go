@@ -10,7 +10,7 @@ import (
 type But string
 
 const (
-	ButCaisse    But = "caisse"         // de l'argent, sans ce qui est dû à la banque
+	ButCaisse    But = "caisse"         // de l'argent, sans ce qui est dû à la banque ni ce que le public a mis dans la maison
 	ButPart      But = "part_de_marche" // une part des clients d'un produit, dans plusieurs villes le même jour
 	ButCommandes But = "commandes"      // des commandes livrées à temps
 	ButDernier   But = "dernier_debout" // plus aucun rival
@@ -46,7 +46,7 @@ func (o Objectif) Dire(c Catalogue) string {
 	var quoi string
 	switch o.But {
 	case ButCaisse:
-		quoi = fmt.Sprintf("avoir %v en caisse, dette déduite", o.Montant)
+		quoi = fmt.Sprintf("avoir %v en caisse, dette et émissions déduites", o.Montant)
 	case ButPart:
 		p, _ := c.Produit(o.Produit)
 		ou := "une ville"
@@ -77,7 +77,7 @@ func (m Monde) Avancement() (fait, voulu int) {
 	joueur := m.maison(m.Carte.joueur())
 	switch o.But {
 	case ButCaisse:
-		return int(joueur.Tresorerie - joueur.Dette()), int(o.Montant)
+		return int(joueur.Tresorerie - joueur.Dette() - m.Apport()), int(o.Montant)
 	case ButPart:
 		for _, v := range m.Villes {
 			if v.partServie(joueur, o.Produit)*100 >= float64(o.Part) {
@@ -91,7 +91,7 @@ func (m Monde) Avancement() (fait, voulu int) {
 		for _, a := range m.Maisons {
 			if !a.Joueur {
 				voulu++
-				if a.Faillite {
+				if a.HorsJeu() {
 					fait++
 				}
 			}

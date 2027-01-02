@@ -47,6 +47,15 @@ export function ecarter(voulues: readonly number[], haut: number, pas: number): 
   return places
 }
 
+/** La place d'un chiffre comme « 48,2 % » dans une barre de 288 px, en pourcentage de sa largeur. */
+const CHIFFRE = 17
+
+/** De quel côté d'un morceau de barre écrire son chiffre, pour qu'il y tienne sans toucher le trait de la moitié. Nul s'il n'a pas de place. */
+export function inscrire(debut: number, part: number): 'left' | 'right' | null {
+  const tient = (gauche: number) => gauche >= debut && gauche + CHIFFRE <= debut + part && (gauche > 50 || gauche + CHIFFRE < 50)
+  return tient(debut) ? 'left' : tient(debut + part - CHIFFRE) ? 'right' : null
+}
+
 /** Des valeurs rondes, qui entourent ce qu'il y a à montrer. */
 export function graduer(bas: number, haut: number, combien = 4): readonly number[] {
   const brut = Math.max((haut - bas) / combien, 1e-9)

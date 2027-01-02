@@ -222,10 +222,10 @@ func TestObjectifsRefuses(t *testing.T) {
 
 func TestUnObjectifSeDitEnUnePhrase(t *testing.T) {
 	for attendu, o := range map[string]Objectif{
-		"avoir 1\u202f000\u202f000 € en caisse, dette déduite, avant le jour 365": {But: ButCaisse, Montant: Euros(1_000_000), Echeance: 365},
-		"servir 30 % des clients dans 5 villes (pain), avant le jour 730":         {But: ButPart, Produit: "pain", Part: 30, Villes: 5, Echeance: 730},
-		"livrer 20 commandes à temps, avant le jour 365":                          {But: ButCommandes, Nombre: 20, Echeance: 365},
-		"être la dernière maison debout, avant le jour 900":                       {But: ButDernier, Echeance: 900},
+		"avoir 1\u202f000\u202f000 € en caisse, dette et émissions déduites, avant le jour 365": {But: ButCaisse, Montant: Euros(1_000_000), Echeance: 365},
+		"servir 30 % des clients dans 5 villes (pain), avant le jour 730":                       {But: ButPart, Produit: "pain", Part: 30, Villes: 5, Echeance: 730},
+		"livrer 20 commandes à temps, avant le jour 365":                                        {But: ButCommandes, Nombre: 20, Echeance: 365},
+		"être la dernière maison debout, avant le jour 900":                                     {But: ButDernier, Echeance: 900},
 	} {
 		if lu := o.Dire(essai); lu != attendu {
 			t.Errorf("%q, attendu %q", lu, attendu)

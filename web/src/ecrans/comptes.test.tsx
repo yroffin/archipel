@@ -12,7 +12,7 @@ const bilan: VueBilan = {
     produits: [ligne('pain', 'Pain', 'alimentation', 7300, 1168000, 730000, 270000), ligne('carafe', 'Carafe', 'maison', 600, 750000, 366000, 420000)],
     nonAttribue: ligne('', 'Non attribué', null, 0, 0, 90000, 10000), total: ligne('', 'Toute la maison', null, 7900, 1918000, 1186000, 700000),
   },
-  jours: 30, investi: 1200000, interets: 0, emprunte: 0, place: 0, premierJour: 2, caisses: [2000000, 1900000, 2100000], resultats: [5000, -100000, 200000],
+  jours: 30, investi: 1200000, interets: 0, emprunte: 0, place: 0, leve: 0, premierJour: 2, caisses: [2000000, 1900000, 2100000], resultats: [5000, -100000, 200000],
   villes: [lanterne, { id: 'b', nom: 'Le Port', ventes: 10000, depenses: 11200, achats: 0, transport: 0, publicite: 0, resultat: -1200 }],
   total: { id: '', nom: 'Toute la maison', ventes: 60000, depenses: 31200, achats: 0, transport: 0, publicite: 0, resultat: 28800 },
 }
@@ -85,4 +85,9 @@ it('met à part ce qui est placé en actions', () => {
   expect(page({ ...bilan, place: 500000 })).toMatch(/Placé en actions, moins les ventes et les dividendes : <strong>5\s000 €/)
   expect(page({ ...bilan, place: -500000 })).toMatch(/Rendu par vos actions.* : <strong>5\s000 €/)
   expect(page(bilan)).not.toContain('actions')
+})
+it('met à part ce que le public a payé pour les actions du joueur', () => {
+  expect(page({ ...bilan, leve: 12_500_000 })).toMatch(/Payé par le public pour vos actions, moins vos rachats et dividendes : <strong>125\s000 €/)
+  expect(page({ ...bilan, leve: -500000 })).toMatch(/Rendu au public en rachats et en dividendes.* : <strong>5\s000 €/)
+  expect(page(bilan)).not.toContain('public ')
 })
