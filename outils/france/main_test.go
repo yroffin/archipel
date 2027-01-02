@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/yroffin/archipel/cartes"
 	"github.com/yroffin/archipel/config"
 	"github.com/yroffin/archipel/internal/domaine"
 	"github.com/yroffin/archipel/internal/infrastructure/catalogue"
@@ -161,6 +162,37 @@ func TestLesBonnesTerresExistent(t *testing.T) {
 				t.Errorf("%s : %s, %d %%", ville, produit, n)
 			}
 		}
+	}
+}
+
+// Le joueur commence sans choisir ses fermes : un bonus sur ce qu'elles font déjà lui coûterait un surplus qu'il ne vend pas. La map publiée et ce que
+// l'outil écrirait sont vérifiés tous les deux.
+func TestLesVillesDeDepartNOntPasDeBonusSurCeQuiSYFait(t *testing.T) {
+	c, err := catalogue.Lire(config.Produits, config.Batiments, config.Evenements, config.Fournisseurs, config.Commandes, config.Banque, config.Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := cartes.Fichiers.ReadFile("france.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	k, err := catalogue.LireCarte(source, "france", c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fermes := 0
+	for _, n := range k.Noeuds {
+		if n.Maison != "joueur" || n.Genre != domaine.Ferme {
+			continue
+		}
+		fermes++
+		ville := k.Noeud(n.Ville).Nom
+		if publie, ecrit := k.Bonus(n, n.Produit), terres[ville][n.Produit]; publie != 0 || ecrit != 0 {
+			t.Errorf("%s, %s : %d %% dans la map, %d %% dans l'outil", ville, n.Produit, publie, ecrit)
+		}
+	}
+	if fermes == 0 {
+		t.Error("aucune ferme de départ")
 	}
 }
 

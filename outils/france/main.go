@@ -81,7 +81,7 @@ var terres = map[string]map[string]int{
 	"Rennes":                {"lait": 30},
 	"Cherbourg-en-Cotentin": {"lait": 30},
 	"Rouen":                 {"lait": 20, "fruit": 20},
-	"Le Mans":               {"lait": 20},
+	"Le Mans":               {"legume": 20},
 	"Besançon":              {"lait": 30, "bois": 20},
 	"Annecy":                {"lait": 30},
 	"Clermont-Ferrand":      {"lait": 20, "peau": 20},

@@ -800,7 +800,7 @@ noeuds:
   - { id: clermont-ferrand-gisement-2, ville: clermont-ferrand, genre: extraction, nom: Carrière du Coteau, produit: argile, a_vendre: 3200, gisement: 140000, position: [21.4, 15.5] }
 
   # Le Mans, 146249 habitants en réalité
-  - { id: le-mans, genre: ville, nom: "Le Mans", habitants: 62000, position: [-22.1, -20.6], recoltes: { lait: 20 } }
+  - { id: le-mans, genre: ville, nom: "Le Mans", habitants: 62000, position: [-22.1, -20.6], recoltes: { legume: 20 } }
   - { id: le-mans-ble-1, ville: le-mans, genre: ferme, nom: Ferme du Marché, produit: ble, maison: joueur, position: [0.0, 22.9] }
   - { id: le-mans-pain-1, ville: le-mans, genre: atelier, nom: Fournil du Marché, produit: pain, maison: joueur, position: [0.0, 15.9] }
   - { id: le-mans-boutique-1, ville: le-mans, genre: boutique, nom: Boutique du Marché, produits: [pain, fromage], maison: joueur, position: [0.0, 8.9] }
