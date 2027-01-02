@@ -1,5 +1,6 @@
-import { type BufferGeometry, Color, Mesh, MeshLambertMaterial, type Object3D, type Scene, type Texture } from 'three'
+import { type BufferGeometry, Color, Mesh, MeshLambertMaterial, type Object3D, type Scene, Sprite, type Texture } from 'three'
 import { beforeEach, expect, it, vi } from 'vitest'
+import type { Etat } from '../api/contrat'
 import { lireCatalogue } from './catalogue.essai'
 import { maquette, MODELES } from './maquettes'
 import { chaine, ranger } from './rangement'
@@ -9,7 +10,7 @@ import { Vue } from './vue'
 vi.mock('./couleurs', () => ({ matiere: () => new MeshLambertMaterial(), couleur: () => new Color() }))
 
 /** Le rendu n'a pas d'écran ici. Il compte ce qui tourne, et ce qu'il a reçu sans qu'on l'ait encore libéré. */
-const carte = vi.hoisted(() => ({ actives: new Set<object>(), contextes: 0, gardes: new Set<object>(), boucles: new Map<object, (t: number) => void>() }))
+const carte = vi.hoisted(() => ({ actives: new Set<object>(), contextes: 0, gardes: new Set<object>(), scene: null as Scene | null, boucles: new Map<object, (t: number) => void>() }))
 vi.mock('three', async (importer) => {
   const trois = await importer<typeof import('three')>()
   class WebGLRenderer {
@@ -22,6 +23,7 @@ vi.mock('three', async (importer) => {
       if (boucle) { carte.actives.add(this); carte.boucles.set(this, boucle) } else { carte.actives.delete(this); carte.boucles.delete(this) }
     }
     render(scene: Scene) {
+      carte.scene = scene
       const garder = (o: BufferGeometry | Texture | MeshLambertMaterial) => {
         if (carte.gardes.has(o)) return
         carte.gardes.add(o)
@@ -117,6 +119,40 @@ it('ouvre et ferme vingt fois : une seule scène active, et rien ne reste', () =
   vue.liberer()
   expect(carte.actives.size).toBe(0)
 }, 30_000) // vingt fois toutes les maquettes : plusieurs secondes sur une machine chargée
+
+it('montre le nom d’un concurrent sous la souris, ou s’il est choisi, et toujours celui du joueur', () => {
+  const toile = new Element()
+  const vue = new Vue(toile as unknown as HTMLCanvasElement, () => {})
+  const batiment = (id: string, x: number) => ({ id, nom: id, x, z: 0, genre: 'boutique', produits: ['pain'], niveau: 1, details: null, rayons: [] })
+  const etat = {
+    partie: 'p', ville: 'v', niveaux: 2, vitesse: 0, finie: false, fond: [], relief: null, cadre: { x: 0, z: 0, rayon: 12 }, villes: [], liens: [], terrains: [],
+    maisons: [{ teinte: 'rival', faillite: false, batiments: [batiment('lui', 0)] }, { teinte: 'joueur', faillite: false, batiments: [batiment('nous', 9)] }],
+  } as unknown as Etat
+  const souris = (type: string, clientX: number, clientY: number) => {
+    toile.dispatchEvent(Object.assign(new Event(type), { clientX, clientY, pointerType: 'mouse', pointerId: 1, button: 0 }))
+    dessiner()
+  }
+  const noms = () => {
+    const vus: string[] = []
+    carte.scene!.traverse((o) => { if (o instanceof Sprite && o.visible) vus.push(o.parent!.userData.noeud as string) })
+    return vus
+  }
+  vue.montrer(etat, null)
+  dessiner()
+  expect(noms()).toEqual(['nous'])
+  souris('pointermove', 640, 340) // le milieu de l'écran, où est le concurrent
+  expect(noms()).toEqual(['lui', 'nous'])
+  vue.montrer(etat, null) // une journée passe
+  expect(noms()).toEqual(['lui', 'nous'])
+  souris('pointermove', 640, 20)
+  expect(noms()).toEqual(['nous'])
+  souris('pointermove', 640, 340)
+  souris('pointerleave', 0, 0)
+  expect(noms()).toEqual(['nous'])
+  vue.montrer(etat, 'lui')
+  expect(noms()).toEqual(['lui', 'nous'])
+  vue.liberer()
+})
 
 it('pose chaque nom et chaque quantité dans l’écran, un produit ajouté au catalogue compris', () => {
   const { noms, quantites, vitrine } = ouvrir()

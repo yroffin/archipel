@@ -55,7 +55,7 @@ it('dit jusqu’à quand ses clients sont livrés une fois l’offre retirée', 
   expect(html).not.toContain('Tout garder pour vous')
 })
 it('mène de l’offre d’un rival à ceux de vos bâtiments qui en ont besoin', () => {
-  const boutique = { id: 'b', nom: 'Boutique du Port', x: 0, z: 0, genre: 'boutique' as const, produit: 'Pain', niveau: 1, details: null, rayons: [] }
+  const boutique = { id: 'b', nom: 'Boutique du Port', x: 0, z: 0, genre: 'boutique' as const, produit: 'Pain', produits: ['pain'], niveau: 1, details: null, rayons: [] }
   const voir = (acheteurs: (typeof boutique)[]) => lire(renderToStaticMarkup(<OffreDUnRival offre={offre} acheteurs={acheteurs} onChoisir={rien} />))
   expect(voir([boutique])).toMatch(/Pain, l’unité<\/dt><dd>1,30 €.*>En acheter pour Boutique du Port</)
   expect(voir([])).toContain('Aucun de vos bâtiments d’ici')

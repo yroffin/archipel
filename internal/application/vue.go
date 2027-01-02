@@ -338,7 +338,9 @@ type VueBatiment struct {
 	Z       float64       `json:"z"`
 	Genre   domaine.Genre `json:"genre"`
 	Produit string        `json:"produit"`
-	Niveau  int           `json:"niveau"`
+	// Produits donne les ids de ce qu'il fait, ou de tout ce qu'il a en rayon.
+	Produits []string `json:"produits"`
+	Niveau   int      `json:"niveau"`
 	// Ce qui suit est nul chez un concurrent.
 	Details *VueDetails `json:"details"`
 	// Rayons est vide ailleurs que dans une boutique.
@@ -526,12 +528,12 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 		if !ici {
 			continue
 		}
-		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: v.nommer(b.Produit), Niveau: b.Niveau, Rayons: []VueRayon{}}
+		vb := VueBatiment{Id: b.Id, Nom: b.Nom, X: ou.X, Z: ou.Z, Genre: b.Genre, Produit: v.nommer(b.Produit), Produits: []string{b.Produit}, Niveau: b.Niveau, Rayons: []VueRayon{}}
 		if m.Joueur {
 			vb.Details = v.voirDetails(m, b, attente, liaisons, offres, sources)
 		}
 		if b.Genre == domaine.Boutique {
-			var produits []string
+			produits := []string{}
 			for _, r := range b.Rayons {
 				p, _ := v.catalogue.Produit(r.Produit)
 				produits = append(produits, p.Id)
@@ -542,7 +544,7 @@ func (v *MondeVivant) voirMaison(pl plateau, m domaine.Maison) VueMaison {
 				vb.Rayons = append(vb.Rayons, VueRayon{Rival: rival, Id: p.Id, Produit: p.Nom, Regard: p.Regard, Famille: p.Famille, Prix: r.Prix, PrixReference: p.PrixReference,
 					PrixMaximal: domaine.PrixMaximal * p.PrixReference, Pas: p.PasDePrix(), Cout: r.CoutDeRevient(v.catalogue), Demande: r.Demande, Part: r.Part})
 			}
-			vb.Produit = v.nommer(produits...)
+			vb.Produit, vb.Produits = v.nommer(produits...), produits
 		}
 		vue.Batiments = append(vue.Batiments, vb)
 	}

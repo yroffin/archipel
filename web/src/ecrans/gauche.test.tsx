@@ -9,7 +9,7 @@ const rien = () => {}
 const rupture: VueAlerte = { souci: 'rupture', produit: 'Pain', ville: 'angers', nomVille: 'Angers', batiment: 'fournil', nom: 'Fournil du Marché', fait: 500, voulu: 758, fournisseurs: 1, suffit: false, touches: ['gare', 'marche'], ailleurs: '', commande: 0, parRoute: false, enGros: false }
 const lire = (html: string) => html.replace(/[\u00a0\u202f]/g, ' ')
 const ville = (id: string, nom: string, plus: Partial<VueVille> = {}): VueVille => ({ id, nom, habitants: 65000, x: 0, z: 0, besoins: [], parts: [], boutiques: 0, alertes: 0, terrains: 4, offres: [], evenement: null, recoltes: [], gros: [], notorietes: [], publicite: null, ...plus })
-const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', niveau: 1, details: null, rayons: [] })
+const batiment = (id: string, nom: string, genre: VueBatiment['genre']): VueBatiment => ({ id, nom, x: 0, z: 0, genre, produit: '', produits: [], niveau: 1, details: null, rayons: [] })
 const maison: VueMaison = { id: 'm', nom: 'Votre maison', joueur: true, teinte: 'joueur', faillite: false, absorbee: false, comptes: null, batiments: [batiment('ferme', 'Ferme du Marché', 'ferme'), batiment('fournil', 'Fournil du Marché', 'atelier'), batiment('marche', 'Boutique du Marché', 'boutique'), batiment('gare', 'Boutique de la Gare', 'boutique')] }
 
 it('dit chaque problème avec sa cause et ses deux chiffres', () => {

@@ -52,8 +52,12 @@ Ce qui tranche en cas de doute :
 | 0007 | Affronter des rivaux qui achètent des terrains, chacun son caractère | moyenne | 0003, 0006, 0009, 0013, 0014 | fait |
 | 0015 | Acheter ses rivaux en bourse, et risquer de l'être | grande | 0007, 0022 | fait |
 | **5. Régler après avoir joué** | | | | |
-| 0023 | Gagner en bourse parce qu'on choisit bien, pas parce qu'on est entré le premier | petite | 0015 | fait |
-| 0024 | Honorer une commande sans vider ses boutiques | petite | 0018 | fait |
+| 0023 | Gagner en bourse parce qu'on choisit bien, pas parce qu'on est entré le premier | petite | 0015 | à faire |
+| 0024 | Honorer une commande sans vider ses boutiques | petite | 0018 | à faire |
+| **6. Des villes vivantes** | | | | |
+| 0026 | Reconnaître un bâtiment d'un coup d'œil, et voir ses produits sur son toit | moyenne | 0016 | fait |
+| 0027 | Poser ses bâtiments où l'on veut, dans une ville à sa taille | grande | 0007, 0026 | à faire |
+| 0025 | Faire grandir une ville en lui apportant ce qui lui manque | moyenne | 0023, 0024, 0027 | à faire |
 
 L'ordre du tableau compte, pas les numéros : ils suivent la date où chaque étape a été écrite.
 
@@ -61,6 +65,7 @@ Le parti pris : la variété d'abord, puis ce qui rend une partie intéressante 
 décider chaque semaine ; une mine vide se remplace, mais plus cher ; l'emprunt permet de voir plus grand dès le début ; le transport donne un
 sens à la carte. La dernière vague donne un but, ouvre la bourse pour investir, puis donne des adversaires. Les rachats la terminent : tant que les
 rivaux dorment sur des millions, ils rachèteraient le joueur sans effort. La cinquième corrige ce que montre une année de jeu, avant toute nouveauté.
+La sixième rend les villes lisibles, laisse y choisir sa place, puis donne une raison d'y apporter ce que personne n'y vend.
 
 À chaque étape : copier sa demande dans `docs/demandes/`, la livrer, puis changer son état ici. Après chaque vague, jouer une vraie partie
 avant de continuer : la suite peut changer.
@@ -97,11 +102,13 @@ Les listes et les chiffres sont en YAML, les règles en Go. Une formule dans un 
 | Transport : prix, vitesse | `config/transport.yaml` | fait |
 | Bourse : cours, ordres, dividende, émission, absorption, alertes | `config/bourse.yaml` | fait |
 | Publicité : gain, oubli, effet, plus grand budget | `config/publicite.yaml` | fait |
+| Villes : habitants gagnés par produit, rythme, limites | `config/villes.yaml` | à créer en 0025 |
+| Placement : zones, prix du sol, écart, places par habitant | `config/placement.yaml` | à créer en 0027 |
 
 Restent en Go : le choix des clients, la qualité, la réputation, le cours d'une action. Chaque fichier est vérifié en entier au démarrage,
 avec des erreurs claires.
 
-**Plus tard, sans étape prévue** : d'autres façons de gagner et un réglage de difficulté, villes qui grandissent quand elles sont bien servies, recherche.
+**Plus tard, sans étape prévue** : d'autres façons de gagner et un réglage de difficulté, recherche.
 
 **Écarté**
 - La pollution : une critique la juge facile à annuler, et elle n'est pas dans les quatre sujets choisis.
@@ -127,7 +134,7 @@ avec des erreurs claires.
 | Voir les chaînes | un guide des fabrications, en schémas | non vérifié | tous les produits en 3D, et ce qu'il reste à ouvrir | acquis (0016) |
 | Rayons | quatre produits par magasin | chaque commerce d'une ville demande huit produits | un à quatre produits par boutique | acquis (0002) |
 | Prix | libre ; le client juge prix, qualité et marque | prix mondial selon l'offre ; on ne peut pas casser les prix | libre ; prix, qualité, réputation, distance | acquis |
-| Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map |
+| Construire | libre, sur un terrain à acheter | libre, avec un permis par région | terrains libres ou à l'usage fixé ; changer de produit, revendre | acquis (0003), mais seulement sur les terrains de la map ; placement libre prévu, 0027 |
 | Comptes | rapports par produit, entreprise et ville | budget par mois, et résultat par produit | par ville et par produit sur 30 jours, pour la maison sur un an ; coût réel et marge par produit | acquis (0001, 0020, 0021) |
 | Rivaux | actifs, agressivité réglable | nombre réglable ; gênants ou non, les critiques divergent | achètent des terrains et des actions du joueur, ouvrent des chaînes et des routes, empruntent ; trois caractères | acquis (0007, 0015), sans réglage de difficulté |
 | But | scénarios avec objectifs, et bac à sable | carrière, scénarios et bac à sable | un objectif et une échéance par map, ou une partie libre | acquis (0008), mais une seule map a un objectif, la France |
@@ -140,7 +147,7 @@ avec des erreurs claires.
 | Recherche | de 6 mois à 10 ans, produits nouveaux | arbre de technologies | le niveau améliore la qualité | plus tard |
 | Contrats de vente | un accord de prix, sans délai ni pénalité | une offre tous les 2 à 6 mois par ville, avec délai ; un échec coûte un quart de la prime | une offre tous les 6 jours, 12 jours pour livrer, 20 % de prime ou de pénalité | acquis (0018) |
 | Événements | émeutes, maladies, découvertes | événements économiques | foire, mode, canicule, panne | acquis (0019) |
-| Villes | réglages par ville | grandissent si elles sont bien servies | population fixe | plus tard |
+| Villes | réglages par ville | grandissent si elles sont bien servies | population fixe | prévu, 0025 |
 | Éditeur de map | oui | éditeur de scénarios : villes, ressources, commerces | fichier YAML | acquis, sans écran d'édition |
 | Pollution | absente du manuel | oui | non | écarté |
 
@@ -148,10 +155,11 @@ Ce que l'on en retient :
 - **Gérer sa maison se compare aux deux autres jeux.** Les 50 produits prévus sont là. Produire, se fournir, transporter, emprunter, vendre en gros
   et lire ses comptes sont acquis. Il y a moins de produits que dans Rise of Industry, mais des chaînes aussi longues et des matières rares.
 - **La rivalité est acquise aussi.** Les rivaux prennent au joueur des clients par la publicité (0013), des terrains (0007), et sa maison s'il en vend plus de la moitié (0015).
-- **La bourse va plus loin que dans les deux jeux** pour ce que l'on y lit : raison de chaque mouvement, détail du cours, part de chacun jour après jour. Y
-  placer sa caisse dès le premier jour ne suffit plus à gagner (0023).
+- **La bourse va plus loin que dans les deux jeux** pour ce que l'on y lit : raison de chaque mouvement, détail du cours, part de chacun jour après jour. Son
+  équilibre n'y est pas encore (0023).
 - **Ce qui manque n'est plus une mécanique, mais des raisons de rejouer** : une seule map a un but, et les rivaux n'ont pas de réglage de difficulté. Les deux autres
-  jeux ont une série de scénarios. Viennent ensuite les villes qui grandissent, la recherche et un écran pour créer une map.
+  jeux ont une série de scénarios. Les villes qui grandissent sont prévues (0025) ; la recherche et un écran pour créer une map
+  restent sans étape.
 
 ### La bourse, avec un troisième jeu
 Offworld Trading Company (2016) est ajouté ici seulement : la bourse y est la façon de gagner, et son auteur a raconté ce qui n'a pas marché.
@@ -195,23 +203,23 @@ avant le jour 365, dette et émissions déduites.
 | agrandit chaque mois, dès le jour 60, ce que la fiche dit trop petit | 74 000 € | 301 000 € |
 | passe tout au niveau 2 au jour 60 | faillite au jour 61 | |
 | réunit emprunt, carafe, routes, commandes et ces trois boutiques | 178 000 € | 699 000 € |
-| ne gère rien, place sa caisse chez Brumeval dès qu'elle est cotée, au jour 180, et vend à partir du jour 340 | 88 000 € | 361 000 € |
+| ne gère rien, place sa caisse chez Brumeval dès le jour 91, et vend à partir du jour 340 | 23 000 € | **1 035 000 €** |
 
-- **La bourse ne gagne plus la partie à elle seule** (0023). Un concurrent y entrait au jour 90 sur ses plus mauvais mois, et tout placer chez Brumeval donnait le million au
-  jour 343. Coté au jour 180, cela laisse de 305 000 à 415 000 € sur quatre graines, chez elle comme chez Vantour. Avec l'emprunt et les émissions en plus, ce n'est pas remesuré.
+- **La bourse gagne la partie à elle seule.** C'est le plus gros défaut aujourd'hui. Selon la graine, l'action de Brumeval passe de 11 ou 12 € au jour 95 à 90 ou 120 €
+  au jour 365, parce qu'elle entre en bourse sur ses plus mauvais mois. Ajouter l'emprunt et les émissions mène à plus de 2 millions. C'est l'étape 0023.
 - **Jouer rapporte plus du double d'attendre**, et l'écart s'est creusé : tout réunir donne de 688 000 à 725 000 € sur quatre graines, contre 294 000 à 312 000 € sans rien
-  faire. Le million demande plus que ce joueur robot : l'objectif est bien placé.
+  faire. Le million demande plus que ce joueur robot : l'objectif est bien placé, une fois la bourse réglée.
 - **Le départ est redevenu dur.** Les rivaux font de la publicité dès le début, et la caisse descend à 5 200 €. Ouvrir la vaisselle le premier jour ruine sur trois graines
   sur quatre, et la carafe importée sur les quatre. Avec un emprunt de 5 000 €, les deux passent toujours avec leurs propres gisements.
 - **Agrandir ne rapporte presque plus** : de −1 à +3 % face à l'attente sur quatre graines, contre 14 à 17 % avant que les rivaux s'étendent (0007).
-- **Les commandes restent la meilleure affaire** : de 30 à 60 % de plus qu'attendre, 160 acceptées et aucune manquée sur quatre graines. Elles ne vident plus les
-  boutiques (0024), et rapportent de 0 à 7 % de plus en un an. Mais leur argent arrive plus tard : tout accepter dès les premiers jours ruine une graine sur 16 (décision 0033).
+- **Les commandes restent la meilleure affaire** : de 30 à 60 % de plus qu'attendre, 160 acceptées et aucune manquée sur quatre graines. Mais elles vident les boutiques sans
+  raison : c'est l'étape 0024.
 - **Revendre en gros rapporte moins qu'avant**, mais toujours plus que produire soi-même un manteau : 156 000 € de plus pour trois boutiques, et 93 000 avec
   `gros.prix` à 160 au lieu de 130, dans `config/fournisseurs.yaml`.
 - **Les rivaux jouent enfin** : ils achètent environ 70 des 750 terrains la première année, et finissent avec 1,2 à 1,4 million chacun. Ils redeviennent très riches ensuite : Brumeval
   a de 16 à 20 millions au bout de trois ans (décision 0031).
-- **Une petite maison est à la portée du joueur** : sans rien faire d'autre, il contrôle Corvaine vers le jour 200. Les deux grandes ne l'étaient qu'en
-  profitant du défaut de la bourse, corrigé depuis (0023).
+- **Une petite maison est à la portée du joueur** : sans rien faire d'autre, il contrôle Corvaine vers le jour 200. Les deux grandes ne le sont qu'en profitant du
+  défaut de la bourse.
 - **Trois émissions ne présentent aucun danger** : de 515 000 à 591 000 € sans intérêts (décision 0032). Elles ne comptent pas dans l'objectif, mais ce qu'elles permettent
   d'acheter, oui.
 

@@ -1,4 +1,4 @@
-import { AmbientLight, CircleGeometry, DirectionalLight, GridHelper, Group, Mesh, type Object3D, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, CircleGeometry, DirectionalLight, GridHelper, Group, Mesh, type Object3D, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Sprite, Vector2, Vector3, WebGLRenderer } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import type { Etat, VueLien } from '../api/contrat'
 import { couleur, matiere } from './couleurs'
@@ -7,6 +7,7 @@ import { Fond } from './fond'
 import { Lien, type Lieu } from './lien'
 import { NoeudBatiment, NoeudTerrain, NoeudVille } from './noeud'
 import { plateau } from './semis'
+import { Toits } from './toits'
 
 /** La durée d'une entrée dans une ville, en secondes. */
 const APPROCHE = 0.6
@@ -21,6 +22,7 @@ export class Vue {
   readonly #villes = new Map<string, NoeudVille>()
   readonly #terrains = new Map<string, NoeudTerrain>()
   readonly #liens = new Map<string, Lien>()
+  readonly #toits = new Toits()
   readonly #noeuds = new Group()
   readonly #aretes = new Group()
   readonly #sol = new Mesh(new CircleGeometry(900, 64).rotateX(-Math.PI / 2), matiere('plateau'))
@@ -28,6 +30,12 @@ export class Vue {
   readonly #soleil = new DirectionalLight(couleur('soleil'), 2.4)
   readonly #depart = new Vector3()
   readonly #arrivee = new Vector3()
+  readonly #viseur = new Raycaster()
+  readonly #souris = new Vector2()
+  #surLaToile = false // la souris, et non un doigt
+  #aViser = false // elle a bougé depuis la dernière image, ou la vue a bougé sous elle
+  #survole: string | null = null
+  #choisi: string | null = null
   readonly #ecoute = new AbortController()
   readonly #taille: ResizeObserver
   #fond: Fond | null = null
@@ -56,12 +64,14 @@ export class Vue {
     this.#sol.position.y = -0.2
     this.#sol.receiveShadow = true
     this.#grille.position.y = -0.19
-    this.#scene.add(soleil, soleil.target, new AmbientLight(couleur('ambiance'), 1.6), this.#sol, this.#grille, this.#noeuds, this.#aretes)
+    this.#scene.add(soleil, soleil.target, new AmbientLight(couleur('ambiance'), 1.6), this.#sol, this.#grille, this.#noeuds, this.#toits.groupe, this.#aretes)
 
     this.#controles = new OrbitControls(this.#camera, toile)
     Object.assign(this.#controles, { enableDamping: true, minPolarAngle: 0.05 })
 
     this.#controles.addEventListener('start', () => { this.#approche = 1 }) // la main du joueur passe devant
+
+    this.#controles.addEventListener('change', () => { this.#aViser = true })
 
     this.#suivreLesClics(toile, choisir)
     this.#taille = new ResizeObserver(() => this.#ajuster(toile))
@@ -76,6 +86,7 @@ export class Vue {
   reprendre(): void { this.#rendu.setAnimationLoop((t) => this.#dessiner(t / 1000)) }
 
   montrer(etat: Etat, choisi: string | null): void {
+    this.#choisi = choisi
     this.#vitesse = etat.finie ? 0 : etat.vitesse
     const neuf = etat.partie === this.#partie && etat.ville === this.#ville // au premier affichage d'un plateau, rien n'apparaît : tout est là
     if (!neuf) {
@@ -98,6 +109,8 @@ export class Vue {
       noeud.montrer(b, this.#vitesse > 0 && !maison.faillite)
       noeud.choisir(b.id === choisi)
     })
+    this.#nommer()
+    this.#toits.montrer([...this.#batiments.values(), ...this.#terrains.values()].flatMap((noeud) => noeud.poses))
     accorder(this.#villes, this.#noeuds, etat.villes, (v) => v.id, (v) => new NoeudVille(v, neuf, etat.niveaux === 2 && etat.ville === ''), (noeud, v) => {
       lieux.set(v.id, v)
       noeud.montrer(v)
@@ -107,6 +120,11 @@ export class Vue {
     if (etat.niveaux === 2 && etat.ville === '') this.#relierLesVilles(etat.liens, choisi, neuf)
     else accorder(this.#liens, this.#aretes, etat.liens, (l) => `${l.de} ${l.a} ${l.produit}`, (l) => new Lien(l, lieux.get(l.de)!, lieux.get(l.a)!, neuf, false), (lien, l) => lien.montrer(l))
     this.#decorer(etat)
+  }
+
+  /** Les noms du joueur restent, ceux des concurrents suivent la souris et le choix. */
+  #nommer(): void {
+    for (const noeud of this.#batiments.values()) noeud.nommer(noeud.id === this.#survole || noeud.id === this.#choisi)
   }
 
   /** Les routes de la carte vont d'une ville à l'autre, à la hauteur de leur sol. Ce qu'elles portent peut changer : elles restent les mêmes. */
@@ -192,6 +210,7 @@ export class Vue {
 
   #vider(): void {
     this.#routes = { routes: [], choisi: null }
+    this.#survole = null
     this.#retirerDecor()
     if (this.#fond) {
       this.#scene.remove(this.#fond.groupe)
@@ -210,24 +229,49 @@ export class Vue {
     this.#taille.disconnect()
     this.#controles.dispose()
     this.#vider()
+    this.#toits.liberer()
     this.#sol.geometry.dispose()
     this.#grille.dispose()
     this.#rendu.dispose()
   }
 
-  /** Un clic choisit, un glissement tourne la vue. */
+  /** Un clic choisit, un glissement tourne la vue, et un survol montre un nom. */
   #suivreLesClics(toile: HTMLCanvasElement, choisir: (id: string | null) => void): void {
-    const debut = new Vector2(), rayon = new Raycaster()
-    const { signal } = this.#ecoute
+    const debut = new Vector2(), { signal } = this.#ecoute
+    const suivre = (e: PointerEvent) => {
+      const cadre = toile.getBoundingClientRect()
+      this.#souris.set(((e.clientX - cadre.left) / cadre.width) * 2 - 1, 1 - ((e.clientY - cadre.top) / cadre.height) * 2)
+    }
     toile.addEventListener('pointerdown', (e) => { debut.set(e.clientX, e.clientY) }, { signal })
     toile.addEventListener('pointerup', (e) => {
       if (Math.hypot(e.clientX - debut.x, e.clientY - debut.y) > 5) return
-      const cadre = toile.getBoundingClientRect()
-      rayon.setFromCamera(new Vector2(((e.clientX - cadre.left) / cadre.width) * 2 - 1, 1 - ((e.clientY - cadre.top) / cadre.height) * 2), this.#camera)
-      let touche: Object3D | null = (rayon.intersectObject(this.#noeuds, true)[0] ?? rayon.intersectObject(this.#aretes, true).find((x) => x.object.userData.noeud))?.object ?? null // une ville passe devant ses routes
-      while (touche && !touche.userData.noeud) touche = touche.parent
-      choisir((touche?.userData.noeud as string | undefined) ?? null)
+      suivre(e)
+      choisir(this.#viser())
     }, { signal })
+    toile.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return // un doigt ne survole rien
+      suivre(e)
+      this.#surLaToile = this.#aViser = true
+    }, { signal })
+    toile.addEventListener('pointerleave', () => {
+      this.#surLaToile = false
+      this.#survoler(null)
+    }, { signal })
+  }
+
+  /** Ce qui est sous la souris. Une ville passe devant ses routes, et un nom caché ne se vise pas. */
+  #viser(): string | null {
+    this.#viseur.setFromCamera(this.#souris, this.#camera)
+    let touche: Object3D | null = (this.#viseur.intersectObject(this.#noeuds, true).find(({ object }) => !(object instanceof Sprite) || object.visible)
+      ?? this.#viseur.intersectObject(this.#aretes, true).find((x) => x.object.userData.noeud))?.object ?? null
+    while (touche && !touche.userData.noeud) touche = touche.parent
+    return (touche?.userData.noeud as string | undefined) ?? null
+  }
+
+  #survoler(id: string | null): void {
+    if (id === this.#survole) return
+    this.#survole = id
+    this.#nommer()
   }
 
   #ajuster(toile: HTMLCanvasElement): void {
@@ -243,17 +287,22 @@ export class Vue {
     const ecoule = Math.min(maintenant - this.#avant, 0.1)
     this.#avant = maintenant
     this.#temps += ecoule * Math.min(this.#vitesse, 3) // en pause, tout s'arrête
+    let grandit = false
+    for (const noeuds of [this.#batiments, this.#terrains]) for (const noeud of noeuds.values()) grandit ||= noeud.grandit
     for (const tous of [this.#batiments, this.#villes, this.#terrains, this.#liens]) {
       for (const objet of tous.values()) {
         objet.grandir(ecoule)
         objet.animer(this.#temps)
       }
     }
+    if (grandit) this.#toits.poser()
     if (this.#approche < 1) {
       this.#approche = Math.min(1, this.#approche + ecoule / APPROCHE)
       this.#camera.position.lerpVectors(this.#depart, this.#arrivee, 1 - (1 - this.#approche) ** 3)
     }
     this.#controles.update()
+    if (this.#aViser && this.#surLaToile && this.#batiments.size) this.#survoler(this.#viser()) // une fois par image au plus : la souris bouge plus vite
+    this.#aViser = false
     this.#rendu.render(this.#scene, this.#camera)
   }
 }

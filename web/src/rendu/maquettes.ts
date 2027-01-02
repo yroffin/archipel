@@ -13,8 +13,15 @@ const HAUT = new Vector3(0, 1, 0)
 class Etabli {
   readonly groupe = new Group()
   readonly #palette: Palette
+  readonly #finesse: number
 
-  constructor(palette: Palette) { this.#palette = palette }
+  constructor(palette: Palette, finesse: number) {
+    this.#palette = palette
+    this.#finesse = finesse
+  }
+
+  /** Autant de facettes que le demande la finesse, sans perdre l'arrondi. */
+  #facettes(n: number): number { return Math.max(1, Math.round(n * this.#finesse)) }
 
   poser(geometrie: BufferGeometry, nom: string, [x, y, z]: Triplet = [0, 0, 0], aspect: Aspect = 'mat'): Mesh {
     const m = new Mesh(geometrie, this.#palette(nom, aspect))
@@ -24,21 +31,21 @@ class Etabli {
     this.groupe.add(m)
     return m
   }
-  boule(r: number, nom: string, ou: Triplet, aspect?: Aspect): Mesh { return this.poser(new SphereGeometry(r, 24, 16), nom, ou, aspect) }
-  bloc([l, h, p]: Triplet, nom: string, ou: Triplet, rond = 0.06, aspect?: Aspect): Mesh { return this.poser(new RoundedBoxGeometry(l, h, p, 3, rond), nom, ou, aspect) }
-  rouleau(r: number, h: number, nom: string, ou: Triplet, aspect?: Aspect): Mesh { return this.poser(new CylinderGeometry(r, r, h, 28), nom, ou, aspect) }
-  anneau(r: number, gros: number, nom: string, ou: Triplet, aspect?: Aspect): Mesh { return this.poser(new TorusGeometry(r, gros, 10, 32), nom, ou, aspect) }
+  boule(r: number, nom: string, ou: Triplet, aspect?: Aspect): Mesh { return this.poser(new SphereGeometry(r, this.#facettes(24), this.#facettes(16)), nom, ou, aspect) }
+  bloc([l, h, p]: Triplet, nom: string, ou: Triplet, rond = 0.06, aspect?: Aspect): Mesh { return this.poser(new RoundedBoxGeometry(l, h, p, this.#facettes(2.9), rond), nom, ou, aspect) }
+  rouleau(r: number, h: number, nom: string, ou: Triplet, aspect?: Aspect): Mesh { return this.poser(new CylinderGeometry(r, r, h, this.#facettes(28)), nom, ou, aspect) }
+  anneau(r: number, gros: number, nom: string, ou: Triplet, aspect?: Aspect): Mesh { return this.poser(new TorusGeometry(r, gros, this.#facettes(10), this.#facettes(32)), nom, ou, aspect) }
   /** Ce qui se fait au tour : des points [rayon, hauteur], de bas en haut. */
   tourner(profil: readonly (readonly [number, number])[], nom: string, ou?: Triplet, aspect?: Aspect): Mesh {
-    return this.poser(new LatheGeometry(profil.map(([r, y]) => new Vector2(r, y)), 36), nom, ou, aspect)
+    return this.poser(new LatheGeometry(profil.map(([r, y]) => new Vector2(r, y)), this.#facettes(36)), nom, ou, aspect)
   }
   /** Un fil qui passe par ces points. */
   fil(points: readonly Triplet[], gros: number, nom: string, aspect?: Aspect): Mesh {
-    return this.poser(new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), 24, gros, 8), nom, undefined, aspect)
+    return this.poser(new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), this.#facettes(24), gros, this.#facettes(8)), nom, undefined, aspect)
   }
   /** Une découpe épaisse, debout face au joueur. */
   decouper(forme: Shape, depth: number, nom: string, ou: Triplet, rond = 0.05): Mesh {
-    const options: ExtrudeGeometryOptions = { depth, bevelEnabled: rond > 0, bevelSize: rond, bevelThickness: rond, bevelSegments: 3, curveSegments: 20 }
+    const options: ExtrudeGeometryOptions = { depth, bevelEnabled: rond > 0, bevelSize: rond, bevelThickness: rond, bevelSegments: this.#facettes(2.9), curveSegments: this.#facettes(20) }
     return this.poser(new ExtrudeGeometry(forme, options).translate(0, 0, -depth / 2), nom, ou)
   }
   /** La même pièce, autant de fois qu'il y a de places : un seul maillage. */
@@ -621,9 +628,9 @@ function caisse(e: Etabli): void {
 /** Ceux qui ont leur maquette. Les autres ont une caisse en bois. */
 export const MODELES: ReadonlySet<string> = new Set(Object.keys(maquettes))
 
-/** La maquette d'un produit, posée à zéro. Un id inconnu donne une caisse, jamais une erreur. */
-export function maquette(id: string, palette: Palette): Object3D {
-  const etabli = new Etabli(palette)
+/** La maquette d'un produit, posée à zéro. Un id inconnu donne une caisse, jamais une erreur. Sa finesse va de 0 à 1 : vue de loin, elle se passe de facettes. */
+export function maquette(id: string, palette: Palette, finesse = 1): Object3D {
+  const etabli = new Etabli(palette, finesse)
   ;(MODELES.has(id) ? maquettes[id]! : caisse)(etabli)
   return etabli.groupe
 }

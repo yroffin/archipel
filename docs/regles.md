@@ -337,6 +337,19 @@ l'atelier arrêté, avant même que ses propres réserves ne soient vides. Elle 
 À gravité égale, ce qui manque le plus passe d'abord. Plusieurs boutiques privées du même produit dans une ville font une seule ligne. Une
 ligne disparaît dès que le problème cesse. La carte réunit toutes les villes, et n'y montre que les trois premiers genres.
 
+**Un bâtiment se reconnaît à sa silhouette et à son socle**, qui a la couleur de sa maison :
+
+| Genre | Silhouette | Socle |
+| --- | --- | --- |
+| Ferme | une grange et un silo | rond |
+| Extraction | un chevalement et un hangar | octogone |
+| Atelier | un toit en dents de scie et une haute cheminée | hexagone |
+| Boutique | un store rayé et un étal | carré |
+
+Sur son toit, on voit ce qu'il fait, ou les un à quatre produits qu'il vend, chez un concurrent aussi. Un produit sans maquette est une caisse. Le nom d'un
+concurrent ne s'affiche que si on survole son bâtiment ou si on le choisit. Un terrain à vendre a le socle de ce qu'il permet de construire, et un terrain libre, un triangle. Un
+gisement à vendre montre sa matière, posée au sol.
+
 **Vos chaînes**, dans une ville, suit chaque produit que le joueur y vend, de la matière à la boutique, avec l'état de chaque étape. Un bâtiment qui
 sert deux produits est dans les deux chaînes. Ce qui vient d'une autre ville y est « par la route », et ce que seule une autre maison livre, « en gros ». **Vos villes**, sur la carte, donne la part du joueur et son résultat sur 30 jours.
 

@@ -458,6 +458,34 @@ func TestLaVueDonneLaFamilleDeCeQuiSeVend(t *testing.T) {
 	}
 }
 
+func TestChaqueBatimentDonneLesIdsDeSesProduits(t *testing.T) {
+	c := essai
+	c.Produits = append(slices.Clone(essai.Produits), domaine.Produit{Id: "gateau", Nom: "Gâteau", Travail: 900, Recette: []domaine.Ingredient{{Produit: "ble", Quantite: 1}}, PrixReference: 2000, Besoin: 10, Regard: domaine.RegardPrix, Famille: domaine.Alimentation})
+	v, err := Reveiller(t.Context(), &memoire{}, c, essais, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := v.ChangerRayon("joueur-boutique", "gateau", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := v.ChangerProduit("joueur-atelier", "gateau"); err != nil {
+		t.Fatal(err)
+	}
+	attendus := map[string][]string{"joueur-ferme": {"ble"}, "joueur-atelier": {"gateau"}, "joueur-boutique": {"pain", "gateau"},
+		"brumeval-ferme": {"ble"}, "brumeval-atelier": {"pain"}, "brumeval-boutique": {"pain"}} // ceux d'un concurrent aussi
+	for _, m := range v.voir("").Maisons {
+		for _, b := range m.Batiments {
+			if !slices.Equal(b.Produits, attendus[b.Id]) {
+				t.Errorf("%s : %v", b.Id, b.Produits)
+			}
+			delete(attendus, b.Id)
+		}
+	}
+	if len(attendus) != 0 {
+		t.Errorf("manquent : %v", attendus)
+	}
+}
+
 func TestLeDevisPrevientSansInterdire(t *testing.T) {
 	v := ouvrir(t, &memoire{monde: domaine.NouveauMonde(essai, enVille(), 1), plein: true})
 	v.monde.Jour = 2 // le premier jour, un bâtiment a une journée d'avance

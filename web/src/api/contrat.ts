@@ -316,6 +316,7 @@ export interface VueBatiment {
   readonly z: number
   readonly genre: Genre
   readonly produit: string
+  readonly produits: readonly string[]
   readonly niveau: number
   readonly details: VueDetails | null
   readonly rayons: readonly VueRayon[]

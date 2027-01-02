@@ -11,7 +11,7 @@ import { solder } from '../textes'
 const pain: VueRayon = { id: 'pain', produit: 'Pain', regard: 'prix', famille: 'alimentation', prix: 160, prixReference: 160, prixMaximal: 480, pas: 5, cout: 100, demande: 616, part: 0.44, rival: null }
 const vin: VueRayon = { id: 'vin', produit: 'Vin', regard: 'qualite', famille: 'alimentation', prix: 550, prixReference: 550, prixMaximal: 1650, pas: 5, cout: 340, demande: 90, part: 0.2, rival: null }
 const boutique: VueBatiment = {
-  id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', niveau: 1, rayons: [pain],
+  id: 'b', nom: 'Boutique', x: 0, z: 0, genre: 'boutique', produit: 'Pain', produits: ['pain'], niveau: 1, rayons: [pain],
   details: { etat: 'manque', fait: 500, capacite: 600, bonus: 0, clients: 616, perdus: 116, frais: 15000, ventes: 400000, depenses: 15000, stocks: [{ produit: 'Pain', quantite: 0, place: 1800, qualite: 0.5 }], prixAgrandir: 1500000, peutPayer: false, frein: 'matieres',
     devis: { remplissage: 180000, attente: 0, risque: false }, arret: 10, reprise: 0, manques: [], amont: [], revient: null, gisement: null, revente: 120000, produits: [{ id: 'vin', nom: 'Vin', famille: 'alimentation', bonus: 0 }], liens: [{ de: 'a', a: 'b', autre: 'Fournil', arrive: true, produit: 'Pain', ouverte: true }], priorites: [], matieres: [], fournisseurs: [], enGros: null, du: 0, enRoute: 0 },
 }
